@@ -52,6 +52,7 @@ try:
     per={}
     for st in stations:
         country=(st.get("country") or "").strip()
+        country={"The United Kingdom Of Great Britain And Northern Ireland":"UK","The United States Of America":"USA"}.get(country,country)
         name=(st.get("name") or "").strip().replace(","," ")
         stream=(st.get("url_resolved") or st.get("url") or "").strip()
         if not country or not name or not stream.startswith("http"): continue
@@ -77,7 +78,7 @@ if os.path.exists("extra.txt"):
         if stream and stream not in seen:
             seen.add(stream); extra.append(f'#EXTINF:-1 group-title="My Channels",{name}\n{stream}')
 if extra: by_group["My Channels"]=extra
-PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio The United Kingdom","📻 Radio Montenegro"]
+PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio UK","📻 Radio Montenegro"]
 order=[g for g in PRIORITY if g in by_group]+sorted(g for g in by_group if g not in PRIORITY)
 entries=[]
 for g in order: entries+=by_group[g]
