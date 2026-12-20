@@ -76,7 +76,14 @@ function orderedGroups(){
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   list.innerHTML="";
-  orderedGroups().forEach(g=>{
+  const isRadio=g=>g.startsWith("📻");
+  [["📺 TV Channels",orderedGroups().filter(g=>!isRadio(g))],["📻 Radio Stations",orderedGroups().filter(isRadio)]].forEach(([title,gs])=>{
+    const visible=gs.filter(g=>{const ig=channels.filter(c=>c.grp===g);return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
+    if(!visible.length)return;
+    const h=document.createElement('div');h.textContent=title;
+    h.style.cssText="font-size:24px;font-weight:800;margin:22px 4px 12px";
+    list.appendChild(h);
+    visible.forEach(g=>{
     const inGroup=channels.filter(c=>c.grp===g);
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     if(q&&!matches.length)return;
@@ -102,6 +109,7 @@ function render(){
     det.addEventListener('toggle',()=>{if(det.open)fill();});
     det.appendChild(grid);
     list.appendChild(det);
+    });
   });
   if(!list.children.length){list.innerHTML="<div class='ch'>No channels found for that search.</div>";}
 }
