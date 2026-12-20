@@ -5,6 +5,8 @@ SOURCES = [
     ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u"),
     ("Macedonia", "https://iptv-org.github.io/iptv/countries/mk.m3u"),
     ("Italy", "https://iptv-org.github.io/iptv/countries/it.m3u"),
+    ("UK", "https://iptv-org.github.io/iptv/countries/uk.m3u"),
+    ("Montenegro", "https://iptv-org.github.io/iptv/countries/me.m3u"),
 ]
 
 # Premium-looking channels are removed automatically, every run.
