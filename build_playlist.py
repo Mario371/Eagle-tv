@@ -9,7 +9,8 @@ SOURCES = [
     ("Montenegro", "https://iptv-org.github.io/iptv/countries/me.m3u"),
 ]
 
-# Premium-looking channels are removed automatically, every run.
+# Premium-looking and geo-blocked channels are removed automatically.
+# UK geo-blocked channels are kept: they are blocked outside the UK, Ed is in the UK.
 BLOCKED = re.compile(
     r"\b(Sky Cinema|Sky Sport|Sky Crime|Sky Documentaries|Sky Investigation|"
     r"Sky Serie|Sky Arte|Sky Primafila|Eurosport|Discovery Channel|"
@@ -30,7 +31,7 @@ for group, url in SOURCES:
             if i < len(lines):
                 stream = lines[i]; i += 1
                 name = block[0].rsplit(",", 1)[-1].strip()
-                if stream in seen or BLOCKED.search(name):
+                if stream in seen or BLOCKED.search(name) or ("[Geo-blocked]" in name and group != "UK"):
                     continue
                 seen.add(stream)
                 if 'group-title="' in block[0]:
