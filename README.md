@@ -1,11 +1,20 @@
-# Eagle TV 🦅
+# Eagle TV 🦅 — Free TV Channels & Radio From Around the World
 
-One playlist of free public TV channels: Albanian/Kosovo, Italy, UK and
-Montenegro, merged from the [iptv-org](https://github.com/iptv-org/iptv)
-and [Free-TV](https://github.com/Free-TV/IPTV) public lists.
-Premium-looking and geo-blocked channels are filtered out automatically.
+Watch free public TV channels and listen to free radio stations from
+around the world: Albanian, Kosovo, Italy, UK, Montenegro and 180+
+countries, merged from the [iptv-org](https://github.com/iptv-org/iptv)
+and [Free-TV](https://github.com/Free-TV/IPTV) public lists, plus free
+radio from radio-browser.info. Premium-looking and geo-blocked channels
+are filtered out automatically. No subscription, no account.
 
-## Use it
+## Watch in your browser
+
+https://mario371.github.io/Eagle-tv/
+
+Pick a country drop-down (TV on the left, Radio on the right), tap a
+channel, and it plays. You can also paste your own M3U link.
+
+## Use the playlist in any IPTV app
 
 Paste this link into any IPTV player app (Add playlist / Load from URL):
 
@@ -13,9 +22,15 @@ Paste this link into any IPTV player app (Add playlist / Load from URL):
 https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u
 ```
 
-The link never changes. Refresh the playlist in your app to get the latest channels.
+The link never changes. The playlist rebuilds itself daily at 05:00 UTC.
+Refresh the playlist in your app to get the latest channels.
 
 ## Make it yours
 
 - `blocked.txt` — write a channel name (one per line) to remove it.
 - `extra.txt` — add your own channel: `Channel Name | https://stream-link`
+
+## Support
+
+Eagle TV is free. If it helps you, you can support it here:
+https://buymeacoffee.com/chummystau2
