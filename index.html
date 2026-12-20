@@ -15,7 +15,14 @@ h1{margin:0;font-size:28px} .sub{opacity:.75;font-size:14px}
 button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
 button.active{background:#c8102e;border-color:#c8102e}
 input{flex:1;min-width:200px}
-#list{padding:10px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+#list{padding:10px 20px 40px}
+details.country{background:#111a33;border:1px solid #24305a;border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.country summary{cursor:pointer;padding:16px 18px;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.country summary::-webkit-details-marker{display:none}
+details.country summary:after{content:"▾";font-size:22px;opacity:.8}
+details.country[open] summary:after{content:"▴"}
+details.country .grid{padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.count{opacity:.65;font-weight:400;font-size:15px}
 .ch{padding:14px;background:#141c36;border-radius:12px;cursor:pointer;border:1px solid #24305a}
 .ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
 .ch .g{opacity:.65;font-size:13px;margin-top:4px}
@@ -26,7 +33,7 @@ footer{padding:20px;opacity:.65;font-size:13px}
 <header><h1>🦅 Eagle TV</h1><div class="sub">Free public TV channels from around the world</div><a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="margin-left:auto;background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support Eagle TV</a></header>
 <div id="playerWrap"><video id="v" controls playsinline></video></div>
 <div id="now">Pick a channel below 👇</div>
-<div class="controls"><select id="country" style="font-size:18px;padding:12px;border-radius:10px;background:#16203f;color:#fff;border:1px solid #334;flex:1;min-width:220px"></select></div><div class="controls" id="groups"></div>
+
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -60,41 +67,50 @@ function play(ch,el){
   v.play().catch(()=>{});
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function render(){
-  const q=document.getElementById('q').value.toLowerCase();
-  list.innerHTML="";
-  const matches=channels.filter(c=>(group==="All"||c.grp===group)&&(c.name.toLowerCase().includes(q)||c.grp.toLowerCase().includes(q)));
-  matches.slice(0,400).forEach(c=>{
-    const d=document.createElement('div');d.className='ch';
-    d.innerHTML="<div></div><div class='g'></div>";
-    d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
-    d.onclick=()=>play(c,d);list.appendChild(d);
-  });
-  if(matches.length>400){const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";list.appendChild(d);}
-}
 const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro"];
-function groups(){
+function orderedGroups(){
   const all=[...new Set(channels.map(c=>c.grp))];
-  const gs=[...PRIORITY.filter(g=>all.includes(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
-  const sel=document.getElementById('country');sel.innerHTML="";
-  const counts={};channels.forEach(c=>counts[c.grp]=(counts[c.grp]||0)+1);
-  const allOpt=document.createElement('option');allOpt.value="All";allOpt.textContent="🌍 All countries ("+channels.length+")";sel.appendChild(allOpt);
-  gs.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g+" ("+counts[g]+")";sel.appendChild(o);});
-  sel.value=group;
-  sel.onchange=()=>{group=sel.value;groups();render();};
-  const wrap=document.getElementById('groups');wrap.innerHTML="";
-  PRIORITY.filter(g=>all.includes(g)).forEach(g=>{
-    const b=document.createElement('button');b.textContent=g;
-    if(g===group)b.className='active';
-    b.onclick=()=>{group=g;groups();render()};wrap.appendChild(b);
-  });
+  return [...PRIORITY.filter(g=>all.includes(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
 }
+function render(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  list.innerHTML="";
+  orderedGroups().forEach(g=>{
+    const inGroup=channels.filter(c=>c.grp===g);
+    const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
+    if(q&&!matches.length)return;
+    const det=document.createElement('details');det.className='country';
+    if(q||g==="Albanian")det.open=true;
+    const sum=document.createElement('summary');
+    sum.innerHTML="<span></span><span class='count'></span>";
+    sum.children[0].textContent=g;
+    sum.children[1].textContent=matches.length+" channels";
+    det.appendChild(sum);
+    const grid=document.createElement('div');grid.className='grid';
+    const fill=()=>{
+      if(grid.dataset.filled)return;grid.dataset.filled="1";
+      matches.slice(0,400).forEach(c=>{
+        const d=document.createElement('div');d.className='ch';
+        d.innerHTML="<div></div><div class='g'></div>";
+        d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
+        d.onclick=()=>play(c,d);grid.appendChild(d);
+      });
+      if(matches.length>400){const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";grid.appendChild(d);}
+    };
+    if(det.open)fill();
+    det.addEventListener('toggle',()=>{if(det.open)fill();});
+    det.appendChild(grid);
+    list.appendChild(det);
+  });
+  if(!list.children.length){list.innerHTML="<div class='ch'>No channels found for that search.</div>";}
+}
+function groups(){}
 async function load(url){
   now.textContent="Loading channels…";
   try{
     const r=await fetch(url);channels=parse(await r.text());
-    group=channels.some(c=>c.grp==="Albanian")?"Albanian":"All";groups();render();
-    now.textContent=channels.length+" channels from around the world — pick a country 👇";
+    render();
+    now.textContent=channels.length+" channels — tap a country to open it 👇";
   }catch(e){now.textContent="Could not load that link. Check it and try again."}
 }
 document.getElementById('q').oninput=render;
