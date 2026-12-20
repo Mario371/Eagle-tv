@@ -3,6 +3,7 @@ import urllib.request, re
 SOURCES = [
     ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u"),
     ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u"),
+    ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8"),
     ("Italy", "https://iptv-org.github.io/iptv/countries/it.m3u"),
     ("UK", "https://iptv-org.github.io/iptv/countries/uk.m3u"),
     ("Montenegro", "https://iptv-org.github.io/iptv/countries/me.m3u"),
