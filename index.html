@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eagle TV 🦅 Free TV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#fff}
+header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:28px} .sub{opacity:.75;font-size:14px}
+#playerWrap{background:#000}video{width:100%;max-height:56vh;background:#000;display:block}
+#now{padding:10px 20px;font-size:18px;font-weight:600}
+.controls{padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap}
+button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
+button.active{background:#c8102e;border-color:#c8102e}
+input{flex:1;min-width:200px}
+#list{padding:10px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ch{padding:14px;background:#141c36;border-radius:12px;cursor:pointer;border:1px solid #24305a}
+.ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
+.ch .g{opacity:.65;font-size:13px;margin-top:4px}
+footer{padding:20px;opacity:.65;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🦅 Eagle TV</h1><div class="sub">Free public TV — Albanian · Italy · UK · Montenegro</div></header>
+<div id="playerWrap"><video id="v" controls playsinline></video></div>
+<div id="now">Pick a channel below 👇</div>
+<div class="controls" id="groups"></div>
+<div class="controls">
+  <input id="q" placeholder="Search channels…">
+  <input id="own" placeholder="Paste your own M3U link…">
+  <button id="loadOwn">Load my link</button>
+</div>
+<div id="list"></div>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily.</footer>
+<script>
+const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
+let channels=[],group="All",hls=null;
+const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
+function parse(text){
+  const out=[];let name="",grp="";
+  for(const line of text.split(/\r?\n/)){
+    if(line.startsWith("#EXTINF")){
+      name=line.split(",").slice(1).join(",").trim();
+      const m=line.match(/group-title="([^"]*)"/);grp=m?m[1]:"Other";
+    }else if(line.trim()&&!line.startsWith("#")&&name){
+      out.push({name,grp,url:line.trim()});name="";
+    }
+  }return out;
+}
+function play(ch,el){
+  document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
+  if(el)el.classList.add('playing');
+  now.textContent="▶ "+ch.name;
+  if(hls){hls.destroy();hls=null}
+  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=ch.url}
+  else if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(ch.url);hls.attachMedia(v)}
+  else{v.src=ch.url}
+  v.play().catch(()=>{});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  list.innerHTML="";
+  channels.filter(c=>(group==="All"||c.grp===group)&&c.name.toLowerCase().includes(q))
+  .forEach(c=>{
+    const d=document.createElement('div');d.className='ch';
+    d.innerHTML="<div></div><div class='g'></div>";
+    d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
+    d.onclick=()=>play(c,d);list.appendChild(d);
+  });
+}
+function groups(){
+  const gs=["All",...new Set(channels.map(c=>c.grp))];
+  const wrap=document.getElementById('groups');wrap.innerHTML="";
+  gs.forEach(g=>{
+    const b=document.createElement('button');b.textContent=g;
+    if(g===group)b.className='active';
+    b.onclick=()=>{group=g;groups();render()};wrap.appendChild(b);
+  });
+}
+async function load(url){
+  now.textContent="Loading channels…";
+  try{
+    const r=await fetch(url);channels=parse(await r.text());
+    group="All";groups();render();
+    now.textContent=channels.length+" channels — pick one 👇";
+  }catch(e){now.textContent="Could not load that link. Check it and try again."}
+}
+document.getElementById('q').oninput=render;
+document.getElementById('loadOwn').onclick=()=>{
+  const u=document.getElementById('own').value.trim();
+  if(u)load(u);
+};
+load(DEFAULT);
+</script>
+</body>
+</html>
