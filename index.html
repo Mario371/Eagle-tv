@@ -68,7 +68,7 @@ function play(ch,el){
   v.play().catch(()=>{});
   window.scrollTo({top:0,behavior:'smooth'});
 }
-const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro"];
+const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
 function orderedGroups(){
   const all=[...new Set(channels.map(c=>c.grp))];
   return [...PRIORITY.filter(g=>all.includes(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
@@ -111,7 +111,7 @@ async function load(url){
   try{
     const r=await fetch(url);channels=parse(await r.text());
     render();
-    now.textContent=channels.length+" channels — tap a country to open it 👇";
+    now.textContent=channels.length+" channels & radio — tap a country to open it 👇";
   }catch(e){now.textContent="Could not load that link. Check it and try again."}
 }
 document.getElementById('q').oninput=render;

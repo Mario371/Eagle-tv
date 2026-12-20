@@ -43,6 +43,30 @@ for forced,url in SOURCES:
                 add(group,block,stream)
         else:
             i+=1
+
+# --- Radio: free public stations from radio-browser.info, top stations per country ---
+try:
+    import json, urllib.request as _u
+    req=_u.Request("https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=12000",headers={"User-Agent":"EagleTV/1.0"})
+    stations=json.loads(_u.urlopen(req,timeout=90).read().decode("utf-8","ignore"))
+    per={}
+    for st in stations:
+        country=(st.get("country") or "").strip()
+        name=(st.get("name") or "").strip().replace(","," ")
+        stream=(st.get("url_resolved") or st.get("url") or "").strip()
+        if not country or not name or not stream.startswith("http"): continue
+        if per.get(country,0)>=30: continue
+        if BLOCKED.search(name) or any(b in name.lower() for b in my_blocked): continue
+        per[country]=per.get(country,0)+1
+        add(f"📻 Radio {country}",[f'#EXTINF:-1 group-title="📻 Radio {country}"'],stream) if False else None
+        # add() rewrites group-title; pass proper block
+        if stream not in seen:
+            seen.add(stream)
+            by_group.setdefault(f"📻 Radio {country}",[]).append(f'#EXTINF:-1 group-title="📻 Radio {country}",📻 {name}\n{stream}')
+    print("Radio countries:",len(per),"stations:",sum(per.values()))
+except Exception as e:
+    print("radio skip",e)
+
 # Ed's own channels first
 extra=[]
 if os.path.exists("extra.txt"):
@@ -53,7 +77,7 @@ if os.path.exists("extra.txt"):
         if stream and stream not in seen:
             seen.add(stream); extra.append(f'#EXTINF:-1 group-title="My Channels",{name}\n{stream}')
 if extra: by_group["My Channels"]=extra
-PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro"]
+PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio The United Kingdom","📻 Radio Montenegro"]
 order=[g for g in PRIORITY if g in by_group]+sorted(g for g in by_group if g not in PRIORITY)
 entries=[]
 for g in order: entries+=by_group[g]
