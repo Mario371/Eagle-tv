@@ -26,7 +26,7 @@ footer{padding:20px;opacity:.65;font-size:13px}
 <header><h1>🦅 Eagle TV</h1><div class="sub">Free public TV channels from around the world</div><a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="margin-left:auto;background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support Eagle TV</a></header>
 <div id="playerWrap"><video id="v" controls playsinline></video></div>
 <div id="now">Pick a channel below 👇</div>
-<div class="controls" id="groups"></div>
+<div class="controls"><select id="country" style="font-size:18px;padding:12px;border-radius:10px;background:#16203f;color:#fff;border:1px solid #334;flex:1;min-width:220px"></select></div><div class="controls" id="groups"></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -63,18 +63,27 @@ function play(ch,el){
 function render(){
   const q=document.getElementById('q').value.toLowerCase();
   list.innerHTML="";
-  channels.filter(c=>(group==="All"||c.grp===group)&&c.name.toLowerCase().includes(q))
-  .forEach(c=>{
+  const matches=channels.filter(c=>(group==="All"||c.grp===group)&&(c.name.toLowerCase().includes(q)||c.grp.toLowerCase().includes(q)));
+  matches.slice(0,400).forEach(c=>{
     const d=document.createElement('div');d.className='ch';
     d.innerHTML="<div></div><div class='g'></div>";
     d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
     d.onclick=()=>play(c,d);list.appendChild(d);
   });
+  if(matches.length>400){const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";list.appendChild(d);}
 }
+const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro"];
 function groups(){
-  const gs=["All",...new Set(channels.map(c=>c.grp))];
+  const all=[...new Set(channels.map(c=>c.grp))];
+  const gs=[...PRIORITY.filter(g=>all.includes(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
+  const sel=document.getElementById('country');sel.innerHTML="";
+  const counts={};channels.forEach(c=>counts[c.grp]=(counts[c.grp]||0)+1);
+  const allOpt=document.createElement('option');allOpt.value="All";allOpt.textContent="🌍 All countries ("+channels.length+")";sel.appendChild(allOpt);
+  gs.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g+" ("+counts[g]+")";sel.appendChild(o);});
+  sel.value=group;
+  sel.onchange=()=>{group=sel.value;groups();render();};
   const wrap=document.getElementById('groups');wrap.innerHTML="";
-  gs.forEach(g=>{
+  PRIORITY.filter(g=>all.includes(g)).forEach(g=>{
     const b=document.createElement('button');b.textContent=g;
     if(g===group)b.className='active';
     b.onclick=()=>{group=g;groups();render()};wrap.appendChild(b);
@@ -84,8 +93,8 @@ async function load(url){
   now.textContent="Loading channels…";
   try{
     const r=await fetch(url);channels=parse(await r.text());
-    group="All";groups();render();
-    now.textContent=channels.length+" channels — pick one 👇";
+    group=channels.some(c=>c.grp==="Albanian")?"Albanian":"All";groups();render();
+    now.textContent=channels.length+" channels from around the world — pick a country 👇";
   }catch(e){now.textContent="Could not load that link. Check it and try again."}
 }
 document.getElementById('q').oninput=render;

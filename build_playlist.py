@@ -1,64 +1,63 @@
-import urllib.request, re
-
+import urllib.request, re, os
+# Eagle TV: free public channels from around the world, grouped by country.
+# Geo-blocked and premium-looking channels are removed automatically.
 SOURCES = [
-    ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u"),
     ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u"),
+    ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u"),
     ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8"),
-    ("Italy", "https://iptv-org.github.io/iptv/countries/it.m3u"),
-    ("UK", "https://iptv-org.github.io/iptv/countries/uk.m3u"),
-    ("Montenegro", "https://iptv-org.github.io/iptv/countries/me.m3u"),
+    (None, "https://iptv-org.github.io/iptv/index.country.m3u"),  # whole world, group = country
 ]
-
-# Premium-looking and geo-blocked channels are removed automatically.
-BLOCKED = re.compile(
-    r"\b(Sky Cinema|Sky Sport|Sky Crime|Sky Documentaries|Sky Investigation|"
-    r"Sky Serie|Sky Arte|Sky Primafila|Eurosport|Discovery Channel|"
-    r"Cartoon Network|Nickelodeon|Nick Jr|Comedy Central|Zona DAZN|Disney Channel)\b",
-    re.I,
-)
-
-# Ed's own lists (plain text files in this repo):
-#   blocked.txt - one channel name per line to REMOVE (partial name is fine)
-#   extra.txt   - your own channels, format:  Channel Name | https://stream-link
-import os
-my_blocked = []
+BLOCKED = re.compile(r"\b(Sky Cinema|Sky Sport|Sky Crime|Sky Documentaries|Sky Investigation|Sky Serie|Sky Arte|Sky Primafila|Eurosport|Discovery Channel|Cartoon Network|Nickelodeon|Nick Jr|Comedy Central|Zona DAZN|Disney Channel|HBO|Cinemax|Showtime|Starz|beIN Sports|DAZN|Premier Sports|TNT Sports|BT Sport|Paramount\+|Netflix|Amazon Prime|Apple TV\+)\b", re.I)
+my_blocked=[]
 if os.path.exists("blocked.txt"):
-    my_blocked = [l.strip().lower() for l in open("blocked.txt", encoding="utf-8") if l.strip() and not l.startswith("#")]
-
-seen, entries = set(), []
-for group, url in SOURCES:
-    data = urllib.request.urlopen(url, timeout=60).read().decode("utf-8", "ignore")
-    lines = [l.strip() for l in data.splitlines() if l.strip() and not l.startswith("#EXTM3U")]
-    i = 0
-    while i < len(lines):
+    my_blocked=[l.strip().lower() for l in open("blocked.txt",encoding="utf-8") if l.strip() and not l.startswith("#")]
+seen=set(); by_group={}
+def add(group,block,stream):
+    if stream in seen: return
+    seen.add(stream)
+    if 'group-title="' in block[0]:
+        block[0]=re.sub(r'group-title="[^"]*"',f'group-title="{group}"',block[0])
+    else:
+        block[0]=block[0].replace("#EXTINF:-1",f'#EXTINF:-1 group-title="{group}"',1)
+    by_group.setdefault(group,[]).append("\n".join(block+[stream]))
+for forced,url in SOURCES:
+    try:
+        data=urllib.request.urlopen(url,timeout=90).read().decode("utf-8","ignore")
+    except Exception as e:
+        print("skip",url,e); continue
+    lines=[l.strip() for l in data.splitlines() if l.strip() and not l.startswith("#EXTM3U")]
+    i=0
+    while i<len(lines):
         if lines[i].startswith("#EXTINF"):
-            block = [lines[i]]; i += 1
-            while i < len(lines) and lines[i].startswith("#"):
-                block.append(lines[i]); i += 1
-            if i < len(lines):
-                stream = lines[i]; i += 1
-                name = block[0].rsplit(",", 1)[-1].strip()
-                if stream in seen or BLOCKED.search(name) or "[Geo-blocked]" in name or any(b in name.lower() for b in my_blocked):
+            block=[lines[i]]; i+=1
+            while i<len(lines) and lines[i].startswith("#"):
+                block.append(lines[i]); i+=1
+            if i<len(lines):
+                stream=lines[i]; i+=1
+                name=block[0].rsplit(",",1)[-1].strip()
+                if BLOCKED.search(name) or "[Geo-blocked]" in name or any(b in name.lower() for b in my_blocked):
                     continue
-                seen.add(stream)
-                if 'group-title="' in block[0]:
-                    block[0] = re.sub(r'group-title="[^"]*"', f'group-title="{group}"', block[0])
-                else:
-                    block[0] = block[0].replace("#EXTINF:-1", f'#EXTINF:-1 group-title="{group}"', 1)
-                entries.append("\n".join(block + [stream]))
+                m=re.search(r'group-title="([^"]*)"',block[0])
+                group=forced or (m.group(1) if m and m.group(1) else "International")
+                if group=="United Kingdom": group="UK"
+                add(group,block,stream)
         else:
-            i += 1
-
+            i+=1
+# Ed's own channels first
+extra=[]
 if os.path.exists("extra.txt"):
-    for line in open("extra.txt", encoding="utf-8"):
-        line = line.strip()
-        if not line or line.startswith("#") or "|" not in line:
-            continue
-        name, stream = [p.strip() for p in line.split("|", 1)]
+    for line in open("extra.txt",encoding="utf-8"):
+        line=line.strip()
+        if not line or line.startswith("#") or "|" not in line: continue
+        name,stream=[p.strip() for p in line.split("|",1)]
         if stream and stream not in seen:
-            seen.add(stream)
-            entries.insert(0, f'#EXTINF:-1 group-title="My Channels",{name}\n{stream}')
-
-with open("eagle-tv.m3u", "w", encoding="utf-8") as f:
-    f.write("#EXTM3U\n" + "\n".join(entries) + "\n")
-print(f"Wrote {len(entries)} channels")
+            seen.add(stream); extra.append(f'#EXTINF:-1 group-title="My Channels",{name}\n{stream}')
+if extra: by_group["My Channels"]=extra
+PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro"]
+order=[g for g in PRIORITY if g in by_group]+sorted(g for g in by_group if g not in PRIORITY)
+entries=[]
+for g in order: entries+=by_group[g]
+with open("eagle-tv.m3u","w",encoding="utf-8") as f:
+    f.write("#EXTM3U\n"+"\n".join(entries)+"\n")
+print(f"Wrote {len(entries)} channels in {len(order)} countries/groups")
+for g in order[:10]: print(g,len(by_group[g]))
