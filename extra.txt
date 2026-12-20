@@ -1,0 +1,5 @@
+# Your own channels to ADD to Eagle TV - one per line.
+# Format:  Channel Name | https://the-stream-link
+# Lines starting with # are ignored.
+# Example (remove the # to use it):
+# My Channel | https://example.com/stream.m3u8

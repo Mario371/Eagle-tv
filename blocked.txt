@@ -1,0 +1,4 @@
+# Channels to REMOVE from Eagle TV - one name per line.
+# Part of the name is enough. Lines starting with # are ignored.
+# Example (remove the # to use it):
+# Zjarr TV

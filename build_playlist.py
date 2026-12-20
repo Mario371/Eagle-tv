@@ -17,6 +17,14 @@ BLOCKED = re.compile(
     re.I,
 )
 
+# Ed's own lists (plain text files in this repo):
+#   blocked.txt - one channel name per line to REMOVE (partial name is fine)
+#   extra.txt   - your own channels, format:  Channel Name | https://stream-link
+import os
+my_blocked = []
+if os.path.exists("blocked.txt"):
+    my_blocked = [l.strip().lower() for l in open("blocked.txt", encoding="utf-8") if l.strip() and not l.startswith("#")]
+
 seen, entries = set(), []
 for group, url in SOURCES:
     data = urllib.request.urlopen(url, timeout=60).read().decode("utf-8", "ignore")
@@ -30,7 +38,7 @@ for group, url in SOURCES:
             if i < len(lines):
                 stream = lines[i]; i += 1
                 name = block[0].rsplit(",", 1)[-1].strip()
-                if stream in seen or BLOCKED.search(name) or "[Geo-blocked]" in name:
+                if stream in seen or BLOCKED.search(name) or "[Geo-blocked]" in name or any(b in name.lower() for b in my_blocked):
                     continue
                 seen.add(stream)
                 if 'group-title="' in block[0]:
@@ -40,6 +48,16 @@ for group, url in SOURCES:
                 entries.append("\n".join(block + [stream]))
         else:
             i += 1
+
+if os.path.exists("extra.txt"):
+    for line in open("extra.txt", encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#") or "|" not in line:
+            continue
+        name, stream = [p.strip() for p in line.split("|", 1)]
+        if stream and stream not in seen:
+            seen.add(stream)
+            entries.insert(0, f'#EXTINF:-1 group-title="My Channels",{name}\n{stream}')
 
 with open("eagle-tv.m3u", "w", encoding="utf-8") as f:
     f.write("#EXTM3U\n" + "\n".join(entries) + "\n")
