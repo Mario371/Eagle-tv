@@ -1,0 +1,19 @@
+{
+  "name": "Eagle TV — Free TV & Radio From Around the World",
+  "short_name": "Eagle TV",
+  "description": "Free public TV channels and radio stations from 180+ countries. No subscription, no account.",
+  "id": "/Eagle-tv/",
+  "start_url": "/Eagle-tv/",
+  "scope": "/Eagle-tv/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230b1020'/><circle cx='256' cy='215' r='155' fill='%23c8102e'/><text x='256' y='320' font-size='270' text-anchor='middle'>🦅</text><text x='256' y='455' font-family='Arial,sans-serif' font-size='62' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Eagle TV</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

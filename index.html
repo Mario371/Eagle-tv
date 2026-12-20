@@ -11,6 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mario371.github.io/Eagle-tv/">
 <link rel="canonical" href="https://mario371.github.io/Eagle-tv/">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eagle TV">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230b1020'/><circle cx='256' cy='215' r='155' fill='%23c8102e'/><text x='256' y='320' font-size='270' text-anchor='middle'>🦅</text><text x='256' y='455' font-family='Arial,sans-serif' font-size='62' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Eagle TV</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230b1020'/><circle cx='256' cy='215' r='155' fill='%23c8102e'/><text x='256' y='320' font-size='270' text-anchor='middle'>🦅</text><text x='256' y='455' font-family='Arial,sans-serif' font-size='62' font-weight='bold' fill='%23ffffff' text-anchor='middle'>Eagle TV</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#fff}
@@ -34,6 +42,16 @@ details.country .grid{padding:0 12px 14px;display:grid;grid-template-columns:rep
 .ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
 .ch .g{opacity:.65;font-size:13px;margin-top:4px}
 footer{padding:20px;opacity:.65;font-size:13px}
+#topSections{padding:6px 20px 0}
+details.topSec{border-color:#3a4a86}
+.ch{position:relative}.chName{padding-right:38px}
+.favBtn{position:absolute;top:4px;right:4px;background:transparent;border:none;font-size:22px;line-height:1;padding:7px;cursor:pointer;color:#ffd54a}
+.favBtn.on{text-shadow:0 0 8px rgba(255,213,74,.8)}
+.emptyNote{grid-column:1/-1;opacity:.78;padding:4px 4px 10px;font-size:15px;line-height:1.45}
+#surprise{background:#c8102e;border-color:#c8102e;font-weight:700}
+#installHint{display:none;margin:2px 20px 8px;padding:12px 14px;background:#16203f;border:1px solid #24305a;border-radius:12px;align-items:center;gap:10px;flex-wrap:wrap}
+#installHint span{flex:1;min-width:200px;line-height:1.4}
+#installBtn{display:none;background:#c8102e;border-color:#c8102e;font-weight:700}
 </style>
 </head>
 <body>
@@ -51,13 +69,117 @@ footer{padding:20px;opacity:.65;font-size:13px}
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
   <button id="loadOwn">Load my link</button>
+  <button id="surprise" type="button">🎲 Surprise Me</button>
 </div>
+<div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
+<div id="topSections"></div>
 <div id="list"></div>
 <footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
+// ⭐ Favourites, 🕐 Recently Watched, 🎲 Surprise Me, 🌍 flags, 📱 install hint
+const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallHintDismissed";
+function lsGet(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x.filter(i=>i&&i.name&&i.url):[]}catch(e){return[]}}
+function lsSet(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch(e){}}
+let favourites=lsGet(LS_FAV),recent=lsGet(LS_REC),currentKey=null;
+const keyOf=c=>c.url+"|"+c.name;
+const isFav=c=>favourites.some(f=>keyOf(f)===keyOf(c));
+function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=card.querySelector('.favBtn');if(!b)return;const on=favourites.some(f=>keyOf(f)===card.dataset.key);b.textContent=on?"⭐":"☆";b.classList.toggle('on',on);b.title=on?"Remove from My Favourites":"Add to My Favourites";});}
+function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
+function toggleFav(c){
+  if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url});
+  lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
+}
+function addRecent(c){
+  recent=[{name:c.name,grp:c.grp,url:c.url},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  lsSet(LS_REC,recent);renderTop();
+}
+function makeCard(c){
+  const d=document.createElement('div');d.className='ch';d.dataset.key=keyOf(c);
+  d.innerHTML="<div class='chName'></div><div class='g'></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
+  d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
+  const b=d.children[2],on=isFav(c);
+  b.textContent=on?"⭐":"☆";b.classList.toggle('on',on);
+  b.title=on?"Remove from My Favourites":"Add to My Favourites";
+  b.onclick=e=>{e.stopPropagation();toggleFav(c);};
+  d.onclick=()=>play(c,d);
+  return d;
+}
+function topSection(title,items,emptyText,q){
+  const shown=q?items.filter(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q)):items;
+  if(q&&!shown.length)return null;
+  const det=document.createElement('details');det.className='country topSec';det.open=true;
+  const sum=document.createElement('summary');
+  sum.innerHTML="<span></span><span class='count'></span>";
+  sum.children[0].textContent=title;
+  sum.children[1].textContent=shown.length+(shown.length===1?" saved":" saved");
+  det.appendChild(sum);
+  const grid=document.createElement('div');grid.className='grid';
+  if(shown.length)shown.forEach(c=>grid.appendChild(makeCard(c)));
+  else{const d=document.createElement('div');d.className='emptyNote';d.textContent=emptyText;grid.appendChild(d);}
+  det.appendChild(grid);
+  return det;
+}
+function renderTop(){
+  const wrap=document.getElementById('topSections');if(!wrap)return;
+  const q=(document.getElementById('q').value||"").toLowerCase().trim();
+  wrap.innerHTML="";
+  const fav=topSection("⭐ My Favourites",favourites,"No favourites yet — tap the ☆ star on any channel or radio station and it will live here.",q);
+  if(fav)wrap.appendChild(fav);
+  const rec=topSection("🕐 Recently Watched",recent,"Nothing here yet — channels and radio you play will show here so you can jump straight back.",q);
+  if(rec)wrap.appendChild(rec);
+  markPlayingByKey();
+}
+// 🌍 Country flags
+const FLAG_ALIASES={"bonaire":"BQ","republic of the congo":"CG","ascension and tristan da cunha saint helena":"SH","brunei darussalam":"BN","coted ivoire":"CI","dutch part sint maarten":"SX","saint vincent and the grenadines":"VC","uk":"GB","united kingdom":"GB","great britain":"GB","usa":"US","united states of america":"US","albanian":"AL","kosovo":"XK","turkiye":"TR","turkey":"TR","czech republic":"CZ","south korea":"KR","republic of korea":"KR","korea":"KR","north korea":"KP","democratic peoples republic of korea":"KP","ivory coast":"CI","cote divoire":"CI","russia":"RU","russian federation":"RU","iran":"IR","islamic republic of iran":"IR","syria":"SY","syrian arab republic":"SY","laos":"LA","lao peoples democratic republic":"LA","vietnam":"VN","viet nam":"VN","moldova":"MD","republic of moldova":"MD","palestine":"PS","state of palestine":"PS","taiwan":"TW","taiwan republic of china":"TW","hong kong":"HK","macao":"MO","macau":"MO","reunion":"RE","venezuela":"VE","bolivarian republic of venezuela":"VE","bolivia":"BO","tanzania":"TZ","united republic of tanzania":"TZ","congo":"CG","democratic republic of the congo":"CD","congo kinshasa":"CD","congo brazzaville":"CG","micronesia":"FM","vatican":"VA","holy see":"VA","brunei":"BN","cape verde":"CV","cabo verde":"CV","eswatini":"SZ","swaziland":"SZ","timor leste":"TL","east timor":"TL","sao tome and principe":"ST","saint helena":"SH","us virgin islands":"VI","virgin islands":"VI","falkland islands malvinas":"FK","cocos keeling islands":"CC","cocos islands":"CC","north macedonia":"MK","republic of north macedonia":"MK","macedonia":"MK","united states minor outlying islands":"UM","us outlying islands":"UM","myanmar":"MM","burma":"MM","netherlands":"NL","holland":"NL"};
+function normCountry(s){
+  return (s||"").replace("📻","").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/^radio\s+/,"").replace(/^the\s+/,"")
+    .replace(/&/g," and ").replace(/['’.,-]/g," ")
+    .replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
+}
+const FLAG_MAP=(()=>{const m={};
+  try{const dn=new Intl.DisplayNames(["en"],{type:"region"});
+    "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK".split(" ")
+    .forEach(code=>{try{const n=normCountry(dn.of(code));if(n&&!m[n])m[n]=code;}catch(e){}});
+  }catch(e){}
+  Object.assign(m,FLAG_ALIASES);return m;})();
+function flagFor(group){
+  const code=FLAG_MAP[normCountry(group)];
+  if(!code)return "";
+  return [...code].map(ch=>String.fromCodePoint(0x1F1E6+ch.charCodeAt(0)-65)).join("");
+}
+// 🎲 Surprise Me — random TV channel
+document.getElementById('surprise').onclick=()=>{
+  const tv=channels.filter(c=>!c.grp.startsWith("📻")&&!c.name.startsWith("📻"));
+  if(!tv.length){now.textContent="Channels are still loading — try Surprise Me again in a moment 🎲";return;}
+  play(tv[Math.floor(Math.random()*tv.length)]);
+};
+// 📱 Add-to-home-screen hint
+(function(){
+  const hint=document.getElementById('installHint');if(!hint)return;
+  let dismissed=false;try{dismissed=localStorage.getItem(LS_HINT)==="1"}catch(e){}
+  const standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  if(dismissed||standalone)return;
+  const ua=navigator.userAgent||"";
+  const txt=document.getElementById('installText');
+  if(/iphone|ipad|ipod/i.test(ua))txt.textContent="📱 Add Eagle TV to your home screen: tap Share, then “Add to Home Screen”.";
+  else if(/android/i.test(ua))txt.textContent="📱 Add Eagle TV to your home screen: tap the ⋮ menu, then “Add to Home screen” / “Install app”.";
+  else txt.textContent="📱 Add Eagle TV to your home screen for one-tap watching — use your browser menu’s “Add to Home screen” / “Install” option.";
+  hint.style.display="flex";
+  document.getElementById('installDismiss').onclick=()=>{hint.style.display="none";try{localStorage.setItem(LS_HINT,"1")}catch(e){}};
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;
+    const btn=document.getElementById('installBtn');btn.style.display="inline-block";
+    btn.onclick=async()=>{hint.style.display="none";try{localStorage.setItem(LS_HINT,"1")}catch(err){} if(deferred){deferred.prompt();deferred=null;}};
+  });
+})();
+
+renderTop();
 function parse(text){
   const out=[];let name="",grp="";
   for(const line of text.split(/\r?\n/)){
@@ -72,6 +194,7 @@ function parse(text){
 function play(ch,el){
   document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
   if(el)el.classList.add('playing');
+  currentKey=keyOf(ch);addRecent(ch);markPlayingByKey();
   now.textContent="▶ "+ch.name;
   const isRadio=ch.grp.startsWith("📻")||ch.name.startsWith("📻");
   document.getElementById('radioWall').style.display=isRadio?"block":"none";
@@ -91,6 +214,7 @@ function orderedGroups(){
 }
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
+  renderTop();
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
   [["📺 TV Channels",orderedGroups().filter(g=>!isRadio(g))],["📻 Radio Stations",orderedGroups().filter(isRadio)]].forEach(([title,gs])=>{
@@ -109,18 +233,13 @@ function render(){
     if(q||g==="Albanian")det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
-    sum.children[0].textContent=g;
+    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
     sum.children[1].textContent=matches.length+" channels";
     det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     const fill=()=>{
       if(grid.dataset.filled)return;grid.dataset.filled="1";
-      matches.slice(0,400).forEach(c=>{
-        const d=document.createElement('div');d.className='ch';
-        d.innerHTML="<div></div><div class='g'></div>";
-        d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
-        d.onclick=()=>play(c,d);grid.appendChild(d);
-      });
+      matches.slice(0,400).forEach(c=>{grid.appendChild(makeCard(c));});
       if(matches.length>400){const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";grid.appendChild(d);}
     };
     if(det.open)fill();
@@ -130,6 +249,7 @@ function render(){
     });
   });
   if(!list.children.length){list.innerHTML="<div class='ch' style='grid-column:1/-1'>No channels found for that search.</div>";}
+  markPlayingByKey();
 }
 function groups(){}
 async function load(url){
