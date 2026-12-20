@@ -15,7 +15,7 @@ h1{margin:0;font-size:28px} .sub{opacity:.75;font-size:14px}
 button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
 button.active{background:#c8102e;border-color:#c8102e}
 input{flex:1;min-width:200px}
-#list{padding:10px 20px 40px}
+#list{padding:10px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}@media(max-width:760px){#list{grid-template-columns:1fr}}
 details.country{background:#111a33;border:1px solid #24305a;border-radius:14px;margin:0 0 10px;overflow:hidden}
 details.country summary{cursor:pointer;padding:16px 18px;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.country summary::-webkit-details-marker{display:none}
@@ -90,9 +90,11 @@ function render(){
   [["📺 TV Channels",orderedGroups().filter(g=>!isRadio(g))],["📻 Radio Stations",orderedGroups().filter(isRadio)]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=channels.filter(c=>c.grp===g);return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
+    const col=document.createElement('div');
     const h=document.createElement('div');h.textContent=title;
     h.style.cssText="font-size:24px;font-weight:800;margin:22px 4px 12px";
-    list.appendChild(h);
+    col.appendChild(h);list.appendChild(col);
+    const colAppend=el=>col.appendChild(el);
     visible.forEach(g=>{
     const inGroup=channels.filter(c=>c.grp===g);
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
@@ -118,10 +120,10 @@ function render(){
     if(det.open)fill();
     det.addEventListener('toggle',()=>{if(det.open)fill();});
     det.appendChild(grid);
-    list.appendChild(det);
+    colAppend(det);
     });
   });
-  if(!list.children.length){list.innerHTML="<div class='ch'>No channels found for that search.</div>";}
+  if(!list.children.length){list.innerHTML="<div class='ch' style='grid-column:1/-1'>No channels found for that search.</div>";}
 }
 function groups(){}
 async function load(url){
