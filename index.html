@@ -91,6 +91,20 @@ details.topSec{border-color:#3a4a86}
 .rf-volume{display:flex;align-items:center;gap:9px;flex:none;font-size:19px}
 #rfVolume{width:92px;min-width:0;flex:none;padding:0;accent-color:#f5c542}
 @media(max-width:650px){#radioFooter{padding:10px 12px;gap:10px;min-height:78px}.rf-brand{flex:0 1 128px;gap:8px}.rf-icon{font-size:25px}.rf-brand strong{font-size:12px;max-width:92px}.rf-brand small{display:none}.rf-live{display:none}#rfPlay{width:44px;height:44px;font-size:17px}#rfEq{height:42px;gap:2px}#rfEq span{width:3px;height:38px}.rf-volume{gap:5px;font-size:16px}#rfVolume{width:48px}}
+
+/* 📍 Mini now-playing bar: only while the main player is scrolled out of view */
+#miniNow{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(18,26,58,.96);border:1px solid #f5c542;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#miniNow.show{display:flex}
+body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#miniNowMain{flex:1;min-width:0;display:flex;align-items:center;gap:11px;background:transparent;border:0;padding:0;text-align:left;cursor:pointer;color:#fff}
+#miniNowLogoWrap{position:relative;flex:0 0 42px;width:42px;height:42px;border-radius:11px;background:#202b4b;border:1px solid #35446b;overflow:hidden;display:grid;place-items:center;font-size:20px}
+#miniNowLogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#202b4b;display:none}
+#miniNowText{flex:1;min-width:0}
+#miniNowName{display:block;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniNowSub{display:block;margin-top:2px;color:#f5c542;font-size:11px;font-weight:700;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniNowPlay{flex:none;width:48px;height:48px;border-radius:50%;background:#f5c542;color:#121a3a;border:0;font-size:18px;font-weight:900;cursor:pointer;padding:0}
+@media(max-width:420px){#miniNow{left:6px;right:6px;gap:8px;padding:8px}#miniNowLogoWrap{flex-basis:38px;width:38px;height:38px}#miniNowPlay{width:44px;height:44px}#miniNowName{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#miniNow{backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -122,6 +136,13 @@ details.topSec{border-color:#3a4a86}
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
 <div id="topSections"></div>
 <div id="list"></div>
+<div id="miniNow" aria-label="Now playing">
+  <button id="miniNowMain" type="button" aria-label="Back to player">
+    <span id="miniNowLogoWrap" aria-hidden="true"><span id="miniNowFallback">📺</span><img id="miniNowLogo" alt=""></span>
+    <span id="miniNowText"><span id="miniNowName">Now playing</span><span id="miniNowSub">LIVE</span></span>
+  </button>
+  <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
+</div>
 <footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
@@ -280,6 +301,7 @@ function play(ch,el){
   const isRadio=ch.grp.startsWith("📻")||ch.name.startsWith("📻");
   document.getElementById('radioWall').style.display=isRadio?"block":"none";
   rfShow(ch,isRadio);
+  miniSet(ch,isRadio);
   document.getElementById('playerWrap').style.minHeight=isRadio?"300px":"";
   if(hls){hls.destroy();hls=null}
   if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=ch.url}
@@ -402,6 +424,64 @@ document.addEventListener('keydown',e=>{
   const next=i<0?(forward?0:items.length-1):(i+(forward?1:-1)+items.length)%items.length;
   e.preventDefault();items[next].focus();
 });
+
+// 📍 Mini now-playing bar (adapted from Claude's snippet): real current item,
+// shown only while the main player is scrolled out of view.
+const miniNow=document.getElementById('miniNow'),miniNowMain=document.getElementById('miniNowMain'),
+  miniNowName=document.getElementById('miniNowName'),miniNowSub=document.getElementById('miniNowSub'),
+  miniNowPlay=document.getElementById('miniNowPlay'),miniNowLogo=document.getElementById('miniNowLogo'),
+  miniNowFallback=document.getElementById('miniNowFallback'),playerWrapEl=document.getElementById('playerWrap');
+let miniItem=null,miniIsRadio=false,playerInView=true;
+function miniClean(x){return (x||"").replace(/^📻\s*/,"").trim();}
+function miniSet(ch,isRadio){
+  miniItem=ch;miniIsRadio=!!isRadio;
+  miniNowName.textContent=miniClean(ch.name)||"Now playing";
+  miniNowFallback.textContent=flagFor(ch.grp)||(miniIsRadio?"📻":"📺");
+  miniNowLogo.style.display="none";miniNowLogo.removeAttribute('src');
+  if(ch.logo&&/^https?:\/\//i.test(ch.logo)){
+    miniNowLogo.onload=()=>{miniNowLogo.style.display="block";};
+    miniNowLogo.onerror=()=>{miniNowLogo.style.display="none";miniNowLogo.removeAttribute('src');};
+    miniNowLogo.referrerPolicy='no-referrer';miniNowLogo.src=ch.logo;
+  }
+  miniSync();
+}
+function miniInFullscreenOrPip(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement||document.pictureInPictureElement||v.webkitPresentationMode==="picture-in-picture");
+}
+function miniSync(){
+  const playing=!v.paused&&!v.ended;
+  const group=miniItem?miniClean(miniItem.grp).toUpperCase():"";
+  const state=v.ended?"ENDED":(playing?"● LIVE":"❚❚ PAUSED");
+  miniNowSub.textContent=group?state+" · "+group:state;
+  miniNowPlay.textContent=playing?"❚❚":"▶";
+  miniNowPlay.setAttribute('aria-label',playing?"Pause":(v.ended?"Play again":"Play"));
+  const show=!!miniItem&&!playerInView&&!miniInFullscreenOrPip();
+  miniNow.classList.toggle('show',show);
+  document.body.classList.toggle('miniNowOn',show);
+}
+function miniPlayerVisibility(){
+  const r=playerWrapEl.getBoundingClientRect();
+  playerInView=r.bottom>0&&r.top<window.innerHeight;
+  miniSync();
+}
+if('IntersectionObserver' in window){
+  new IntersectionObserver(entries=>{playerInView=entries[0].isIntersecting;miniSync();},{threshold:0}).observe(playerWrapEl);
+}else{
+  window.addEventListener('scroll',miniPlayerVisibility,{passive:true});
+  window.addEventListener('resize',miniPlayerVisibility);
+}
+miniNowMain.onclick=()=>{playerWrapEl.scrollIntoView({behavior:'smooth',block:'start'});};
+miniNowPlay.onclick=e=>{
+  e.stopPropagation();
+  if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();
+};
+['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,miniSync));
+document.addEventListener('fullscreenchange',miniSync);
+document.addEventListener('webkitfullscreenchange',miniSync);
+v.addEventListener('enterpictureinpicture',miniSync);
+v.addEventListener('leavepictureinpicture',miniSync);
+v.addEventListener('webkitpresentationmodechanged',miniSync);
+miniSync();
 load(DEFAULT);
 </script>
 
