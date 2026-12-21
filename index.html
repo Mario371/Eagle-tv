@@ -61,7 +61,18 @@ button.active{background:#c8102e;border-color:#c8102e}
 input{flex:1;min-width:200px}
 #list{padding:10px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}@media(max-width:760px){#list{grid-template-columns:1fr}}
 details.country{background:#111a33;border:1px solid #24305a;border-radius:14px;margin:0 0 10px;overflow:hidden}
-details.country summary{cursor:pointer;padding:16px 18px;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.country summary{cursor:pointer;padding:16px 18px;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.country summary>span:first-child{flex:1;min-width:0}
+details.country.pinned{border-color:#8a6d1f}
+.pinBtn{background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:15px;line-height:1;cursor:pointer;opacity:.75;flex:0 0 auto}
+.pinBtn:hover{opacity:1;background:rgba(255,255,255,.07)}
+.pinBtn.on{opacity:1;border-color:#f5c542;background:rgba(245,197,66,.14)}
+#continueBar{display:none;padding:2px 20px 10px;align-items:center;gap:8px;flex-wrap:wrap}
+#continueBar.show{display:flex}
+#continueBtn{border-color:#334;color:#e8ecfa;font-weight:700;cursor:pointer;text-align:left}
+#continueBtn:hover{border-color:#f5c542}
+#continueDismiss{background:transparent;border-color:transparent;opacity:.7;cursor:pointer;padding:10px}
+#continueDismiss:hover{opacity:1}
 details.country summary::-webkit-details-marker{display:none}
 details.country summary:after{content:"▾";font-size:22px;opacity:.8}
 details.country[open] summary:after{content:"▴"}
@@ -187,7 +198,7 @@ body.eagleCinema header,body.eagleCinema .controls,body.eagleCinema #installHint
 header,.controls,#installHint,#topSections,#list,footer{transition:opacity .35s ease,filter .35s ease}
 body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,body.eagleCinema #installHint:focus-within,body.eagleCinema #topSections:focus-within,body.eagleCinema #list:focus-within,body.eagleCinema footer:focus-within{opacity:1;filter:none}
 @media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
-body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus{opacity:1!important;filter:none!important}
+body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus,body.eagleCinema #continueBar{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
 #cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
 @media(prefers-reduced-motion:reduce){
@@ -254,6 +265,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="now">Pick a channel below 👇</div>
 <div id="epgNow" aria-live="polite"></div>
 <div id="connectionStatus" role="status" aria-live="polite"></div>
+<div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
@@ -339,6 +351,49 @@ pruneDead();
 function lsGet(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x.filter(i=>i&&i.name&&i.url):[]}catch(e){return[]}}
 function lsSet(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch(e){}}
 let favourites=lsGet(LS_FAV),recent=lsGet(LS_REC),currentKey=null;
+// 📌 Pinned countries (per device, separate TV/radio, no duplicates)
+const LS_PIN="eagleTvPinnedCountries";
+let pinnedCountries=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_PIN)||"{}");const clean=a=>Array.isArray(a)?[...new Set(a.filter(g=>typeof g==="string"&&g))]:[];return{tv:clean(x&&x.tv),radio:clean(x&&x.radio)}}catch(e){return{tv:[],radio:[]}}})();
+let preserveOpenGroups=null;
+const pinTypeOf=g=>g.startsWith("📻")?"radio":"tv";
+const isPinned=g=>pinnedCountries[pinTypeOf(g)].includes(g);
+function orderWithPins(gs){
+  if(!gs.length)return gs;
+  const pins=pinnedCountries[pinTypeOf(gs[0])].filter(g=>gs.includes(g));
+  return [...pins,...gs.filter(g=>!pins.includes(g))];
+}
+function togglePin(g){
+  const type=pinTypeOf(g),list=pinnedCountries[type];
+  pinnedCountries[type]=list.includes(g)?list.filter(x=>x!==g):[...list,g];
+  try{localStorage.setItem(LS_PIN,JSON.stringify(pinnedCountries))}catch(e){}
+  preserveOpenGroups=new Set([...document.querySelectorAll('details.country[data-group][open]')].map(d=>d.dataset.group));
+  render();
+  const btn=[...document.querySelectorAll('.pinBtn')].find(b=>b.dataset.group===g);
+  if(btn)btn.focus();
+}
+// ▶️ Continue watching: quiet prompt on fresh load only, never autoplay
+let continueDismissed=false;
+function continueSync(){
+  const bar=document.getElementById('continueBar');if(!bar)return;
+  const item=recent&&recent[0];
+  const hasDeepLink=!!(location.hash&&location.hash.includes('channel='));
+  if(continueDismissed||currentItem||hasDeepLink||!item){bar.classList.remove('show');return;}
+  const btn=document.getElementById('continueBtn');
+  const isRadioItem=(item.grp||'').startsWith('📻')||String(item.name||'').startsWith('📻');
+  btn.textContent='▶ Continue '+(isRadioItem?'listening':'watching')+': '+String(item.name||'').replace(/^📻\s*/,'')+'?';
+  btn.title='Tap to play '+(item.name||'');
+  bar.classList.add('show');
+}
+(function(){
+  const btn=document.getElementById('continueBtn'),dismiss=document.getElementById('continueDismiss');
+  if(btn)btn.onclick=()=>{
+    const saved=recent&&recent[0];if(!saved)return;
+    continueDismissed=true;continueSync();
+    const fresh=channels.find(c=>keyOf(c)===keyOf(saved))||channels.find(c=>c.url===saved.url&&c.name===saved.name);
+    play(fresh||saved);
+  };
+  if(dismiss)dismiss.onclick=()=>{continueDismissed=true;continueSync();};
+})();
 let favBackupMsg="",favPasteOpen=false;
 const keyOf=c=>c.url+"|"+c.name;
 const isFav=c=>favourites.some(f=>keyOf(f)===keyOf(c));
@@ -445,6 +500,7 @@ document.getElementById('surprise').onclick=()=>{
 })();
 
 renderTop();
+continueSync();
 
 // 📺 EPG Now/Next for Albanian, Kosovo, Italy and UK (guide files built daily)
 const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb"};
@@ -676,6 +732,7 @@ async function copyDiagnostic(){
 }
 function play(ch,el,opts){
   opts=opts||{};
+  continueDismissed=true;continueSync();
   const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
   if(!playIsRadio&&typeof sleepCancel==='function')sleepCancel(false);
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
@@ -836,7 +893,7 @@ function render(){
   renderTop();
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
-  [["📺 TV Channels",orderedGroups().filter(g=>!isRadio(g))],["📻 Radio Stations",orderedGroups().filter(isRadio)]].forEach(([title,gs])=>{
+  [["📺 TV Channels",orderWithPins(orderedGroups().filter(g=>!isRadio(g)))],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=channels.filter(c=>c.grp===g);return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
@@ -848,12 +905,19 @@ function render(){
     const inGroup=channels.filter(c=>c.grp===g);
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     if(q&&!matches.length)return;
-    const det=document.createElement('details');det.className='country';
-    if(q||g==="Albanian")det.open=true;
+    const det=document.createElement('details');det.className='country'+(isPinned(g)?' pinned':'');det.dataset.group=g;
+    if(q||g==="Albanian"||(preserveOpenGroups&&preserveOpenGroups.has(g)))det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
     sum.children[1].textContent=formatCount(matches,"channels");det._matchItems=matches;det._countEl=sum.children[1];det._countLabel="channels";
+    const pin=document.createElement('button');pin.type='button';pin.className='pinBtn'+(isPinned(g)?' on':'');pin.dataset.group=g;
+    pin.textContent='📌';pin.setAttribute('aria-pressed',isPinned(g)?'true':'false');
+    pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));
+    pin.title=isPinned(g)?'Pinned — tap to unpin':'Pin to top';
+    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};
+    pin.onkeydown=e=>{e.stopPropagation();};
+    sum.appendChild(pin);
     det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     const fill=()=>{
@@ -877,6 +941,7 @@ function render(){
     clear.onclick=()=>{const input=document.getElementById('q');input.value="";render();input.focus();};
     empty.appendChild(clear);list.appendChild(empty);
   }
+  preserveOpenGroups=null;
   markPlayingByKey();
 }
 function groups(){}
@@ -1165,6 +1230,7 @@ function resolveSharedLink(){
 }
 window.addEventListener('hashchange',()=>{
   pendingShare=parseSharedHash();sharedResolvedId='';
+  continueSync();
   resolveSharedLink();
 });
 shareSync();
@@ -1536,6 +1602,29 @@ v.addEventListener('enterpictureinpicture',miniSync);
 v.addEventListener('leavepictureinpicture',miniSync);
 v.addEventListener('webkitpresentationmodechanged',miniSync);
 miniSync();
+
+// 🔆 Screen wake lock while live TV is playing (silent fallback)
+let wakeLockSentinel=null,wakeLockToken=0;
+function wakeLockWanted(){
+  return !!(currentItem&&!currentIsRadio&&!v.paused&&!v.ended&&document.visibilityState==='visible');
+}
+async function wakeLockSync(){
+  const token=++wakeLockToken;
+  if(!wakeLockWanted()){
+    const held=wakeLockSentinel;wakeLockSentinel=null;
+    if(held){try{await held.release();}catch(e){}}
+    return;
+  }
+  if(wakeLockSentinel||!navigator.wakeLock||typeof navigator.wakeLock.request!=='function')return;
+  try{
+    const sentinel=await navigator.wakeLock.request('screen');
+    if(token!==wakeLockToken||!wakeLockWanted()){try{await sentinel.release();}catch(e){}return;}
+    wakeLockSentinel=sentinel;
+    sentinel.addEventListener('release',()=>{if(wakeLockSentinel===sentinel)wakeLockSentinel=null;});
+  }catch(e){/* unsupported / not allowed — stay silent */}
+}
+['play','playing','pause','ended','emptied'].forEach(ev=>v.addEventListener(ev,wakeLockSync));
+document.addEventListener('visibilitychange',wakeLockSync);
 
 // 🌙 Cinema mode (adapted from Gemini's dim idea)
 const cinemaBtn=document.getElementById('cinemaBtn');
