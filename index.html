@@ -12,6 +12,11 @@
 <meta property="og:url" content="https://mario371.github.io/Eagle-tv/">
 <link rel="canonical" href="https://mario371.github.io/Eagle-tv/">
 <meta name="theme-color" content="#0b1020">
+<script>
+/* 🎨 Theme: apply the saved choice before first paint (no flash).
+   Classic Gold is the default and stays visually unchanged. */
+(function(){var themes={classic:'#0b1020',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};var t='classic';try{t=localStorage.getItem('eagleTvTheme')||'classic';}catch(e){}if(!Object.prototype.hasOwnProperty.call(themes,t))t='classic';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',themes[t]);})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -237,6 +242,72 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   #rfEq span{transform:scaleY(.35)}
   #tuneOverlay .tuneRing{border-top-color:rgba(245,197,66,.25)}
 }
+
+/* 🎨 Themes: Classic Gold defaults below match the original palette exactly.
+   Other themes only swap variables; layout/playback/radio wallpaper untouched. */
+:root{color-scheme:dark;--bg:#0b1020;--surface:#111a33;--surface2:#16203f;--card:#141c36;--cardHover:#1c2850;--border:#24305a;--borderStrong:#3a4a86;--controlBorder:#333344;--text:#ffffff;--accent:#f5c542;--accentText:#121a3a;--focus:#f5c542;--logoBg:#202b4b;--logoBorder:#35446b;--inputBg:#0e1730;--cinemaBg:#02030a;--clockBorder:rgba(255,255,255,.32);--displayFont:'Playfair Display',Georgia,'Times New Roman',serif;--monoFont:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html[data-theme="midnight"]{--bg:#000000;--surface:#0a0a0a;--surface2:#111111;--card:#101010;--cardHover:#1a1a1a;--border:#242424;--borderStrong:#333333;--controlBorder:#333333;--text:#f3e5cf;--accent:#d4a359;--accentText:#1a1206;--focus:#d4a359;--logoBg:#161616;--logoBorder:#2c2c2c;--inputBg:#050505;--cinemaBg:#000000;--clockBorder:rgba(212,163,89,.45)}
+html[data-theme="retro"]{--bg:#161210;--surface:#211915;--surface2:#2a2019;--card:#2a2019;--cardHover:#382a20;--border:#4a3520;--borderStrong:#6b4a24;--controlBorder:#5a4026;--text:#ffe8c2;--accent:#ffb000;--accentText:#1a1200;--focus:#ffb000;--logoBg:#33261b;--logoBorder:#6b4a24;--inputBg:#1d1511;--cinemaBg:#0d0a08;--clockBorder:rgba(255,176,0,.5);--displayFont:var(--monoFont)}
+html[data-theme="teletext"]{--bg:#000814;--surface:#00102b;--surface2:#001a3d;--card:#001a3d;--cardHover:#00275c;--border:#005f73;--borderStrong:#00e5ff;--controlBorder:#007a8a;--text:#ffffff;--accent:#ffff00;--accentText:#000814;--focus:#00e5ff;--logoBg:#00204d;--logoBorder:#00e5ff;--inputBg:#000d24;--cinemaBg:#00040a;--clockBorder:rgba(0,229,255,.65);--displayFont:var(--monoFont)}
+html[data-theme="nordic"]{--bg:#141920;--surface:#1b232e;--surface2:#202a36;--card:#202a36;--cardHover:#283646;--border:#344254;--borderStrong:#4b6178;--controlBorder:#42536a;--text:#e6f2fb;--accent:#7dd3fc;--accentText:#082f49;--focus:#7dd3fc;--logoBg:#273444;--logoBorder:#4b6178;--inputBg:#171f29;--cinemaBg:#0b0f14;--clockBorder:rgba(125,211,252,.5)}
+html[data-theme="phosphor"]{--bg:#060d08;--surface:#0a1710;--surface2:#0e2015;--card:#0e2015;--cardHover:#14301e;--border:#1e4630;--borderStrong:#2f6b48;--controlBorder:#2a5a3e;--text:#d9fbe3;--accent:#4ade80;--accentText:#052e16;--focus:#4ade80;--logoBg:#122a1a;--logoBorder:#2f6b48;--inputBg:#08130c;--cinemaBg:#020604;--clockBorder:rgba(74,222,128,.5);--displayFont:var(--monoFont)}
+body{background:var(--bg);color:var(--text)}
+h1{font-family:var(--displayFont);color:var(--accent)}
+.sub{color:var(--text)}
+#now{font-family:var(--displayFont);color:var(--accent)}
+#eagleClock{color:var(--text);background:transparent;border-color:var(--clockBorder)}
+#eagleClock:focus-visible{outline-color:var(--focus)}
+button,input{border-color:var(--controlBorder);background:var(--surface2);color:var(--text)}
+details.country{background:var(--surface);border-color:var(--border)}
+details.country.pinned{border-color:var(--accent)}
+.pinBtn.on{border-color:var(--accent);background:var(--surface2)}
+#continueBtn{border-color:var(--controlBorder);color:var(--text)}
+#continueBtn:hover{border-color:var(--accent)}
+.ch{background:var(--card);border-color:var(--border)}
+.ch:hover{background:var(--cardHover)}
+details.topSec{border-color:var(--borderStrong)}
+.favBtn{color:var(--accent)}
+#installHint{background:var(--surface2);border-color:var(--border)}
+.uploadBtn{border-color:var(--controlBorder);background:var(--surface2);color:var(--text)}
+.uploadBtn:hover{background:var(--cardHover)}
+.chLogoWrap{background:var(--logoBg);border-color:var(--logoBorder)}
+.chLogo{background:var(--logoBg)}
+.ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible,select:focus-visible{outline-color:var(--focus)}
+#radioFooter{border-top-color:var(--accent)}
+.rf-icon{color:var(--accent)}
+.rf-brand small{color:var(--accent)}
+#rfPlay{border-color:var(--accent);color:var(--accent)}
+#rfVolume{accent-color:var(--accent)}
+#rfSleep{border-color:var(--accent);color:var(--accent)}
+#rfSleep.on{background:var(--accent);color:var(--accentText)}
+#miniNow{background:var(--surface2);border-color:var(--accent);color:var(--text)}
+#miniNowMain{color:var(--text)}
+#miniNowLogoWrap{background:var(--logoBg);border-color:var(--logoBorder)}
+#miniNowLogo{background:var(--logoBg)}
+#miniNowSub{color:var(--accent)}
+#miniNowPlay{background:var(--accent);color:var(--accentText)}
+#tuneOverlay{color:var(--accent)}
+#tuneOverlay .tuneRing{border-top-color:var(--accent)}
+.emptySearch{background:var(--surface);border-color:var(--border)}
+.emptySearch button{border-color:var(--accent);color:var(--accent)}
+#epgNow{color:var(--accent)}
+#epgNow .epgNext{color:var(--text)}
+#shareBtn,#diagBtn{border-color:var(--accent);color:var(--accent)}
+#shareToast{background:var(--surface2);color:var(--text);border-color:var(--accent)}
+.ch.sharedFound{outline-color:var(--accent)}
+#aspectBtn[aria-pressed="true"],#ccBtn[aria-pressed="true"],#tvSleepBtn.on,#cinemaBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+#qualitySel,#audioSel{background:var(--surface2);color:var(--text)}
+#qualitySel.manual{border-color:var(--accent);color:var(--accent)}
+.favBackup{border-top-color:var(--border)}
+.favBackupTitle{color:var(--accent)}
+.favBackupPaste textarea{border-color:var(--controlBorder);background:var(--inputBg);color:var(--text)}
+body.eagleCinema{background:var(--cinemaBg)}
+#cinemaBtn{border-color:var(--accent);color:var(--accent)}
+html[data-theme="retro"] #eagleClock,html[data-theme="retro"] #epgNow,html[data-theme="teletext"] #eagleClock,html[data-theme="teletext"] #epgNow,html[data-theme="phosphor"] #eagleClock,html[data-theme="phosphor"] #epgNow{font-family:var(--monoFont)}
+html:not([data-theme="classic"]) footer{opacity:.88}
+#themePicker{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
+#themeSel{font-size:13px;padding:6px 9px;border-radius:999px;border:1px solid var(--controlBorder);background:var(--surface2);color:var(--text);cursor:pointer;max-width:190px}
+@media(max-width:640px){#themePicker{display:flex;margin:12px 0 0}}
 </style>
 </head>
 <body>
@@ -317,7 +388,23 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
+<script>
+/* 🎨 Theme picker: quiet footer control, remembered on this device. */
+(function(){
+  var sel=document.getElementById('themeSel');if(!sel)return;
+  var colors={classic:'#0b1020',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};
+  function apply(t,save){
+    if(!Object.prototype.hasOwnProperty.call(colors,t))t='classic';
+    document.documentElement.dataset.theme=t;sel.value=t;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',colors[t]);
+    if(save){try{localStorage.setItem('eagleTvTheme',t);}catch(e){}}
+  }
+  apply(document.documentElement.dataset.theme||'classic',false);
+  sel.addEventListener('change',function(){apply(sel.value,true);});
+})();
+</script>
+
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
