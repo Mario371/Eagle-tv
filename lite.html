@@ -31,7 +31,19 @@ button.playing small{color:#222222}
 #moreBtn{display:none;background:#f5c542;color:#000000}
 a{color:#f5c542;font-size:19px}
 .footer{margin-top:24px;font-size:17px;color:#c9d4ee;line-height:1.5}
+html.dimmed body{background:#000000}
+html.dimmed h1,html.dimmed .sub,html.dimmed #now,html.dimmed #status,html.dimmed .controls,html.dimmed label,html.dimmed select,html.dimmed input,html.dimmed #listInfo,html.dimmed #list,html.dimmed #moreBtn,html.dimmed .footer{opacity:.16}
+html.dimmed #dimBtn{opacity:.45}
+html.dimmed .playerWrap{border-color:#111111}
 </style>
+<script>
+/* Apply saved Dim before the page paints, if storage is available. */
+try {
+  if (window.localStorage && window.localStorage.getItem("eagleTvLiteDim") === "1") {
+    document.documentElement.className += " dimmed";
+  }
+} catch (e) {}
+</script>
 </head>
 <body>
 <h1>Eagle TV Lite</h1>
@@ -46,6 +58,7 @@ a{color:#f5c542;font-size:19px}
   <button id="playBtn" type="button">▶ Play</button>
   <button id="nextBtn" type="button">Next ▶</button>
   <button id="fullBtn" type="button">⛶ Full screen</button>
+  <button id="dimBtn" type="button" aria-pressed="false">🌙 Dim: Off</button>
 </div>
 
 <label for="groupSel">Country / group</label>
@@ -64,6 +77,7 @@ a{color:#f5c542;font-size:19px}
 
 <div class="footer">
   Remote: arrow keys move, Enter plays. Channel Up/Down or Page Up/Down changes channel.<br>
+  Press Dim to darken everything around the video. Press Escape, or tap a dimmed area, to bring the light back.<br>
   If a channel stops, Lite reconnects to it automatically a few times before asking you to try the next one.<br>
   <a href="index.html?lite=0&amp;full=1">Open the full Eagle TV player</a>
 </div>
@@ -106,6 +120,27 @@ function setText(node, text) {
   if (!node) { return; }
   if (typeof node.textContent !== "undefined") { node.textContent = text; }
   else { node.innerText = text; }
+}
+function isDimmed() {
+  return (" " + document.documentElement.className + " ").indexOf(" dimmed ") >= 0;
+}
+function setDimmed(on, save) {
+  var root = document.documentElement;
+  var cls = " " + root.className + " ";
+  cls = cls.replace(/ dimmed /g, " ");
+  root.className = trimText(cls + (on ? " dimmed" : ""));
+  var btn = el("dimBtn");
+  if (btn) {
+    setText(btn, on ? "🌙 Dim: On" : "🌙 Dim: Off");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (save) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem("eagleTvLiteDim", on ? "1" : "0");
+      }
+    } catch (e) {}
+  }
 }
 function setStatus(text) {
   if (text === lastStatusText) { return; }
@@ -595,6 +630,21 @@ function loadPlaylist(url, isFallback) {
   }
 }
 
+el("dimBtn").onclick = function () { setDimmed(!isDimmed(), true); };
+if (document.addEventListener) {
+  document.addEventListener("click", function (event) {
+    if (!isDimmed()) { return; }
+    var e = event || window.event;
+    var target = e.target || e.srcElement;
+    if (!target || target === el("player") || target === el("playerWrap") || target === el("dimBtn")) { return; }
+    /* First tap on a dimmed area only brings the light back. */
+    if (e.preventDefault) { e.preventDefault(); }
+    if (e.stopPropagation) { e.stopPropagation(); }
+    e.cancelBubble = true;
+    setDimmed(false, true);
+  }, true);
+}
+setDimmed(isDimmed(), false);
 el("groupSel").onchange = function () {
   el("searchBox").value = "";
   showGroup();
@@ -706,6 +756,15 @@ document.onkeydown = function (event) {
   var e = event || window.event;
   var target = e.target || e.srcElement;
   var tag = target && target.tagName ? String(target.tagName).toLowerCase() : "";
+  var earlyKey = e.key || "";
+  var earlyCode = e.keyCode || e.which || 0;
+  if (earlyKey === "Escape" || earlyKey === "Esc" || earlyCode === 27) {
+    if (isDimmed()) {
+      if (e.preventDefault) { e.preventDefault(); }
+      setDimmed(false, true);
+    }
+    return;
+  }
   if (tag === "input" || tag === "textarea" || tag === "select") { return; }
   var key = e.key || "";
   var code = e.keyCode || e.which || 0;
