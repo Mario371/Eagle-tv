@@ -82,6 +82,9 @@ details.country .grid{padding:0 12px 14px;display:grid;grid-template-columns:rep
 .ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
 .ch .g{opacity:.65;font-size:13px;margin-top:4px}
 footer{padding:20px;opacity:.65;font-size:13px}
+#resetMarksBtn{margin-left:10px;background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+#resetMarksBtn:hover{border-color:rgba(255,255,255,.55)}
+#resetMarksMsg{margin-left:8px}
 #topSections{padding:6px 20px 0}
 details.topSec{border-color:#3a4a86}
 .ch{position:relative}.chName{padding-right:38px}
@@ -299,7 +302,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
@@ -361,6 +364,22 @@ function formatCount(items,label){const dead=items.filter(isDead).length;const b
 function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
 function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
 function cancelFallback(){fallbackState=null;}
+// ↺ Reset channel marks: clears only dead (24h) + browser-blocked (session)
+// marks on this device. Favourites, recent, pins and settings are untouched.
+function resetChannelMarks(){
+  pruneDead();pruneBlocked();
+  const cleared=new Set([...Object.keys(deadMap),...Object.keys(blockedMap)]).size;
+  deadMap={};blockedMap={};
+  try{localStorage.removeItem(LS_DEAD);}catch(e){}
+  try{sessionStorage.removeItem(SS_BLOCKED);}catch(e){}
+  cancelFallback();
+  if(typeof prewarmCancel==='function')prewarmCancel();
+  refreshDeadCards();
+  const msg=document.getElementById('resetMarksMsg');
+  if(msg)msg.textContent=cleared?('Cleared '+cleared+' channel mark'+(cleared===1?'':'s')+'.'):'No channel marks to clear.';
+  return cleared;
+}
+(function(){const b=document.getElementById('resetMarksBtn');if(b)b.onclick=resetChannelMarks;})();
 pruneDead();
 function lsGet(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x.filter(i=>i&&i.name&&i.url):[]}catch(e){return[]}}
 function lsSet(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch(e){}}
