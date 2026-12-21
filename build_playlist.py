@@ -7,7 +7,51 @@ SOURCES = [
     ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8"),
     (None, "https://iptv-org.github.io/iptv/index.country.m3u"),  # whole world, group = country
 ]
-BLOCKED = re.compile(r"\b(Sky Cinema|Sky Sport|Sky Crime|Sky Documentaries|Sky Investigation|Sky Serie|Sky Arte|Sky Primafila|Eurosport|Discovery Channel|Cartoon Network|Nickelodeon|Nick Jr|Comedy Central|Zona DAZN|Disney Channel|HBO|Cinemax|Showtime|Starz|beIN Sports|DAZN|Premier Sports|TNT Sports|BT Sport|Paramount\+|Netflix|Amazon Prime|Apple TV\+)\b", re.I)
+# Premium-looking brands. Keep this targeted: free public/FAST channels that merely
+# share a word (e.g. Sky News, Blue Sky TV, Kan Bet radio) must not be removed.
+BLOCKED = re.compile(r"""(?ix)
+    (?<!\w)(?:
+        Sky\s+(?:Cinema|Sports?|Crime|Documentaries|Investigation|Serie|Arte|Primafila)\b
+        | SkyShowtime\b
+        | Eurosport\b
+        | Discovery\s+Channel\b
+        | Cartoon\s+Network\b
+        | Adult\s+Swim\b
+        | Nickelodeon\b
+        | Nick\s+Jr\.?\b
+        | Comedy\s+Central\b
+        | Zona\s+DAZN\b
+        | Disney\s+(?:Channel|Jr\.?|Junior)\b
+        | BabyTV\b
+        | BBC\s+Earth\b
+        | Star\s+Movies\b
+        | Warner\s+(?:TV|Channel)\b
+        | TLC\b
+        | AMC\s+Break\b
+        | NFL\s+Network\b
+        | HBO\b
+        | Cinemax\b
+        | Showtime\b
+        | Starz\b
+        | DAZN\b
+        | Premier\s+Sports\b
+        | TNT\s+Sports\b
+        | BT\s+Sport\b
+        | Netflix\b
+        | Amazon\s+Prime\b
+        | (?:Paramount|Apple\s+TV)\+(?!\w)
+    )
+""")
+# beIN is case-sensitive in its normal branding; this avoids matching ordinary
+# phrases such as "be in ..." while catching beIN/beINSPORTS/BEIN variants.
+BEIN_BLOCKED = re.compile(
+    r"\bbeIN\b|\bbeIN(?=[A-Z0-9])|\bBEIN\b"
+    r"|(?i:\bbe\s+in\s+(?:sports?|movies?|series|connect|drama|gourmet)\b)"
+)
+# Labels appear as [Geo-blocked], [Not 24/7;Geo-blocked], [geo blocked], etc.
+GEO_BLOCKED = re.compile(r"geo[\s_-]*blocked", re.I)
+def is_blocked(name):
+    return bool(BLOCKED.search(name) or BEIN_BLOCKED.search(name) or GEO_BLOCKED.search(name))
 my_blocked=[]
 if os.path.exists("blocked.txt"):
     my_blocked=[l.strip().lower() for l in open("blocked.txt",encoding="utf-8") if l.strip() and not l.startswith("#")]
@@ -35,7 +79,7 @@ for forced,url in SOURCES:
             if i<len(lines):
                 stream=lines[i]; i+=1
                 name=block[0].rsplit(",",1)[-1].strip()
-                if BLOCKED.search(name) or "[Geo-blocked]" in name or any(b in name.lower() for b in my_blocked):
+                if is_blocked(name) or any(b in name.lower() for b in my_blocked):
                     continue
                 m=re.search(r'group-title="([^"]*)"',block[0])
                 group=forced or (m.group(1) if m and m.group(1) else "International")
@@ -57,7 +101,7 @@ try:
         stream=(st.get("url_resolved") or st.get("url") or "").strip()
         if not country or not name or not stream.startswith("http"): continue
         if per.get(country,0)>=30: continue
-        if BLOCKED.search(name) or any(b in name.lower() for b in my_blocked): continue
+        if is_blocked(name) or any(b in name.lower() for b in my_blocked): continue
         per[country]=per.get(country,0)+1
         add(f"📻 Radio {country}",[f'#EXTINF:-1 group-title="📻 Radio {country}"'],stream) if False else None
         # add() rewrites group-title; pass proper block
