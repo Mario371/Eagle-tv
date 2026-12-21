@@ -103,7 +103,7 @@ details.topSec{border-color:#3a4a86}
 .chMain{flex:1;min-width:0}
 .chLogoWrap{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#202b4b;border:1px solid #35446b;overflow:hidden;display:grid;place-items:center;font-size:20px}
 .chLogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#202b4b}
-.ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+.ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible,select:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 
 
 /* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
@@ -172,6 +172,18 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #liveBtn:disabled{opacity:.75;cursor:default}
 #aspectBtn{border-color:#8a94b8;color:#e8ecfa;font-weight:700}
 #aspectBtn[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#121a3a}
+#qualitySel{display:none;padding:8px 10px;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid #8a94b8;background:#16203f;color:#e8ecfa;max-width:190px}
+#qualitySel.show{display:inline-block}
+#qualitySel.manual{border-color:#f5c542;color:#f5c542}
+#ccBtn{display:none;border-color:#8a94b8;color:#e8ecfa;font-weight:800;letter-spacing:.05em}
+#ccBtn.show{display:inline-block}
+#ccBtn[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#121a3a}
+/* 📺 TV safe area: on large screens keep the page clear of overscan-clipped
+   edges. Phones/tablets/laptops below this size are completely unchanged,
+   and the fullscreen player is unaffected. */
+@media(min-width:1280px) and (min-height:700px){
+  body{padding-left:clamp(28px,3vw,72px);padding-right:clamp(28px,3vw,72px)}
+}
 #playerWrap:fullscreen{background:#000}
 #playerWrap:fullscreen video{width:100%;height:100%;max-height:none}
 #playerWrap:-webkit-full-screen{background:#000}
@@ -267,7 +279,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="-1">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -326,6 +338,8 @@ let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurre
 let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
 let sleepEndAt=0,sleepChoice=0,sleepTimer=null,sleepBaseVolume=1,sleepBaseMuted=false,sleepFading=false;
 let teardownSuppressUntil=0,lastDiagnostic=null,lastPlayerKind="none";
+// 💬 Subtitles preference, remembered per device (default off until chosen)
+let ccOn=false;try{ccOn=localStorage.getItem('eagleTvCc')==='1';}catch(e){}
 function pruneDead(){const cutoff=Date.now()-DEAD_MS;let changed=false;Object.keys(deadMap).forEach(id=>{if(!deadMap[id]||deadMap[id]<cutoff){delete deadMap[id];changed=true;}});const ids=Object.keys(deadMap);if(ids.length>1000){ids.sort((a,b)=>deadMap[a]-deadMap[b]).slice(0,ids.length-1000).forEach(id=>delete deadMap[id]);changed=true;}if(changed)saveDead();}
 function saveDead(){try{localStorage.setItem(LS_DEAD,JSON.stringify(deadMap))}catch(e){}}
 function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!t&&t>=Date.now()-DEAD_MS;}
@@ -765,6 +779,7 @@ function play(ch,el,opts){
   rfShow(ch,isRadio);
   if(typeof liveSync==='function')liveSync();
   if(typeof aspectSync==='function')aspectSync();
+  if(typeof qualityCcReset==='function')qualityCcReset();
   miniSet(ch,isRadio);
   document.getElementById('playerWrap').style.minHeight=isRadio?"300px":"";
   const startPlayback=()=>{
@@ -792,14 +807,19 @@ function play(ch,el,opts){
   teardownPlayer();
   const attachSource=()=>{
     if(gen!==playGeneration)return false;
-    if(v.canPlayType('application/vnd.apple.mpegurl')){
-      lastPlayerKind='native HLS';
-      v.src=ch.url;
-      return true;
-    }
+    // Playback engine order: hls.js first wherever MSE is supported, so
+    // desktop/TV browsers keep the quality picker, subtitle tracks and
+    // live-edge catch-up even if they also claim native HLS support.
+    // Native HLS is used where MSE is unavailable (iPhone Safari), and as
+    // the fallback if hls.js could not load.
     if(window.Hls&&Hls.isSupported()){
       lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
-      const instance=new Hls();hls=instance;
+      const instance=new Hls({subtitleDisplay:ccOn});hls=instance;
+      const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();}};
+      if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onTracks);
+      if(Hls.Events.LEVEL_SWITCHED)instance.on(Hls.Events.LEVEL_SWITCHED,onTracks);
+      if(Hls.Events.SUBTITLE_TRACKS_UPDATED)instance.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,onTracks);
+      if(Hls.Events.SUBTITLE_TRACK_SWITCH)instance.on(Hls.Events.SUBTITLE_TRACK_SWITCH,onTracks);
       const recovery={network:0,media:0};
       instance.on(Hls.Events.ERROR,(event,data)=>{
         if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
@@ -816,11 +836,15 @@ function play(ch,el,opts){
       instance.loadSource(ch.url);instance.attachMedia(v);
       return true;
     }
-    lastPlayerKind='native (no HLS support detected)';
+    lastPlayerKind=v.canPlayType('application/vnd.apple.mpegurl')?'native HLS':'native (no HLS support detected)';
     v.src=ch.url;
     return true;
   };
-  const needsHlsScript=!v.canPlayType('application/vnd.apple.mpegurl')&&!(window.Hls&&Hls.isSupported());
+  // Wait for the pinned hls.js script when this browser could use it
+  // (MSE present), or when native HLS cannot play the stream at all.
+  // iPhone Safari has no MSE, so it goes straight to native HLS.
+  const msePossible=!!(window.MediaSource||window.ManagedMediaSource);
+  const needsHlsScript=!(window.Hls&&Hls.isSupported())&&(msePossible||!v.canPlayType('application/vnd.apple.mpegurl'));
   if(needsHlsScript&&window.__eagleHlsReady){
     // Pinned hls.js (or its fallback CDN) is still loading: wait for it
     // rather than handing the browser a stream it cannot parse.
@@ -1007,8 +1031,11 @@ document.getElementById('pipBtn').onclick=async()=>{
 document.addEventListener('keydown',e=>{
   if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key))return;
   const t=e.target;
-  if(t&&(t.matches('input,textarea,select,[contenteditable="true"]')||t===v))return;
-  const items=[...document.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn),.uploadBtn')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  // A focused <select> keeps Up/Down for changing its value; Left/Right
+  // still move remote focus away from it.
+  if(t&&t.matches('select')&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(t&&(t.matches('input,textarea,[contenteditable="true"]')||t===v))return;
+  const items=[...document.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn),.uploadBtn,select')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   if(!items.length)return;
   const forward=e.key==='ArrowDown'||e.key==='ArrowRight';
   const i=items.indexOf(document.activeElement);
@@ -1318,6 +1345,118 @@ if(aspectBtn)aspectBtn.onclick=()=>{
   if(msg)msg.textContent=aspectMode==='fill'?'🖼️ Fill: picture cropped to fill the screen.':'🖼️ Fit: whole picture shown.';
 };
 aspectSync();liveSync();
+
+// ⚙️ Quality picker (hls.js levels only) + 💬 CC subtitles toggle
+// __QUALITY_CC_PURE_START__
+function qualityLevelLabel(level,index){
+  if(!level)return 'Level '+(index+1);
+  const h=Number(level.height)||0;
+  const kbps=level.bitrate?Math.round(level.bitrate/1000):0;
+  if(h>0)return h+'p'+(kbps?' · '+kbps+' kbps':'');
+  if(kbps>0)return kbps+' kbps';
+  return 'Level '+(index+1);
+}
+function isCaptionKind(kind){return kind==='subtitles'||kind==='captions';}
+// __QUALITY_CC_PURE_END__
+let qualitySig='',manualQuality=-1,ccAppliedSig='';
+function qualityCcReset(){
+  manualQuality=-1;qualitySig='';ccAppliedSig='';
+  const sel=document.getElementById('qualitySel'),cc=document.getElementById('ccBtn');
+  if(sel){sel.classList.remove('show','manual');sel.innerHTML='<option value="-1">⚙️ Quality: Auto</option>';sel.value='-1';}
+  if(cc)cc.classList.remove('show');
+}
+function qualitySync(){
+  const sel=document.getElementById('qualitySel');
+  if(!sel)return;
+  // Native HLS (iPhone) exposes no level list: picker stays hidden there.
+  const levels=(hls&&Array.isArray(hls.levels))?hls.levels:[];
+  if(!currentItem||itemIsRadio(currentItem)||levels.length<2){
+    sel.classList.remove('show');return;
+  }
+  const sig=levels.map((l,i)=>qualityLevelLabel(l,i)).join('|');
+  if(sig!==qualitySig){
+    qualitySig=sig;
+    sel.innerHTML='';
+    const auto=document.createElement('option');auto.value='-1';auto.textContent='⚙️ Quality: Auto';sel.appendChild(auto);
+    levels.forEach((l,i)=>{
+      const o=document.createElement('option');o.value=String(i);
+      o.textContent='⚙️ '+qualityLevelLabel(l,i);sel.appendChild(o);
+    });
+    sel.value=String(manualQuality);
+  }
+  // Show what Auto is actually playing right now, without changing choice.
+  const autoOpt=sel.querySelector('option[value="-1"]');
+  if(autoOpt){
+    const cur=(typeof hls.currentLevel==='number'&&levels[hls.currentLevel])?qualityLevelLabel(levels[hls.currentLevel],hls.currentLevel).split(' · ')[0]:'';
+    autoOpt.textContent='⚙️ Quality: Auto'+(cur?' ('+cur+')':'');
+  }
+  sel.classList.toggle('manual',manualQuality>=0);
+  sel.classList.add('show');
+}
+function nativeCaptionTracks(){
+  try{return Array.from(v.textTracks||[]).filter(t=>isCaptionKind(t.kind));}catch(e){return[];}
+}
+function ccAvailable(){
+  if(!currentItem||itemIsRadio(currentItem))return false;
+  if(hls)return Array.isArray(hls.subtitleTracks)&&hls.subtitleTracks.length>0;
+  return nativeCaptionTracks().length>0;
+}
+function ccApply(){
+  if(hls){
+    try{
+      hls.subtitleDisplay=ccOn;
+      if(ccOn&&hls.subtitleTracks&&hls.subtitleTracks.length&&hls.subtitleTrack<0)hls.subtitleTrack=0;
+      if(!ccOn)hls.subtitleTrack=-1;
+    }catch(e){}
+    return;
+  }
+  const tracks=nativeCaptionTracks();
+  tracks.forEach((t,i)=>{try{t.mode=(ccOn&&i===0)?'showing':'hidden';}catch(e){}});
+}
+function ccSync(){
+  const btn=document.getElementById('ccBtn');
+  if(!btn)return;
+  if(!ccAvailable()){btn.classList.remove('show');return;}
+  btn.classList.add('show');
+  btn.setAttribute('aria-pressed',ccOn?'true':'false');
+  btn.textContent=ccOn?'CC On':'CC';
+  btn.title=ccOn?'Subtitles on — tap to turn off':'Subtitles available — tap to turn on';
+  // Apply the remembered preference once per new track set, so a viewer's
+  // own change in the native controls is not fought every few seconds.
+  const sig=(currentItem?keyOf(currentItem):'')+'|'+(hls?('hls'+hls.subtitleTracks.length):('nat'+nativeCaptionTracks().length));
+  if(sig!==ccAppliedSig){ccAppliedSig=sig;ccApply();}
+}
+(function(){
+  const sel=document.getElementById('qualitySel'),btn=document.getElementById('ccBtn');
+  if(sel)sel.onchange=()=>{
+    manualQuality=parseInt(sel.value,10);
+    if(Number.isNaN(manualQuality))manualQuality=-1;
+    if(hls){
+      try{
+        if(manualQuality<0)hls.currentLevel=-1; // back to Auto
+        else hls.nextLevel=manualQuality; // smooth switch at next fragment
+      }catch(e){}
+    }
+    qualitySync();
+    const msg=document.getElementById('playerMsg');
+    if(msg)msg.textContent=manualQuality<0?'⚙️ Quality: Auto — adjusts to your connection.':'⚙️ Quality fixed to '+qualityLevelLabel(hls&&hls.levels?hls.levels[manualQuality]:null,manualQuality)+'.';
+  };
+  if(btn)btn.onclick=()=>{
+    ccOn=!ccOn;
+    try{localStorage.setItem('eagleTvCc',ccOn?'1':'0');}catch(e){}
+    ccAppliedSig='';ccSync();ccApply();
+    const msg=document.getElementById('playerMsg');
+    if(msg)msg.textContent=ccOn?'💬 Subtitles on.':'💬 Subtitles off.';
+  };
+  ['loadedmetadata','loadeddata','canplay'].forEach(ev=>v.addEventListener(ev,ccSync));
+  try{
+    if(v.textTracks&&v.textTracks.addEventListener){
+      v.textTracks.addEventListener('addtrack',ccSync);
+      v.textTracks.addEventListener('removetrack',ccSync);
+    }
+  }catch(e){}
+})();
+setInterval(()=>{qualitySync();ccSync();},3000);
 
 // ⭐ Favourites export / import (device-only, no account, no server)
 // __FAV_BACKUP_PURE_START__
