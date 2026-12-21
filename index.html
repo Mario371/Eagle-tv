@@ -306,7 +306,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · Esc back</div></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
@@ -2208,11 +2208,17 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('eagleCinema'))cinemaSet(false);
 });
-// ⌨️ M mute · D Cinema · U clock local/UTC (never while typing)
+// ⌨️ Channel zap + M mute · D Cinema · U clock local/UTC (never while typing)
 document.addEventListener('keydown',e=>{
-  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;
   if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]'))return;
+  // 📺 Channel Up/Down zap: same prev/next as lock-screen buttons
+  // (same country/type, wrapping, skipping didn't-play marks).
+  // Arrow keys still only move the gold focus — unchanged.
+  if(e.key==='ChannelUp'||e.key==='PageUp'||e.key==='['){e.preventDefault();mediaZap(-1);return;}
+  if(e.key==='ChannelDown'||e.key==='PageDown'||e.key===']'){e.preventDefault();mediaZap(1);return;}
+  if(e.repeat)return;
   const key=String(e.key||'').toLowerCase();
   if(key==='m'){
     v.muted=!v.muted;
