@@ -20,6 +20,8 @@ video::-webkit-media-controls{display:none !important}
 video::-webkit-media-controls-enclosure{display:none !important}
 #now{font-size:24px;font-weight:bold;margin:12px 0 4px;color:#f5c542;min-height:29px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .controls{margin:14px 0}
+.pictureControls{margin:6px 0 14px}
+#picInfo{display:inline-block;font-size:19px;font-weight:bold;color:#c9d4ee;margin:6px 0 6px 4px;vertical-align:middle}
 label{display:block;font-size:20px;font-weight:bold;margin:14px 0 6px}
 select,input{font-size:22px;padding:12px;width:100%;max-width:760px;background:#ffffff;color:#000000;border:3px solid #f5c542;border-radius:6px}
 button{font-size:21px;font-weight:bold;padding:13px 18px;margin:6px 6px 6px 0;background:#1b2a4d;color:#ffffff;border:2px solid #8ea3cc;border-radius:8px;cursor:pointer}
@@ -31,19 +33,7 @@ button.playing small{color:#222222}
 #moreBtn{display:none;background:#f5c542;color:#000000}
 a{color:#f5c542;font-size:19px}
 .footer{margin-top:24px;font-size:17px;color:#c9d4ee;line-height:1.5}
-html.dimmed body{background:#000000}
-html.dimmed h1,html.dimmed .sub,html.dimmed #now,html.dimmed #status,html.dimmed .controls,html.dimmed label,html.dimmed select,html.dimmed input,html.dimmed #listInfo,html.dimmed #list,html.dimmed #moreBtn,html.dimmed .footer{opacity:.16}
-html.dimmed #dimBtn{opacity:.45}
-html.dimmed .playerWrap{border-color:#111111}
 </style>
-<script>
-/* Apply saved Dim before the page paints, if storage is available. */
-try {
-  if (window.localStorage && window.localStorage.getItem("eagleTvLiteDim") === "1") {
-    document.documentElement.className += " dimmed";
-  }
-} catch (e) {}
-</script>
 </head>
 <body>
 <h1>Eagle TV Lite</h1>
@@ -58,7 +48,16 @@ try {
   <button id="playBtn" type="button">▶ Play</button>
   <button id="nextBtn" type="button">Next ▶</button>
   <button id="fullBtn" type="button">⛶ Full screen</button>
-  <button id="dimBtn" type="button" aria-pressed="false">🌙 Dim: Off</button>
+</div>
+
+<div class="pictureControls">
+  <button id="softBtn" type="button">🖼 Soft picture</button>
+  <button id="normalPicBtn" type="button">Normal picture</button>
+  <button id="contrastDownBtn" type="button">Contrast −</button>
+  <button id="contrastUpBtn" type="button">Contrast +</button>
+  <button id="brightDownBtn" type="button">Brightness −</button>
+  <button id="brightUpBtn" type="button">Brightness +</button>
+  <span id="picInfo">Contrast 100% · Brightness 100%</span>
 </div>
 
 <label for="groupSel">Country / group</label>
@@ -77,7 +76,7 @@ try {
 
 <div class="footer">
   Remote: arrow keys move, Enter plays. Channel Up/Down or Page Up/Down changes channel.<br>
-  Press Dim to darken everything around the video. Press Escape, or tap a dimmed area, to bring the light back.<br>
+  Contrast too strong? Press Soft picture, or use Contrast − / Brightness −. Your picture choice is remembered on this TV.<br>
   If a channel stops, Lite reconnects to it automatically a few times before asking you to try the next one.<br>
   <a href="index.html?lite=0&amp;full=1">Open the full Eagle TV player</a>
 </div>
@@ -114,6 +113,9 @@ var stableSince = 0;
 var stallSince = 0;
 var lastBufferedEnd = -1;
 var lastFrameCount = -1;
+var picContrast = 1;
+var picBrightness = 1;
+var picSaturation = 1;
 
 function el(id) { return document.getElementById(id); }
 function setText(node, text) {
@@ -121,26 +123,68 @@ function setText(node, text) {
   if (typeof node.textContent !== "undefined") { node.textContent = text; }
   else { node.innerText = text; }
 }
-function isDimmed() {
-  return (" " + document.documentElement.className + " ").indexOf(" dimmed ") >= 0;
+function clampPic(v) {
+  if (isNaN(v)) { return 1; }
+  if (v < 0.5) { return 0.5; }
+  if (v > 1.5) { return 1.5; }
+  return Math.round(v * 100) / 100;
 }
-function setDimmed(on, save) {
-  var root = document.documentElement;
-  var cls = " " + root.className + " ";
-  cls = cls.replace(/ dimmed /g, " ");
-  root.className = trimText(cls + (on ? " dimmed" : ""));
-  var btn = el("dimBtn");
-  if (btn) {
-    setText(btn, on ? "🌙 Dim: On" : "🌙 Dim: Off");
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
+function applyPicture(save) {
+  picContrast = clampPic(picContrast);
+  picBrightness = clampPic(picBrightness);
+  picSaturation = clampPic(picSaturation);
+  var player = el("player");
+  var f = "contrast(" + picContrast + ") brightness(" + picBrightness +
+    ") saturate(" + picSaturation + ")";
+  if (player) {
+    try { player.style.filter = f; } catch (e) {}
+    try { player.style.webkitFilter = f; } catch (e2) {}
   }
+  setText(el("picInfo"), "Contrast " + Math.round(picContrast * 100) +
+    "% \u00b7 Brightness " + Math.round(picBrightness * 100) + "%");
   if (save) {
     try {
       if (window.localStorage) {
-        window.localStorage.setItem("eagleTvLiteDim", on ? "1" : "0");
+        window.localStorage.setItem("eagleTvLitePicture",
+          picContrast + "," + picBrightness + "," + picSaturation);
       }
-    } catch (e) {}
+    } catch (e3) {}
   }
+}
+function loadPicture() {
+  try {
+    if (window.localStorage) {
+      var saved = window.localStorage.getItem("eagleTvLitePicture");
+      if (saved) {
+        var parts = String(saved).split(",");
+        if (parts.length === 3) {
+          picContrast = parseFloat(parts[0]);
+          picBrightness = parseFloat(parts[1]);
+          picSaturation = parseFloat(parts[2]);
+        }
+      }
+    }
+  } catch (e) {}
+  applyPicture(false);
+}
+function setSoftPicture() {
+  picContrast = 0.85;
+  picBrightness = 0.95;
+  picSaturation = 0.9;
+  applyPicture(true);
+  setStatus("Soft picture: contrast 85%, brightness 95%.");
+}
+function setNormalPicture() {
+  picContrast = 1;
+  picBrightness = 1;
+  picSaturation = 1;
+  applyPicture(true);
+  setStatus("Normal picture: contrast 100%, brightness 100%.");
+}
+function adjustPicture(which, step) {
+  if (which === "contrast") { picContrast += step; }
+  else { picBrightness += step; }
+  applyPicture(true);
 }
 function setStatus(text) {
   if (text === lastStatusText) { return; }
@@ -630,21 +674,14 @@ function loadPlaylist(url, isFallback) {
   }
 }
 
-el("dimBtn").onclick = function () { setDimmed(!isDimmed(), true); };
-if (document.addEventListener) {
-  document.addEventListener("click", function (event) {
-    if (!isDimmed()) { return; }
-    var e = event || window.event;
-    var target = e.target || e.srcElement;
-    if (!target || target === el("player") || target === el("playerWrap") || target === el("dimBtn")) { return; }
-    /* First tap on a dimmed area only brings the light back. */
-    if (e.preventDefault) { e.preventDefault(); }
-    if (e.stopPropagation) { e.stopPropagation(); }
-    e.cancelBubble = true;
-    setDimmed(false, true);
-  }, true);
-}
-setDimmed(isDimmed(), false);
+el("softBtn").onclick = setSoftPicture;
+el("normalPicBtn").onclick = setNormalPicture;
+el("contrastDownBtn").onclick = function () { adjustPicture("contrast", -0.05); };
+el("contrastUpBtn").onclick = function () { adjustPicture("contrast", 0.05); };
+el("brightDownBtn").onclick = function () { adjustPicture("brightness", -0.05); };
+el("brightUpBtn").onclick = function () { adjustPicture("brightness", 0.05); };
+try { if (window.localStorage) { window.localStorage.removeItem("eagleTvLiteDim"); } } catch (eDim) {}
+loadPicture();
 el("groupSel").onchange = function () {
   el("searchBox").value = "";
   showGroup();
@@ -756,15 +793,6 @@ document.onkeydown = function (event) {
   var e = event || window.event;
   var target = e.target || e.srcElement;
   var tag = target && target.tagName ? String(target.tagName).toLowerCase() : "";
-  var earlyKey = e.key || "";
-  var earlyCode = e.keyCode || e.which || 0;
-  if (earlyKey === "Escape" || earlyKey === "Esc" || earlyCode === 27) {
-    if (isDimmed()) {
-      if (e.preventDefault) { e.preventDefault(); }
-      setDimmed(false, true);
-    }
-    return;
-  }
   if (tag === "input" || tag === "textarea" || tag === "select") { return; }
   var key = e.key || "";
   var code = e.keyCode || e.which || 0;
