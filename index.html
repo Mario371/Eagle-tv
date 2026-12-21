@@ -528,10 +528,35 @@ document.addEventListener('keydown',e=>{
 
 // 🦅 Tuning overlay, 📱 Media Session, 📤 Share this channel
 const tuneOverlay=document.getElementById('tuneOverlay'),tuneText=document.getElementById('tuneText'),shareBtn=document.getElementById('shareBtn');
-let tuneDelay=null,tuneTimeout=null,tuneErrorTimer=null;
+let tuneDelay=null,tuneTimeout=null,tuneErrorTimer=null,tuneBufferDelay=null,tuneWatch=null,tuneLastTime=null,tuneLastAdvanceAt=0;
 function cleanItemName(x){return (x||"").replace(/^📻\s*/,"").trim();}
-function tuneClearTimers(){if(tuneDelay)clearTimeout(tuneDelay);if(tuneTimeout)clearTimeout(tuneTimeout);if(tuneErrorTimer)clearTimeout(tuneErrorTimer);tuneDelay=null;tuneTimeout=null;tuneErrorTimer=null;}
+function tuneClearTimers(){if(tuneDelay)clearTimeout(tuneDelay);if(tuneTimeout)clearTimeout(tuneTimeout);if(tuneErrorTimer)clearTimeout(tuneErrorTimer);if(tuneBufferDelay)clearTimeout(tuneBufferDelay);if(tuneWatch)clearInterval(tuneWatch);tuneDelay=null;tuneTimeout=null;tuneErrorTimer=null;tuneBufferDelay=null;tuneWatch=null;}
 function tuneHide(){tuneClearTimers();tuneOverlay.classList.remove('show','error');}
+function tuneMarkProgress(){
+  const t=Number(v.currentTime)||0;
+  if(tuneLastTime===null){tuneLastTime=t;tuneLastAdvanceAt=Date.now();return false;}
+  if(t<=tuneLastTime+0.05)return false;
+  tuneLastTime=t;tuneLastAdvanceAt=Date.now();
+  if(!currentItem||v.paused||v.ended)return true;
+  if(!hasPlayedCurrent){
+    hasPlayedCurrent=true;expectedSwitchPause=false;
+    clearDead(currentItem);
+    if(currentWasFallback)addRecent(currentItem);
+    currentWasFallback=false;cancelFallback();
+  }
+  if(!tuneOverlay.classList.contains('error'))tuneHide();
+  return true;
+}
+function tuneStartWatch(){
+  if(tuneWatch)return;
+  tuneWatch=setInterval(()=>{
+    if(!currentItem||v.paused||v.ended){
+      if(!tuneOverlay.classList.contains('error'))tuneHide();
+      return;
+    }
+    tuneMarkProgress();
+  },400);
+}
 function tuneShowError(message){
   tuneClearTimers();
   tuneText.textContent=message||"Couldn't play this one — try another channel";
@@ -541,38 +566,52 @@ function tuneShowError(message){
 function tuneError(){if(currentItem)handleFatal(currentGeneration);}
 function tuneStart(gen,message,immediate){
   tuneClearTimers();
+  tuneLastTime=null;tuneLastAdvanceAt=Date.now();
   tuneOverlay.classList.remove('show','error');
   tuneText.textContent=message||"🦅 Tuning in…";
+  tuneStartWatch();
   if(immediate)tuneOverlay.classList.add('show');
   else tuneDelay=setTimeout(()=>{
     if(gen!==playGeneration||!currentItem||hasPlayedCurrent||(!v.paused&&v.readyState>=3))return;
-    tuneOverlay.classList.add('show');
+    if(tuneMarkProgress())return;
+    tuneOverlay.classList.add('show');tuneStartWatch();
   },400);
   tuneTimeout=setTimeout(()=>{
     if(gen!==playGeneration||!currentItem||hasPlayedCurrent||v.paused||v.ended)return;
+    if(tuneMarkProgress())return;
     if(v.readyState<3)handleFatal(gen);
   },20000);
 }
 function tuneBuffering(){
-  if(!currentItem||v.paused||v.ended)return;
-  if(hasPlayedCurrent){
-    // Weak signal after a successful start: show buffering, never auto-skip.
-    if(tuneTimeout){clearTimeout(tuneTimeout);tuneTimeout=null;}
+  if(!currentItem||v.paused||v.ended||!hasPlayedCurrent)return;
+  // iOS can fire waiting/stalled while audio/video keeps advancing and may
+  // not fire canplay again. Never show buffering until playback has truly
+  // stopped progressing for a short grace period; never auto-skip for this.
+  if(tuneTimeout){clearTimeout(tuneTimeout);tuneTimeout=null;}
+  if(tuneOverlay.classList.contains('error')||tuneOverlay.classList.contains('show')||tuneBufferDelay)return;
+  tuneLastTime=Number(v.currentTime)||0;tuneLastAdvanceAt=Date.now();
+  tuneStartWatch();
+  const gen=playGeneration,startTime=tuneLastTime;
+  tuneBufferDelay=setTimeout(()=>{
+    tuneBufferDelay=null;
+    if(gen!==playGeneration||!currentItem||!hasPlayedCurrent||v.paused||v.ended)return;
+    if(tuneMarkProgress()||(Number(v.currentTime)||0)>startTime+0.05)return;
     tuneText.textContent="🦅 Buffering…";
     tuneOverlay.classList.remove('error');
     tuneOverlay.classList.add('show');
-  }
-  // Before first play, the original 20s loading timeout stands;
-  // waiting/stalled events do not reset it.
+    tuneStartWatch();
+  },1200);
 }
-['loadstart','waiting','stalled'].forEach(ev=>v.addEventListener(ev,tuneBuffering));
+['waiting','stalled'].forEach(ev=>v.addEventListener(ev,tuneBuffering));
+v.addEventListener('timeupdate',()=>{tuneMarkProgress();});
 v.addEventListener('playing',()=>{
+  tuneLastTime=Number(v.currentTime)||0;tuneLastAdvanceAt=Date.now();
   hasPlayedCurrent=true;expectedSwitchPause=false;
   if(currentItem)clearDead(currentItem);
   if(currentWasFallback&&currentItem)addRecent(currentItem);
   currentWasFallback=false;cancelFallback();tuneHide();
 });
-v.addEventListener('canplay',()=>{if(hasPlayedCurrent)tuneHide();});
+v.addEventListener('canplay',()=>{if(hasPlayedCurrent||(!v.paused&&v.readyState>=3))tuneHide();});
 v.addEventListener('pause',()=>{
   if(expectedSwitchPause){expectedSwitchPause=false;return;}
   cancelFallback();
