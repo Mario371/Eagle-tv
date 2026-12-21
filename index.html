@@ -28,11 +28,16 @@
   try{lite=param(location.search);}catch(e){}
   if(lite===null){try{lite=param(location.hash);}catch(e){}}
   if(lite===null){try{var saved=localStorage.getItem('eagleTvLite');if(saved==='1')lite=true;else if(saved==='0')lite=false;}catch(e){}}
-  if(lite===null){
-    var ua='';try{ua=navigator.userAgent||'';}catch(e){}
-    lite=/jvc|vestel|netrange|vewd|opera[ ]?tv|hbbtv/i.test(ua);
-  }
+  var ua='';try{ua=navigator.userAgent||'';}catch(e){}
+  var weakTv=/jvc|vestel|netrange|vewd|opera[ ]?tv|hbbtv/i.test(ua);
+  if(lite===null){lite=weakTv;}
   lite=!!lite;
+  /* Weaker TVs get the separate ultra-simple ES5 page: this main page's
+     modern code can leave them with no channels at all. ?lite=0 or
+     ?full=1 is the escape hatch back to the full player. */
+  if(lite&&weakTv&&!/[?&#;]full(?:=1|=true)?(?=$|[&#;])/.test((location.search||'')+(location.hash||''))){
+    try{location.replace('lite.html');return;}catch(e){}
+  }
   window.__eagleLite=lite;
   var root=document.documentElement;
   try{root.setAttribute('data-lite',lite?'1':'0');}catch(e){}
@@ -348,7 +353,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </head>
 <body>
 <header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">🎄 ☕ Support Eagle TV</a></div></header>
-<div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs</div>
+<div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
 /* ⚡ Show the true Lite state immediately, before the main script loads. */
 (function(){var on=window.__eagleLite===true||document.documentElement.getAttribute('data-lite')==='1';var b=document.getElementById('liteBtn');if(b){b.textContent=on?'⚡ Lite: On':'⚡ Lite: Off';b.setAttribute('aria-pressed',on?'true':'false');}})();
