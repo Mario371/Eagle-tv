@@ -116,6 +116,9 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 @keyframes tuneSpin{to{transform:rotate(360deg)}}
 @media(max-width:650px){#tuneOverlay{padding-bottom:92px}#tuneOverlay .tuneBox{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#tuneOverlay .tuneRing{animation-duration:2s}}
+#epgNow{display:none;padding:0 20px 8px;font-size:15px;line-height:1.45;color:#f5c542}
+#epgNow.show{display:block}
+#epgNow .epgNext{color:#fff;opacity:.85}
 #shareBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
 #shareBtn.show{display:inline-block}
 .ch.sharedFound{outline:3px solid #f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
@@ -130,7 +133,7 @@ body.eagleCinema header,body.eagleCinema .controls,body.eagleCinema #installHint
 header,.controls,#installHint,#topSections,#list,footer{transition:opacity .35s ease,filter .35s ease}
 body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,body.eagleCinema #installHint:focus-within,body.eagleCinema #topSections:focus-within,body.eagleCinema #list:focus-within,body.eagleCinema footer:focus-within{opacity:1;filter:none}
 @media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
-body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now{opacity:1!important;filter:none!important}
+body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
 #cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
 @media(prefers-reduced-motion:reduce){body,header,.controls,#installHint,#topSections,#list,footer{transition:none}}
@@ -152,6 +155,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 </div>
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
+<div id="epgNow" aria-live="polite"></div>
 
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="shareBtn" type="button">📤 Share this channel</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
@@ -226,11 +230,11 @@ function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||""});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||""});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c){
@@ -324,15 +328,121 @@ document.getElementById('surprise').onclick=()=>{
 })();
 
 renderTop();
+
+// 📺 EPG Now/Next for Albanian, Kosovo, Italy and UK (guide files built daily)
+const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb"};
+const EPG_TTL_MS=15*60*1000;
+const epgCache=new Map(); // code -> {at, promise}
+let epgTimer=null;
+function epgNormName(value){
+  return (value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/\.(al|xk|it|uk|gb|me)\b/g," ")
+    .replace(/\([^)]*\)|\[[^\]]*\]/g," ")
+    .replace(/\b\d{3,4}p\b/g," ")
+    .split(/[^a-z0-9]+/).filter(t=>t&&!["hd","fhd","uhd","4k","8k","sd","hevc","h264","aac"].includes(t)).join("");
+}
+function epgCodeFor(ch){
+  if(!ch)return null;
+  if((ch.grp||"").startsWith("📻")||(ch.name||"").startsWith("📻"))return null;
+  return EPG_GROUPS[ch.grp]||null;
+}
+function epgLoad(code){
+  const hit=epgCache.get(code);
+  if(hit&&Date.now()-hit.at<EPG_TTL_MS)return hit.promise;
+  const promise=fetch("./epg/"+code+".json").then(r=>{
+    if(!r.ok)throw new Error("epg "+r.status);
+    return r.json();
+  }).then(map=>{
+    if(!map||typeof map!=="object"||Array.isArray(map))throw new Error("epg shape");
+    return map;
+  }).catch(()=>{epgCache.delete(code);return null;});
+  epgCache.set(code,{at:Date.now(),promise});
+  return promise;
+}
+function epgSlotsFor(map,ch){
+  if(!map||!ch)return null;
+  const id=(ch.tvgId||"").trim().toLowerCase().split("@")[0];
+  if(id&&Array.isArray(map[id]))return map[id];
+  for(const raw of [ch.tvgName,ch.name]){
+    const key=epgNormName(raw);
+    if(key&&Array.isArray(map[key]))return map[key];
+  }
+  return null;
+}
+function epgNowNext(slots,nowMs){
+  if(!Array.isArray(slots))return null;
+  const now=typeof nowMs==="number"?nowMs:Date.now();
+  for(let i=0;i<slots.length;i++){
+    const s=Date.parse(slots[i].s),e=Date.parse(slots[i].e);
+    if(!Number.isNaN(s)&&!Number.isNaN(e)&&s<=now&&now<e)
+      return {now:slots[i],next:slots[i+1]||null};
+  }
+  return null;
+}
+function epgUkTime(iso){
+  const d=new Date(iso);
+  if(Number.isNaN(d.getTime()))return "";
+  try{
+    return new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hour12:false}).format(d);
+  }catch(e){return "";}
+}
+function epgClear(){
+  if(epgTimer){clearTimeout(epgTimer);epgTimer=null;}
+  const el=document.getElementById('epgNow');
+  if(el){el.textContent="";el.classList.remove('show');}
+}
+function epgRender(ch,gen,map){
+  if(gen!==playGeneration||currentItem!==ch)return;
+  const el=document.getElementById('epgNow');if(!el)return;
+  const nn=epgNowNext(epgSlotsFor(map,ch));
+  if(!nn||!nn.now||!nn.now.t){epgClear();return;}
+  const win=epgUkTime(nn.now.s)+"–"+epgUkTime(nn.now.e)+" UK";
+  el.textContent="";
+  const nowSpan=document.createElement('span');
+  nowSpan.textContent="📺 Now: "+nn.now.t+" ("+win+")";
+  el.appendChild(nowSpan);
+  if(nn.next&&nn.next.t){
+    const nextSpan=document.createElement('span');nextSpan.className='epgNext';
+    nextSpan.textContent=" · Next: "+nn.next.t+" ("+epgUkTime(nn.next.s)+" UK)";
+    el.appendChild(nextSpan);
+  }
+  el.classList.add('show');
+  // Refresh at the programme boundary (or each minute, whichever first)
+  if(epgTimer)clearTimeout(epgTimer);
+  const boundary=Date.parse(nn.now.e)-Date.now()+1000;
+  const delay=Math.max(1000,Math.min(boundary,60000));
+  epgTimer=setTimeout(()=>{if(gen===playGeneration&&currentItem===ch)epgRender(ch,gen,map);},delay);
+}
+function epgShow(ch,gen){
+  epgClear();
+  const code=epgCodeFor(ch);
+  if(!code)return;
+  epgLoad(code).then(map=>{
+    if(!map)return;
+    epgRender(ch,gen,map);
+  });
+}
+// Old favourites/recent saved before tvg-id was kept: re-resolve from list
+function resolveSavedTvg(){
+  const fix=item=>{
+    if(!item||item.tvgId)return;
+    const match=channels.find(c=>keyOf(c)===keyOf(item))||
+      channels.find(c=>c.name===item.name&&c.grp===item.grp);
+    if(match){item.tvgId=match.tvgId||"";item.tvgName=match.tvgName||"";}
+  };
+  favourites.forEach(fix);recent.forEach(fix);
+}
 function parse(text){
-  const out=[];let name="",grp="",logo="";
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="";
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
       const m=line.match(/group-title="([^"]*)"/);grp=m?m[1]:"Other";
       const lm=line.match(/tvg-logo="([^"]*)"/i);logo=lm?lm[1].trim():"";
+      const im=line.match(/tvg-id="([^"]*)"/i);tvgId=im?im[1].trim():"";
+      const nm=line.match(/tvg-name="([^"]*)"/i);tvgName=nm?nm[1].trim():"";
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo});name="";logo="";
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName});name="";logo="";tvgId="";tvgName="";
     }
   }return out;
 }
@@ -350,6 +460,7 @@ function play(ch,el,opts){
   if(!opts.fallback)addRecent(ch);
   markPlayingByKey();
   shareSync();mediaSet(ch,(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻"));
+  epgShow(ch,gen);
   tuneStart(gen,opts.tuneMessage,!!opts.fallback);
   now.textContent="▶ "+ch.name;
   const isRadio=ch.grp.startsWith("📻")||ch.name.startsWith("📻");
@@ -470,7 +581,7 @@ function groups(){}
 function loadText(text,label){
   const parsed=parse(text||"");
   if(!parsed.length)return 0;
-  channels=parsed;render();
+  channels=parsed;resolveSavedTvg();render();
   now.textContent=channels.length+" channels & radio — tap a country to open it 👇";
   resolveSharedLink();
   if(label)document.getElementById('ownStatus').textContent=label+": "+channels.length+" channels loaded. Your file stayed on this device.";

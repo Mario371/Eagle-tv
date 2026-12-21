@@ -14,6 +14,10 @@ https://mario371.github.io/Eagle-tv/
 Pick a country drop-down (TV on the left, Radio on the right), tap a
 channel, and it plays. You can also paste your own M3U link.
 
+Albanian, Kosovo, Italy and UK channels show a TV guide **Now / Next**
+line under the player when guide data is available (guide data from
+[Open-EPG](https://www.open-epg.com), refreshed with the daily rebuild).
+
 ## Use the playlist in any IPTV app
 
 Paste this link into any IPTV player app (Add playlist / Load from URL):

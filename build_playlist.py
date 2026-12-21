@@ -1,12 +1,17 @@
+import gzip
+import io
 import json
 import os
 import re
 import sys
 import tempfile
 import urllib.parse
+import unicodedata
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # Eagle TV: free public channels from around the world, grouped by country.
@@ -32,6 +37,28 @@ PRIORITY = [
 ]
 REQUIRED_GROUPS = [g for g in PRIORITY if g != "My Channels"]
 RADIO_PREFIX = "📻 Radio "
+
+# 📺 EPG (TV guide) Now/Next for Ed's main countries. Open-EPG only (free,
+# refreshed daily); Kosovo has no guide file of its own, so it uses the
+# Albania file, which carries RTK/RTV21 etc. Montenegro is skipped (only
+# 1 of 3 channels matched in testing). Guide JSON is written to epg/*.json
+# during the same daily run; the player fetches one small file lazily.
+# EPG trouble must never break the playlist: on any failure the previous
+# guide file is kept and a warning is logged.
+EPG_SOURCES = {
+    "al": "https://www.open-epg.com/files/albania.xml.gz",
+    "it": "https://www.open-epg.com/files/italy.xml.gz",
+    "gb": "https://www.open-epg.com/files/unitedkingdom.xml.gz",
+}
+EPG_GROUPS = {  # playlist group -> guide code (Kosovo rides on Albania)
+    "Albanian": "al",
+    "Kosovo": "xk",
+    "Italy": "it",
+    "UK": "gb",
+}
+EPG_GROUP_SOURCE = {"al": "al", "xk": "al", "it": "it", "gb": "gb"}
+# Matched-channel floors: below these a guide is treated as collapsed.
+EPG_FLOORS = {"al": 10, "xk": 3, "it": 35, "gb": 25}
 
 # Absolute floors protect a first run (or a missing/corrupt previous playlist).
 # Relative thresholds below protect normal daily rebuilds from source collapse.
@@ -455,8 +482,215 @@ def render_playlist(entries):
     return "#EXTM3U\n" + "\n".join(entry.text for entry in entries) + "\n"
 
 
+
+# ---------------------------------------------------------------- EPG ----
+ATTR_RE = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
+_QUALITY_TOKENS = {"hd", "fhd", "uhd", "4k", "8k", "sd", "hevc", "h264", "aac"}
+
+
+def epg_norm_name(value):
+    """Cleaned name for guide matching. Keeps 'tv'/'radio' (dropping them
+    collides e.g. Rai 2 with Rai Radio 2); strips quality tags, resolution
+    and parentheticals, and a trailing guide country suffix like '.al'."""
+    text = unicodedata.normalize("NFKD", value or "")
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+    text = re.sub(r"\.(al|xk|it|uk|gb|me)\b", " ", text)
+    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text)
+    text = re.sub(r"\b\d{3,4}p\b", " ", text)
+    tokens = [t for t in re.split(r"[^a-z0-9]+", text) if t and t not in _QUALITY_TOKENS]
+    return "".join(tokens)
+
+
+def epg_strip_feed(tvg_id):
+    """iptv-org ids look like 'RTSH1.al@SD'; guide ids are 'RTSH1.al'."""
+    return (tvg_id or "").strip().lower().split("@", 1)[0]
+
+
+def _parse_xmltv_dt(value):
+    match = re.match(
+        r"^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4}|Z)?$",
+        (value or "").strip(),
+    )
+    if not match:
+        return None
+    year, month, day, hour, minute, second, tz = match.groups()
+    offset = 0
+    if tz and tz != "Z":
+        sign = 1 if tz[0] == "+" else -1
+        offset = sign * (int(tz[1:3]) * 60 + int(tz[3:5]))
+    try:
+        naive = datetime(int(year), int(month), int(day),
+                         int(hour), int(minute), int(second))
+    except ValueError:
+        return None
+    return (naive - timedelta(minutes=offset)).replace(tzinfo=timezone.utc)
+
+
+def fetch_epg_bytes(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "EagleTV/1.0"})
+    raw = urllib.request.urlopen(request, timeout=90).read()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
+    return raw
+
+
+def index_xmltv(xml_bytes, window_start, window_end):
+    """Return (slots_by_id, ids_by_norm_name, ids_by_stem)."""
+    root = ET.fromstring(xml_bytes)
+    names_by_id = {}
+    for channel in root.findall("channel"):
+        cid = (channel.attrib.get("id") or "").strip().lower()
+        if not cid:
+            continue
+        names = [el.text.strip() for el in channel.findall("display-name")
+                 if el.text and el.text.strip()]
+        if names:
+            names_by_id[cid] = names
+    slots_by_id = {}
+    for programme in root.findall("programme"):
+        cid = (programme.attrib.get("channel") or "").strip().lower()
+        start = _parse_xmltv_dt(programme.attrib.get("start", ""))
+        stop = _parse_xmltv_dt(programme.attrib.get("stop", ""))
+        title_el = programme.find("title")
+        title = (title_el.text or "").strip() if title_el is not None else ""
+        if not cid or not start or not stop or stop <= start or not title:
+            continue
+        if stop <= window_start or start >= window_end:
+            continue
+        slots_by_id.setdefault(cid, []).append(
+            {"s": start.isoformat(), "e": stop.isoformat(), "t": title}
+        )
+    for cid, slots in slots_by_id.items():
+        seen = set()
+        unique = []
+        for slot in sorted(slots, key=lambda x: (x["s"], x["e"], x["t"])):
+            key = (slot["s"], slot["e"], slot["t"])
+            if key not in seen:
+                seen.add(key)
+                unique.append(slot)
+        slots_by_id[cid] = unique
+    ids_by_name = {}
+    for cid, names in names_by_id.items():
+        if cid not in slots_by_id:
+            continue
+        for name in names:
+            norm = epg_norm_name(name)
+            if norm:
+                ids_by_name.setdefault(norm, set()).add(cid)
+    ids_by_stem = {}
+    for cid in slots_by_id:
+        stem = re.sub(r"\.[a-z]{2,3}$", "", cid)
+        if stem and stem != cid:
+            ids_by_stem.setdefault(stem, set()).add(cid)
+    return slots_by_id, ids_by_name, ids_by_stem
+
+
+def match_epg_slots(entry, index):
+    """Exact stripped tvg-id, then unique stem, then unique cleaned name."""
+    slots_by_id, ids_by_name, ids_by_stem = index
+    attrs = dict(ATTR_RE.findall(entry.text.splitlines()[0])) if entry.text else {}
+    tvg_id = epg_strip_feed(attrs.get("tvg-id", ""))
+    if tvg_id and tvg_id in slots_by_id:
+        return tvg_id, slots_by_id[tvg_id]
+    if tvg_id:
+        stem = re.sub(r"\.[a-z]{2,3}$", "", tvg_id)
+        candidates = ids_by_stem.get(stem, set())
+        if len(candidates) == 1:
+            cid = next(iter(candidates))
+            return tvg_id, slots_by_id[cid]
+    for raw_name in (attrs.get("tvg-name", ""), entry.name):
+        norm = epg_norm_name(raw_name)
+        if not norm:
+            continue
+        candidates = ids_by_name.get(norm, set())
+        if len(candidates) == 1:
+            cid = next(iter(candidates))
+            return (tvg_id or norm), slots_by_id[cid]
+    return None, None
+
+
+def _previous_epg_count(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return len(data) if isinstance(data, dict) else 0
+    except (OSError, ValueError):
+        return 0
+
+
+def _atomic_write_text(path, text):
+    fd, temp_name = tempfile.mkstemp(prefix=".epg-", suffix=".json", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        os.replace(temp_name, path)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+
+
+def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
+    """Write epg/{al,xk,it,gb}.json. Never raises: guide trouble keeps the
+    previous guide file and must not stop the playlist publishing."""
+    base_dir = Path(base_dir)
+    now = now or datetime.now(timezone.utc)
+    window_start = now - timedelta(hours=2)
+    window_end = now + timedelta(hours=26)  # ~28h of schedule from build
+    by_group = {}
+    for entry in entries:
+        code = EPG_GROUPS.get(entry.group)
+        if code:
+            by_group.setdefault(code, []).append(entry)
+    indexes = {}
+    results = {}
+    for code, group_entries in sorted(by_group.items()):
+        out_path = base_dir / "epg" / f"{code}.json"
+        try:
+            source = EPG_GROUP_SOURCE[code]
+            if source not in indexes:
+                indexes[source] = index_xmltv(
+                    epg_fetcher(EPG_SOURCES[source]), window_start, window_end
+                )
+            guide = {}
+            matched = 0
+            for entry in group_entries:
+                key, slots = match_epg_slots(entry, indexes[source])
+                if key and slots:
+                    guide[key] = slots
+                    matched += 1
+            previous = _previous_epg_count(out_path)
+            floor = EPG_FLOORS.get(code, 1)
+            if matched < floor or (previous and matched < previous * 0.5):
+                print(
+                    f"EPG {code}: only {matched}/{len(group_entries)} matched "
+                    f"(floor {floor}, previous {previous}) — keeping previous guide",
+                    file=sys.stderr,
+                )
+                results[code] = {"matched": matched, "total": len(group_entries),
+                                 "kept_previous": True}
+                continue
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            _atomic_write_text(
+                out_path,
+                json.dumps(guide, ensure_ascii=False, separators=(",", ":")) + "\n",
+            )
+            size = out_path.stat().st_size
+            print(f"EPG {code}: {matched}/{len(group_entries)} channels, "
+                  f"{len(guide)} guide entries, {size} bytes")
+            results[code] = {"matched": matched, "total": len(group_entries),
+                             "entries": len(guide), "bytes": size}
+        except Exception as exc:  # guide failure never breaks the playlist
+            print(f"EPG {code}: failed ({exc}) — keeping previous guide",
+                  file=sys.stderr)
+            results[code] = {"matched": 0, "total": len(group_entries),
+                             "kept_previous": True, "error": str(exc)}
+    return results
+
+
 def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
-                   absolute_floors=None):
+                   absolute_floors=None, epg_fetcher=fetch_epg_bytes):
     base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
     output_path = base_dir / "eagle-tv.m3u"
     previous = previous_playlist_stats(output_path)
@@ -522,6 +756,13 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         raise
 
     print(f"Wrote {stats['total']} channels in {stats['groups']} countries/groups")
+    # TV guide for the main countries; failures keep the old guide and
+    # never undo the playlist publish above.
+    try:
+        update_epg(base_dir, entries, epg_fetcher)
+    except Exception as exc:
+        print(f"EPG update failed ({exc}) — playlist already published",
+              file=sys.stderr)
     return stats
 
 
