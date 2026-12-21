@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -178,11 +179,53 @@ def valid_stream_url(url):
     return parsed.scheme.lower() in {"http", "https"} and bool(parsed.hostname)
 
 
+GROUP_ALIASES = {
+    "uk": "UK",
+    "gb": "UK",  # display group stays UK; GB is the ISO/EPG code
+    "united kingdom": "UK",
+    "great britain": "UK",
+    "united kingdom of great britain and northern ireland": "UK",
+    "the united kingdom of great britain and northern ireland": "UK",
+    "usa": "United States",
+    "united states of america": "United States",
+    "the united states of america": "United States",
+}
+
+
+def _collapse_space(value):
+    return re.sub(r"\s+", " ", (value or "").replace('"', "")).strip()
+
+
 def _clean_group(group):
-    group = (group or "").strip().replace('"', "").replace("\n", " ")
-    if group == "United Kingdom":
-        group = "UK"
-    return group
+    group = _collapse_space(group)
+    prefix = ""
+    if group.startswith(RADIO_PREFIX.strip()):
+        # Normalise any radio prefix spacing/casing to the canonical prefix.
+        rest = re.sub(r"^📻\s*Radio\s+", "", group, flags=re.I)
+        if rest != group:
+            prefix, group = RADIO_PREFIX, rest
+    group = GROUP_ALIASES.get(group.casefold(), group)
+    if prefix and group == "United States":
+        group = "USA"  # established radio label; avoids breaking pins/favourites
+    return prefix + group
+
+
+def _fallback_tvg_id(group, name, url):
+    """Deterministic ID for entries with no upstream tvg-id.
+
+    Based on normalised group + name + stream URL, so it is stable across
+    daily rebuilds while the channel identity/stream stay the same, and
+    unique where the same channel name appears on different streams.
+    Existing upstream tvg-ids are never rewritten.
+    """
+    clean_name = re.sub(r"^📻\s*", "", _collapse_space(name))
+    slug = unicodedata.normalize("NFKD", clean_name)
+    slug = "".join(ch for ch in slug if not unicodedata.combining(ch)).lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")[:48].strip("-") or "channel"
+    digest = hashlib.sha256(
+        f"{_clean_group(group).casefold()}\n{clean_name.casefold()}\n{url.strip()}".encode("utf-8")
+    ).hexdigest()[:10]
+    return f"eagle.{slug}.{digest}"
 
 
 def parse_m3u(text, forced_group=None):
@@ -224,7 +267,7 @@ def parse_m3u(text, forced_group=None):
         if not match or block[0].count('"') % 2:
             malformed += 1
             continue
-        name = block[0].rsplit(",", 1)[-1].strip()
+        name = _collapse_space(block[0].rsplit(",", 1)[-1])
         group_match = GROUP_RE.search(block[0])
         group = _clean_group(forced_group or (group_match.group(1) if group_match else ""))
         if not group:
@@ -238,7 +281,12 @@ def parse_m3u(text, forced_group=None):
     return candidates, malformed
 
 
+TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"')
+
+
 def _entry_text(group, name, url, block=None):
+    group = _clean_group(group)
+    name = _collapse_space(name)
     if block:
         lines = list(block)
         if 'group-title="' in lines[0]:
@@ -250,13 +298,38 @@ def _entry_text(group, name, url, block=None):
                 lines[0],
                 count=1,
             )
+        # Trim/collapse whitespace inside known metadata attributes.
+        for attr in ("tvg-name", "tvg-logo", "tvg-id"):
+            lines[0] = re.sub(
+                rf'{attr}="([^"]*)"',
+                lambda m, a=attr: f'{a}="{_collapse_space(m.group(1))}"',
+                lines[0],
+                count=1,
+            )
+        id_match = TVG_ID_RE.search(lines[0])
+        if not id_match or not id_match.group(1).strip():
+            fallback = _fallback_tvg_id(group, name, url)
+            if id_match:
+                lines[0] = TVG_ID_RE.sub(f'tvg-id="{fallback}"', lines[0], count=1)
+            else:
+                lines[0] = re.sub(
+                    r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+                    rf'\1 tvg-id="{fallback}"',
+                    lines[0],
+                    count=1,
+                )
+        # Normalise the display name after the final comma.
+        head, sep, _tail = lines[0].rpartition(",")
+        if sep:
+            lines[0] = f"{head},{name}"
         return "\n".join(lines + [url])
-    return f'#EXTINF:-1 group-title="{group}",{name}\n{url}'
+    fallback = _fallback_tvg_id(group, name, url)
+    return f'#EXTINF:-1 tvg-id="{fallback}" group-title="{group}",{name}\n{url}'
 
 
 def accept_candidate(candidate, seen, my_blocked, stats):
     group = _clean_group(candidate.get("group"))
-    name = (candidate.get("name") or "").strip()
+    name = _collapse_space(candidate.get("name"))
     url = (candidate.get("url") or "").strip()
     if not group or not name:
         stats["malformed"] += 1
@@ -424,12 +497,12 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         per_country = Counter()
         before = stats["accepted"]
         for station in stations:
-            country = (station.get("country") or "").strip()
+            country = _collapse_space(station.get("country"))
             country = {
                 "The United Kingdom Of Great Britain And Northern Ireland": "UK",
                 "The United States Of America": "USA",
             }.get(country, country)
-            name = (station.get("name") or "").strip().replace(",", " ")
+            name = _collapse_space((station.get("name") or "").replace(",", " "))
             stream = (station.get("url_resolved") or station.get("url") or "").strip()
             if not country or not name:
                 stats["malformed"] += 1

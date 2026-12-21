@@ -282,7 +282,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="-1">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -833,7 +833,12 @@ function play(ch,el,opts){
     // the fallback if hls.js could not load.
     if(window.Hls&&Hls.isSupported()){
       lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
-      const instance=new Hls({subtitleDisplay:ccOn});hls=instance;
+      const connCap=(typeof currentConnectionCap==='function')?currentConnectionCap():0;
+      const instance=new Hls({subtitleDisplay:ccOn,
+        // Start cautiously on data-saver/slow links; ABR can climb
+        // within the cap once real throughput is measured.
+        abrEwmaDefaultEstimate:connCap&&connCap<=360?300000:(connCap&&connCap<=480?700000:(connCap?1500000:500000)),
+        capLevelToPlayerSize:true});hls=instance;
       const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();audioSync();}};
       if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onTracks);
       if(Hls.Events.LEVEL_SWITCHED)instance.on(Hls.Events.LEVEL_SWITCHED,onTracks);
@@ -1448,6 +1453,35 @@ function qualityLevelLabel(level,index){
   return 'Level '+(index+1);
 }
 function isCaptionKind(kind){return kind==='subtitles'||kind==='captions';}
+// Connection-aware quality: data-saver / slow networks cap Auto quality.
+// Returns max height (0 = no cap). User cap and connection cap combine
+// by taking the lower of the two.
+function connectionQualityCap(saveData,effectiveType){
+  const t=String(effectiveType||'').toLowerCase();
+  if(t==='slow-2g'||t==='2g')return 360;
+  if(saveData&&t==='3g')return 480;
+  if(saveData||t==='3g')return 720;
+  return 0;
+}
+function effectiveQualityCap(userCap,connCap){
+  const caps=[Number(userCap)||0,Number(connCap)||0].filter(c=>c>0);
+  return caps.length?Math.min(...caps):0;
+}
+function qualityCapIndex(levels,capHeight){
+  if(!Array.isArray(levels)||!levels.length||!(capHeight>0))return -1;
+  let best=-1,bestScore=-1,lowest=-1,lowestScore=Infinity;
+  levels.forEach((l,i)=>{
+    const h=Number(l&&l.height)||0,br=Number(l&&l.bitrate)||0;
+    const score=(h||9999)*10000000+br;
+    if(score<lowestScore){lowestScore=score;lowest=i;}
+    if(h>0&&h<=capHeight&&score>bestScore){bestScore=score;best=i;}
+  });
+  return best>=0?best:lowest;
+}
+function qualityCapHeights(levels){
+  const hs=[...new Set((levels||[]).map(l=>Number(l&&l.height)||0).filter(h=>h>0))];
+  return hs.sort((a,b)=>b-a);
+}
 function audioTrackLabel(track,index){
   if(!track)return 'Audio '+(index+1);
   const lang=String(track.lang||track.language||'').trim();
@@ -1472,12 +1506,34 @@ function prewarmAllowed(origin,saveData,seenCount,cap){
   return !!origin&&!saveData&&seenCount<cap;
 }
 // __QUALITY_CC_PURE_END__
-let qualitySig='',manualQuality=-1,ccAppliedSig='',audioSig='';
+let qualitySig='',ccAppliedSig='',audioSig='';
+// Remembered quality cap (max height, 0 = Auto with no cap). The picker
+// sets a cap rather than fixing one exact level, so Auto still adapts
+// underneath it and the choice carries across channels/devices visits.
+let qualityCapHeight=0;
+try{qualityCapHeight=Math.max(0,parseInt(localStorage.getItem('eagleTvQualityCap')||'0',10)||0);}catch(e){}
+function currentConnectionCap(){
+  try{
+    const c=navigator.connection||{};
+    return connectionQualityCap(!!c.saveData,c.effectiveType);
+  }catch(e){return 0;}
+}
+function qualityApplyCap(){
+  if(!hls||!Array.isArray(hls.levels)||hls.levels.length<2)return;
+  const cap=effectiveQualityCap(qualityCapHeight,currentConnectionCap());
+  try{
+    hls.autoLevelCapping=qualityCapIndex(hls.levels,cap);
+    if(cap>0&&typeof hls.currentLevel==='number'&&hls.currentLevel>=0){
+      const cur=hls.levels[hls.currentLevel];
+      if(cur&&(Number(cur.height)||0)>cap)hls.nextLevel=hls.autoLevelCapping;
+    }
+  }catch(e){}
+}
 function qualityCcReset(){
-  manualQuality=-1;qualitySig='';ccAppliedSig='';
+  qualitySig='';ccAppliedSig='';
   const sel=document.getElementById('qualitySel'),cc=document.getElementById('ccBtn'),audio=document.getElementById('audioSel');
   audioSig='';
-  if(sel){sel.classList.remove('show','manual');sel.innerHTML='<option value="-1">⚙️ Quality: Auto</option>';sel.value='-1';}
+  if(sel){sel.classList.remove('show','manual');sel.innerHTML='<option value="0">⚙️ Quality: Auto</option>';sel.value='0';}
   if(cc)cc.classList.remove('show');
   if(audio){audio.classList.remove('show');audio.innerHTML='<option value="0">🔊 Audio</option>';}
 }
@@ -1489,24 +1545,35 @@ function qualitySync(){
   if(!currentItem||itemIsRadio(currentItem)||levels.length<2){
     sel.classList.remove('show');return;
   }
-  const sig=levels.map((l,i)=>qualityLevelLabel(l,i)).join('|');
+  qualityApplyCap();
+  const heights=qualityCapHeights(levels);
+  const connCap=currentConnectionCap();
+  const sig=heights.join('|')+'#'+qualityCapHeight+'#'+connCap;
   if(sig!==qualitySig){
     qualitySig=sig;
     sel.innerHTML='';
-    const auto=document.createElement('option');auto.value='-1';auto.textContent='⚙️ Quality: Auto';sel.appendChild(auto);
-    levels.forEach((l,i)=>{
-      const o=document.createElement('option');o.value=String(i);
-      o.textContent='⚙️ '+qualityLevelLabel(l,i);sel.appendChild(o);
+    const auto=document.createElement('option');auto.value='0';sel.appendChild(auto);
+    heights.forEach(h=>{
+      const o=document.createElement('option');o.value=String(h);
+      o.textContent='⚙️ Up to '+h+'p';sel.appendChild(o);
     });
-    sel.value=String(manualQuality);
+    // If remembered cap is not offered here, keep it selected as a
+    // temporary option so the preference is not silently lost.
+    if(qualityCapHeight>0&&!heights.includes(qualityCapHeight)){
+      const o=document.createElement('option');o.value=String(qualityCapHeight);
+      o.textContent='⚙️ Up to '+qualityCapHeight+'p';sel.appendChild(o);
+    }
+    sel.value=String(qualityCapHeight);
   }
-  // Show what Auto is actually playing right now, without changing choice.
-  const autoOpt=sel.querySelector('option[value="-1"]');
+  const autoOpt=sel.querySelector('option[value="0"]');
   if(autoOpt){
     const cur=(typeof hls.currentLevel==='number'&&levels[hls.currentLevel])?qualityLevelLabel(levels[hls.currentLevel],hls.currentLevel).split(' · ')[0]:'';
-    autoOpt.textContent='⚙️ Quality: Auto'+(cur?' ('+cur+')':'');
+    autoOpt.textContent='⚙️ Quality: Auto'+(connCap?' (data saver, max '+connCap+'p)':'')+(cur?' · '+cur:'');
   }
-  sel.classList.toggle('manual',manualQuality>=0);
+  sel.classList.toggle('manual',qualityCapHeight>0);
+  sel.title=qualityCapHeight>0
+    ?'Quality cap remembered: Auto up to '+qualityCapHeight+'p on every channel'
+    :'Quality: Auto adapts to your connection; choose “Up to …” to cap it on every channel';
   sel.classList.add('show');
 }
 function nativeCaptionTracks(){
@@ -1620,18 +1687,20 @@ document.addEventListener('mouseout',e=>{
 (function(){
   const sel=document.getElementById('qualitySel'),btn=document.getElementById('ccBtn');
   if(sel)sel.onchange=()=>{
-    manualQuality=parseInt(sel.value,10);
-    if(Number.isNaN(manualQuality))manualQuality=-1;
-    if(hls){
-      try{
-        if(manualQuality<0)hls.currentLevel=-1; // back to Auto
-        else hls.nextLevel=manualQuality; // smooth switch at next fragment
-      }catch(e){}
-    }
-    qualitySync();
+    qualityCapHeight=Math.max(0,parseInt(sel.value,10)||0);
+    try{localStorage.setItem('eagleTvQualityCap',String(qualityCapHeight));}catch(e){}
+    if(hls){try{hls.currentLevel=-1;}catch(e){}} // Auto, under the cap
+    qualitySig='';qualitySync();
     const msg=document.getElementById('playerMsg');
-    if(msg)msg.textContent=manualQuality<0?'⚙️ Quality: Auto — adjusts to your connection.':'⚙️ Quality fixed to '+qualityLevelLabel(hls&&hls.levels?hls.levels[manualQuality]:null,manualQuality)+'.';
+    if(msg)msg.textContent=qualityCapHeight>0
+      ?'⚙️ Quality cap remembered: Auto up to '+qualityCapHeight+'p on every channel.'
+      :'⚙️ Quality: Auto — adjusts to your connection.';
   };
+  try{
+    if(navigator.connection&&navigator.connection.addEventListener){
+      navigator.connection.addEventListener('change',()=>{qualitySig='';qualitySync();});
+    }
+  }catch(e){}
   if(btn)btn.onclick=()=>{
     ccOn=!ccOn;
     try{localStorage.setItem('eagleTvCc',ccOn?'1':'0');}catch(e){}
