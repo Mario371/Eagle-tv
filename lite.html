@@ -7,11 +7,14 @@
 <meta name="description" content="Eagle TV Lite: a simple, fast player for weaker smart TVs. Free TV channels and radio from around the world.">
 <style>
 html,body{margin:0;padding:0;background:#0b1020;color:#ffffff;font-family:Arial,Helvetica,sans-serif}
-body{padding:16px}
-h1{margin:0;color:#f5c542;font-size:42px}
-.sub{margin:4px 0 14px;font-size:18px;font-weight:bold;letter-spacing:1px}
-#status{background:#16213d;border:2px solid #f5c542;border-radius:8px;padding:12px;font-size:20px;margin:12px 0}
-video{display:block;width:100%;max-width:1100px;height:auto;background:#000000;border:2px solid #33415e}
+body{padding:12px 16px;max-width:1100px;margin:0 auto}
+h1{margin:0;color:#f5c542;font-size:34px;line-height:1.1}
+.sub{margin:3px 0 10px;font-size:15px;font-weight:bold;letter-spacing:1px;color:#c9d4ee}
+#status{background:#16213d;border:2px solid #f5c542;border-radius:8px;padding:10px 12px;font-size:19px;margin:10px 0}
+.playerWrap{position:relative;width:100%;max-width:1100px;padding-top:56.25%;background:#000000;border:2px solid #33415e;box-sizing:border-box;overflow:hidden}
+video{position:absolute;top:0;left:0;display:block;width:100%;height:100%;background:#000000;object-fit:contain}
+video::-webkit-media-controls{display:none !important}
+video::-webkit-media-controls-enclosure{display:none !important}
 #now{font-size:24px;font-weight:bold;margin:12px 0 4px;color:#f5c542}
 .controls{margin:14px 0}
 label{display:block;font-size:20px;font-weight:bold;margin:14px 0 6px}
@@ -31,14 +34,15 @@ a{color:#f5c542;font-size:19px}
 <h1>Eagle TV Lite</h1>
 <div class="sub">FREE TV &amp; RADIO — SIMPLE PLAYER FOR WEAKER TVs</div>
 
-<video id="player" controls="controls" preload="none" playsinline="playsinline"></video>
+<div class="playerWrap" id="playerWrap"><video id="player" preload="none" playsinline="playsinline"></video></div>
 <div id="now">Choose a channel below</div>
 <div id="status">Loading channels…</div>
 
 <div class="controls">
   <button id="prevBtn" type="button">◀ Previous</button>
+  <button id="playBtn" type="button">▶ Play</button>
   <button id="nextBtn" type="button">Next ▶</button>
-  <button id="fullBtn" type="button">Full screen</button>
+  <button id="fullBtn" type="button">⛶ Full screen</button>
 </div>
 
 <label for="groupSel">Country / group</label>
@@ -215,14 +219,38 @@ function playAt(index) {
     var p = player.play();
     if (p && typeof p.catch === "function") {
       p.catch(function () {
-        setStatus("Press play on the video, or try another channel.");
+        setStatus("Press Play below, or try another channel.");
       });
     }
   } catch (e3) {
-    setStatus("Press play on the video, or try another channel.");
+    setStatus("Press Play below, or try another channel.");
   }
   renderList();
+  setTimeout(updatePlayButton, 50);
   try { window.scrollTo(0, 0); } catch (e4) {}
+}
+
+function updatePlayButton() {
+  var player = el("player");
+  setText(el("playBtn"), player.paused || player.ended ? "▶ Play" : "❚❚ Pause");
+}
+function togglePlay() {
+  var player = el("player");
+  if (currentIndex < 0) {
+    setStatus("Choose a channel below first.");
+    return;
+  }
+  if (player.paused || player.ended) {
+    try {
+      var p = player.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () { setStatus("That channel did not play here. Try the next one."); });
+      }
+    } catch (e) { setStatus("That channel did not play here. Try the next one."); }
+  } else {
+    try { player.pause(); } catch (e2) {}
+  }
+  setTimeout(updatePlayButton, 50);
 }
 
 function zap(step) {
@@ -285,22 +313,35 @@ el("moreBtn").onclick = function () {
   renderList();
 };
 el("prevBtn").onclick = function () { zap(-1); };
+el("playBtn").onclick = togglePlay;
+el("player").onclick = togglePlay;
 el("nextBtn").onclick = function () { zap(1); };
 el("fullBtn").onclick = function () {
+  var wrap = el("playerWrap");
   var player = el("player");
+  var target = wrap || player;
   try {
-    if (player.requestFullscreen) { player.requestFullscreen(); }
-    else if (player.webkitRequestFullscreen) { player.webkitRequestFullscreen(); }
-    else if (player.mozRequestFullScreen) { player.mozRequestFullScreen(); }
-    else if (player.msRequestFullscreen) { player.msRequestFullscreen(); }
+    if (target.requestFullscreen) { target.requestFullscreen(); }
+    else if (target.webkitRequestFullscreen) { target.webkitRequestFullscreen(); }
+    else if (target.mozRequestFullScreen) { target.mozRequestFullScreen(); }
+    else if (target.msRequestFullscreen) { target.msRequestFullscreen(); }
+    else if (player.webkitEnterFullscreen) { player.webkitEnterFullscreen(); }
   } catch (e) {}
 };
 
 var playerEl = el("player");
 playerEl.onplaying = function () {
+  updatePlayButton();
   if (currentIndex >= 0) { setStatus("Playing: " + currentList[currentIndex].name); }
 };
+playerEl.onplay = updatePlayButton;
+playerEl.onpause = function () {
+  updatePlayButton();
+  if (currentIndex >= 0) { setStatus("Paused: " + currentList[currentIndex].name); }
+};
+playerEl.onended = updatePlayButton;
 playerEl.onerror = function () {
+  updatePlayButton();
   setStatus("That channel did not play here. Try the next one.");
 };
 
@@ -311,7 +352,10 @@ document.onkeydown = function (event) {
   if (tag === "input" || tag === "textarea" || tag === "select") { return; }
   var key = e.key || "";
   var code = e.keyCode || e.which || 0;
-  if (key === "ChannelDown" || key === "PageDown" || key === "]" || code === 34 || code === 221) {
+  if (key === "MediaPlayPause" || code === 179) {
+    if (e.preventDefault) { e.preventDefault(); }
+    togglePlay();
+  } else if (key === "ChannelDown" || key === "PageDown" || key === "]" || code === 34 || code === 221) {
     if (e.preventDefault) { e.preventDefault(); }
     zap(1);
   } else if (key === "ChannelUp" || key === "PageUp" || key === "[" || code === 33 || code === 219) {
