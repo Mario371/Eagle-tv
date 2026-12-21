@@ -172,8 +172,8 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #liveBtn:disabled{opacity:.75;cursor:default}
 #aspectBtn{border-color:#8a94b8;color:#e8ecfa;font-weight:700}
 #aspectBtn[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#121a3a}
-#qualitySel{display:none;padding:8px 10px;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid #8a94b8;background:#16203f;color:#e8ecfa;max-width:190px}
-#qualitySel.show{display:inline-block}
+#qualitySel,#audioSel{display:none;padding:8px 10px;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid #8a94b8;background:#16203f;color:#e8ecfa;max-width:190px}
+#qualitySel.show,#audioSel.show{display:inline-block}
 #qualitySel.manual{border-color:#f5c542;color:#f5c542}
 #ccBtn{display:none;border-color:#8a94b8;color:#e8ecfa;font-weight:800;letter-spacing:.05em}
 #ccBtn.show{display:inline-block}
@@ -279,7 +279,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="-1">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="-1">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -424,7 +424,7 @@ function addRecent(c){
 }
 function makeCard(c){
   const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':(isBlocked(c)?' blocked':''));d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);
-  d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+c.name);
+  d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+c.name);const _origin=prewarmOriginOf(c.url);if(_origin)d.dataset.origin=_origin;
   d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>"+(isBlocked(c)&&!isDead(c)?"Didn't play here":"Didn't play")+"</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
   const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
   d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
@@ -815,11 +815,13 @@ function play(ch,el,opts){
     if(window.Hls&&Hls.isSupported()){
       lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
       const instance=new Hls({subtitleDisplay:ccOn});hls=instance;
-      const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();}};
+      const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();audioSync();}};
       if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onTracks);
       if(Hls.Events.LEVEL_SWITCHED)instance.on(Hls.Events.LEVEL_SWITCHED,onTracks);
       if(Hls.Events.SUBTITLE_TRACKS_UPDATED)instance.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,onTracks);
       if(Hls.Events.SUBTITLE_TRACK_SWITCH)instance.on(Hls.Events.SUBTITLE_TRACK_SWITCH,onTracks);
+      if(Hls.Events.AUDIO_TRACKS_UPDATED)instance.on(Hls.Events.AUDIO_TRACKS_UPDATED,onTracks);
+      if(Hls.Events.AUDIO_TRACK_SWITCHED)instance.on(Hls.Events.AUDIO_TRACK_SWITCHED,onTracks);
       const recovery={network:0,media:0};
       instance.on(Hls.Events.ERROR,(event,data)=>{
         if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
@@ -940,7 +942,7 @@ function render(){
     pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));
     pin.title=isPinned(g)?'Pinned — tap to unpin':'Pin to top';
     pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};
-    pin.onkeydown=e=>{e.stopPropagation();};
+    pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
     sum.appendChild(pin);
     det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
@@ -1027,20 +1029,90 @@ document.getElementById('pipBtn').onclick=async()=>{
     else playerMsg.textContent="Picture in Picture is not available in this browser — Full Screen still works.";
   }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser — Full Screen still works.";}
 };
-// ⌨️ Arrow-key / TV-remote navigation through visible cards and controls
+// ⌨️ Spatial arrow-key / TV-remote navigation: Left/Right move across
+// TV list -> player tools -> radio list by on-screen position, Up/Down
+// move to the nearest control above/below. Typing fields and <select>
+// Up/Down keep their native behaviour; Escape steps back predictably.
+function remoteFocusables(){
+  return [...document.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn):not(:disabled),.uploadBtn,select,a[href]')]
+    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+}
+// __SPATIAL_PURE_START__
+function spatialScore(cur,cand,dir){
+  const cx=cur.left+cur.width/2,cy=cur.top+cur.height/2;
+  const tx=cand.left+cand.width/2,ty=cand.top+cand.height/2;
+  let primary,cross;
+  if(dir==='ArrowRight'){if(tx<=cx+4)return Infinity;primary=Math.max(0,cand.left-cur.right);cross=Math.abs(ty-cy);}
+  else if(dir==='ArrowLeft'){if(tx>=cx-4)return Infinity;primary=Math.max(0,cur.left-cand.right);cross=Math.abs(ty-cy);}
+  else if(dir==='ArrowDown'){if(ty<=cy+4)return Infinity;primary=Math.max(0,cand.top-cur.bottom);cross=Math.abs(tx-cx);}
+  else{if(ty>=cy-4)return Infinity;primary=Math.max(0,cur.top-cand.bottom);cross=Math.abs(tx-cx);}
+  return primary+cross*2.5;
+}
+// __SPATIAL_PURE_END__
+function focusRemote(el){
+  if(!el)return;
+  el.focus();
+  try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:scrollBehavior()});}catch(e){}
+}
 document.addEventListener('keydown',e=>{
-  if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key))return;
   const t=e.target;
-  // A focused <select> keeps Up/Down for changing its value; Left/Right
-  // still move remote focus away from it.
-  if(t&&t.matches('select')&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  if(t&&(t.matches('input,textarea,[contenteditable="true"]')||t===v))return;
-  const items=[...document.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn),.uploadBtn,select')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  const typing=t&&t.matches&&t.matches('input,textarea,[contenteditable="true"]');
+  if(e.key==='Escape'){
+    if(typing||(t&&t.matches&&t.matches('select'))||t===v)return; // native behaviour
+    if(document.body.classList.contains('eagleCinema'))return; // cinema handler restores
+    const det=t&&t.closest?t.closest('details.country'):null;
+    if(det){
+      const sum=det.querySelector('summary');
+      if(t===sum&&det.open){det.open=false;focusRemote(sum);e.preventDefault();}
+      else if(t!==sum){focusRemote(sum);e.preventDefault();}
+      return;
+    }
+    if(t&&t.closest&&t.closest('#playerTools')){
+      const playing=document.querySelector('.ch.playing');
+      focusRemote(playing&&playing.getClientRects().length?playing:document.querySelector('#list details.country summary'));
+      e.preventDefault();
+    }
+    return;
+  }
+  if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key))return;
+  if(t&&t.matches&&t.matches('select')&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(typing||t===v)return;
+  const items=remoteFocusables();
   if(!items.length)return;
-  const forward=e.key==='ArrowDown'||e.key==='ArrowRight';
-  const i=items.indexOf(document.activeElement);
-  const next=i<0?(forward?0:items.length-1):(i+(forward?1:-1)+items.length)%items.length;
-  e.preventDefault();items[next].focus();
+  let current=document.activeElement;
+  if(current&&current.classList&&current.classList.contains('favBtn'))current=current.closest('.ch');
+  if(!items.includes(current)){
+    e.preventDefault();
+    focusRemote(e.key==='ArrowUp'||e.key==='ArrowLeft'?items[items.length-1]:items[0]);
+    return;
+  }
+  const cur=current.getBoundingClientRect();
+  let best=null,bestScore=Infinity;
+  items.forEach(el=>{
+    if(el===current)return;
+    // A summary and its pin button overlap; don't treat parent/child as neighbours.
+    if(el.contains(current)||current.contains(el))return;
+    const score=spatialScore(cur,el.getBoundingClientRect(),e.key);
+    if(score<bestScore){bestScore=score;best=el;}
+  });
+  if(!best){
+    // Edge of the screen: hand off between zones instead of getting stuck.
+    const tools=[...document.querySelectorAll('#playerTools button:not(:disabled),#playerTools select')].filter(el=>el.getClientRects().length);
+    const cols=[...document.querySelectorAll('#list > div')];
+    const inTools=current.closest&&current.closest('#playerTools');
+    const colIndex=cols.findIndex(c=>c.contains(current));
+    if(e.key==='ArrowLeft'&&colIndex===0)best=tools[tools.length-1];
+    else if(e.key==='ArrowRight'&&colIndex>0)best=tools[0];
+    else if(inTools&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      const col=cols[e.key==='ArrowLeft'?0:cols.length-1];
+      if(col)best=col.querySelector('details.country summary,.ch[tabindex="0"]');
+    }
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      const i=items.indexOf(current),forward=e.key==='ArrowDown';
+      best=items[(i+(forward?1:-1)+items.length)%items.length];
+    }
+  }
+  if(best){e.preventDefault();focusRemote(best);}
 });
 
 
@@ -1357,13 +1429,38 @@ function qualityLevelLabel(level,index){
   return 'Level '+(index+1);
 }
 function isCaptionKind(kind){return kind==='subtitles'||kind==='captions';}
+function audioTrackLabel(track,index){
+  if(!track)return 'Audio '+(index+1);
+  const lang=String(track.lang||track.language||'').trim();
+  let langName='';
+  if(lang){
+    try{langName=new Intl.DisplayNames(['en'],{type:'language'}).of(lang.split('-')[0])||'';}catch(e){}
+  }
+  const name=String(track.name||track.label||'').trim();
+  const parts=[];
+  if(langName&&name.toLowerCase()!==langName.toLowerCase())parts.push(langName);
+  if(name)parts.push(name);
+  if(!parts.length&&lang)parts.push(lang.toUpperCase());
+  return parts.length?parts.join(' · '):('Audio '+(index+1));
+}
+function prewarmOriginOf(url){
+  try{
+    const u=new URL(String(url||''));
+    return u.protocol==='https:'?u.origin:'';
+  }catch(e){return '';}
+}
+function prewarmAllowed(origin,saveData,seenCount,cap){
+  return !!origin&&!saveData&&seenCount<cap;
+}
 // __QUALITY_CC_PURE_END__
-let qualitySig='',manualQuality=-1,ccAppliedSig='';
+let qualitySig='',manualQuality=-1,ccAppliedSig='',audioSig='';
 function qualityCcReset(){
   manualQuality=-1;qualitySig='';ccAppliedSig='';
-  const sel=document.getElementById('qualitySel'),cc=document.getElementById('ccBtn');
+  const sel=document.getElementById('qualitySel'),cc=document.getElementById('ccBtn'),audio=document.getElementById('audioSel');
+  audioSig='';
   if(sel){sel.classList.remove('show','manual');sel.innerHTML='<option value="-1">⚙️ Quality: Auto</option>';sel.value='-1';}
   if(cc)cc.classList.remove('show');
+  if(audio){audio.classList.remove('show');audio.innerHTML='<option value="0">🔊 Audio</option>';}
 }
 function qualitySync(){
   const sel=document.getElementById('qualitySel');
@@ -1426,6 +1523,81 @@ function ccSync(){
   const sig=(currentItem?keyOf(currentItem):'')+'|'+(hls?('hls'+hls.subtitleTracks.length):('nat'+nativeCaptionTracks().length));
   if(sig!==ccAppliedSig){ccAppliedSig=sig;ccApply();}
 }
+// 🔊 Audio language switcher: hidden unless the stream really carries
+// more than one audio track (hls.js audioTracks, or native audioTracks
+// where the browser exposes them, e.g. some Safari/LG builds).
+function audioTracksList(){
+  if(!currentItem||itemIsRadio(currentItem))return [];
+  if(hls)return Array.isArray(hls.audioTracks)?hls.audioTracks:[];
+  try{return v.audioTracks?Array.from(v.audioTracks):[];}catch(e){return [];}
+}
+function audioCurrentIndex(tracks){
+  if(hls&&typeof hls.audioTrack==='number'&&hls.audioTrack>=0)return hls.audioTrack;
+  const i=tracks.findIndex(t=>t&&t.enabled);
+  return i>=0?i:0;
+}
+function audioSync(){
+  const sel=document.getElementById('audioSel');
+  if(!sel)return;
+  const tracks=audioTracksList();
+  if(tracks.length<2){sel.classList.remove('show');audioSig='';return;}
+  const labels=tracks.map((t,i)=>audioTrackLabel(t,i));
+  const sig=(currentItem?keyOf(currentItem):'')+'|'+labels.join('|');
+  if(sig!==audioSig){
+    audioSig=sig;
+    sel.innerHTML='';
+    labels.forEach((label,i)=>{
+      const o=document.createElement('option');o.value=String(i);
+      o.textContent='🔊 '+label;sel.appendChild(o);
+    });
+  }
+  sel.value=String(audioCurrentIndex(tracks));
+  sel.classList.add('show');
+}
+// ⚡ Channel-zap pre-warm: after resting 250ms on a focused/hovered card,
+// preconnect to that stream's origin only (DNS+TLS warm-up). No HEAD, no
+// fetch of the stream, deduped and capped, skipped on data-saver.
+const PREWARM_CAP=24,prewarmSeen=new Map();
+let prewarmTimer=null,prewarmCard=null;
+function prewarmOrigin(origin){
+  const saveData=!!(navigator.connection&&navigator.connection.saveData);
+  if(prewarmSeen.has(origin)||!prewarmAllowed(origin,saveData,prewarmSeen.size,PREWARM_CAP))return;
+  const link=document.createElement('link');
+  link.rel='preconnect';link.href=origin;link.crossOrigin='anonymous';
+  link.dataset.eaglePrewarm='1';
+  document.head.appendChild(link);
+  prewarmSeen.set(origin,link);
+}
+function prewarmSchedule(card){
+  if(!card||!card.dataset||!card.dataset.origin)return;
+  if(prewarmCard===card&&prewarmTimer)return;
+  prewarmCancel();
+  prewarmCard=card;
+  prewarmTimer=setTimeout(()=>{
+    prewarmTimer=null;
+    if(prewarmCard===card)prewarmOrigin(card.dataset.origin);
+  },250);
+}
+function prewarmCancel(){
+  if(prewarmTimer)clearTimeout(prewarmTimer);
+  prewarmTimer=null;prewarmCard=null;
+}
+document.addEventListener('focusin',e=>{
+  const card=e.target&&e.target.closest?e.target.closest('.ch'):null;
+  if(card)prewarmSchedule(card);
+});
+document.addEventListener('focusout',e=>{
+  const card=e.target&&e.target.closest?e.target.closest('.ch'):null;
+  if(card&&card===prewarmCard&&!(e.relatedTarget&&card.contains(e.relatedTarget)))prewarmCancel();
+});
+document.addEventListener('mouseover',e=>{
+  const card=e.target&&e.target.closest?e.target.closest('.ch'):null;
+  if(card)prewarmSchedule(card);
+});
+document.addEventListener('mouseout',e=>{
+  const card=e.target&&e.target.closest?e.target.closest('.ch'):null;
+  if(card&&card===prewarmCard&&!(e.relatedTarget&&card.contains(e.relatedTarget)))prewarmCancel();
+});
 (function(){
   const sel=document.getElementById('qualitySel'),btn=document.getElementById('ccBtn');
   if(sel)sel.onchange=()=>{
@@ -1448,7 +1620,25 @@ function ccSync(){
     const msg=document.getElementById('playerMsg');
     if(msg)msg.textContent=ccOn?'💬 Subtitles on.':'💬 Subtitles off.';
   };
-  ['loadedmetadata','loadeddata','canplay'].forEach(ev=>v.addEventListener(ev,ccSync));
+  const audio=document.getElementById('audioSel');
+  if(audio)audio.onchange=()=>{
+    const idx=parseInt(audio.value,10);
+    if(Number.isNaN(idx))return;
+    const tracks=audioTracksList();
+    if(hls){try{hls.audioTrack=idx;}catch(e){}}
+    else tracks.forEach((t,i)=>{try{t.enabled=i===idx;}catch(e){}});
+    const msg=document.getElementById('playerMsg');
+    if(msg)msg.textContent='🔊 Audio: '+audioTrackLabel(tracks[idx],idx)+'.';
+    setTimeout(audioSync,300);
+  };
+  ['loadedmetadata','loadeddata','canplay'].forEach(ev=>v.addEventListener(ev,()=>{ccSync();audioSync();}));
+  try{
+    if(v.audioTracks&&v.audioTracks.addEventListener){
+      v.audioTracks.addEventListener('addtrack',audioSync);
+      v.audioTracks.addEventListener('removetrack',audioSync);
+      v.audioTracks.addEventListener('change',audioSync);
+    }
+  }catch(e){}
   try{
     if(v.textTracks&&v.textTracks.addEventListener){
       v.textTracks.addEventListener('addtrack',ccSync);
@@ -1456,7 +1646,7 @@ function ccSync(){
     }
   }catch(e){}
 })();
-setInterval(()=>{qualitySync();ccSync();},3000);
+setInterval(()=>{qualitySync();ccSync();audioSync();},3000);
 
 // ⭐ Favourites export / import (device-only, no account, no server)
 // __FAV_BACKUP_PURE_START__
