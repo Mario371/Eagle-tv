@@ -64,7 +64,7 @@ a{color:#f5c542;font-size:19px}
 
 <div class="footer">
   Remote: arrow keys move, Enter plays. Channel Up/Down or Page Up/Down changes channel.<br>
-  Some channels may not play in this TV browser — just try another one.<br>
+  If a channel stops, Lite reconnects to it automatically a few times before asking you to try the next one.<br>
   <a href="index.html?lite=0&amp;full=1">Open the full Eagle TV player</a>
 </div>
 
@@ -84,6 +84,22 @@ var lastStatusText = "";
 var lastPlayLabel = "";
 var liveOffsetDone = false;
 var rateGuardTimer = null;
+var currentChannel = null;
+var wantPlaying = false;
+var playbackGeneration = 0;
+var reconnectTimer = null;
+var reconnectAttempts = 0;
+var MAX_RECONNECTS = 5;
+var reconnecting = false;
+var loadingChannel = false;
+var attemptStartedAt = 0;
+var lastProgressAt = 0;
+var lastProgressTime = -1;
+var hasPlayedAttempt = false;
+var stableSince = 0;
+var stallSince = 0;
+var lastBufferedEnd = -1;
+var lastFrameCount = -1;
 
 function el(id) { return document.getElementById(id); }
 function setText(node, text) {
@@ -213,38 +229,212 @@ function doSearch() {
   setStatus(currentList.length + " matching channels.");
 }
 
-function playAt(index) {
-  if (index < 0 || index >= currentList.length) { return; }
-  currentIndex = index;
-  liveOffsetDone = false;
-  var ch = currentList[index];
+function nowMs() { return new Date().getTime(); }
+
+/* WATCHDOG-START */
+function reconnectDelay(attempt) {
+  var delays = [1000, 2000, 4000, 8000, 15000];
+  if (attempt < 1) { attempt = 1; }
+  if (attempt > delays.length) { attempt = delays.length; }
+  return delays[attempt - 1];
+}
+function reconnectUrl(url, attempt) {
+  /* Alternate a plain reload with a cache-busting reload. Only add the
+     extra query where it is safe: a plain .m3u8/.mpd address with no
+     existing query string. Signed/token stream addresses are left
+     exactly as they are, because changing them can break playback. */
+  if (attempt % 2 === 1) { return url; }
+  if (!url || url.indexOf("?") >= 0 || url.indexOf("#") >= 0) { return url; }
+  if (!/\.m3u8$/i.test(url) && !/\.mpd$/i.test(url)) { return url; }
+  return url + "?eagleRetry=" + nowMs();
+}
+/* WATCHDOG-END */
+
+function clearReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
+
+function giveUpReconnecting() {
+  wantPlaying = false;
+  reconnecting = false;
+  loadingChannel = false;
+  clearReconnectTimer();
+  if (currentChannel) {
+    setStatus(currentChannel.name + " keeps stopping here. Press Next ▶ to try another channel, or Play to try this one again.");
+  }
+  updatePlayButton();
+}
+
+function scheduleReconnect() {
+  if (!wantPlaying || !currentChannel || reconnectTimer) { return; }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    reconnecting = true;
+    setStatus("Connection lost — reconnecting when the internet returns…");
+    updatePlayButton();
+    return;
+  }
+  if (reconnectAttempts >= MAX_RECONNECTS) {
+    giveUpReconnecting();
+    return;
+  }
+  reconnectAttempts++;
+  reconnecting = true;
+  loadingChannel = false;
+  stableSince = 0;
+  stallSince = 0;
+  setStatus("Reconnecting… " + currentChannel.name +
+    " (try " + reconnectAttempts + " of " + MAX_RECONNECTS + ")");
+  updatePlayButton();
+  var generation = playbackGeneration;
+  reconnectTimer = setTimeout(function () {
+    reconnectTimer = null;
+    if (!wantPlaying || generation !== playbackGeneration) { return; }
+    loadCurrentChannel(true);
+  }, reconnectDelay(reconnectAttempts));
+}
+
+function loadCurrentChannel(isReconnect) {
+  if (!currentChannel) { return; }
+  var ch = currentChannel;
   var player = el("player");
+  var generation = playbackGeneration;
+  liveOffsetDone = false;
+  hasPlayedAttempt = false;
+  loadingChannel = true;
+  reconnecting = !!isReconnect;
+  attemptStartedAt = nowMs();
+  lastProgressAt = attemptStartedAt;
+  lastProgressTime = -1;
+  lastBufferedEnd = -1;
+  lastFrameCount = -1;
+  stallSince = 0;
   lockPlaybackRate(player);
   setText(el("now"), ch.name + " — " + ch.grp);
-  if (window.location.protocol === "https:" && ch.url.indexOf("http://") === 0) {
+  if (isReconnect) {
+    setStatus("Reconnecting… " + ch.name +
+      " (try " + reconnectAttempts + " of " + MAX_RECONNECTS + ")");
+  } else if (window.location.protocol === "https:" && ch.url.indexOf("http://") === 0) {
     setStatus("Trying " + ch.name + "… this one may be blocked by the TV browser. If it does not play, try another channel.");
   } else {
     setStatus("Trying " + ch.name + "…");
   }
   try { player.pause(); } catch (e) {}
-  player.src = ch.url;
+  player.src = reconnectUrl(ch.url, isReconnect ? reconnectAttempts : 1);
   try { player.load(); } catch (e2) {}
   try {
     var p = player.play();
     if (p && typeof p.catch === "function") {
-      p.catch(function () {
-        setStatus("Press Play below, or try another channel.");
+      p.catch(function (err) {
+        if (!wantPlaying || generation !== playbackGeneration) { return; }
+        if (err && err.name === "NotAllowedError") {
+          wantPlaying = false;
+          reconnecting = false;
+          loadingChannel = false;
+          setStatus("Press Play below to start " + ch.name + ".");
+          updatePlayButton();
+          return;
+        }
+        if (err && err.name === "AbortError") { return; }
+        scheduleReconnect();
       });
     }
   } catch (e3) {
-    setStatus("Press Play below, or try another channel.");
+    scheduleReconnect();
   }
+  updatePlayButton();
+}
+
+function playAt(index) {
+  if (index < 0 || index >= currentList.length) { return; }
+  currentIndex = index;
+  currentChannel = currentList[index];
+  wantPlaying = true;
+  playbackGeneration++;
+  clearReconnectTimer();
+  reconnectAttempts = 0;
+  stableSince = 0;
+  loadCurrentChannel(false);
   markPlayingButton();
   setTimeout(updatePlayButton, 50);
   try {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     if (y > 0) { window.scrollTo(0, 0); }
   } catch (e4) {}
+}
+
+function noteProgress(player) {
+  var moved = false;
+  var t;
+  try { t = player.currentTime; } catch (e) { t = NaN; }
+  if (typeof t === "number" && isFinite(t)) {
+    if (lastProgressTime < 0 || t > lastProgressTime + 0.25 || t < lastProgressTime - 5) {
+      lastProgressTime = t;
+      moved = true;
+    }
+  }
+  /* Some TV browsers keep currentTime at 0 for radio/live streams even
+     while they play fine. A growing buffer or decoded-frame count is
+     just as good a sign of life, so count those too and never reload a
+     channel that is actually playing. */
+  try {
+    var buffered = player.buffered;
+    if (buffered && buffered.length) {
+      var bufferedEnd = buffered.end(buffered.length - 1);
+      if (isFinite(bufferedEnd) && bufferedEnd > lastBufferedEnd + 0.25) {
+        lastBufferedEnd = bufferedEnd;
+        moved = true;
+      }
+    }
+  } catch (e2) {}
+  try {
+    var frames = -1;
+    if (typeof player.webkitDecodedFrameCount === "number") {
+      frames = player.webkitDecodedFrameCount;
+    } else if (player.getVideoPlaybackQuality) {
+      frames = player.getVideoPlaybackQuality().totalVideoFrames;
+    }
+    if (typeof frames === "number" && frames > lastFrameCount) {
+      lastFrameCount = frames;
+      moved = true;
+    }
+  } catch (e3) {}
+  if (!moved) { return; }
+  lastProgressAt = nowMs();
+  stallSince = 0;
+  if (!stableSince) { stableSince = lastProgressAt; }
+  /* A channel that has held steady for a minute earns a fresh set of
+     reconnect tries if it drops later. Brief plays do not reset the
+     count, so a channel that keeps stopping still reaches the
+     "try the next one" message instead of looping forever. */
+  if (reconnectAttempts > 0 && lastProgressAt - stableSince >= 60000) {
+    reconnectAttempts = 0;
+  }
+}
+
+function watchdogTick() {
+  var player = el("player");
+  if (currentChannel && !player.paused) { lockPlaybackRate(player); }
+  if (!wantPlaying || !currentChannel || reconnectTimer) { return; }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { return; }
+  if (player.ended || player.error) {
+    scheduleReconnect();
+    return;
+  }
+  noteProgress(player);
+  var now = nowMs();
+  if (!hasPlayedAttempt) {
+    if (now - attemptStartedAt >= 15000) { scheduleReconnect(); }
+    return;
+  }
+  if (now - lastProgressAt >= 10000) {
+    /* Covers stalled/waiting streams, a frozen picture, and a TV that
+       paused itself: the clock has not moved for 10 seconds while the
+       channel is supposed to be playing. */
+    scheduleReconnect();
+  }
 }
 
 function markPlayingButton() {
@@ -283,32 +473,60 @@ function startBehindLive(player) {
     liveOffsetDone = true;
     if (player.currentTime > end - 15) {
       player.currentTime = Math.max(start, end - 30);
+      lastProgressTime = -1;
+      lastProgressAt = nowMs();
+      stallSince = 0;
     }
   } catch (e) {}
 }
 
 function updatePlayButton() {
-  var player = el("player");
-  var label = player.paused || player.ended ? "▶ Play" : "❚❚ Pause";
+  var label = wantPlaying ? "❚❚ Pause" : "▶ Play";
   if (label === lastPlayLabel) { return; }
   lastPlayLabel = label;
   setText(el("playBtn"), label);
 }
 function togglePlay() {
   var player = el("player");
-  if (currentIndex < 0) {
+  if (!currentChannel) {
     setStatus("Choose a channel below first.");
     return;
   }
-  if (player.paused || player.ended) {
-    try {
-      var p = player.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(function () { setStatus("That channel did not play here. Try the next one."); });
-      }
-    } catch (e) { setStatus("That channel did not play here. Try the next one."); }
+  if (wantPlaying) {
+    /* The button says Pause while playing or reconnecting, so pressing
+       it cancels any pending reconnect as well as pausing. */
+    wantPlaying = false;
+    playbackGeneration++;
+    clearReconnectTimer();
+    reconnecting = false;
+    loadingChannel = false;
+    try { player.pause(); } catch (e) {}
+    setStatus("Paused: " + currentChannel.name);
   } else {
-    try { player.pause(); } catch (e2) {}
+    wantPlaying = true;
+    playbackGeneration++;
+    clearReconnectTimer();
+    reconnectAttempts = 0;
+    stableSince = 0;
+    if (player.ended || player.error || !player.src) {
+      loadCurrentChannel(false);
+    } else {
+      attemptStartedAt = nowMs();
+      lastProgressAt = attemptStartedAt;
+      lastProgressTime = -1;
+      lastBufferedEnd = -1;
+      lastFrameCount = -1;
+      hasPlayedAttempt = true;
+      loadingChannel = false;
+      lockPlaybackRate(player);
+      try {
+        var p = player.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () { scheduleReconnect(); });
+        }
+      } catch (e2) { scheduleReconnect(); }
+      setStatus("Playing: " + currentChannel.name);
+    }
   }
   setTimeout(updatePlayButton, 50);
 }
@@ -414,29 +632,74 @@ el("fullBtn").onclick = function () {
 var playerEl = el("player");
 playerEl.onplaying = function () {
   lockPlaybackRate(playerEl);
+  hasPlayedAttempt = true;
+  loadingChannel = false;
+  reconnecting = false;
+  lastProgressAt = nowMs();
+  lastProgressTime = -1;
+  lastBufferedEnd = -1;
+  lastFrameCount = -1;
+  stallSince = 0;
+  if (!stableSince) { stableSince = lastProgressAt; }
   startBehindLive(playerEl);
+  noteProgress(playerEl);
   updatePlayButton();
-  if (currentIndex >= 0) { setStatus("Playing: " + currentList[currentIndex].name); }
+  if (currentChannel) { setStatus("Playing: " + currentChannel.name); }
 };
 playerEl.oncanplay = function () {
   lockPlaybackRate(playerEl);
   startBehindLive(playerEl);
 };
 playerEl.onratechange = function () { lockPlaybackRate(playerEl); };
-/* Cheap 2-second guard in case the TV changes speed without telling us.
-   It touches no page layout, only the playback rate. */
-rateGuardTimer = setInterval(function () {
-  if (currentIndex >= 0 && !playerEl.paused) { lockPlaybackRate(playerEl); }
-}, 2000);
+playerEl.ontimeupdate = function () { noteProgress(playerEl); };
+function noteStall() {
+  if (!wantPlaying || !hasPlayedAttempt || reconnectTimer) { return; }
+  if (!stallSince) { stallSince = nowMs(); }
+  if (nowMs() - lastProgressAt >= 3000) {
+    setStatus("Connection slowed — reconnecting if it does not restart…");
+  }
+  /* The watchdog does the actual reconnect if the clock stays frozen. */
+}
+playerEl.onwaiting = noteStall;
+playerEl.onstalled = noteStall;
+/* Cheap 2-second watchdog: keeps the playback rate pinned and spots a
+   channel that has stopped, ended, errored or frozen. It touches no
+   page layout unless a reconnect is actually needed. */
+rateGuardTimer = setInterval(watchdogTick, 2000);
 playerEl.onplay = updatePlayButton;
 playerEl.onpause = function () {
   updatePlayButton();
-  if (currentIndex >= 0) { setStatus("Paused: " + currentList[currentIndex].name); }
+  if (!currentChannel) { return; }
+  if (!wantPlaying) {
+    setStatus("Paused: " + currentChannel.name);
+  } else if (!loadingChannel && !reconnectTimer && hasPlayedAttempt) {
+    /* The TV paused itself while the channel should be playing. */
+    scheduleReconnect();
+  }
 };
-playerEl.onended = updatePlayButton;
+playerEl.onended = function () {
+  updatePlayButton();
+  if (wantPlaying) { scheduleReconnect(); }
+};
 playerEl.onerror = function () {
   updatePlayButton();
-  setStatus("That channel did not play here. Try the next one.");
+  if (!wantPlaying) { return; }
+  var code = 0;
+  try { code = playerEl.error ? playerEl.error.code : 0; } catch (e) {}
+  if (code === 1) { return; } /* aborted by a channel switch */
+  if (nowMs() - attemptStartedAt < 750) { return; } /* watchdog will catch a real failure */
+  scheduleReconnect();
+};
+window.onoffline = function () {
+  if (wantPlaying && currentChannel) {
+    setStatus("Connection lost — reconnecting when the internet returns…");
+  }
+};
+window.ononline = function () {
+  if (wantPlaying && currentChannel && !reconnectTimer) {
+    lastProgressAt = nowMs() - 10000;
+    scheduleReconnect();
+  }
 };
 
 document.onkeydown = function (event) {
