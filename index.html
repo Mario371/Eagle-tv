@@ -164,6 +164,9 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #epgNow .epgNext{color:#fff;opacity:.85}
 #shareBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
 #shareBtn.show{display:inline-block}
+#shareToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:60;background:#10182b;color:#fff;border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center}
+#shareToast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#shareToast{transition:none}}
 .ch.sharedFound{outline:3px solid #f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
 .ch.dead,.ch.blocked{opacity:.45}
 #diagBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
@@ -282,6 +285,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
+<div id="shareToast" role="status" aria-live="polite"></div>
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
@@ -552,16 +556,36 @@ function epgCodeFor(ch){
   if((ch.grp||"").startsWith("📻")||(ch.name||"").startsWith("📻"))return null;
   return EPG_GROUPS[ch.grp]||null;
 }
+function epgValidMap(map){
+  return !!map&&typeof map==="object"&&!Array.isArray(map)&&Object.keys(map).length>0;
+}
+function epgSnapshotRead(code){
+  try{
+    const raw=sessionStorage.getItem("eagleTvEpgSnapshot:"+code);
+    if(!raw)return null;
+    const saved=JSON.parse(raw);
+    return saved&&epgValidMap(saved.map)?saved.map:null;
+  }catch(e){return null;}
+}
+function epgSnapshotSave(code,map){
+  try{sessionStorage.setItem("eagleTvEpgSnapshot:"+code,JSON.stringify({at:Date.now(),map:map}));}catch(e){}
+}
 function epgLoad(code){
   const hit=epgCache.get(code);
   if(hit&&Date.now()-hit.at<EPG_TTL_MS)return hit.promise;
-  const promise=fetch("./epg/"+code+".json").then(r=>{
+  const promise=fetch("./epg/"+code+".json",{cache:"no-store"}).then(r=>{
     if(!r.ok)throw new Error("epg "+r.status);
     return r.json();
   }).then(map=>{
-    if(!map||typeof map!=="object"||Array.isArray(map))throw new Error("epg shape");
+    if(!epgValidMap(map))throw new Error("epg shape");
+    epgSnapshotSave(code,map);
     return map;
-  }).catch(()=>{epgCache.delete(code);return null;});
+  }).catch(()=>{
+    // Last-known-good guide for this session: a CDN/rebuild hiccup must
+    // not blank Now/Next. Silent; next load retries the network.
+    epgCache.delete(code);
+    return epgSnapshotRead(code);
+  });
   epgCache.set(code,{at:Date.now(),promise});
   return promise;
 }
@@ -1299,6 +1323,13 @@ async function copyShareLink(url){
   try{ok=document.execCommand('copy');}catch(e){}
   ta.remove();return ok;
 }
+let shareToastTimer=null;
+function showShareToast(text){
+  const el=document.getElementById('shareToast');if(!el)return;
+  el.textContent=text;el.classList.add('show');
+  if(shareToastTimer)clearTimeout(shareToastTimer);
+  shareToastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
 shareBtn.onclick=async()=>{
   if(!currentItem)return;
   const url=shareUrlOf(currentItem);
@@ -1310,8 +1341,8 @@ shareBtn.onclick=async()=>{
     catch(e){if(e&&e.name==='AbortError')return;}
   }
   try{
-    msg.textContent=(await copyShareLink(url))?'Share link copied.':'Could not copy the share link in this browser.';
-  }catch(e){msg.textContent='Could not copy the share link in this browser.';}
+    const copied=await copyShareLink(url);msg.textContent=copied?'Share link copied.':'Could not copy the share link in this browser.';showShareToast(copied?'🔗 Link copied':'Could not copy link');
+  }catch(e){msg.textContent='Could not copy the share link in this browser.';showShareToast('Could not copy link');}
 };
 function parseSharedHash(){
   const hash=(location.hash||'').replace(/^#/,'');
@@ -2042,6 +2073,53 @@ async function wakeLockSync(){
 }
 ['play','playing','pause','ended','emptied'].forEach(ev=>v.addEventListener(ev,wakeLockSync));
 document.addEventListener('visibilitychange',wakeLockSync);
+
+// 👁️ Return-from-background health check: browsers suspend hidden tabs,
+// so on return verify the stream is really alive instead of assuming.
+// Respects a deliberate pause (including lock-screen pause while away).
+let hiddenSnapshot=null,returnHealthTimer=null;
+function snapshotBeforeHide(){
+  if(!currentItem){hiddenSnapshot=null;return;}
+  hiddenSnapshot={gen:playGeneration,item:currentItem,at:Date.now(),
+    time:Number(v.currentTime)||0,
+    wasPlaying:!v.paused&&!v.ended&&!userPausedCurrent};
+}
+function healthCheckOnReturn(){
+  const snap=hiddenSnapshot;hiddenSnapshot=null;
+  wakeLockSync();
+  if(!snap||!snap.wasPlaying||!currentItem||currentItem!==snap.item)return;
+  if(snap.gen!==playGeneration||userPausedCurrent||connectionOffline||navigator.onLine===false)return;
+  const gen=playGeneration,item=currentItem,startTime=Number(v.currentTime)||0;
+  // Fell far behind live while away: jump back to real time.
+  if(typeof liveTarget==='function'){
+    const info=liveTarget();
+    const state=info&&typeof liveBehindState==='function'?liveBehindState(info,startTime):null;
+    if(info&&state&&state.isBehind){try{v.currentTime=info.target;}catch(e){}}
+  }
+  if(v.ended||v.error){
+    play(item,null,{reconnect:true,noScroll:true,preserveStarted:true,volume:v.volume,muted:v.muted,tuneMessage:"📶 Resuming…"});
+    return;
+  }
+  if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{});}
+  if(returnHealthTimer)clearTimeout(returnHealthTimer);
+  returnHealthTimer=setTimeout(()=>{
+    returnHealthTimer=null;
+    if(gen!==playGeneration||currentItem!==item||userPausedCurrent)return;
+    if(connectionOffline||navigator.onLine===false||document.visibilityState!=='visible')return;
+    const advanced=(Number(v.currentTime)||0)>startTime+0.25;
+    if(!advanced&&(v.paused||v.ended||v.error||v.readyState<3)){
+      // Zombie player: frozen/dead after backgrounding. Reload the same
+      // channel/station; this is not marked dead and does not auto-skip.
+      play(item,null,{reconnect:true,noScroll:true,preserveStarted:true,volume:v.volume,muted:v.muted,tuneMessage:"📶 Resuming…"});
+    }
+  },1800);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')snapshotBeforeHide();
+  else healthCheckOnReturn();
+});
+window.addEventListener('pagehide',()=>{snapshotBeforeHide();wakeLockSync();});
+window.addEventListener('pageshow',e=>{if(e.persisted)healthCheckOnReturn();});
 
 // 🌙 Cinema mode (adapted from Gemini's dim idea)
 const cinemaBtn=document.getElementById('cinemaBtn');

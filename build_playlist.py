@@ -810,6 +810,35 @@ def scheme_counts(entries):
     return counts
 
 
+def format_sanity_summary(stats, schemes, epg_results=None):
+    """One-line broadcast-ops summary for the daily build log."""
+    counts = stats.get("group_counts", {})
+    priority = " ".join(
+        f"{code}={counts.get(group, 0)}"
+        for code, group in (("AL", "Albanian"), ("XK", "Kosovo"),
+                            ("IT", "Italy"), ("GB", "UK"), ("ME", "Montenegro"))
+    )
+    if epg_results is None:
+        epg = "failed"
+    else:
+        parts = []
+        for code in ("al", "xk", "it", "gb"):
+            result = epg_results.get(code)
+            if not result:
+                parts.append(f"{code}=missing")
+            elif result.get("kept_previous"):
+                parts.append(f"{code}=kept-previous")
+            else:
+                parts.append(f"{code}={result.get('matched', 0)}/{result.get('total', 0)}")
+        epg = " ".join(parts)
+    return (
+        f"SANITY SUMMARY total={stats.get('total', 0)} tv={stats.get('tv', 0)} "
+        f"radio={stats.get('radio', 0)} groups={stats.get('groups', 0)} "
+        f"priority[{priority}] http_streams={schemes.get('stream_http', 0)} "
+        f"https_streams={schemes.get('stream_https', 0)} epg[{epg}]"
+    )
+
+
 def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
                    absolute_floors=None, epg_fetcher=fetch_epg_bytes):
     base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
@@ -888,11 +917,13 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     print(f"Wrote {stats['total']} channels in {stats['groups']} countries/groups")
     # TV guide for the main countries; failures keep the old guide and
     # never undo the playlist publish above.
+    epg_results = None
     try:
-        update_epg(base_dir, entries, epg_fetcher)
+        epg_results = update_epg(base_dir, entries, epg_fetcher)
     except Exception as exc:
         print(f"EPG update failed ({exc}) — playlist already published",
               file=sys.stderr)
+    print(format_sanity_summary(stats, schemes, epg_results))
     return stats
 
 
