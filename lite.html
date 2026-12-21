@@ -50,6 +50,13 @@ a{color:#f5c542;font-size:19px}
   <button id="fullBtn" type="button">⛶ Full screen</button>
 </div>
 
+<div class="controls">
+  <button id="favBtn" type="button">☆ Favourite</button>
+  <button id="surpriseBtn" type="button">🎲 Surprise</button>
+  <button id="lastBtn" type="button">↩ Last channel</button>
+  <button id="sleepBtn" type="button">🌙 Sleep: Off</button>
+</div>
+
 <div class="pictureControls">
   <button id="softBtn" type="button">🖼 Soft picture</button>
   <button id="normalPicBtn" type="button">Normal picture</button>
@@ -78,6 +85,7 @@ a{color:#f5c542;font-size:19px}
   Remote: arrow keys move, Enter plays. Channel Up/Down or Page Up/Down changes channel.<br>
   Contrast too strong? Press Soft picture, or use Contrast − / Brightness −. Your picture choice is remembered on this TV.<br>
   If a channel stops, Lite reconnects to it automatically a few times before asking you to try the next one.<br>
+  Star a favourite, press Surprise for a random channel, Last channel to jump back, or Sleep for a 15/30/60 minute timer.<br>
   <a href="index.html?lite=0&amp;full=1">Open the full Eagle TV player</a>
 </div>
 
@@ -116,6 +124,12 @@ var lastFrameCount = -1;
 var picContrast = 1;
 var picBrightness = 1;
 var picSaturation = 1;
+var favourites = [];
+var lastChannel = null;
+var sleepMinutes = 0;
+var sleepEndsAt = 0;
+var sleepBaseVolume = 1;
+var lastSleepLabel = "";
 
 function el(id) { return document.getElementById(id); }
 function setText(node, text) {
@@ -197,6 +211,78 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function favKey(ch) { return ch ? (ch.url + "\n" + ch.name) : ""; }
+function isFavourite(ch) {
+  var k = favKey(ch);
+  var i;
+  for (i = 0; i < favourites.length; i++) {
+    if (favKey(favourites[i]) === k) { return true; }
+  }
+  return false;
+}
+function saveFavourites() {
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem("eagleTvLiteFavourites", JSON.stringify(favourites));
+    }
+  } catch (e) {}
+}
+function loadFavourites() {
+  favourites = [];
+  try {
+    if (window.localStorage) {
+      var saved = window.localStorage.getItem("eagleTvLiteFavourites");
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.length === "number") {
+          var i;
+          for (i = 0; i < parsed.length && favourites.length < 200; i++) {
+            var f = parsed[i];
+            if (f && f.name && f.url && /^https?:\/\//i.test(String(f.url))) {
+              favourites.push({ name: String(f.name), grp: String(f.grp || "Other"), url: String(f.url) });
+            }
+          }
+        }
+      }
+    }
+  } catch (e) { favourites = []; }
+}
+function updateFavButton() {
+  var btn = el("favBtn");
+  if (!btn) { return; }
+  setText(btn, currentChannel && isFavourite(currentChannel) ? "⭐ Favourite" : "☆ Favourite");
+}
+function toggleFavourite() {
+  if (!currentChannel) {
+    setStatus("Play a channel first, then press Favourite to star it.");
+    return;
+  }
+  var k = favKey(currentChannel);
+  var kept = [];
+  var removed = false;
+  var i;
+  for (i = 0; i < favourites.length; i++) {
+    if (favKey(favourites[i]) === k) { removed = true; }
+    else { kept.push(favourites[i]); }
+  }
+  if (removed) {
+    favourites = kept;
+    setStatus("Removed from favourites: " + currentChannel.name);
+  } else {
+    favourites.push({ name: currentChannel.name, grp: currentChannel.grp, url: currentChannel.url });
+    setStatus("⭐ Added to favourites: " + currentChannel.name);
+  }
+  saveFavourites();
+  updateFavButton();
+  var sel = el("groupSel");
+  var viewing = sel ? sel.value : "";
+  fillGroupSelect();
+  if (viewing) {
+    try { sel.value = viewing; } catch (e) {}
+    if (viewing === "⭐ My Favourites") { showGroup(); }
+  }
+}
+
 /* PARSE-START */
 function parsePlaylist(text) {
   var out = [];
@@ -259,6 +345,7 @@ function fillGroupSelect() {
     html += '<option value="' + escapeHtml(groups[i]) + '">' +
       escapeHtml(groups[i]) + " (" + groupMap[groups[i]].length + ")</option>";
   }
+  html = '<option value="⭐ My Favourites">⭐ My Favourites (' + favourites.length + ")</option>" + html;
   sel.innerHTML = html;
   if (groupMap["Albanian"]) { sel.value = "Albanian"; }
 }
@@ -270,7 +357,7 @@ function renderList() {
   var i;
   for (i = 0; i < end; i++) {
     html += '<button type="button" class="channel' + (i === currentIndex ? " playing" : "") +
-      '" onclick="playAt(' + i + ')">' + escapeHtml(currentList[i].name) +
+      '" onclick="playAt(' + i + ')">' + (isFavourite(currentList[i]) ? "⭐ " : "") + escapeHtml(currentList[i].name) +
       "<small>" + escapeHtml(currentList[i].grp) + "</small></button>";
   }
   if (!currentList.length) {
@@ -284,7 +371,7 @@ function renderList() {
 
 function showGroup() {
   var g = el("groupSel").value;
-  currentList = groupMap[g] || [];
+  currentList = g === "⭐ My Favourites" ? favourites.slice(0) : (groupMap[g] || []);
   currentIndex = -1;
   shownCount = PAGE_SIZE;
   renderList();
@@ -426,10 +513,14 @@ function loadCurrentChannel(isReconnect) {
   updatePlayButton();
 }
 
-function playAt(index) {
-  if (index < 0 || index >= currentList.length) { return; }
-  currentIndex = index;
-  currentChannel = currentList[index];
+function playChannel(ch, list, index) {
+  if (!ch) { return; }
+  if (currentChannel && favKey(currentChannel) !== favKey(ch)) {
+    lastChannel = currentChannel;
+  }
+  if (list) { currentList = list; }
+  currentIndex = typeof index === "number" ? index : -1;
+  currentChannel = ch;
   wantPlaying = true;
   playbackGeneration++;
   clearReconnectTimer();
@@ -442,8 +533,48 @@ function playAt(index) {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     if (y > 0) { window.scrollTo(0, 0); }
   } catch (e4) {}
+  updateFavButton();
 }
-
+function playAt(index) {
+  if (index < 0 || index >= currentList.length) { return; }
+  playChannel(currentList[index], currentList, index);
+}
+function playObjectInGroup(ch) {
+  var list = groupMap[ch.grp] || [ch];
+  var idx = -1;
+  var i;
+  for (i = 0; i < list.length; i++) {
+    if (favKey(list[i]) === favKey(ch)) { idx = i; break; }
+  }
+  if (idx < 0) { list = [ch]; idx = 0; }
+  try { el("groupSel").value = ch.grp; } catch (e) {}
+  el("searchBox").value = "";
+  shownCount = Math.max(PAGE_SIZE, idx + 1);
+  playChannel(list[idx], list, idx);
+  renderList();
+  markPlayingButton();
+}
+function surpriseChannel() {
+  if (!channels.length) {
+    setStatus("Channels are still loading…");
+    return;
+  }
+  var pick = null;
+  var tries;
+  for (tries = 0; tries < 20; tries++) {
+    pick = channels[Math.floor(Math.random() * channels.length)];
+    if (!currentChannel || favKey(pick) !== favKey(currentChannel)) { break; }
+  }
+  setStatus("🎲 Surprise: " + pick.name);
+  playObjectInGroup(pick);
+}
+function goLastChannel() {
+  if (!lastChannel) {
+    setStatus("No last channel yet — play two channels and Last channel jumps between them.");
+    return;
+  }
+  playObjectInGroup(lastChannel);
+}
 function noteProgress(player) {
   var moved = false;
   var t;
@@ -493,7 +624,64 @@ function noteProgress(player) {
   }
 }
 
+function updateSleepButton() {
+  var label;
+  if (!sleepMinutes || !sleepEndsAt) {
+    label = "🌙 Sleep: Off";
+  } else {
+    var left = Math.max(0, Math.ceil((sleepEndsAt - nowMs()) / 1000));
+    var mins = Math.floor(left / 60);
+    var secs = left % 60;
+    label = "🌙 Sleep: " + mins + ":" + (secs < 10 ? "0" : "") + secs;
+  }
+  if (label === lastSleepLabel) { return; }
+  lastSleepLabel = label;
+  setText(el("sleepBtn"), label);
+}
+function cycleSleep() {
+  if (sleepMinutes === 0) { sleepMinutes = 15; }
+  else if (sleepMinutes === 15) { sleepMinutes = 30; }
+  else if (sleepMinutes === 30) { sleepMinutes = 60; }
+  else { sleepMinutes = 0; }
+  var player = el("player");
+  if (sleepMinutes) {
+    sleepEndsAt = nowMs() + sleepMinutes * 60000;
+    try { sleepBaseVolume = typeof player.volume === "number" ? player.volume : 1; } catch (e) { sleepBaseVolume = 1; }
+    if (!(sleepBaseVolume > 0)) { sleepBaseVolume = 1; }
+    setStatus("🌙 Sleep timer: pausing in " + sleepMinutes + " minutes, with a gentle fade at the end.");
+  } else {
+    sleepEndsAt = 0;
+    try { player.volume = sleepBaseVolume; } catch (e2) {}
+    setStatus("Sleep timer off.");
+  }
+  updateSleepButton();
+}
+function sleepTick() {
+  if (!sleepMinutes || !sleepEndsAt) { return; }
+  var player = el("player");
+  var left = sleepEndsAt - nowMs();
+  if (left <= 0) {
+    sleepMinutes = 0;
+    sleepEndsAt = 0;
+    wantPlaying = false;
+    playbackGeneration++;
+    clearReconnectTimer();
+    reconnecting = false;
+    loadingChannel = false;
+    try { player.pause(); } catch (e) {}
+    try { player.volume = sleepBaseVolume; } catch (e2) {}
+    setStatus("🌙 Sleep timer finished — paused. Good night.");
+    updatePlayButton();
+    updateSleepButton();
+    return;
+  }
+  if (left <= 30000) {
+    try { player.volume = sleepBaseVolume * (left / 30000); } catch (e3) {}
+  }
+  updateSleepButton();
+}
 function watchdogTick() {
+  sleepTick();
   var player = el("player");
   if (currentChannel && !player.paused) { lockPlaybackRate(player); }
   if (!wantPlaying || !currentChannel || reconnectTimer) { return; }
@@ -682,6 +870,9 @@ el("brightDownBtn").onclick = function () { adjustPicture("brightness", -0.05); 
 el("brightUpBtn").onclick = function () { adjustPicture("brightness", 0.05); };
 try { if (window.localStorage) { window.localStorage.removeItem("eagleTvLiteDim"); } } catch (eDim) {}
 loadPicture();
+loadFavourites();
+updateFavButton();
+updateSleepButton();
 el("groupSel").onchange = function () {
   el("searchBox").value = "";
   showGroup();
@@ -699,6 +890,10 @@ el("moreBtn").onclick = function () {
   shownCount += PAGE_SIZE;
   renderList();
 };
+el("favBtn").onclick = toggleFavourite;
+el("surpriseBtn").onclick = surpriseChannel;
+el("lastBtn").onclick = goLastChannel;
+el("sleepBtn").onclick = cycleSleep;
 el("prevBtn").onclick = function () { zap(-1); };
 el("playBtn").onclick = togglePlay;
 el("player").onclick = togglePlay;
