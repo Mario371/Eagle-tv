@@ -17,6 +17,11 @@
    Classic Gold is the default and stays visually unchanged. */
 (function(){var themes={classic:'#0b1020',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};var t='classic';try{t=localStorage.getItem('eagleTvTheme')||'classic';}catch(e){}if(!Object.prototype.hasOwnProperty.call(themes,t))t='classic';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',themes[t]);})();
 </script>
+<script>
+/* ⚡ Lite mode for weaker TVs (e.g. JVC): ?lite=1 turns it on and remembers
+   it on that device; ?lite=0 turns it off. Applied before first paint. */
+(function(){var lite=false;try{var q=new URLSearchParams(location.search);if(q.has('lite')){lite=q.get('lite')!=='0';localStorage.setItem('eagleTvLite',lite?'1':'0');}else lite=localStorage.getItem('eagleTvLite')==='1';}catch(e){}document.documentElement.dataset.lite=lite?'1':'0';window.__eagleLite=lite;})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -308,10 +313,21 @@ html:not([data-theme="classic"]) footer{opacity:.88}
 #themePicker{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
 #themeSel{font-size:13px;padding:6px 9px;border-radius:999px;border:1px solid var(--controlBorder);background:var(--surface2);color:var(--text);cursor:pointer;max-width:190px}
 @media(max-width:640px){#themePicker{display:flex;margin:12px 0 0}}
+/* ⚡ Lite mode: weaker-TV friendly — no animation, blur, shadow or decoration */
+#liteBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:999px;font-weight:800;cursor:pointer;white-space:nowrap}
+#liteBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.showMoreBtn{grid-column:1/-1;padding:12px;font-weight:800;cursor:pointer}
+html[data-lite="1"] *,html[data-lite="1"] *::before,html[data-lite="1"] *::after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-behavior:auto!important}
+html[data-lite="1"] .snowflake,html[data-lite="1"] #eagleMark,html[data-lite="1"] #rfEq,html[data-lite="1"] #dvdSaver{display:none!important}
+html[data-lite="1"] #radioWall{background-image:none!important;background-color:#0a1024!important}
+html[data-lite="1"] #radioFooter{background:rgba(5,8,20,.96)}
+html[data-lite="1"] #miniNow{background:var(--surface2)}
+html[data-lite="1"] .chLogoWrap{display:none}
+html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema .controls,html[data-lite="1"] body.eagleCinema #installHint,html[data-lite="1"] body.eagleCinema #topSections,html[data-lite="1"] body.eagleCinema #list,html[data-lite="1"] body.eagleCinema footer{filter:none}
 </style>
 </head>
 <body>
-<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">🎄 ☕ Support Eagle TV</a></div></header>
+<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">🎄 ☕ Support Eagle TV</a></div></header>
 <script>
 // 🕐 Header clock — independent script immediately after the header so an
 // error in the main player script can never stop the clock appearing.
@@ -407,6 +423,8 @@ html:not([data-theme="classic"]) footer{opacity:.88}
 
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
+let liteMode=!!window.__eagleLite||document.documentElement.dataset.lite==='1';
+const LITE_CARD_CAP=60,LITE_SEARCH_BUDGET=180;
 let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
@@ -550,7 +568,7 @@ function makeCard(c){
   d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>"+(isBlocked(c)&&!isDead(c)?"Didn't play here":"Didn't play")+"</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
   const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
   d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
-  if(c.logo&&/^https?:\/\//i.test(c.logo)){
+  if(!liteMode&&c.logo&&/^https?:\/\//i.test(c.logo)){
     const img=document.createElement('img');img.className='chLogo';img.alt="";img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
     img.onerror=()=>img.remove();img.src=c.logo;d.querySelector('.chLogoWrap').appendChild(img);
   }
@@ -573,7 +591,21 @@ function topSection(title,items,emptyText,q,withBackup){
   sum.children[1].textContent=formatCount(shown,"saved");det._matchItems=shown;det._countEl=sum.children[1];det._countLabel="saved";
   det.appendChild(sum);
   const grid=document.createElement('div');grid.className='grid';
-  if(shown.length)shown.forEach(c=>grid.appendChild(makeCard(c)));
+  if(shown.length){
+    let shownCount=0;
+    const fillTop=()=>{
+      const cap=liteMode?LITE_CARD_CAP:shown.length;
+      shown.slice(shownCount,shownCount+cap).forEach(c=>grid.appendChild(makeCard(c)));
+      shownCount=Math.min(shown.length,shownCount+cap);
+      if(shownCount<shown.length){
+        const more=document.createElement('button');more.type='button';more.className='showMoreBtn';
+        more.textContent='Show more ('+(shown.length-shownCount)+' more)';
+        more.onclick=()=>{more.remove();fillTop();};
+        grid.appendChild(more);
+      }
+    };
+    fillTop();
+  }
   else{const d=document.createElement('div');d.className='emptyNote';d.textContent=emptyText;grid.appendChild(d);}
   det.appendChild(grid);
   if(withBackup)det.appendChild(favBackupEl());
@@ -980,7 +1012,8 @@ function play(ch,el,opts){
         // Start cautiously on data-saver/slow links; ABR can climb
         // within the cap once real throughput is measured.
         abrEwmaDefaultEstimate:connCap&&connCap<=360?300000:(connCap&&connCap<=480?700000:(connCap?1500000:500000)),
-        capLevelToPlayerSize:true});hls=instance;
+        capLevelToPlayerSize:true,
+        ...(liteMode?{maxBufferLength:12,maxMaxBufferLength:24,backBufferLength:0}:{})});hls=instance;
       const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();audioSync();}};
       if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onTracks);
       if(Hls.Events.LEVEL_SWITCHED)instance.on(Hls.Events.LEVEL_SWITCHED,onTracks);
@@ -1076,17 +1109,27 @@ function handleFatal(gen,info){
   play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:(classification.kind==='browser-blocked'?"That one didn't play here — trying ":"That one's offline — trying ")+cleanItemName(next.name)+"…"});
 }
 const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
+let groupCacheFor=null,groupCache=null;
+function channelsByGroup(){
+  if(groupCacheFor===channels&&groupCache)return groupCache;
+  const map=new Map();
+  channels.forEach(c=>{if(!map.has(c.grp))map.set(c.grp,[]);map.get(c.grp).push(c);});
+  groupCacheFor=channels;groupCache=map;return map;
+}
 function orderedGroups(){
-  const all=[...new Set(channels.map(c=>c.grp))];
-  return [...PRIORITY.filter(g=>all.includes(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
+  const all=[...channelsByGroup().keys()];
+  const allSet=new Set(all);
+  return [...PRIORITY.filter(g=>allSet.has(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
 }
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   renderTop();
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
+  const byGroup=channelsByGroup();
+  let liteSearchBudget=LITE_SEARCH_BUDGET;
   [["📺 TV Channels",orderWithPins(orderedGroups().filter(g=>!isRadio(g)))],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
-    const visible=gs.filter(g=>{const ig=channels.filter(c=>c.grp===g);return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
+    const visible=gs.filter(g=>{const ig=byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
     const h=document.createElement('div');h.textContent=title;
@@ -1094,11 +1137,16 @@ function render(){
     col.appendChild(h);list.appendChild(col);
     const colAppend=el=>col.appendChild(el);
     visible.forEach(g=>{
-    const inGroup=channels.filter(c=>c.grp===g);
+    const inGroup=byGroup.get(g)||[];
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     if(q&&!matches.length)return;
     const det=document.createElement('details');det.className='country'+(isPinned(g)?' pinned':'');det.dataset.group=g;
-    if(q||g==="Albanian"||(preserveOpenGroups&&preserveOpenGroups.has(g)))det.open=true;
+    if(preserveOpenGroups&&preserveOpenGroups.has(g))det.open=true;
+    else if(q){
+      if(!liteMode)det.open=true;
+      else if(liteSearchBudget>0){det.open=true;liteSearchBudget-=Math.min(matches.length,LITE_CARD_CAP);}
+    }
+    else if(g==="Albanian")det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
@@ -1112,10 +1160,22 @@ function render(){
     sum.appendChild(pin);
     det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
+    let filledCount=0;
     const fill=()=>{
       if(grid.dataset.filled)return;grid.dataset.filled="1";
-      matches.slice(0,400).forEach(c=>{grid.appendChild(makeCard(c));});
-      if(matches.length>400){const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";grid.appendChild(d);}
+      const cap=liteMode?LITE_CARD_CAP:400;
+      matches.slice(filledCount,filledCount+cap).forEach(c=>{grid.appendChild(makeCard(c));});
+      filledCount=Math.min(matches.length,filledCount+cap);
+      if(filledCount<matches.length){
+        if(liteMode){
+          const more=document.createElement('button');more.type='button';more.className='showMoreBtn';
+          more.textContent='Show more ('+(matches.length-filledCount)+' more)';
+          more.onclick=()=>{more.remove();grid.dataset.filled="";fill();};
+          grid.appendChild(more);
+        }else{
+          const d=document.createElement('div');d.className='ch';d.textContent="Showing first 400 of "+matches.length+" — search to narrow it down";grid.appendChild(d);
+        }
+      }
     };
     if(det.open)fill();
     det.addEventListener('toggle',()=>{if(det.open)fill();});
@@ -1153,7 +1213,12 @@ async function load(url){
     if(!loadText(await r.text()))throw new Error("no channels");
   }catch(e){now.textContent="Could not load that link. Check it and try again."}
 }
-document.getElementById('q').oninput=render;
+let searchDebounce=null;
+document.getElementById('q').oninput=()=>{
+  if(!liteMode){render();return;}
+  if(searchDebounce)clearTimeout(searchDebounce);
+  searchDebounce=setTimeout(render,250);
+};
 document.getElementById('loadOwn').onclick=()=>{
   const u=document.getElementById('own').value.trim();
   if(u)load(u);
@@ -1408,7 +1473,9 @@ function mediaSet(ch,isRadio){
 }
 ['play','playing','pause','ended','emptied'].forEach(ev=>v.addEventListener(ev,mediaSync));
 
+const shareIdCache=new WeakMap();
 function shareIdOf(ch){
+  if(ch&&typeof ch==='object'&&shareIdCache.has(ch))return shareIdCache.get(ch);
   const text=(ch.url||"")+"\n"+(ch.name||"")+"\n"+(ch.grp||"");
   let h1=0x811c9dc5,h2=0x01000193;
   for(let i=0;i<text.length;i++){
@@ -1417,7 +1484,9 @@ function shareIdOf(ch){
     h2=Math.imul(h2^(code+((i%251)+1)),0x85ebca6b)>>>0;
     h2=(h2^(h2>>>13))>>>0;
   }
-  return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+  const id=h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+  if(ch&&typeof ch==='object')shareIdCache.set(ch,id);
+  return id;
 }
 function shareUrlOf(ch){
   return location.origin+location.pathname+'#channel='+shareIdOf(ch)+'&name='+encodeURIComponent(cleanItemName(ch.name))+'&group='+encodeURIComponent(cleanItemName(ch.grp));
@@ -1806,6 +1875,7 @@ function prewarmOrigin(origin){
   prewarmSeen.set(origin,link);
 }
 function prewarmSchedule(card){
+  if(liteMode)return;
   if(!card||!card.dataset||!card.dataset.origin)return;
   if(prewarmCard===card&&prewarmTimer)return;
   prewarmCancel();
@@ -2128,7 +2198,7 @@ function miniSet(ch,isRadio){
   miniNowName.textContent=miniClean(ch.name)||"Now playing";
   miniNowFallback.textContent=flagFor(ch.grp)||(miniIsRadio?"📻":"📺");
   miniNowLogo.style.display="none";miniNowLogo.removeAttribute('src');
-  if(ch.logo&&/^https?:\/\//i.test(ch.logo)){
+  if(!liteMode&&ch.logo&&/^https?:\/\//i.test(ch.logo)){
     miniNowLogo.onload=()=>{miniNowLogo.style.display="block";};
     miniNowLogo.onerror=()=>{miniNowLogo.style.display="none";miniNowLogo.removeAttribute('src');};
     miniNowLogo.referrerPolicy='no-referrer';miniNowLogo.src=ch.logo;
@@ -2346,7 +2416,7 @@ function dvdStep(){
   dvdRaf=requestAnimationFrame(dvdStep);
 }
 function dvdShow(){
-  if(dvdShowing||document.visibilityState!=='visible')return;
+  if(liteMode||dvdShowing||document.visibilityState!=='visible')return;
   dvdShowing=true;dvdSaver.classList.add('show');dvdSaver.classList.toggle('static',reducedMotion);dvdSetColour();
   if(!reducedMotion){
     dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));
@@ -2413,6 +2483,28 @@ document.addEventListener('keydown',e=>{
   }
 });
 try{cinemaSet(localStorage.getItem(LS_CINEMA)==='1',false);}catch(e){cinemaSet(false,false);}
+// ⚡ Lite toggle: visible in header, remembered per device, ?lite=1 link works
+function liteSync(){
+  const btn=document.getElementById('liteBtn');if(!btn)return;
+  btn.textContent=liteMode?'⚡ Lite: On':'⚡ Lite: Off';
+  btn.setAttribute('aria-pressed',liteMode?'true':'false');
+  btn.title=liteMode?'Lite mode on — tap for full Eagle TV':'Lite mode for weaker TVs: fewer effects, faster lists';
+}
+function liteSet(on){
+  liteMode=!!on;window.__eagleLite=liteMode;
+  document.documentElement.dataset.lite=liteMode?'1':'0';
+  try{localStorage.setItem('eagleTvLite',liteMode?'1':'0');}catch(e){}
+  if(liteMode){
+    document.querySelectorAll('.snowflake').forEach(el=>el.remove());
+    if(typeof prewarmCancel==='function')prewarmCancel();
+    if(typeof dvdHide==='function')dvdHide();
+  }
+  liteSync();
+  if(channels.length)render();else renderTop();
+  const msg=document.getElementById('playerMsg');
+  if(msg)msg.textContent=liteMode?'⚡ Lite mode on — faster on weaker TVs.':'⚡ Lite mode off — full Eagle TV.';
+}
+(function(){const btn=document.getElementById('liteBtn');if(btn)btn.onclick=()=>liteSet(!liteMode);liteSync();})();
 load(DEFAULT);
 </script>
 
@@ -2423,7 +2515,7 @@ load(DEFAULT);
 </style>
 <script>
 // Temporary Christmas snow — remove after Christmas
-(function(){if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
+(function(){if(document.documentElement.dataset.lite==='1')return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
 </script>
 </body>
 </html>
