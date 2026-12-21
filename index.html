@@ -90,7 +90,9 @@ details.topSec{border-color:#3a4a86}
 #rfEq.paused span{animation-play-state:paused;transform:scaleY(.09)}
 .rf-volume{display:flex;align-items:center;gap:9px;flex:none;font-size:19px}
 #rfVolume{width:92px;min-width:0;flex:none;padding:0;accent-color:#f5c542}
-@media(max-width:650px){#radioFooter{padding:10px 12px;gap:10px;min-height:78px}.rf-brand{flex:0 1 128px;gap:8px}.rf-icon{font-size:25px}.rf-brand strong{font-size:12px;max-width:92px}.rf-brand small{display:none}.rf-live{display:none}#rfPlay{width:44px;height:44px;font-size:17px}#rfEq{height:42px;gap:2px}#rfEq span{width:3px;height:38px}.rf-volume{gap:5px;font-size:16px}#rfVolume{width:48px}}
+#rfSleep{flex:none;padding:8px 11px;border:1px solid #f5c542;border-radius:999px;background:transparent;color:#f5c542;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+#rfSleep.on{background:#f5c542;color:#121a3a}
+@media(max-width:650px){#radioFooter{padding:10px 12px;gap:8px;min-height:78px}.rf-brand{flex:0 1 96px;gap:7px}.rf-icon{font-size:23px}.rf-brand strong{font-size:12px;max-width:68px}.rf-brand small{display:none}.rf-live{display:none}.rf-controls{gap:8px}#rfPlay{width:42px;height:42px;font-size:16px}#rfSleep{padding:7px 8px;font-size:12px}#rfEq{height:42px;gap:2px}#rfEq span{width:3px;height:38px}.rf-volume{gap:4px;font-size:15px}#rfVolume{width:40px}}
 
 /* 📍 Mini now-playing bar: only while the main player is scrolled out of view */
 #miniNow{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(18,26,58,.96);border:1px solid #f5c542;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -116,6 +118,10 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 @keyframes tuneSpin{to{transform:rotate(360deg)}}
 @media(max-width:650px){#tuneOverlay{padding-bottom:92px}#tuneOverlay .tuneBox{font-size:17px}}
 @media(prefers-reduced-motion:reduce){#tuneOverlay .tuneRing{animation-duration:2s}}
+#connectionStatus{display:none;padding:0 20px 8px;font-size:15px;font-weight:700;line-height:1.45;color:#fff}
+#connectionStatus.show{display:block}
+.emptySearch{grid-column:1/-1;padding:22px;background:#111a33;border:1px solid #24305a;border-radius:14px;text-align:center;line-height:1.5}
+.emptySearch button{margin-top:12px;border-color:#f5c542;color:#f5c542;font-weight:800;cursor:pointer}
 #epgNow{display:none;padding:0 20px 8px;font-size:15px;line-height:1.45;color:#f5c542}
 #epgNow.show{display:block}
 #epgNow .epgNext{color:#fff;opacity:.85}
@@ -133,7 +139,7 @@ body.eagleCinema header,body.eagleCinema .controls,body.eagleCinema #installHint
 header,.controls,#installHint,#topSections,#list,footer{transition:opacity .35s ease,filter .35s ease}
 body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,body.eagleCinema #installHint:focus-within,body.eagleCinema #topSections:focus-within,body.eagleCinema #list:focus-within,body.eagleCinema footer:focus-within{opacity:1;filter:none}
 @media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
-body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow{opacity:1!important;filter:none!important}
+body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
 #cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
 @media(prefers-reduced-motion:reduce){body,header,.controls,#installHint,#topSections,#list,footer{transition:none}}
@@ -147,7 +153,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 </div><div id="eagleMark" title="Eagle TV" style="position:absolute;top:12px;right:12px;z-index:3;width:54px;height:54px;border-radius:12px;overflow:hidden;opacity:.92;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"><img src="data:image/jpeg;base64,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" alt="Eagle TV" style="width:100%;height:100%;object-fit:cover;display:block;animation:eagleRoll 12s linear infinite"></div>
 <div id="radioFooter" aria-label="Radio player">
   <div class="rf-brand"><span class="rf-icon" aria-hidden="true">◉</span><div><strong id="rfName">Radio</strong><small id="rfSub">LIVE RADIO</small></div></div>
-  <div class="rf-controls"><button id="rfPlay" type="button" aria-label="Pause radio">❚❚</button><span class="rf-live"><i></i>LIVE</span></div>
+  <div class="rf-controls"><button id="rfPlay" type="button" aria-label="Pause radio">❚❚</button><span class="rf-live"><i></i>LIVE</span><button id="rfSleep" type="button" aria-label="Radio sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Off</button></div>
   <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span></div>
   <div class="rf-volume"><span aria-hidden="true">🔊</span><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div>
 </div>
@@ -156,6 +162,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
 <div id="epgNow" aria-live="polite"></div>
+<div id="connectionStatus" role="status" aria-live="polite"></div>
 
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="shareBtn" type="button">📤 Share this channel</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
@@ -183,7 +190,7 @@ const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv
 let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
-const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume');
+const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep');
 let currentIsRadio=false,currentItem=null;
 function rfSync(){
   const playing=!v.paused&&!v.ended;
@@ -193,7 +200,7 @@ function rfSync(){
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
 }
 rfPlay.onclick=()=>{if(v.paused)v.play().catch(()=>{});else{cancelFallback();v.pause();}};
-rfVolume.oninput=()=>{v.volume=Number(rfVolume.value);v.muted=Number(rfVolume.value)===0;};
+rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val===0;if(typeof sleepBaseVolume!=='undefined'&&sleepEndAt){sleepBaseVolume=val;sleepBaseMuted=val===0;}};
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
 function rfShow(ch,isRadio){
   currentIsRadio=isRadio;
@@ -211,6 +218,8 @@ const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallH
 const DEAD_MS=24*60*60*1000;
 let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
 let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false;
+let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
+let sleepEndAt=0,sleepChoice=0,sleepTimer=null,sleepBaseVolume=1,sleepBaseMuted=false,sleepFading=false;
 function pruneDead(){const cutoff=Date.now()-DEAD_MS;let changed=false;Object.keys(deadMap).forEach(id=>{if(!deadMap[id]||deadMap[id]<cutoff){delete deadMap[id];changed=true;}});const ids=Object.keys(deadMap);if(ids.length>1000){ids.sort((a,b)=>deadMap[a]-deadMap[b]).slice(0,ids.length-1000).forEach(id=>delete deadMap[id]);changed=true;}if(changed)saveDead();}
 function saveDead(){try{localStorage.setItem(LS_DEAD,JSON.stringify(deadMap))}catch(e){}}
 function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!t&&t>=Date.now()-DEAD_MS;}
@@ -448,22 +457,33 @@ function parse(text){
 }
 function play(ch,el,opts){
   opts=opts||{};
-  if(!opts.fallback)fallbackState=null;
+  const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
+  if(!playIsRadio&&typeof sleepCancel==='function')sleepCancel(false);
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+  if(!opts.reconnect){offlineResume=null;if(!connectionOffline)connectionStatusSet("");}
+  if(opts.reconnect){/* keep fallback state for the same selection */}
+  else if(!opts.fallback)fallbackState=null;
   else if(opts.fallbackState)fallbackState=opts.fallbackState;
   const gen=++playGeneration;currentGeneration=gen;
-  hasPlayedCurrent=false;currentWasFallback=!!opts.fallback;
+  hasPlayedCurrent=false;currentWasFallback=opts.reconnect?currentWasFallback:!!opts.fallback;
+  userPausedCurrent=false;
   expectedSwitchPause=!v.paused&&!v.ended;
   setTimeout(()=>{if(gen===playGeneration)expectedSwitchPause=false;},1000);
   document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
   if(el)el.classList.add('playing');
   currentItem=ch;currentKey=keyOf(ch);
-  if(!opts.fallback)addRecent(ch);
+  if(!opts.fallback&&!opts.reconnect)addRecent(ch);
   markPlayingByKey();
   shareSync();mediaSet(ch,(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻"));
   epgShow(ch,gen);
-  tuneStart(gen,opts.tuneMessage,!!opts.fallback);
+  tuneStart(gen,opts.tuneMessage,!!opts.fallback&&!opts.reconnect);
+  if(opts.preserveStarted){hasPlayedCurrent=true;tuneStartedGen=gen;tuneHide();}
+  if(connectionOffline||navigator.onLine===false){
+    offlineResume={item:ch,gen:gen,hadPlayed:!!opts.preserveStarted};
+    connectionStatusSet("📶 Connection lost — waiting to reconnect…");
+  }
   now.textContent="▶ "+ch.name;
-  const isRadio=ch.grp.startsWith("📻")||ch.name.startsWith("📻");
+  const isRadio=playIsRadio;
   document.getElementById('radioWall').style.display=isRadio?"block":"none";
   rfShow(ch,isRadio);
   miniSet(ch,isRadio);
@@ -475,6 +495,7 @@ function play(ch,el,opts){
     const recovery={network:0,media:0};
     instance.on(Hls.Events.ERROR,(event,data)=>{
       if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
+      if(isConnectionSuppressed())return; // viewer connection drop: not a dead channel
       const types=(window.Hls&&Hls.ErrorTypes)||{};
       if(data.type===types.NETWORK_ERROR&&recovery.network<1){recovery.network++;try{instance.startLoad();return;}catch(e){}}
       if(data.type===types.MEDIA_ERROR&&recovery.media<1){recovery.media++;try{instance.recoverMediaError();return;}catch(e){}}
@@ -483,6 +504,8 @@ function play(ch,el,opts){
     instance.loadSource(ch.url);instance.attachMedia(v);
   }
   else{v.src=ch.url}
+  if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
+  if(typeof opts.muted==='boolean')v.muted=opts.muted;
   const playPromise=v.play();
   if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration&&typeof tuneMarkStarted==='function')tuneMarkStarted(gen);}).catch(()=>{});
   if(playPromise&&playPromise.catch)playPromise.catch(err=>{
@@ -503,6 +526,12 @@ function play(ch,el,opts){
 }
 function handleFatal(gen){
   if(gen!==playGeneration||handledFatalGeneration===gen||!currentItem)return;
+  if(isConnectionSuppressed()){
+    if(!offlineResume&&!userPausedCurrent&&!v.ended)
+      offlineResume={item:currentItem,gen:gen,hadPlayed:hasPlayedCurrent||tuneStartedGen===gen};
+    connectionStatusSet("📶 Connection lost — waiting to reconnect…");
+    return;
+  }
   handledFatalGeneration=gen;
   const failed=currentItem;
   const isRadio=(failed.grp||"").startsWith("📻")||failed.name.startsWith("📻");
@@ -574,7 +603,16 @@ function render(){
     colAppend(det);
     });
   });
-  if(!list.children.length){list.innerHTML="<div class='ch' style='grid-column:1/-1'>No channels found for that search.</div>";}
+  const anyMatch=!q||channels.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q))||
+    favourites.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q))||
+    recent.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q));
+  if(q&&channels.length&&!anyMatch){
+    const empty=document.createElement('div');empty.className='emptySearch';empty.setAttribute('role','status');
+    const msg=document.createElement('div');msg.textContent="No matching channels — try clearing search";empty.appendChild(msg);
+    const clear=document.createElement('button');clear.type='button';clear.className='clearSearchBtn';clear.textContent="Clear search";
+    clear.onclick=()=>{const input=document.getElementById('q');input.value="";render();input.focus();};
+    empty.appendChild(clear);list.appendChild(empty);
+  }
   markPlayingByKey();
 }
 function groups(){}
@@ -658,7 +696,8 @@ function tuneClearTimers(){if(tuneDelay)clearTimeout(tuneDelay);if(tuneTimeout)c
 function tuneHide(){tuneClearTimers();tuneOverlay.classList.remove('show','error');tuneOverlay.style.display='none';}
 function tuneMarkStarted(gen){
   if(gen!==playGeneration)return;
-  tuneStartedGen=gen;hasPlayedCurrent=true;expectedSwitchPause=false;
+  tuneStartedGen=gen;hasPlayedCurrent=true;expectedSwitchPause=false;userPausedCurrent=false;
+  if(!connectionOffline)connectionStatusSet("");
   if(currentItem)clearDead(currentItem);
   if(currentWasFallback&&currentItem)addRecent(currentItem);
   currentWasFallback=false;cancelFallback();tuneHide();syncHashToCurrent();
@@ -708,6 +747,7 @@ function tuneStart(gen,message,immediate){
     if(gen!==playGeneration||!currentItem||hasPlayedCurrent||tuneStartedGen===gen||v.paused||v.ended)return;
     if(!v.paused&&v.readyState>=2){tuneMarkStarted(gen);return;}
     if(tuneMarkProgress())return;
+    if(isConnectionSuppressed())return; // reconnect reload will restart tuning
     if(v.readyState<2)handleFatal(gen);
   },20000);
 }
@@ -723,8 +763,11 @@ function tuneBuffering(){
 v.addEventListener('timeupdate',()=>{if(currentItem&&!v.paused&&v.readyState>=2)tuneMarkStarted(playGeneration);else tuneMarkProgress();});
 v.addEventListener('playing',()=>{tuneLastTime=Number(v.currentTime)||0;tuneLastAdvanceAt=Date.now();tuneMarkStarted(playGeneration);});
 ['canplay','canplaythrough','loadeddata'].forEach(ev=>v.addEventListener(ev,()=>{if(currentItem&&!v.paused&&v.readyState>=2)tuneMarkStarted(playGeneration);else if(hasPlayedCurrent)tuneHide();}));
+v.addEventListener('play',()=>{userPausedCurrent=false;});
 v.addEventListener('pause',()=>{
   if(expectedSwitchPause){expectedSwitchPause=false;return;}
+  userPausedCurrent=true;
+  if(offlineResume){offlineResume=null;connectionStatusSet("");}
   cancelFallback();
   if(!tuneOverlay.classList.contains('error'))tuneHide();
 });
@@ -860,6 +903,107 @@ window.addEventListener('hashchange',()=>{
   resolveSharedLink();
 });
 shareSync();
+
+
+// 📶 Auto-reconnect after a viewer connection drop + 🌙 radio sleep timer
+function connectionStatusSet(text){
+  const el=document.getElementById('connectionStatus');if(!el)return;
+  el.textContent=text||"";
+  el.classList.toggle('show',!!text);
+}
+function isConnectionSuppressed(){
+  return connectionOffline||navigator.onLine===false||Date.now()<connectionGraceUntil;
+}
+window.addEventListener('offline',()=>{
+  connectionOffline=true;
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+  if(currentItem&&!userPausedCurrent&&!v.ended){
+    offlineResume={item:currentItem,gen:playGeneration,hadPlayed:hasPlayedCurrent||tuneStartedGen===playGeneration};
+    connectionStatusSet("📶 Connection lost — waiting to reconnect…");
+  }else{
+    offlineResume=null;
+  }
+});
+window.addEventListener('online',()=>{
+  connectionOffline=false;
+  connectionGraceUntil=Date.now()+750; // ignore stale errors from the dropped stream
+  if(reconnectTimer)clearTimeout(reconnectTimer);
+  reconnectTimer=setTimeout(()=>{ // debounce repeated Wi-Fi flaps
+    reconnectTimer=null;
+    if(connectionOffline||navigator.onLine===false)return;
+    const resume=offlineResume;offlineResume=null;
+    if(!resume||resume.item!==currentItem||userPausedCurrent||v.ended){
+      connectionStatusSet("");
+      return;
+    }
+    connectionStatusSet("📶 Connection restored — resuming…");
+    play(resume.item,null,{reconnect:true,noScroll:true,preserveStarted:!!resume.hadPlayed,
+      volume:v.volume,muted:v.muted,tuneMessage:"📶 Connection restored — resuming…"});
+  },700);
+});
+function sleepRender(){
+  if(!rfSleep)return;
+  if(!sleepEndAt){
+    rfSleep.textContent="🌙 Off";rfSleep.classList.remove('on');
+    rfSleep.setAttribute('aria-label',"Radio sleep timer off. Tap to set 15 minutes");
+    return;
+  }
+  const remain=Math.max(0,sleepEndAt-Date.now());
+  const label=remain>60000?Math.ceil(remain/60000)+"m":"0:"+String(Math.ceil(remain/1000)).padStart(2,'0');
+  rfSleep.textContent="🌙 "+label;rfSleep.classList.add('on');
+  rfSleep.setAttribute('aria-label',"Radio sleep timer "+label+" left. Tap to change or turn off");
+}
+function sleepRestoreVolume(){
+  try{v.volume=sleepBaseVolume;}catch(e){}
+  v.muted=sleepBaseMuted;
+  sleepFading=false;
+  if(typeof rfSync==='function')rfSync();
+}
+function sleepCancel(restore=true){
+  if(sleepTimer){clearInterval(sleepTimer);sleepTimer=null;}
+  const wasFading=sleepFading;
+  sleepEndAt=0;sleepChoice=0;
+  if(restore&&wasFading)sleepRestoreVolume();else sleepFading=false;
+  sleepRender();
+}
+function sleepFinish(){
+  if(sleepTimer){clearInterval(sleepTimer);sleepTimer=null;}
+  sleepEndAt=0;sleepChoice=0;
+  userPausedCurrent=true;
+  offlineResume=null;
+  try{v.pause();}catch(e){}
+  sleepRestoreVolume(); // next play starts at normal volume again
+  sleepRender();
+  const msg=document.getElementById('playerMsg');
+  if(msg)msg.textContent="🌙 Sleep timer finished — radio paused.";
+}
+function sleepTick(){
+  if(!sleepEndAt)return;
+  const remain=sleepEndAt-Date.now();
+  if(remain<=0){sleepFinish();return;}
+  if(remain<=30000){
+    sleepFading=true;
+    try{v.volume=Math.max(0,Math.min(1,sleepBaseVolume*(remain/30000)));}catch(e){}
+    // iPhone Safari may ignore programmatic volume; pause at zero still works.
+  }
+  sleepRender();
+}
+function sleepSet(minutes){
+  if(sleepTimer){clearInterval(sleepTimer);sleepTimer=null;}
+  if(sleepFading)sleepRestoreVolume();
+  if(!minutes){sleepEndAt=0;sleepChoice=0;sleepRender();return;}
+  sleepBaseVolume=v.volume;sleepBaseMuted=v.muted;sleepFading=false;
+  sleepChoice=minutes;sleepEndAt=Date.now()+minutes*60*1000;
+  sleepTimer=setInterval(sleepTick,250);
+  sleepRender();
+}
+if(rfSleep)rfSleep.onclick=()=>{
+  if(sleepChoice===15)sleepSet(30);
+  else if(sleepChoice===30)sleepSet(60);
+  else if(sleepChoice===60)sleepSet(0);
+  else sleepSet(15);
+};
+sleepRender();
 
 // 📍 Mini now-playing bar (adapted from Claude's snippet): real current item,
 // shown only while the main player is scrolled out of view.
