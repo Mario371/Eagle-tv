@@ -58,6 +58,18 @@ details.topSec{border-color:#3a4a86}
 #installHint{display:none;margin:2px 20px 8px;padding:12px 14px;background:#16203f;border:1px solid #24305a;border-radius:12px;align-items:center;gap:10px;flex-wrap:wrap}
 #installHint span{flex:1;min-width:200px;line-height:1.4}
 #installBtn{display:none;background:#c8102e;border-color:#c8102e;font-weight:700}
+#playerTools{padding:0 20px 4px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#playerTools button{padding:8px 13px;font-size:14px;cursor:pointer}
+#playerMsg{margin-right:auto;opacity:.85;font-size:14px}
+.uploadBtn{display:inline-flex;align-items:center;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff;cursor:pointer}
+.uploadBtn:hover{background:#1c2850}
+#ownFile{display:none}
+#ownStatus{flex:1 1 100%;opacity:.78;font-size:13px;line-height:1.4}
+.ch{display:flex;gap:12px;align-items:flex-start}
+.chMain{flex:1;min-width:0}
+.chLogoWrap{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#202b4b;border:1px solid #35446b;overflow:hidden;display:grid;place-items:center;font-size:20px}
+.chLogo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#202b4b}
+.ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 
 
 /* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
@@ -97,10 +109,14 @@ details.topSec{border-color:#3a4a86}
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
 
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
   <button id="loadOwn">Load my link</button>
+  <label id="ownFileLabel" class="uploadBtn" for="ownFile" tabindex="0">📂 Upload M3U file</label>
+  <input id="ownFile" type="file" accept=".m3u,.m3u8,.txt">
+  <span id="ownStatus" aria-live="polite">Your own playlist file stays on this device — it is not uploaded anywhere.</span>
   <button id="surprise" type="button">🎲 Surprise Me</button>
 </div>
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
@@ -146,22 +162,30 @@ function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||""});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c){
   const d=document.createElement('div');d.className='ch';d.dataset.key=keyOf(c);
-  d.innerHTML="<div class='chName'></div><div class='g'></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
-  d.children[0].textContent=c.name;d.children[1].textContent=c.grp;
-  const b=d.children[2],on=isFav(c);
+  d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+c.name);
+  d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
+  const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
+  d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
+  if(c.logo&&/^https?:\/\//i.test(c.logo)){
+    const img=document.createElement('img');img.className='chLogo';img.alt="";img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.onerror=()=>img.remove();img.src=c.logo;d.querySelector('.chLogoWrap').appendChild(img);
+  }
+  d.querySelector('.chName').textContent=c.name;d.querySelector('.g').textContent=c.grp;
+  const b=d.querySelector('.favBtn'),on=isFav(c);
   b.textContent=on?"⭐":"☆";b.classList.toggle('on',on);
   b.title=on?"Remove from My Favourites":"Add to My Favourites";
   b.onclick=e=>{e.stopPropagation();toggleFav(c);};
   d.onclick=()=>play(c,d);
+  d.onkeydown=e=>{if(e.target.closest('.favBtn'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();play(c,d);}};
   return d;
 }
 function topSection(title,items,emptyText,q){
@@ -237,13 +261,14 @@ document.getElementById('surprise').onclick=()=>{
 
 renderTop();
 function parse(text){
-  const out=[];let name="",grp="";
+  const out=[];let name="",grp="",logo="";
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
       const m=line.match(/group-title="([^"]*)"/);grp=m?m[1]:"Other";
+      const lm=line.match(/tvg-logo="([^"]*)"/i);logo=lm?lm[1].trim():"";
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim()});name="";
+      out.push({name,grp,url:line.trim(),logo});name="";logo="";
     }
   }return out;
 }
@@ -308,12 +333,19 @@ function render(){
   markPlayingByKey();
 }
 function groups(){}
+function loadText(text,label){
+  const parsed=parse(text||"");
+  if(!parsed.length)return 0;
+  channels=parsed;render();
+  now.textContent=channels.length+" channels & radio — tap a country to open it 👇";
+  if(label)document.getElementById('ownStatus').textContent=label+": "+channels.length+" channels loaded. Your file stayed on this device.";
+  return channels.length;
+}
 async function load(url){
   now.textContent="Loading channels…";
   try{
-    const r=await fetch(url);channels=parse(await r.text());
-    render();
-    now.textContent=channels.length+" channels & radio — tap a country to open it 👇";
+    const r=await fetch(url);if(!r.ok)throw new Error("fetch failed");
+    if(!loadText(await r.text()))throw new Error("no channels");
   }catch(e){now.textContent="Could not load that link. Check it and try again."}
 }
 document.getElementById('q').oninput=render;
@@ -321,6 +353,55 @@ document.getElementById('loadOwn').onclick=()=>{
   const u=document.getElementById('own').value.trim();
   if(u)load(u);
 };
+document.getElementById('ownFileLabel').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('ownFile').click();}};
+document.getElementById('ownFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];e.target.value="";
+  if(!file)return;
+  const status=document.getElementById('ownStatus');
+  status.textContent="Reading "+file.name+" on this device…";
+  try{
+    const count=loadText(await file.text(),file.name);
+    if(!count)status.textContent="No channels found in "+file.name+" — please choose an M3U playlist file. Your Eagle TV channels are unchanged.";
+  }catch(err){
+    status.textContent="Could not read "+file.name+" — please try another M3U file. Your Eagle TV channels are unchanged.";
+  }
+};
+// ⛶ Full Screen + Picture in Picture for the existing player
+const playerMsg=document.getElementById('playerMsg');
+document.getElementById('fullscreenBtn').onclick=async()=>{
+  playerMsg.textContent="";
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(document.getElementById('playerWrap').requestFullscreen)await document.getElementById('playerWrap').requestFullscreen();
+    else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+    else playerMsg.textContent="Full Screen is not available in this browser.";
+  }catch(e){
+    try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else playerMsg.textContent="Full Screen could not start — tap the video controls instead.";}
+    catch(err){playerMsg.textContent="Full Screen could not start — tap the video controls instead.";}
+  }
+};
+document.getElementById('pipBtn').onclick=async()=>{
+  playerMsg.textContent="";
+  if(!v.src&&!hls){playerMsg.textContent="Pick a channel first, then tap Picture in Picture.";return;}
+  try{
+    if(document.pictureInPictureElement)await document.exitPictureInPicture();
+    else if(document.pictureInPictureEnabled&&v.requestPictureInPicture)await v.requestPictureInPicture();
+    else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==="picture-in-picture"?"inline":"picture-in-picture");
+    else playerMsg.textContent="Picture in Picture is not available in this browser — Full Screen still works.";
+  }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser — Full Screen still works.";}
+};
+// ⌨️ Arrow-key / TV-remote navigation through visible cards and controls
+document.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key))return;
+  const t=e.target;
+  if(t&&(t.matches('input,textarea,select,[contenteditable="true"]')||t===v))return;
+  const items=[...document.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn),.uploadBtn')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  if(!items.length)return;
+  const forward=e.key==='ArrowDown'||e.key==='ArrowRight';
+  const i=items.indexOf(document.activeElement);
+  const next=i<0?(forward?0:items.length-1):(i+(forward?1:-1)+items.length)%items.length;
+  e.preventDefault();items[next].focus();
+});
 load(DEFAULT);
 </script>
 
