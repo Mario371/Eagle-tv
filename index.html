@@ -22,7 +22,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+// Pinned hls.js 1.7.5 (the version @1 resolved to when pinned) with SRI.
+// If the first CDN fails, load the identical file from a second CDN;
+// native HLS (iPhone Safari) never needs this script.
+window.__eagleHlsReady=new Promise(resolve=>{window.__eagleHlsDone=resolve;});
+window.__eagleHlsFallback=function(){
+  if(window.Hls){window.__eagleHlsDone();return;}
+  if(window.__eagleHlsFallbackTried){window.__eagleHlsDone();return;}
+  window.__eagleHlsFallbackTried=true;
+  const sc=document.createElement('script');
+  sc.src='https://unpkg.com/hls.js@1.7.5/dist/hls.min.js';
+  sc.integrity='sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2';
+  sc.crossOrigin='anonymous';
+  sc.onload=()=>window.__eagleHlsDone();
+  sc.onerror=()=>window.__eagleHlsDone();
+  document.head.appendChild(sc);
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js" integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2" crossorigin="anonymous" onload="window.__eagleHlsDone()" onerror="window.__eagleHlsFallback()"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#fff}
 header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -128,9 +146,11 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #shareBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
 #shareBtn.show{display:inline-block}
 .ch.sharedFound{outline:3px solid #f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
-.ch.dead{opacity:.45}
+.ch.dead,.ch.blocked{opacity:.45}
+#diagBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
+#diagBtn.show{display:inline-block}
 .deadBadge{display:none;margin-top:4px;padding:2px 7px;border-radius:999px;background:rgba(200,16,46,.18);color:#ffb3c0;font-size:11px;font-weight:800;letter-spacing:.02em}
-.ch.dead .deadBadge{display:inline-block}
+.ch.dead .deadBadge,.ch.blocked .deadBadge{display:inline-block}
 
 /* 🌙 Cinema mode: dim everything around the player, never the player itself */
 body{transition:background .35s ease}
@@ -142,7 +162,14 @@ body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,bod
 body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
 #cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
-@media(prefers-reduced-motion:reduce){body,header,.controls,#installHint,#topSections,#list,footer{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .snowflake{display:none!important}
+  #eagleMark img{animation:none!important}
+  #rfEq span{transform:scaleY(.35)}
+  #tuneOverlay .tuneRing{border-top-color:rgba(245,197,66,.25)}
+}
 </style>
 </head>
 <body>
@@ -164,7 +191,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="epgNow" aria-live="polite"></div>
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="shareBtn" type="button">📤 Share this channel</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -214,20 +241,35 @@ function rfShow(ch,isRadio){
   }
 }
 // ⭐ Favourites, 🕐 Recently Watched, 🎲 Surprise Me, 🌍 flags, 📱 install hint
-const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallHintDismissed",LS_DEAD="eagleTvDeadChannels";
+const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallHintDismissed",LS_DEAD="eagleTvDeadChannels",SS_BLOCKED="eagleTvBrowserBlocked";
+const reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function scrollBehavior(){return reducedMotion?"auto":"smooth";}
 const DEAD_MS=24*60*60*1000;
 let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
 let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false;
 let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
 let sleepEndAt=0,sleepChoice=0,sleepTimer=null,sleepBaseVolume=1,sleepBaseMuted=false,sleepFading=false;
+let teardownSuppressUntil=0,lastDiagnostic=null,lastPlayerKind="none";
 function pruneDead(){const cutoff=Date.now()-DEAD_MS;let changed=false;Object.keys(deadMap).forEach(id=>{if(!deadMap[id]||deadMap[id]<cutoff){delete deadMap[id];changed=true;}});const ids=Object.keys(deadMap);if(ids.length>1000){ids.sort((a,b)=>deadMap[a]-deadMap[b]).slice(0,ids.length-1000).forEach(id=>delete deadMap[id]);changed=true;}if(changed)saveDead();}
 function saveDead(){try{localStorage.setItem(LS_DEAD,JSON.stringify(deadMap))}catch(e){}}
 function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!t&&t>=Date.now()-DEAD_MS;}
 function markDead(ch){if(!ch)return;deadMap[shareIdOf(ch)]=Date.now();pruneDead();saveDead();refreshDeadCards();}
-function clearDead(ch){if(!ch)return;const id=shareIdOf(ch);if(deadMap[id]){delete deadMap[id];saveDead();refreshDeadCards();}}
-function formatCount(items,label){const dead=items.filter(isDead).length;const alive=items.length-dead;return dead?alive+" available · "+dead+" didn't play":items.length+" "+label;}
+function clearDead(ch){if(!ch)return;const id=shareIdOf(ch);let changed=false;if(deadMap[id]){delete deadMap[id];saveDead();changed=true;}if(blockedMap[id]){delete blockedMap[id];saveBlocked();changed=true;}if(changed)refreshDeadCards();}
+// Browser-blocked (likely CORS / mixed-content) is kept separately from
+// dead: session-only, 2 hours, honest "Didn't play here" badge. The stream
+// may be alive in a TV app even though this browser cannot play it.
+const BLOCKED_MS=2*60*60*1000;
+let blockedMap=(()=>{try{const x=JSON.parse(sessionStorage.getItem(SS_BLOCKED)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
+function saveBlocked(){try{sessionStorage.setItem(SS_BLOCKED,JSON.stringify(blockedMap))}catch(e){}}
+function pruneBlocked(){const cutoff=Date.now()-BLOCKED_MS;let changed=false;Object.keys(blockedMap).forEach(id=>{if(!blockedMap[id]||blockedMap[id]<cutoff){delete blockedMap[id];changed=true;}});if(changed)saveBlocked();}
+function isBlocked(ch){if(!ch)return false;const t=blockedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-BLOCKED_MS;}
+function isUnavailable(ch){return isDead(ch)||isBlocked(ch);}
+function markBlocked(ch){if(!ch)return;blockedMap[shareIdOf(ch)]=Date.now();pruneBlocked();saveBlocked();refreshDeadCards();}
+function clearBlocked(ch){if(!ch)return;const id=shareIdOf(ch);if(blockedMap[id]){delete blockedMap[id];saveBlocked();refreshDeadCards();}}
+pruneBlocked();
+function formatCount(items,label){const dead=items.filter(isDead).length;const blocked=items.filter(c=>!isDead(c)&&isBlocked(c)).length;const alive=items.length-dead-blocked;const notes=[];if(dead)notes.push(dead+" didn't play");if(blocked)notes.push(blocked+" browser-blocked");return notes.length?alive+" available · "+notes.join(" · "):items.length+" "+label;}
 function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
-function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{card.classList.toggle('dead',!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS);});updateDeadCounts();}
+function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
 function cancelFallback(){fallbackState=null;}
 pruneDead();
 function lsGet(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x.filter(i=>i&&i.name&&i.url):[]}catch(e){return[]}}
@@ -247,9 +289,9 @@ function addRecent(c){
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c){
-  const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':'');d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);
+  const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':(isBlocked(c)?' blocked':''));d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);
   d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+c.name);
-  d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>Didn't play</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
+  d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>"+(isBlocked(c)&&!isDead(c)?"Didn't play here":"Didn't play")+"</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
   const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
   d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
   if(c.logo&&/^https?:\/\//i.test(c.logo)){
@@ -312,7 +354,7 @@ function flagFor(group){
 }
 // 🎲 Surprise Me — random TV channel
 document.getElementById('surprise').onclick=()=>{
-  const tv=channels.filter(c=>!c.grp.startsWith("📻")&&!c.name.startsWith("📻")&&!isDead(c));
+  const tv=channels.filter(c=>!c.grp.startsWith("📻")&&!c.name.startsWith("📻")&&!isUnavailable(c));
   if(!tv.length){now.textContent=channels.length?"Every TV channel here didn't play today — try again tomorrow 🎲":"Channels are still loading — try Surprise Me again in a moment 🎲";return;}
   play(tv[Math.floor(Math.random()*tv.length)]);
 };
@@ -455,12 +497,124 @@ function parse(text){
     }
   }return out;
 }
+
+// 🛟 Stability: clean tear-down, browser-blocked classification, diagnostics
+function teardownPlayer(){
+  if(hls){
+    const old=hls;hls=null;
+    try{old.stopLoad();}catch(e){}
+    try{old.detachMedia();}catch(e){}
+    try{old.destroy();}catch(e){}
+  }
+  teardownSuppressUntil=Date.now()+350;
+  try{v.pause();}catch(e){}
+  try{
+    const src=v.currentSrc||v.getAttribute('src')||"";
+    if(src.startsWith('blob:')){try{URL.revokeObjectURL(src);}catch(e){}}
+  }catch(e){}
+  try{v.querySelectorAll('source').forEach(el=>el.remove());}catch(e){}
+  try{v.removeAttribute('src');}catch(e){}
+  try{v.load();}catch(e){}
+}
+function isMixedContent(ch){
+  try{return location.protocol==='https:'&&/^http:\/\//i.test(ch&&ch.url||"");}catch(e){return false;}
+}
+function classifyFailure(ch,info){
+  info=info||{};
+  if(isMixedContent(ch))return{kind:'browser-blocked',reason:'mixed-content: http stream on https page'};
+  const details=String(info.details||"");
+  const code=(info.responseCode===undefined||info.responseCode===null)?null:Number(info.responseCode);
+  const loadDetails=['manifestLoadError','levelLoadError','fragLoadError','keyLoadError','audioTrackLoadError'];
+  if(info.source==='hls'&&loadDetails.includes(details)&&(code===null||code===0||Number.isNaN(code))){
+    // No HTTP status reached the page: consistent with CORS, DNS or TLS
+    // refusal. Likely browser-blocked, not proven dead.
+    return{kind:'browser-blocked',reason:'likely CORS/browser-blocked: '+details+' with no HTTP status'};
+  }
+  if(info.source==='hls'&&/cors/i.test(String(info.message||""))){
+    return{kind:'browser-blocked',reason:'likely CORS/browser-blocked: '+details};
+  }
+  return{kind:'dead',reason:info.reason||details||info.source||'playback failed'};
+}
+function redactStreamUrl(url){
+  try{
+    const u=new URL(url);
+    const path=u.pathname.split('/').map(seg=>{
+      if(seg.length>28||/token|auth|key|sig|session/i.test(seg))return '[redacted]';
+      return seg;
+    }).join('/');
+    return u.protocol+'//'+u.host+path;
+  }catch(e){return '[unparseable stream URL]';}
+}
+function diagnosticText(d){
+  if(!d)return "";
+  const lines=[
+    'Eagle TV stream diagnostic',
+    'Time: '+d.time,
+    'Channel: '+d.name,
+    'Group/country: '+d.group,
+    'tvg-id: '+(d.tvgId||'(none)'),
+    'Stream: '+d.stream,
+    'Classification: '+d.classification,
+    'Reason: '+d.reason,
+    'Error: '+d.error,
+    'Player: '+d.player,
+    'Online: '+d.online,
+    'Page protocol: '+d.pageProtocol,
+    'Browser: '+d.ua
+  ];
+  return lines.join('\n');
+}
+function setDiagnostic(ch,classification,info){
+  info=info||{};
+  lastDiagnostic={
+    time:new Date().toISOString(),
+    name:ch?cleanItemName(ch.name):'(none)',
+    group:ch?(ch.grp||'(none)'):'(none)',
+    tvgId:ch?(ch.tvgId||''):'',
+    stream:ch?redactStreamUrl(ch.url):'(none)',
+    classification:classification?classification.kind:'unknown',
+    reason:classification?classification.reason:'',
+    error:[info.source,info.type,info.details,(info.responseCode!==undefined&&info.responseCode!==null)?('HTTP '+info.responseCode):'',info.message].filter(Boolean).join(' / ')||'(none)',
+    player:lastPlayerKind,
+    online:String(navigator.onLine),
+    pageProtocol:location.protocol,
+    ua:navigator.userAgent||''
+  };
+  const btn=document.getElementById('diagBtn');
+  if(btn)btn.classList.add('show');
+}
+function clearDiagnostic(){
+  lastDiagnostic=null;
+  const btn=document.getElementById('diagBtn');
+  if(btn)btn.classList.remove('show');
+}
+async function copyDiagnostic(){
+  const text=diagnosticText(lastDiagnostic);
+  const msg=document.getElementById('playerMsg');
+  if(!text)return;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+    }else{
+      const ta=document.createElement('textarea');
+      ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand&&document.execCommand('copy');
+      ta.remove();
+      if(!ok)throw new Error('copy failed');
+    }
+    if(msg)msg.textContent='📋 Stream info copied.';
+  }catch(e){
+    if(msg)msg.textContent='Could not copy stream info in this browser.';
+  }
+}
 function play(ch,el,opts){
   opts=opts||{};
   const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
   if(!playIsRadio&&typeof sleepCancel==='function')sleepCancel(false);
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
   if(!opts.reconnect){offlineResume=null;if(!connectionOffline)connectionStatusSet("");}
+  if(!opts.fallback&&!opts.reconnect)clearDiagnostic();
   if(opts.reconnect){/* keep fallback state for the same selection */}
   else if(!opts.fallback)fallbackState=null;
   else if(opts.fallbackState)fallbackState=opts.fallbackState;
@@ -488,22 +642,8 @@ function play(ch,el,opts){
   rfShow(ch,isRadio);
   miniSet(ch,isRadio);
   document.getElementById('playerWrap').style.minHeight=isRadio?"300px":"";
-  if(hls){hls.destroy();hls=null}
-  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=ch.url}
-  else if(window.Hls&&Hls.isSupported()){
-    const instance=new Hls();hls=instance;
-    const recovery={network:0,media:0};
-    instance.on(Hls.Events.ERROR,(event,data)=>{
-      if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
-      if(isConnectionSuppressed())return; // viewer connection drop: not a dead channel
-      const types=(window.Hls&&Hls.ErrorTypes)||{};
-      if(data.type===types.NETWORK_ERROR&&recovery.network<1){recovery.network++;try{instance.startLoad();return;}catch(e){}}
-      if(data.type===types.MEDIA_ERROR&&recovery.media<1){recovery.media++;try{instance.recoverMediaError();return;}catch(e){}}
-      handleFatal(gen);
-    });
-    instance.loadSource(ch.url);instance.attachMedia(v);
-  }
-  else{v.src=ch.url}
+  const startPlayback=()=>{
+  if(gen!==playGeneration)return;
   if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
   if(typeof opts.muted==='boolean')v.muted=opts.muted;
   const playPromise=v.play();
@@ -515,16 +655,66 @@ function play(ch,el,opts){
       cancelFallback();tuneHide();
       now.textContent="▶ Found "+ch.name+" — press play";
       document.getElementById('playerMsg').textContent="Press play to start "+cleanItemName(ch.name)+".";
-      if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+      if(el)el.scrollIntoView({behavior:scrollBehavior(),block:'center'});
       return;
     }
-    if(err&&err.name==='NotSupportedError')handleFatal(gen);
+    if(err&&err.name==='NotSupportedError')handleFatal(gen,{source:'play-promise',details:err.name,message:err.message||''});
   });
   if(opts.noScroll){}
-  else if(!opts.shared)window.scrollTo({top:0,behavior:'smooth'});
-  else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration)window.scrollTo({top:0,behavior:'smooth'});}).catch(()=>{});
+  else if(!opts.shared)window.scrollTo({top:0,behavior:scrollBehavior()});
+  else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration)window.scrollTo({top:0,behavior:scrollBehavior()});}).catch(()=>{});
+  };
+  teardownPlayer();
+  const attachSource=()=>{
+    if(gen!==playGeneration)return false;
+    if(v.canPlayType('application/vnd.apple.mpegurl')){
+      lastPlayerKind='native HLS';
+      v.src=ch.url;
+      return true;
+    }
+    if(window.Hls&&Hls.isSupported()){
+      lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
+      const instance=new Hls();hls=instance;
+      const recovery={network:0,media:0};
+      instance.on(Hls.Events.ERROR,(event,data)=>{
+        if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
+        if(isConnectionSuppressed())return; // viewer connection drop: not a dead channel
+        const types=(window.Hls&&Hls.ErrorTypes)||{};
+        if(data.type===types.NETWORK_ERROR&&recovery.network<1){recovery.network++;try{instance.startLoad();return;}catch(e){}}
+        if(data.type===types.MEDIA_ERROR&&recovery.media<1){recovery.media++;try{instance.recoverMediaError();return;}catch(e){}}
+        handleFatal(gen,{
+          source:'hls',type:data.type,details:data.details,
+          responseCode:data.response?data.response.code:undefined,
+          message:data.error&&data.error.message?data.error.message:''
+        });
+      });
+      instance.loadSource(ch.url);instance.attachMedia(v);
+      return true;
+    }
+    lastPlayerKind='native (no HLS support detected)';
+    v.src=ch.url;
+    return true;
+  };
+  const needsHlsScript=!v.canPlayType('application/vnd.apple.mpegurl')&&!(window.Hls&&Hls.isSupported());
+  if(needsHlsScript&&window.__eagleHlsReady){
+    // Pinned hls.js (or its fallback CDN) is still loading: wait for it
+    // rather than handing the browser a stream it cannot parse.
+    window.__eagleHlsReady.then(()=>{
+      if(gen!==playGeneration)return;
+      if(!(window.Hls&&Hls.isSupported())&&!v.canPlayType('application/vnd.apple.mpegurl')){
+        setDiagnostic(ch,{kind:'browser-blocked',reason:'hls.js failed to load from both CDNs'},{source:'hls-script'});
+      }
+      attachSource();
+      startPlayback();
+    });
+    if(!opts.noScroll&&!opts.shared)window.scrollTo({top:0,behavior:scrollBehavior()});
+    return;
+  }
+  attachSource();
+
+  startPlayback();
 }
-function handleFatal(gen){
+function handleFatal(gen,info){
   if(gen!==playGeneration||handledFatalGeneration===gen||!currentItem)return;
   if(isConnectionSuppressed()){
     if(!offlineResume&&!userPausedCurrent&&!v.ended)
@@ -535,7 +725,10 @@ function handleFatal(gen){
   handledFatalGeneration=gen;
   const failed=currentItem;
   const isRadio=(failed.grp||"").startsWith("📻")||failed.name.startsWith("📻");
-  markDead(failed);
+  const classification=classifyFailure(failed,info);
+  setDiagnostic(failed,classification,info);
+  if(classification.kind==='browser-blocked')markBlocked(failed);
+  else markDead(failed);
   let state=fallbackState;
   if(!state||state.group!==failed.grp||state.isRadio!==isRadio){
     state={group:failed.grp,isRadio:isRadio,tried:new Set(),skips:0};
@@ -549,18 +742,21 @@ function handleFatal(gen){
       const cand=channels[idx];
       const candRadio=(cand.grp||"").startsWith("📻")||cand.name.startsWith("📻");
       if(cand.grp!==state.group||candRadio!==state.isRadio)continue;
-      if(state.tried.has(shareIdOf(cand))||isDead(cand))continue;
+      if(state.tried.has(shareIdOf(cand))||isUnavailable(cand))continue;
       next=cand;break;
     }
   }
   if(!next){
     fallbackState=null;
-    tuneShowError("Couldn't play — try another "+(isRadio?"station":"channel")+" or country");
-    now.textContent="Couldn't play — try another "+(isRadio?"station":"channel")+" or country";
+    const failMsg=classification.kind==='browser-blocked'
+      ?"This browser couldn't play that one — try another "+(isRadio?"station":"channel")+" or country"
+      :"Couldn't play — try another "+(isRadio?"station":"channel")+" or country";
+    tuneShowError(failMsg);
+    now.textContent=failMsg;
     return;
   }
   state.skips++;state.tried.add(shareIdOf(next));fallbackState=state;
-  play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:"That one's offline — trying "+cleanItemName(next.name)+"…"});
+  play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:(classification.kind==='browser-blocked'?"That one didn't play here — trying ":"That one's offline — trying ")+cleanItemName(next.name)+"…"});
 }
 const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
 function orderedGroups(){
@@ -729,7 +925,7 @@ function tuneShowError(message){
   tuneOverlay.style.display='';tuneOverlay.classList.add('show','error');
   tuneErrorTimer=setTimeout(tuneHide,5000);
 }
-function tuneError(){if(currentItem)handleFatal(currentGeneration);}
+function tuneError(){if(currentItem)handleFatal(currentGeneration,{source:'tuning',details:'tuning error'});}
 function tuneStart(gen,message,immediate){
   tuneClearTimers();tuneStartedGen=0;tuneOverlay.style.display='';
   tuneLastTime=null;tuneLastAdvanceAt=Date.now();
@@ -748,7 +944,7 @@ function tuneStart(gen,message,immediate){
     if(!v.paused&&v.readyState>=2){tuneMarkStarted(gen);return;}
     if(tuneMarkProgress())return;
     if(isConnectionSuppressed())return; // reconnect reload will restart tuning
-    if(v.readyState<2)handleFatal(gen);
+    if(v.readyState<2)handleFatal(gen,{source:'timeout',details:'no playback within 20s'});
   },20000);
 }
 function tuneBuffering(){
@@ -774,8 +970,9 @@ v.addEventListener('pause',()=>{
 v.addEventListener('ended',()=>{cancelFallback();tuneHide();});
 v.addEventListener('error',()=>{
   if(!currentItem)return;
+  if(Date.now()<teardownSuppressUntil)return; // our own tear-down clearing src
   if(v.error&&v.error.code===1)return; // MEDIA_ERR_ABORTED: user/switch abort
-  handleFatal(currentGeneration);
+  handleFatal(currentGeneration,{source:'native',details:'media error '+(v.error?v.error.code:'?'),message:v.error&&v.error.message?v.error.message:''});
 });
 
 function mediaSync(){
@@ -903,6 +1100,7 @@ window.addEventListener('hashchange',()=>{
   resolveSharedLink();
 });
 shareSync();
+const diagBtn=document.getElementById('diagBtn');if(diagBtn)diagBtn.onclick=copyDiagnostic;
 
 
 // 📶 Auto-reconnect after a viewer connection drop + 🌙 radio sleep timer
@@ -1050,7 +1248,7 @@ if('IntersectionObserver' in window){
   window.addEventListener('scroll',miniPlayerVisibility,{passive:true});
   window.addEventListener('resize',miniPlayerVisibility);
 }
-miniNowMain.onclick=()=>{playerWrapEl.scrollIntoView({behavior:'smooth',block:'start'});};
+miniNowMain.onclick=()=>{playerWrapEl.scrollIntoView({behavior:scrollBehavior(),block:'start'});};
 miniNowPlay.onclick=e=>{
   e.stopPropagation();
   if(v.paused||v.ended)v.play().catch(()=>{});else{cancelFallback();v.pause();}
@@ -1093,7 +1291,7 @@ load(DEFAULT);
 </style>
 <script>
 // Temporary Christmas snow — remove after Christmas
-(function(){for(let i=0;i<60;i++){const f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
+(function(){if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
 </script>
 </body>
 </html>

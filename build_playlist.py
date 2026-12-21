@@ -59,6 +59,10 @@ EPG_GROUPS = {  # playlist group -> guide code (Kosovo rides on Albania)
 EPG_GROUP_SOURCE = {"al": "al", "xk": "al", "it": "it", "gb": "gb"}
 # Matched-channel floors: below these a guide is treated as collapsed.
 EPG_FLOORS = {"al": 10, "xk": 3, "it": 35, "gb": 25}
+# Guide-size guard: a single absurd country file must never stall the
+# player. Current files are ~20-250 KB; 1 MB is a generous ceiling.
+EPG_MAX_BYTES = 1_000_000
+EPG_WARN_BYTES = 500_000
 
 # Absolute floors protect a first run (or a missing/corrupt previous playlist).
 # Relative thresholds below protect normal daily rebuilds from source collapse.
@@ -671,12 +675,25 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
                 results[code] = {"matched": matched, "total": len(group_entries),
                                  "kept_previous": True}
                 continue
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            _atomic_write_text(
-                out_path,
-                json.dumps(guide, ensure_ascii=False, separators=(",", ":")) + "\n",
+            rendered_guide = (
+                json.dumps(guide, ensure_ascii=False, separators=(",", ":")) + "\n"
             )
-            size = out_path.stat().st_size
+            size = len(rendered_guide.encode("utf-8"))
+            if size > EPG_MAX_BYTES:
+                print(
+                    f"EPG {code}: guide would be {size} bytes "
+                    f"(max {EPG_MAX_BYTES}) — keeping previous guide",
+                    file=sys.stderr,
+                )
+                results[code] = {"matched": matched,
+                                 "total": len(group_entries),
+                                 "kept_previous": True, "bytes": size}
+                continue
+            if size > EPG_WARN_BYTES:
+                print(f"EPG {code}: warning, guide is {size} bytes",
+                      file=sys.stderr)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            _atomic_write_text(out_path, rendered_guide)
             print(f"EPG {code}: {matched}/{len(group_entries)} channels, "
                   f"{len(guide)} guide entries, {size} bytes")
             results[code] = {"matched": matched, "total": len(group_entries),
@@ -687,6 +704,37 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
             results[code] = {"matched": 0, "total": len(group_entries),
                              "kept_previous": True, "error": str(exc)}
     return results
+
+
+def scheme_counts(entries):
+    """HTTPS hygiene audit counts (streams + logos).
+
+    Policy: plain http:// streams stay in the playlist. They are ~21% of
+    entries and many play fine in TV apps / native players; blindly
+    dropping them would gut the list, and blindly rewriting to https://
+    would break hosts without TLS. The web player instead treats an
+    http stream failing on the https page as browser-blocked
+    (mixed content), not dead. Logos are already https-only or empty.
+    """
+    counts = {"stream_https": 0, "stream_http": 0, "stream_other": 0,
+              "logo_https": 0, "logo_http": 0, "logo_empty": 0}
+    for entry in entries:
+        scheme = entry.url.split(":", 1)[0].lower() if ":" in entry.url else ""
+        counts["stream_" + scheme if scheme in ("https", "http")
+               else "stream_other"] += 1
+        logo = ""
+        if entry.text:
+            match = re.search(r'tvg-logo="([^"]*)"', entry.text)
+            logo = match.group(1).strip() if match else ""
+        if not logo:
+            counts["logo_empty"] += 1
+        elif logo.lower().startswith("https://"):
+            counts["logo_https"] += 1
+        elif logo.lower().startswith("http://"):
+            counts["logo_http"] += 1
+        else:
+            counts["logo_empty"] += 1
+    return counts
 
 
 def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
@@ -717,6 +765,15 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
               file=sys.stderr)
         raise PlaylistValidationError(message)
 
+    schemes = scheme_counts(entries)
+    print(
+        "HTTPS hygiene: "
+        f"streams https={schemes['stream_https']} http={schemes['stream_http']} "
+        f"other={schemes['stream_other']}; logos https={schemes['logo_https']} "
+        f"http={schemes['logo_http']} empty={schemes['logo_empty']} "
+        "(http streams kept for TV apps; web player marks mixed-content "
+        "failures browser-blocked, not dead)"
+    )
     print(
         "Removed before publish: "
         f"malformed={removal_stats['malformed']} "
