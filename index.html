@@ -122,6 +122,18 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .ch.dead{opacity:.45}
 .deadBadge{display:none;margin-top:4px;padding:2px 7px;border-radius:999px;background:rgba(200,16,46,.18);color:#ffb3c0;font-size:11px;font-weight:800;letter-spacing:.02em}
 .ch.dead .deadBadge{display:inline-block}
+
+/* 🌙 Cinema mode: dim everything around the player, never the player itself */
+body{transition:background .35s ease}
+body.eagleCinema{background:#02030a}
+body.eagleCinema header,body.eagleCinema .controls,body.eagleCinema #installHint,body.eagleCinema #topSections,body.eagleCinema #list,body.eagleCinema footer{opacity:.14;filter:saturate(.45) brightness(.6);transition:opacity .35s ease,filter .35s ease}
+header,.controls,#installHint,#topSections,#list,footer{transition:opacity .35s ease,filter .35s ease}
+body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,body.eagleCinema #installHint:focus-within,body.eagleCinema #topSections:focus-within,body.eagleCinema #list:focus-within,body.eagleCinema footer:focus-within{opacity:1;filter:none}
+@media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
+body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now{opacity:1!important;filter:none!important}
+#cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
+#cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
+@media(prefers-reduced-motion:reduce){body,header,.controls,#installHint,#topSections,#list,footer{transition:none}}
 </style>
 </head>
 <body>
@@ -141,7 +153,7 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
 
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="shareBtn" type="button">📤 Share this channel</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="shareBtn" type="button">📤 Share this channel</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -538,7 +550,7 @@ function tuneMarkStarted(gen){
   tuneStartedGen=gen;hasPlayedCurrent=true;expectedSwitchPause=false;
   if(currentItem)clearDead(currentItem);
   if(currentWasFallback&&currentItem)addRecent(currentItem);
-  currentWasFallback=false;cancelFallback();tuneHide();
+  currentWasFallback=false;cancelFallback();tuneHide();syncHashToCurrent();
 }
 function tuneMarkProgress(){
   const t=Number(v.currentTime)||0;
@@ -660,6 +672,15 @@ function shareUrlOf(ch){
   return location.origin+location.pathname+'#channel='+shareIdOf(ch)+'&name='+encodeURIComponent(cleanItemName(ch.name))+'&group='+encodeURIComponent(cleanItemName(ch.grp));
 }
 function shareSync(){shareBtn.classList.toggle('show',!!currentItem);}
+function syncHashToCurrent(){
+  if(!currentItem||!window.history||!history.replaceState)return;
+  const hash='#channel='+shareIdOf(currentItem)+'&name='+encodeURIComponent(cleanItemName(currentItem.name))+'&group='+encodeURIComponent(cleanItemName(currentItem.grp));
+  if(location.hash===hash)return;
+  try{
+    history.replaceState(null,'',location.pathname+location.search+hash);
+    pendingShare=parseSharedHash();sharedResolvedId=pendingShare?pendingShare.id:'';
+  }catch(e){}
+}
 async function copyShareLink(url){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     await navigator.clipboard.writeText(url);return true;
@@ -786,6 +807,28 @@ v.addEventListener('enterpictureinpicture',miniSync);
 v.addEventListener('leavepictureinpicture',miniSync);
 v.addEventListener('webkitpresentationmodechanged',miniSync);
 miniSync();
+
+// 🌙 Cinema mode (adapted from Gemini's dim idea)
+const cinemaBtn=document.getElementById('cinemaBtn');
+const LS_CINEMA='eagleTvCinemaMode';
+function cinemaSet(on,save=true){
+  document.body.classList.toggle('eagleCinema',!!on);
+  cinemaBtn.setAttribute('aria-pressed',on?'true':'false');
+  cinemaBtn.textContent=on?'🌙 Cinema: On':'🌙 Cinema: Off';
+  cinemaBtn.title=on?'Cinema mode on — tap to restore the page':'Dim everything around the player';
+  if(save){try{localStorage.setItem(LS_CINEMA,on?'1':'0');}catch(e){}}
+}
+cinemaBtn.onclick=()=>cinemaSet(!document.body.classList.contains('eagleCinema'));
+document.addEventListener('click',e=>{
+  if(!document.body.classList.contains('eagleCinema'))return;
+  if(e.target.closest('header,.controls,#installHint,#topSections,#list,footer')){
+    e.preventDefault();e.stopPropagation();cinemaSet(false);
+  }
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.body.classList.contains('eagleCinema'))cinemaSet(false);
+});
+try{cinemaSet(localStorage.getItem(LS_CINEMA)==='1',false);}catch(e){cinemaSet(false,false);}
 load(DEFAULT);
 </script>
 
