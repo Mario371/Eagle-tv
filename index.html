@@ -119,6 +119,9 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #shareBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
 #shareBtn.show{display:inline-block}
 .ch.sharedFound{outline:3px solid #f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+.ch.dead{opacity:.45}
+.deadBadge{display:none;margin-top:4px;padding:2px 7px;border-radius:999px;background:rgba(200,16,46,.18);color:#ffb3c0;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ch.dead .deadBadge{display:inline-block}
 </style>
 </head>
 <body>
@@ -173,7 +176,7 @@ function rfSync(){
   rfEq.classList.toggle('paused',!playing);
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
 }
-rfPlay.onclick=()=>{if(v.paused)v.play().catch(()=>{});else v.pause();};
+rfPlay.onclick=()=>{if(v.paused)v.play().catch(()=>{});else{cancelFallback();v.pause();}};
 rfVolume.oninput=()=>{v.volume=Number(rfVolume.value);v.muted=Number(rfVolume.value)===0;};
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
 function rfShow(ch,isRadio){
@@ -188,7 +191,20 @@ function rfShow(ch,isRadio){
   }
 }
 // ⭐ Favourites, 🕐 Recently Watched, 🎲 Surprise Me, 🌍 flags, 📱 install hint
-const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallHintDismissed";
+const LS_FAV="eagleTvFavourites",LS_REC="eagleTvRecent",LS_HINT="eagleTvInstallHintDismissed",LS_DEAD="eagleTvDeadChannels";
+const DEAD_MS=24*60*60*1000;
+let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
+let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false;
+function pruneDead(){const cutoff=Date.now()-DEAD_MS;let changed=false;Object.keys(deadMap).forEach(id=>{if(!deadMap[id]||deadMap[id]<cutoff){delete deadMap[id];changed=true;}});const ids=Object.keys(deadMap);if(ids.length>1000){ids.sort((a,b)=>deadMap[a]-deadMap[b]).slice(0,ids.length-1000).forEach(id=>delete deadMap[id]);changed=true;}if(changed)saveDead();}
+function saveDead(){try{localStorage.setItem(LS_DEAD,JSON.stringify(deadMap))}catch(e){}}
+function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!t&&t>=Date.now()-DEAD_MS;}
+function markDead(ch){if(!ch)return;deadMap[shareIdOf(ch)]=Date.now();pruneDead();saveDead();refreshDeadCards();}
+function clearDead(ch){if(!ch)return;const id=shareIdOf(ch);if(deadMap[id]){delete deadMap[id];saveDead();refreshDeadCards();}}
+function formatCount(items,label){const dead=items.filter(isDead).length;const alive=items.length-dead;return dead?alive+" available · "+dead+" didn't play":items.length+" "+label;}
+function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
+function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{card.classList.toggle('dead',!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS);});updateDeadCounts();}
+function cancelFallback(){fallbackState=null;}
+pruneDead();
 function lsGet(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x.filter(i=>i&&i.name&&i.url):[]}catch(e){return[]}}
 function lsSet(k,val){try{localStorage.setItem(k,JSON.stringify(val))}catch(e){}}
 let favourites=lsGet(LS_FAV),recent=lsGet(LS_REC),currentKey=null;
@@ -206,9 +222,9 @@ function addRecent(c){
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c){
-  const d=document.createElement('div');d.className='ch';d.dataset.key=keyOf(c);
+  const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':'');d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);
   d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+c.name);
-  d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
+  d.innerHTML="<span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>Didn't play</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
   const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
   d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
   if(c.logo&&/^https?:\/\//i.test(c.logo)){
@@ -231,7 +247,7 @@ function topSection(title,items,emptyText,q){
   const sum=document.createElement('summary');
   sum.innerHTML="<span></span><span class='count'></span>";
   sum.children[0].textContent=title;
-  sum.children[1].textContent=shown.length+(shown.length===1?" saved":" saved");
+  sum.children[1].textContent=formatCount(shown,"saved");det._matchItems=shown;det._countEl=sum.children[1];det._countLabel="saved";
   det.appendChild(sum);
   const grid=document.createElement('div');grid.className='grid';
   if(shown.length)shown.forEach(c=>grid.appendChild(makeCard(c)));
@@ -271,8 +287,8 @@ function flagFor(group){
 }
 // 🎲 Surprise Me — random TV channel
 document.getElementById('surprise').onclick=()=>{
-  const tv=channels.filter(c=>!c.grp.startsWith("📻")&&!c.name.startsWith("📻"));
-  if(!tv.length){now.textContent="Channels are still loading — try Surprise Me again in a moment 🎲";return;}
+  const tv=channels.filter(c=>!c.grp.startsWith("📻")&&!c.name.startsWith("📻")&&!isDead(c));
+  if(!tv.length){now.textContent=channels.length?"Every TV channel here didn't play today — try again tomorrow 🎲":"Channels are still loading — try Surprise Me again in a moment 🎲";return;}
   play(tv[Math.floor(Math.random()*tv.length)]);
 };
 // 📱 Add-to-home-screen hint
@@ -310,10 +326,19 @@ function parse(text){
 }
 function play(ch,el,opts){
   opts=opts||{};
+  if(!opts.fallback)fallbackState=null;
+  else if(opts.fallbackState)fallbackState=opts.fallbackState;
+  const gen=++playGeneration;currentGeneration=gen;
+  hasPlayedCurrent=false;currentWasFallback=!!opts.fallback;
+  expectedSwitchPause=!v.paused&&!v.ended;
+  setTimeout(()=>{if(gen===playGeneration)expectedSwitchPause=false;},1000);
   document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
   if(el)el.classList.add('playing');
-  currentItem=ch;currentKey=keyOf(ch);addRecent(ch);markPlayingByKey();
-  shareSync();mediaSet(ch,(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻"));tuneStart();
+  currentItem=ch;currentKey=keyOf(ch);
+  if(!opts.fallback)addRecent(ch);
+  markPlayingByKey();
+  shareSync();mediaSet(ch,(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻"));
+  tuneStart(gen,opts.tuneMessage,!!opts.fallback);
   now.textContent="▶ "+ch.name;
   const isRadio=ch.grp.startsWith("📻")||ch.name.startsWith("📻");
   document.getElementById('radioWall').style.display=isRadio?"block":"none";
@@ -323,22 +348,66 @@ function play(ch,el,opts){
   if(hls){hls.destroy();hls=null}
   if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=ch.url}
   else if(window.Hls&&Hls.isSupported()){
-    hls=new Hls();
-    hls.on(Hls.Events.ERROR,(event,data)=>{if(data&&data.fatal)tuneError();});
-    hls.loadSource(ch.url);hls.attachMedia(v);
+    const instance=new Hls();hls=instance;
+    const recovery={network:0,media:0};
+    instance.on(Hls.Events.ERROR,(event,data)=>{
+      if(gen!==playGeneration||hls!==instance||!data||!data.fatal)return;
+      const types=(window.Hls&&Hls.ErrorTypes)||{};
+      if(data.type===types.NETWORK_ERROR&&recovery.network<1){recovery.network++;try{instance.startLoad();return;}catch(e){}}
+      if(data.type===types.MEDIA_ERROR&&recovery.media<1){recovery.media++;try{instance.recoverMediaError();return;}catch(e){}}
+      handleFatal(gen);
+    });
+    instance.loadSource(ch.url);instance.attachMedia(v);
   }
   else{v.src=ch.url}
   const playPromise=v.play();
-  if(playPromise&&playPromise.catch)playPromise.catch(()=>{
-    tuneHide();
-    if(opts.shared){
+  if(playPromise&&playPromise.catch)playPromise.catch(err=>{
+    if(gen!==playGeneration)return;
+    if(err&&err.name==='AbortError')return;
+    if(err&&err.name==='NotAllowedError'){
+      cancelFallback();tuneHide();
       now.textContent="▶ Found "+ch.name+" — press play";
-      document.getElementById('playerMsg').textContent="Shared channel found — press play to start it.";
+      document.getElementById('playerMsg').textContent="Press play to start "+cleanItemName(ch.name)+".";
       if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
     }
+    if(err&&err.name==='NotSupportedError')handleFatal(gen);
   });
-  if(!opts.shared)window.scrollTo({top:0,behavior:'smooth'});
-  else if(playPromise&&playPromise.then)playPromise.then(()=>window.scrollTo({top:0,behavior:'smooth'})).catch(()=>{});
+  if(opts.noScroll){}
+  else if(!opts.shared)window.scrollTo({top:0,behavior:'smooth'});
+  else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration)window.scrollTo({top:0,behavior:'smooth'});}).catch(()=>{});
+}
+function handleFatal(gen){
+  if(gen!==playGeneration||handledFatalGeneration===gen||!currentItem)return;
+  handledFatalGeneration=gen;
+  const failed=currentItem;
+  const isRadio=(failed.grp||"").startsWith("📻")||failed.name.startsWith("📻");
+  markDead(failed);
+  let state=fallbackState;
+  if(!state||state.group!==failed.grp||state.isRadio!==isRadio){
+    state={group:failed.grp,isRadio:isRadio,tried:new Set(),skips:0};
+  }
+  state.tried.add(shareIdOf(failed));
+  const startIdx=channels.findIndex(c=>shareIdOf(c)===shareIdOf(failed));
+  let next=null;
+  if(state.skips<3&&channels.length){
+    for(let step=1;step<=channels.length;step++){
+      const idx=startIdx>=0?(startIdx+step)%channels.length:step-1;
+      const cand=channels[idx];
+      const candRadio=(cand.grp||"").startsWith("📻")||cand.name.startsWith("📻");
+      if(cand.grp!==state.group||candRadio!==state.isRadio)continue;
+      if(state.tried.has(shareIdOf(cand))||isDead(cand))continue;
+      next=cand;break;
+    }
+  }
+  if(!next){
+    fallbackState=null;
+    tuneShowError("Couldn't play — try another "+(isRadio?"station":"channel")+" or country");
+    now.textContent="Couldn't play — try another "+(isRadio?"station":"channel")+" or country";
+    return;
+  }
+  state.skips++;state.tried.add(shareIdOf(next));fallbackState=state;
+  play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:"That one's offline — trying "+cleanItemName(next.name)+"…"});
 }
 const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
 function orderedGroups(){
@@ -367,7 +436,7 @@ function render(){
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
-    sum.children[1].textContent=matches.length+" channels";
+    sum.children[1].textContent=formatCount(matches,"channels");det._matchItems=matches;det._countEl=sum.children[1];det._countLabel="channels";
     det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     const fill=()=>{
@@ -459,39 +528,62 @@ document.addEventListener('keydown',e=>{
 
 // 🦅 Tuning overlay, 📱 Media Session, 📤 Share this channel
 const tuneOverlay=document.getElementById('tuneOverlay'),tuneText=document.getElementById('tuneText'),shareBtn=document.getElementById('shareBtn');
-let tuneDelay=null,tuneTimeout=null;
+let tuneDelay=null,tuneTimeout=null,tuneErrorTimer=null;
 function cleanItemName(x){return (x||"").replace(/^📻\s*/,"").trim();}
-function tuneClearTimers(){if(tuneDelay)clearTimeout(tuneDelay);if(tuneTimeout)clearTimeout(tuneTimeout);tuneDelay=null;tuneTimeout=null;}
+function tuneClearTimers(){if(tuneDelay)clearTimeout(tuneDelay);if(tuneTimeout)clearTimeout(tuneTimeout);if(tuneErrorTimer)clearTimeout(tuneErrorTimer);tuneDelay=null;tuneTimeout=null;tuneErrorTimer=null;}
 function tuneHide(){tuneClearTimers();tuneOverlay.classList.remove('show','error');}
-function tuneShowError(){
+function tuneShowError(message){
   tuneClearTimers();
-  tuneText.textContent="Couldn't play this one — try another channel";
+  tuneText.textContent=message||"Couldn't play this one — try another channel";
   tuneOverlay.classList.add('show','error');
-  tuneTimeout=setTimeout(tuneHide,5000);
+  tuneErrorTimer=setTimeout(tuneHide,5000);
 }
-function tuneError(){if(currentItem)tuneShowError();}
-function tuneStart(){
+function tuneError(){if(currentItem)handleFatal(currentGeneration);}
+function tuneStart(gen,message,immediate){
   tuneClearTimers();
   tuneOverlay.classList.remove('show','error');
-  tuneText.textContent="🦅 Tuning in…";
-  tuneDelay=setTimeout(()=>{
-    if(!currentItem||(!v.paused&&v.readyState>=3))return;
+  tuneText.textContent=message||"🦅 Tuning in…";
+  if(immediate)tuneOverlay.classList.add('show');
+  else tuneDelay=setTimeout(()=>{
+    if(gen!==playGeneration||!currentItem||hasPlayedCurrent||(!v.paused&&v.readyState>=3))return;
     tuneOverlay.classList.add('show');
   },400);
   tuneTimeout=setTimeout(()=>{
-    if(currentItem&&v.readyState<3)tuneShowError();
+    if(gen!==playGeneration||!currentItem||hasPlayedCurrent||v.paused||v.ended)return;
+    if(v.readyState<3)handleFatal(gen);
   },20000);
 }
 function tuneBuffering(){
   if(!currentItem||v.paused||v.ended)return;
-  if(tuneOverlay.classList.contains('show'))return;
-  tuneStart();
+  if(hasPlayedCurrent){
+    // Weak signal after a successful start: show buffering, never auto-skip.
+    if(tuneTimeout){clearTimeout(tuneTimeout);tuneTimeout=null;}
+    tuneText.textContent="🦅 Buffering…";
+    tuneOverlay.classList.remove('error');
+    tuneOverlay.classList.add('show');
+  }
+  // Before first play, the original 20s loading timeout stands;
+  // waiting/stalled events do not reset it.
 }
 ['loadstart','waiting','stalled'].forEach(ev=>v.addEventListener(ev,tuneBuffering));
-['playing','canplay'].forEach(ev=>v.addEventListener(ev,tuneHide));
-v.addEventListener('pause',()=>{if(!tuneOverlay.classList.contains('error'))tuneHide();});
-v.addEventListener('ended',tuneHide);
-v.addEventListener('error',tuneError);
+v.addEventListener('playing',()=>{
+  hasPlayedCurrent=true;expectedSwitchPause=false;
+  if(currentItem)clearDead(currentItem);
+  if(currentWasFallback&&currentItem)addRecent(currentItem);
+  currentWasFallback=false;cancelFallback();tuneHide();
+});
+v.addEventListener('canplay',()=>{if(hasPlayedCurrent)tuneHide();});
+v.addEventListener('pause',()=>{
+  if(expectedSwitchPause){expectedSwitchPause=false;return;}
+  cancelFallback();
+  if(!tuneOverlay.classList.contains('error'))tuneHide();
+});
+v.addEventListener('ended',()=>{cancelFallback();tuneHide();});
+v.addEventListener('error',()=>{
+  if(!currentItem)return;
+  if(v.error&&v.error.code===1)return; // MEDIA_ERR_ABORTED: user/switch abort
+  handleFatal(currentGeneration);
+});
 
 function mediaSync(){
   try{
@@ -515,8 +607,8 @@ function mediaSet(ch,isRadio){
     catch(e){metadata.artwork=[];navigator.mediaSession.metadata=new MediaMetadata(metadata);}
     const handlers={
       play:()=>{v.play().catch(()=>{});},
-      pause:()=>{v.pause();},
-      stop:()=>{v.pause();try{v.currentTime=0;}catch(e){} mediaSync();}
+      pause:()=>{cancelFallback();v.pause();},
+      stop:()=>{cancelFallback();v.pause();try{v.currentTime=0;}catch(e){} mediaSync();}
     };
     Object.keys(handlers).forEach(action=>{
       try{navigator.mediaSession.setActionHandler(action,handlers[action]);}catch(e){}
@@ -658,7 +750,7 @@ if('IntersectionObserver' in window){
 miniNowMain.onclick=()=>{playerWrapEl.scrollIntoView({behavior:'smooth',block:'start'});};
 miniNowPlay.onclick=e=>{
   e.stopPropagation();
-  if(v.paused||v.ended)v.play().catch(()=>{});else v.pause();
+  if(v.paused||v.ended)v.play().catch(()=>{});else{cancelFallback();v.pause();}
 };
 ['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,miniSync));
 document.addEventListener('fullscreenchange',miniSync);
