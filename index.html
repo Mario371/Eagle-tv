@@ -218,6 +218,16 @@ body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,bod
 @media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
 body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus,body.eagleCinema #continueBar{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
+#tvSleepBtn{border-color:#8a94b8;color:#e8ecfa;font-weight:700;white-space:nowrap}
+#tvSleepBtn.on{background:#f5c542;border-color:#f5c542;color:#121a3a}
+#tvSleepBtn.hide{display:none}
+/* 📀 DVD screensaver: idle/paused or radio listening only, never over playing TV */
+#dvdSaver{position:fixed;inset:0;z-index:950;background:#000;display:none;overflow:hidden;cursor:pointer}
+#dvdSaver.show{display:block}
+#dvdLogo{position:absolute;left:0;top:0;width:168px;max-width:52vw;padding:12px;box-sizing:border-box;border:3px solid var(--dvdColor,#f5c542);border-radius:20px;background:rgba(10,16,36,.92);color:var(--dvdColor,#f5c542);text-align:center;font-weight:900;font-size:22px;letter-spacing:.02em;box-shadow:0 0 28px var(--dvdColor,#f5c542);will-change:transform}
+#dvdLogo img{display:block;width:76px;height:76px;object-fit:cover;border-radius:16px;margin:0 auto 8px}
+#dvdSaver.static #dvdLogo{left:50%;top:50%;transform:translate(-50%,-50%);opacity:.38;box-shadow:none}
+@media(max-width:650px){#dvdLogo{width:138px;font-size:19px;padding:10px}#dvdLogo img{width:62px;height:62px}}
 #cinemaBtn[aria-pressed="true"]{background:#f5c542;color:#121a3a}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
@@ -286,7 +296,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -299,6 +309,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
 <div id="topSections"></div>
 <div id="list"></div>
+<div id="dvdSaver" aria-hidden="true"><div id="dvdLogo"><img id="dvdLogoImg" alt=""><span>Eagle TV</span></div></div>
 <div id="miniNow" aria-label="Now playing">
   <button id="miniNowMain" type="button" aria-label="Back to player">
     <span id="miniNowLogoWrap" aria-hidden="true"><span id="miniNowFallback">📺</span><img id="miniNowLogo" alt=""></span>
@@ -306,13 +317,13 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
-const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep');
+const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep'),tvSleepBtn=document.getElementById('tvSleepBtn');
 let currentIsRadio=false,currentItem=null;
 function rfSync(){
   const playing=!v.paused&&!v.ended;
@@ -327,6 +338,7 @@ rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val=
 function rfShow(ch,isRadio){
   currentIsRadio=isRadio;
   rf.classList.toggle('show',isRadio);
+  if(tvSleepBtn)tvSleepBtn.classList.toggle('hide',isRadio);
   now.style.display=isRadio?"none":"";
   if(isRadio){
     rfName.textContent=ch.name.replace(/^📻\s*/,"");
@@ -509,6 +521,24 @@ function flagFor(group){
   const code=FLAG_MAP[normCountry(group)];
   if(!code)return "";
   return [...code].map(ch=>String.fromCodePoint(0x1F1E6+ch.charCodeAt(0)-65)).join("");
+}
+// 🎰 Channel Roulette (R): random TV or radio, avoiding didn't-play marks
+// __ROULETTE_PURE_START__
+function roulettePick(items,current,unavailable,rand){
+  const pool=(items||[]).filter(c=>c&&!(unavailable&&unavailable(c)));
+  if(!pool.length)return null;
+  const choices=pool.length>1&&current?pool.filter(c=>c!==current&&!(c.url===current.url&&c.name===current.name)):pool;
+  const r=typeof rand==='function'?rand():Math.random();
+  return choices[Math.min(choices.length-1,Math.max(0,Math.floor(r*choices.length)))]||null;
+}
+// __ROULETTE_PURE_END__
+function channelRoulette(){
+  const pick=roulettePick(channels,currentItem,isUnavailable);
+  if(!pick){
+    const text=channels.length?"Every channel here didn't play today — try again tomorrow 🎰":"Channels are still loading — try roulette again in a moment 🎰";
+    now.textContent=text;document.getElementById('playerMsg').textContent=text;return;
+  }
+  play(pick);
 }
 // 🎲 Surprise Me — random TV channel
 document.getElementById('surprise').onclick=()=>{
@@ -790,8 +820,9 @@ async function copyDiagnostic(){
 function play(ch,el,opts){
   opts=opts||{};
   continueDismissed=true;continueSync();
+  if(!opts.fallback&&!opts.reconnect&&typeof idleWake==='function')idleWake();
   const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
-  if(!playIsRadio&&typeof sleepCancel==='function')sleepCancel(false);
+  // Sleep timer is shared TV/radio: switching channel/type keeps it running.
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
   if(!opts.reconnect){offlineResume=null;if(!connectionOffline)connectionStatusSet("");}
   if(!opts.fallback&&!opts.reconnect)clearDiagnostic();
@@ -1932,16 +1963,15 @@ window.addEventListener('online',()=>{
   },700);
 });
 function sleepRender(){
-  if(!rfSleep)return;
+  const buttons=[rfSleep,tvSleepBtn].filter(Boolean);
+  if(!buttons.length)return;
   if(!sleepEndAt){
-    rfSleep.textContent="🌙 Off";rfSleep.classList.remove('on');
-    rfSleep.setAttribute('aria-label',"Radio sleep timer off. Tap to set 15 minutes");
+    buttons.forEach(b=>{b.textContent=b===tvSleepBtn?"🌙 Sleep Off":"🌙 Off";b.classList.remove('on');b.setAttribute('aria-label',"Sleep timer off. Tap to set 15 minutes");});
     return;
   }
   const remain=Math.max(0,sleepEndAt-Date.now());
   const label=remain>60000?Math.ceil(remain/60000)+"m":"0:"+String(Math.ceil(remain/1000)).padStart(2,'0');
-  rfSleep.textContent="🌙 "+label;rfSleep.classList.add('on');
-  rfSleep.setAttribute('aria-label',"Radio sleep timer "+label+" left. Tap to change or turn off");
+  buttons.forEach(b=>{b.textContent="🌙 "+label;b.classList.add('on');b.setAttribute('aria-label',"Sleep timer "+label+" left. Tap to change or turn off");});
 }
 function sleepRestoreVolume(){
   try{v.volume=sleepBaseVolume;}catch(e){}
@@ -1965,7 +1995,7 @@ function sleepFinish(){
   sleepRestoreVolume(); // next play starts at normal volume again
   sleepRender();
   const msg=document.getElementById('playerMsg');
-  if(msg)msg.textContent="🌙 Sleep timer finished — radio paused.";
+  if(msg)msg.textContent="🌙 Sleep timer finished — paused.";
 }
 function sleepTick(){
   if(!sleepEndAt)return;
@@ -1987,12 +2017,15 @@ function sleepSet(minutes){
   sleepTimer=setInterval(sleepTick,250);
   sleepRender();
 }
-if(rfSleep)rfSleep.onclick=()=>{
+function sleepCycle(){
   if(sleepChoice===15)sleepSet(30);
   else if(sleepChoice===30)sleepSet(60);
   else if(sleepChoice===60)sleepSet(0);
   else sleepSet(15);
-};
+}
+if(rfSleep)rfSleep.onclick=sleepCycle;
+if(tvSleepBtn)tvSleepBtn.onclick=sleepCycle;
+v.addEventListener('volumechange',()=>{if(sleepEndAt&&!sleepFading){sleepBaseVolume=v.volume;sleepBaseMuted=v.muted;}});
 sleepRender();
 
 // 📍 Mini now-playing bar (adapted from Claude's snippet): real current item,
@@ -2208,7 +2241,67 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('eagleCinema'))cinemaSet(false);
 });
-// ⌨️ Channel zap + M mute · D Cinema · U clock local/UTC (never while typing)
+// 📀 DVD screensaver: after 5 minutes paused/idle, or listening to radio
+// with no interaction. Never while TV is playing. Any tap/key/mouse wakes.
+const dvdSaver=document.getElementById('dvdSaver'),dvdLogo=document.getElementById('dvdLogo');
+const DVD_IDLE_MS=5*60*1000,DVD_COLOURS=['#f5c542','#ff4d5e','#4ade80','#38bdf8','#c084fc','#fb923c','#f8fafc'];
+let idleLastActivity=Date.now(),dvdShowing=false,dvdRaf=0,dvdX=40,dvdY=40,dvdVX=1.7,dvdVY=1.35,dvdColour=0,dvdSuppressClickUntil=0,lastMouseActivity=0;
+(function(){const src=document.querySelector('#eagleMark img'),img=document.getElementById('dvdLogoImg');if(src&&img)img.src=src.src;})();
+function dvdSetColour(){if(dvdLogo)dvdLogo.style.setProperty('--dvdColor',DVD_COLOURS[dvdColour%DVD_COLOURS.length]);}
+function dvdStep(){
+  if(!dvdShowing||reducedMotion)return;
+  const maxX=Math.max(0,window.innerWidth-dvdLogo.offsetWidth),maxY=Math.max(0,window.innerHeight-dvdLogo.offsetHeight);
+  dvdX+=dvdVX;dvdY+=dvdVY;let bounced=false;
+  if(dvdX<=0){dvdX=0;dvdVX=Math.abs(dvdVX);bounced=true;}else if(dvdX>=maxX){dvdX=maxX;dvdVX=-Math.abs(dvdVX);bounced=true;}
+  if(dvdY<=0){dvdY=0;dvdVY=Math.abs(dvdVY);bounced=true;}else if(dvdY>=maxY){dvdY=maxY;dvdVY=-Math.abs(dvdVY);bounced=true;}
+  if(bounced){dvdColour++;dvdSetColour();}
+  dvdLogo.style.transform='translate('+dvdX+'px,'+dvdY+'px)';
+  dvdRaf=requestAnimationFrame(dvdStep);
+}
+function dvdShow(){
+  if(dvdShowing||document.visibilityState!=='visible')return;
+  dvdShowing=true;dvdSaver.classList.add('show');dvdSaver.classList.toggle('static',reducedMotion);dvdSetColour();
+  if(!reducedMotion){
+    dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));
+    dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));
+    cancelAnimationFrame(dvdRaf);dvdRaf=requestAnimationFrame(dvdStep);
+  }
+}
+function dvdHide(){
+  if(!dvdShowing)return;
+  dvdShowing=false;dvdSaver.classList.remove('show');cancelAnimationFrame(dvdRaf);
+}
+function idleWake(){idleLastActivity=Date.now();dvdHide();}
+function idleEligible(){
+  if(document.visibilityState!=='visible')return false;
+  if(currentItem&&!currentIsRadio&&!v.paused&&!v.ended)return false;
+  return true;
+}
+setInterval(()=>{
+  const nowMs=Date.now();
+  if(dvdShowing){if(!idleEligible()){dvdHide();idleLastActivity=nowMs;}return;}
+  if(!idleEligible()){idleLastActivity=nowMs;return;}
+  if(nowMs-idleLastActivity>=DVD_IDLE_MS)dvdShow();
+},1000);
+['pointerdown','touchstart','wheel'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(dvdShowing){e.preventDefault();e.stopPropagation();dvdSuppressClickUntil=Date.now()+500;idleWake();return;}
+  idleLastActivity=Date.now();
+},true));
+document.addEventListener('click',e=>{
+  if(Date.now()<dvdSuppressClickUntil){e.preventDefault();e.stopPropagation();}
+},true);
+document.addEventListener('keydown',e=>{
+  if(dvdShowing){e.preventDefault();e.stopPropagation();idleWake();return;}
+  idleLastActivity=Date.now();
+},true);
+document.addEventListener('mousemove',()=>{
+  const nowMs=Date.now();
+  if(dvdShowing){idleWake();return;}
+  if(nowMs-lastMouseActivity>1000){lastMouseActivity=nowMs;idleLastActivity=nowMs;}
+},true);
+window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion){dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));}});
+
+// ⌨️ Channel zap + M mute · D Cinema · U clock local/UTC · R roulette (never while typing)
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;
@@ -2228,6 +2321,8 @@ document.addEventListener('keydown',e=>{
   }else if(key==='u'){
     const clock=document.getElementById('eagleClock');
     if(clock)clock.click();
+  }else if(key==='r'){
+    channelRoulette();
   }
 });
 try{cinemaSet(localStorage.getItem(LS_CINEMA)==='1',false);}catch(e){cinemaSet(false,false);}
