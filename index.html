@@ -306,7 +306,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · Esc back</div></footer>
 <script>
 const DEFAULT="https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u";
 let channels=[],group="All",hls=null;
@@ -1278,7 +1278,9 @@ function mediaSet(ch,isRadio){
     const handlers={
       play:()=>{v.play().catch(()=>{});},
       pause:()=>{cancelFallback();v.pause();},
-      stop:()=>{cancelFallback();v.pause();try{v.currentTime=0;}catch(e){} mediaSync();}
+      stop:()=>{cancelFallback();v.pause();try{v.currentTime=0;}catch(e){} mediaSync();},
+      previoustrack:()=>mediaZap(-1),
+      nexttrack:()=>mediaZap(1)
     };
     Object.keys(handlers).forEach(action=>{
       try{navigator.mediaSession.setActionHandler(action,handlers[action]);}catch(e){}
@@ -2121,6 +2123,71 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{snapshotBeforeHide();wakeLockSync();});
 window.addEventListener('pageshow',e=>{if(e.persisted)healthCheckOnReturn();});
 
+
+// ⏮️⏭️ Media-session previous/next: zap within same country/type,
+// wrapping around and skipping channels marked didn't-play on this device.
+// __ZAP_PURE_START__
+function zapNeighbour(items,current,dir,unavailable){
+  if(!items||!items.length||!current)return null;
+  const radioOf=c=>!!c&&(((c.grp||"").startsWith("📻"))||String(c.name||"").startsWith("📻"));
+  const pool=items.filter(c=>c.grp===current.grp&&radioOf(c)===radioOf(current));
+  if(pool.length<2)return null;
+  let idx=pool.findIndex(c=>c===current||(c.url===current.url&&c.name===current.name));
+  if(idx<0)idx=dir>0?-1:0;
+  for(let step=1;step<=pool.length;step++){
+    const cand=pool[(idx+dir*step%pool.length+pool.length)%pool.length];
+    if(cand===current||(cand.url===current.url&&cand.name===current.name))continue;
+    if(unavailable&&unavailable(cand))continue;
+    return cand;
+  }
+  return null;
+}
+// __ZAP_PURE_END__
+function mediaZap(dir){
+  if(!currentItem)return;
+  const next=zapNeighbour(channels,currentItem,dir,isUnavailable);
+  if(next)play(next,null,{noScroll:true});
+}
+
+// 🧊 Frozen-segment watchdog: if playback time stops moving for ~13s
+// while supposedly playing (visible + online), one soft reconnect first;
+// only if it stays frozen does the existing fallback take over. The centre
+// spinner is never shown for a selection that already started.
+let stallGen=0,stallLastTime=null,stallLastAdvanceAt=Date.now(),stallSoftTried=false,stallSoftKey="",stallSoftAt=0;
+setInterval(()=>{
+  const nowMs=Date.now(),t=Number(v.currentTime)||0;
+  if(!currentItem||!hasPlayedCurrent||v.paused||v.ended||userPausedCurrent||
+     document.visibilityState!=='visible'||connectionOffline||navigator.onLine===false){
+    stallLastTime=t;stallLastAdvanceAt=nowMs;return;
+  }
+  if(stallGen!==playGeneration){
+    stallGen=playGeneration;stallLastTime=t;stallLastAdvanceAt=nowMs;
+    // A native soft-reload creates a new generation for the same item:
+    // remember the soft try so a still-frozen stream escalates instead
+    // of reconnecting forever.
+    stallSoftTried=!!(stallSoftKey&&stallSoftKey===shareIdOf(currentItem)&&nowMs-stallSoftAt<90000);
+    if(!stallSoftTried)stallSoftKey="";
+    return;
+  }
+  if(stallLastTime===null||t>stallLastTime+0.25||t<stallLastTime-1){ // advance or seek
+    stallLastTime=t;stallLastAdvanceAt=nowMs;
+    if(stallSoftTried){stallSoftTried=false;stallSoftKey="";} // recovered
+    return;
+  }
+  if(nowMs-stallLastAdvanceAt<13000)return;
+  const gen=playGeneration,item=currentItem;
+  if(!stallSoftTried){
+    stallSoftTried=true;stallSoftKey=shareIdOf(item);stallSoftAt=nowMs;
+    stallLastAdvanceAt=nowMs;stallLastTime=t;
+    document.getElementById('playerMsg').textContent="Picture froze — reconnecting…";
+    if(hls){try{hls.startLoad(-1);}catch(e){}}
+    else play(item,null,{reconnect:true,noScroll:true,preserveStarted:true,volume:v.volume,muted:v.muted,tuneMessage:"📶 Reconnecting…"});
+    return;
+  }
+  stallSoftTried=false;stallSoftKey="";stallLastAdvanceAt=nowMs;
+  handleFatal(gen,{source:'stall-watchdog',details:'playback time frozen after soft reconnect'});
+},1000);
+
 // 🌙 Cinema mode (adapted from Gemini's dim idea)
 const cinemaBtn=document.getElementById('cinemaBtn');
 const LS_CINEMA='eagleTvCinemaMode';
@@ -2140,6 +2207,22 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('eagleCinema'))cinemaSet(false);
+});
+// ⌨️ M mute · D Cinema · U clock local/UTC (never while typing)
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;
+  if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]'))return;
+  const key=String(e.key||'').toLowerCase();
+  if(key==='m'){
+    v.muted=!v.muted;
+    document.getElementById('playerMsg').textContent=v.muted?'🔇 Muted':'🔊 Sound on';
+  }else if(key==='d'){
+    cinemaSet(!document.body.classList.contains('eagleCinema'));
+  }else if(key==='u'){
+    const clock=document.getElementById('eagleClock');
+    if(clock)clock.click();
+  }
 });
 try{cinemaSet(localStorage.getItem(LS_CINEMA)==='1',false);}catch(e){cinemaSet(false,false);}
 load(DEFAULT);
