@@ -15,7 +15,7 @@
 <script>
 /* 🎨 Theme: apply the saved choice before first paint (no flash).
    Classic Gold is the default and stays visually unchanged. */
-(function(){var themes={classic:'#0b1020',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};var t='classic';try{t=localStorage.getItem('eagleTvTheme')||'classic';}catch(e){}if(!Object.prototype.hasOwnProperty.call(themes,t))t='classic';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',themes[t]);})();
+(function(){var themes={classic:'#0b1020',daylight:'#f4f1ea',adriatic:'#0d1d24',velvet:'#180b0e',contrast:'#050505',synthwave:'#100e1d',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};var choice='classic';try{choice=localStorage.getItem('eagleTvTheme')||'classic';}catch(e){}if(choice!=='system'&&!Object.prototype.hasOwnProperty.call(themes,choice))choice='classic';var t=choice;if(choice==='system'){var light=false;try{light=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);}catch(e){}t=light?'daylight':'classic';}document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-theme-choice',choice);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',themes[t]);})();
 </script>
 <script>
 /* ⚡ Lite mode for weaker TVs (e.g. JVC): ?lite=1 or #lite turns it on,
@@ -279,6 +279,11 @@ html[data-theme="retro"]{--bg:#161210;--surface:#211915;--surface2:#2a2019;--car
 html[data-theme="teletext"]{--bg:#000814;--surface:#00102b;--surface2:#001a3d;--card:#001a3d;--cardHover:#00275c;--border:#005f73;--borderStrong:#00e5ff;--controlBorder:#007a8a;--text:#ffffff;--accent:#ffff00;--accentText:#000814;--focus:#00e5ff;--logoBg:#00204d;--logoBorder:#00e5ff;--inputBg:#000d24;--cinemaBg:#00040a;--clockBorder:rgba(0,229,255,.65);--displayFont:var(--monoFont)}
 html[data-theme="nordic"]{--bg:#141920;--surface:#1b232e;--surface2:#202a36;--card:#202a36;--cardHover:#283646;--border:#344254;--borderStrong:#4b6178;--controlBorder:#42536a;--text:#e6f2fb;--accent:#7dd3fc;--accentText:#082f49;--focus:#7dd3fc;--logoBg:#273444;--logoBorder:#4b6178;--inputBg:#171f29;--cinemaBg:#0b0f14;--clockBorder:rgba(125,211,252,.5)}
 html[data-theme="phosphor"]{--bg:#060d08;--surface:#0a1710;--surface2:#0e2015;--card:#0e2015;--cardHover:#14301e;--border:#1e4630;--borderStrong:#2f6b48;--controlBorder:#2a5a3e;--text:#d9fbe3;--accent:#4ade80;--accentText:#052e16;--focus:#4ade80;--logoBg:#122a1a;--logoBorder:#2f6b48;--inputBg:#08130c;--cinemaBg:#020604;--clockBorder:rgba(74,222,128,.5);--displayFont:var(--monoFont)}
+html[data-theme="daylight"]{color-scheme:light;--bg:#f4f1ea;--surface:#fbf8f1;--surface2:#fffdf7;--card:#fffdf7;--cardHover:#f0e9db;--border:#d8cfbc;--borderStrong:#9a6b16;--controlBorder:#b3a284;--text:#1b1b1d;--accent:#9a6b16;--accentText:#ffffff;--focus:#9a6b16;--logoBg:#f0e9db;--logoBorder:#cbbd9d;--inputBg:#ffffff;--cinemaBg:#211d16;--clockBorder:rgba(27,27,29,.38)}
+html[data-theme="adriatic"]{--bg:#0d1d24;--surface:#152b34;--surface2:#1a3440;--card:#152b34;--cardHover:#1e3d4a;--border:#2a4a56;--borderStrong:#3d6a78;--controlBorder:#355866;--text:#efe9dc;--accent:#5ec2b7;--accentText:#0d1d24;--focus:#5ec2b7;--logoBg:#1a3440;--logoBorder:#3d6a78;--inputBg:#10242e;--cinemaBg:#071318;--clockBorder:rgba(94,194,183,.5)}
+html[data-theme="velvet"]{--bg:#180b0e;--surface:#241116;--surface2:#2e171d;--card:#241116;--cardHover:#3a1d24;--border:#4a2830;--borderStrong:#6e3d45;--controlBorder:#5a323a;--text:#f6ece6;--accent:#e0be6d;--accentText:#241116;--focus:#e0be6d;--logoBg:#2e171d;--logoBorder:#6e3d45;--inputBg:#1e0f13;--cinemaBg:#0d0507;--clockBorder:rgba(224,190,109,.5)}
+html[data-theme="contrast"]{--bg:#050505;--surface:#0a0a0a;--surface2:#111111;--card:#0a0a0a;--cardHover:#1c1c1c;--border:#666666;--borderStrong:#ffffff;--controlBorder:#ffffff;--text:#ffffff;--accent:#ffe600;--accentText:#000000;--focus:#ffe600;--logoBg:#111111;--logoBorder:#ffffff;--inputBg:#000000;--cinemaBg:#000000;--clockBorder:#ffffff}
+html[data-theme="synthwave"]{--bg:#100e1d;--surface:#191633;--surface2:#201c40;--card:#191633;--cardHover:#282250;--border:#3a3470;--borderStrong:#5a52a0;--controlBorder:#4a4490;--text:#d8d4f0;--accent:#a78bfa;--accentText:#171233;--focus:#a78bfa;--logoBg:#201c40;--logoBorder:#5a52a0;--inputBg:#141128;--cinemaBg:#080614;--clockBorder:rgba(167,139,250,.55)}
 body{background:var(--bg);color:var(--text)}
 h1{font-family:var(--displayFont);color:var(--accent)}
 .sub{color:var(--text)}
@@ -332,7 +337,33 @@ details.topSec{border-color:var(--borderStrong)}
 body.eagleCinema{background:var(--cinemaBg)}
 #cinemaBtn{border-color:var(--accent);color:var(--accent)}
 html[data-theme="retro"] #eagleClock,html[data-theme="retro"] #epgNow,html[data-theme="teletext"] #eagleClock,html[data-theme="teletext"] #epgNow,html[data-theme="phosphor"] #eagleClock,html[data-theme="phosphor"] #epgNow{font-family:var(--monoFont)}
-html:not([data-theme="classic"]) footer{opacity:.88}
+#connectionStatus{color:var(--text)}
+button.active,#surprise,#installBtn{color:#ffffff}
+html[data-theme="daylight"] h1{text-shadow:none}
+html[data-theme="daylight"] #eagleClock{text-shadow:none}
+html[data-theme="daylight"] #eagleClock:hover{background:rgba(27,27,29,.06)}
+html[data-theme="daylight"] .pinBtn,html[data-theme="daylight"] #resetMarksBtn{border-color:rgba(27,27,29,.35)}
+html[data-theme="daylight"] .pinBtn:hover{background:rgba(27,27,29,.06)}
+html[data-theme="daylight"] #liveBtn,html[data-theme="daylight"] #aspectBtn,html[data-theme="daylight"] #ccBtn,html[data-theme="daylight"] #tvSleepBtn,html[data-theme="daylight"] #qualitySel,html[data-theme="daylight"] #audioSel{border-color:var(--controlBorder);color:var(--text)}
+html[data-theme="daylight"] .deadBadge{background:rgba(200,16,46,.12);color:#8f1024}
+html[data-theme="daylight"] .favBackupStatus{color:var(--accent)}
+html[data-theme="daylight"] footer a[href*="buymeacoffee"]{color:#7a550f!important}
+html[data-theme="daylight"] .snowflake{color:#a8c0cf;text-shadow:0 0 6px rgba(120,150,170,.55)}
+html[data-theme="contrast"] h1,html[data-theme="contrast"] #eagleClock{text-shadow:none}
+html[data-theme="contrast"] .pinBtn,html[data-theme="contrast"] #resetMarksBtn{border-color:#ffffff}
+html[data-theme="contrast"] #liveBtn,html[data-theme="contrast"] #aspectBtn,html[data-theme="contrast"] #ccBtn,html[data-theme="contrast"] #tvSleepBtn,html[data-theme="contrast"] #qualitySel,html[data-theme="contrast"] #audioSel{border-color:#ffffff;color:#ffffff;background:#111111}
+html[data-theme="contrast"] .ch.playing{outline:3px solid var(--focus)}
+html[data-theme="contrast"] .deadBadge{background:#7a0016;color:#ffffff}
+html[data-theme="contrast"] .favBackupStatus{color:var(--accent)}
+html[data-theme="contrast"] footer a[href*="buymeacoffee"]{color:#ffe600!important}
+html[data-theme="contrast"] #radioFooter{background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="contrast"] #miniNow{background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="contrast"] #tuneOverlay{background:#000000}
+html[data-theme="contrast"] #shareToast{background:#050505;border-color:#ffe600}
+html[data-theme="contrast"] #dvdLogo{background:#050505}
+html[data-theme="contrast"] .ch:focus-visible,html[data-theme="contrast"] button:focus-visible,html[data-theme="contrast"] summary:focus-visible,html[data-theme="contrast"] .uploadBtn:focus-visible,html[data-theme="contrast"] select:focus-visible,html[data-theme="contrast"] #eagleClock:focus-visible{outline:5px solid var(--focus);outline-offset:3px}
+html[data-theme="contrast"] .ch.sharedFound{outline:5px solid var(--focus);box-shadow:none}
+html:not([data-theme="classic"]):not([data-theme="daylight"]):not([data-theme="contrast"]) footer{opacity:.88}
 #themePicker{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
 #themeSel{font-size:13px;padding:6px 9px;border-radius:999px;border:1px solid var(--controlBorder);background:var(--surface2);color:var(--text);cursor:pointer;max-width:190px}
 @media(max-width:640px){#themePicker{display:flex;margin:12px 0 0}}
@@ -434,20 +465,39 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
   var sel=document.getElementById('themeSel');if(!sel)return;
-  var colors={classic:'#0b1020',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};
-  function apply(t,save){
-    if(!Object.prototype.hasOwnProperty.call(colors,t))t='classic';
-    document.documentElement.dataset.theme=t;sel.value=t;
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',colors[t]);
-    if(save){try{localStorage.setItem('eagleTvTheme',t);}catch(e){}}
+  var colors={classic:'#0b1020',daylight:'#f4f1ea',adriatic:'#0d1d24',velvet:'#180b0e',contrast:'#050505',synthwave:'#100e1d',midnight:'#000000',retro:'#161210',teletext:'#000814',nordic:'#141920',phosphor:'#060d08'};
+  var currentChoice='classic';
+  function resolve(choice){
+    if(choice!=='system')return choice;
+    var light=false;
+    try{light=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);}catch(e){}
+    return light?'daylight':'classic';
   }
-  apply(document.documentElement.dataset.theme||'classic',false);
+  function apply(choice,save){
+    if(choice!=='system'&&!Object.prototype.hasOwnProperty.call(colors,choice))choice='classic';
+    currentChoice=choice;
+    var t=resolve(choice);
+    document.documentElement.dataset.theme=t;
+    document.documentElement.dataset.themeChoice=choice;
+    sel.value=choice;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',colors[t]);
+    if(save){try{localStorage.setItem('eagleTvTheme',choice);}catch(e){}}
+  }
+  apply(document.documentElement.dataset.themeChoice||document.documentElement.dataset.theme||'classic',false);
   sel.addEventListener('change',function(){apply(sel.value,true);});
+  try{
+    var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+    if(mq){
+      var onSystemChange=function(){if(currentChoice==='system')apply('system',false);};
+      if(mq.addEventListener)mq.addEventListener('change',onSystemChange);
+      else if(mq.addListener)mq.addListener(onSystemChange);
+    }
+  }catch(e){}
 })();
 </script>
 
