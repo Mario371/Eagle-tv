@@ -149,6 +149,42 @@ details.topSec{border-color:#3a4a86}
 .ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible,select:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 
 
+
+/* 📶 Live Signal pill: utility area under player, never over picture centre */
+#signalPill{display:none;margin:0 20px 8px;padding:7px 12px;border:1px solid var(--borderStrong,#3a4a86);border-radius:999px;background:var(--surface2,#16203f);color:var(--text,#fff);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;align-items:center;gap:8px;width:fit-content;max-width:calc(100% - 40px);box-sizing:border-box}
+#signalPill.show{display:inline-flex}
+#signalDot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#f5b301;box-shadow:0 0 8px currentColor;color:#f5b301}
+#signalDot.green{background:#2ecc71;color:#2ecc71}#signalDot.amber{background:#f5b301;color:#f5b301}#signalDot.red{background:#ff3b30;color:#ff3b30}
+#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+/* 📺 Guide grid slide-over */
+#guidePanel{position:fixed;top:0;right:0;bottom:0;z-index:1200;width:min(920px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+#guidePanel.open{transform:none}
+#guideHead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border,#24305a)}
+#guideTitle{flex:1;min-width:0;font-size:20px;font-weight:900;color:var(--accent,#f5c542);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guideSub{font-size:13px;opacity:.8;font-weight:700}
+#guideClose{flex:0 0 auto;border-radius:999px;padding:8px 13px;cursor:pointer}
+#guideBody{overflow:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
+#guideMsg{padding:18px 8px;font-size:16px;line-height:1.5;opacity:.9}
+.guideScroll{overflow-x:auto}
+.guideInner{min-width:760px;position:relative}
+.guideRuler{position:relative;height:28px;margin-left:168px;border-bottom:1px solid var(--border,#24305a);font-size:12px;font-weight:800;opacity:.85}
+.guideTick{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.guideTick:before{content:"";position:absolute;left:50%;top:17px;width:1px;height:8px;background:var(--borderStrong,#3a4a86)}
+.guideRow{display:grid;grid-template-columns:168px 1fr;min-height:52px;border-bottom:1px solid var(--border,#24305a)}
+.guideChan{border:0;border-right:1px solid var(--border,#24305a);border-radius:0;background:var(--surface,#111a33);color:var(--text,#fff);text-align:left;padding:8px 10px;font-size:14px;font-weight:800;cursor:pointer;overflow:hidden}
+.guideChan small{display:block;margin-top:2px;font-weight:600;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guideChan:hover{background:var(--cardHover,#1c2850)}
+.guideChan.playing{box-shadow:inset 4px 0 0 #c8102e}
+.guideTrack{position:relative;background:var(--surface,#111a33);overflow:hidden}
+.guideProg{position:absolute;top:5px;bottom:5px;box-sizing:border-box;border:1px solid var(--borderStrong,#3a4a86);border-radius:9px;background:var(--card,#141c36);color:var(--text,#fff);padding:5px 8px;font-size:13px;line-height:1.25;text-align:left;cursor:pointer;overflow:hidden}
+.guideProg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guideProg span{opacity:.75;font-size:12px;white-space:nowrap}
+.guideProg.nowProg{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+.guideProg:hover{filter:brightness(1.12)}
+.guideNowLine{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#ff3b30;z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(255,59,48,.8)}
+@media(max-width:640px){#signalPill{margin-left:12px;margin-right:12px;max-width:calc(100% - 24px)}#guideTitle{font-size:17px}.guideInner{min-width:680px}.guideRuler{margin-left:128px}.guideRow{grid-template-columns:128px 1fr}}
+html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contrast"] .guideProg.nowProg{color:#000}
+
 /* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
 #radioFooter{position:absolute;bottom:0;left:0;right:0;min-height:92px;box-sizing:border-box;background:rgba(5,8,20,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:3px solid #f5c542;box-shadow:0 -4px 25px rgba(245,197,66,.25);color:#fff;display:none;align-items:center;justify-content:space-around;gap:18px;padding:12px 22px;z-index:4}
 #radioFooter.show{display:flex}
@@ -452,11 +488,12 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
 <div id="epgNow" aria-live="polite"></div>
+<div id="signalPill" role="status" aria-label="Live signal information"><span id="signalDot" class="amber" aria-hidden="true"></span><span id="signalText">Signal…</span></div>
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <input id="own" placeholder="Paste your own M3U link…">
@@ -477,7 +514,11 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
+<aside id="guidePanel" role="dialog" aria-modal="false" aria-labelledby="guideTitle" aria-hidden="true">
+  <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
+  <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
+</aside>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -2647,6 +2688,214 @@ function numJumpDigitRefresh(){
 }
 // __NUMJUMP_END__
 
+
+// 📶 Live Signal pill (I / Signal button): actual playing resolution,
+// frame rate when the browser/HLS level exposes it, bitrate and buffer
+// ahead. Sits in the utility area under the player — never over the
+// picture. Native HLS (iPhone Safari) has no level bitrate, so that
+// part is simply left out rather than guessed. Choice is remembered.
+const LS_SIGNAL='eagleTvSignalInfo';
+let signalOn=false;try{signalOn=localStorage.getItem(LS_SIGNAL)==='1';}catch(e){}
+let signalTimer=null,signalStalledAt=0,signalFrames=null,signalFramesAt=0;
+function signalBufferAhead(){
+  try{
+    const t=Number(v.currentTime)||0,b=v.buffered;
+    for(let i=0;i<b.length;i++){if(t>=b.start(i)-0.25&&t<=b.end(i))return Math.max(0,b.end(i)-t);}
+    for(let i=0;i<b.length;i++){if(b.start(i)>t)return 0;}
+  }catch(e){}
+  return 0;
+}
+function signalFps(level){
+  if(level&&Number(level.frameRate)>0)return Math.round(Number(level.frameRate));
+  try{
+    if(typeof v.getVideoPlaybackQuality==='function'){
+      const q=v.getVideoPlaybackQuality(),frames=Number(q&&q.totalVideoFrames),at=Date.now();
+      let fps=null;
+      if(signalFrames!==null&&frames>=signalFrames&&at>signalFramesAt&&!v.paused)
+        fps=Math.round((frames-signalFrames)*1000/(at-signalFramesAt));
+      signalFrames=frames;signalFramesAt=at;
+      return fps&&fps>0&&fps<=120?fps:null;
+    }
+  }catch(e){}
+  return null;
+}
+function signalUpdate(){
+  const pill=document.getElementById('signalPill'),dot=document.getElementById('signalDot'),
+        text=document.getElementById('signalText'),btn=document.getElementById('signalBtn');
+  if(btn){btn.setAttribute('aria-pressed',signalOn?'true':'false');btn.textContent=signalOn?'📶 Signal: On':'📶 Signal';}
+  if(!pill||!dot||!text)return;
+  pill.classList.toggle('show',signalOn);
+  if(!signalOn)return;
+  if(!currentItem){dot.className='amber';text.textContent='Signal — pick a channel';return;}
+  const level=(hls&&Array.isArray(hls.levels)&&hls.currentLevel>=0)?hls.levels[hls.currentLevel]:null;
+  const w=Number(v.videoWidth)||(level&&Number(level.width))||0;
+  const h=Number(v.videoHeight)||(level&&Number(level.height))||0;
+  const parts=[];
+  if(currentIsRadio)parts.push('Radio');
+  else if(h)parts.push(h+'p'+(w?' ('+w+'×'+h+')':''));
+  const fps=currentIsRadio?null:signalFps(level);
+  if(fps)parts.push(fps+' fps');
+  let bps=level&&Number(level.bitrate)>0?Number(level.bitrate):0;
+  if(!bps&&hls&&Number(hls.bandwidthEstimate)>0)bps=Number(hls.bandwidthEstimate);
+  if(bps)parts.push(bps>=1000000?(bps/1000000).toFixed(1)+' Mb/s':Math.round(bps/1000)+' kb/s');
+  const buf=signalBufferAhead();
+  parts.push('buffer '+buf.toFixed(1)+'s');
+  if(!hls)parts.push('native HLS');
+  const stalled=Date.now()-signalStalledAt<4000;
+  let state='green',word='Locked';
+  if(connectionOffline||navigator.onLine===false||buf<2&&!v.paused){state='red';word='Weak';}
+  else if(stalled||v.paused||v.readyState<3||buf<5){state='amber';word=v.paused?'Paused':'Buffering';}
+  dot.className=state;
+  text.textContent=word+' · '+parts.join(' · ');
+}
+function signalSet(on){
+  signalOn=!!on;
+  try{localStorage.setItem(LS_SIGNAL,signalOn?'1':'0');}catch(e){}
+  signalFrames=null;
+  if(signalTimer){clearInterval(signalTimer);signalTimer=null;}
+  if(signalOn)signalTimer=setInterval(signalUpdate,1000);
+  signalUpdate();
+}
+['waiting','stalled'].forEach(ev=>v.addEventListener(ev,()=>{signalStalledAt=Date.now();if(signalOn)signalUpdate();}));
+['playing','canplay'].forEach(ev=>v.addEventListener(ev,()=>{signalStalledAt=0;if(signalOn)signalUpdate();}));
+(function(){const b=document.getElementById('signalBtn');if(b)b.onclick=()=>signalSet(!signalOn);signalSet(signalOn);})();
+
+// 📺 Guide grid (G / Guide button): slide-over Now & Next timeline for
+// the current country, using the same daily EPG files as the Now/Next
+// line (Albanian, Kosovo, UK, Italy). Other countries get a plain
+// no-guide message. Clicking a channel/programme plays it. Esc closes.
+let guideOpen=false,guideTimer=null,guideReturnFocus=null,guideSeq=0;
+function guideGroupName(){
+  const g=numJumpResolveGroup();
+  return g||'Albanian';
+}
+function guideClose(){
+  guideOpen=false;guideSeq++;
+  if(guideTimer){clearInterval(guideTimer);guideTimer=null;}
+  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn');
+  if(panel){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
+  if(btn)btn.setAttribute('aria-pressed','false');
+  if(guideReturnFocus&&document.contains(guideReturnFocus))guideReturnFocus.focus();
+  guideReturnFocus=null;
+}
+function guidePlay(ch){guideClose();play(ch,null,{noScroll:true});}
+function guideRender(groupName,map){
+  const msg=document.getElementById('guideMsg'),grid=document.getElementById('guideGrid'),
+        title=document.getElementById('guideTitle'),sub=document.getElementById('guideSub');
+  if(!msg||!grid)return;
+  const label=cleanItemName(groupName);
+  if(title)title.textContent='📺 '+label+' Guide';
+  const pool=channels.filter(c=>c.grp===groupName);
+  const nowMs=Date.now(),winStart=nowMs-30*60*1000,winEnd=nowMs+150*60*1000,span=winEnd-winStart;
+  const rows=[];
+  pool.forEach((ch,idx)=>{
+    const slots=epgSlotsFor(map,ch);if(!Array.isArray(slots))return;
+    const progs=slots.filter(sl=>{const a=Date.parse(sl.s),b=Date.parse(sl.e);return !Number.isNaN(a)&&!Number.isNaN(b)&&b>winStart&&a<winEnd;});
+    if(progs.length)rows.push({ch:ch,idx:idx,progs:progs});
+  });
+  if(sub)sub.textContent='Now & Next · UK time · '+rows.length+' of '+pool.length+' channels with guide';
+  grid.textContent='';
+  if(!rows.length){
+    msg.style.display='block';
+    msg.textContent='No guide programmes for '+label+' right now. The channels still play as normal — tap G again later.';
+    return;
+  }
+  msg.style.display='none';
+  const scroll=document.createElement('div');scroll.className='guideScroll';
+  const inner=document.createElement('div');inner.className='guideInner';
+  const ruler=document.createElement('div');ruler.className='guideRuler';
+  const firstTick=Math.ceil(winStart/(30*60*1000))*(30*60*1000);
+  for(let t=firstTick;t<=winEnd;t+=30*60*1000){
+    const tick=document.createElement('span');tick.className='guideTick';
+    tick.style.left=((t-winStart)/span*100)+'%';
+    tick.textContent=epgUkTime(new Date(t).toISOString());
+    ruler.appendChild(tick);
+  }
+  inner.appendChild(ruler);
+  rows.forEach(row=>{
+    const r=document.createElement('div');r.className='guideRow';
+    const nameBtn=document.createElement('button');nameBtn.type='button';nameBtn.className='guideChan';
+    if(currentItem&&keyOf(currentItem)===keyOf(row.ch))nameBtn.classList.add('playing');
+    nameBtn.textContent=(row.idx+1)+'. '+cleanItemName(row.ch.name);
+    const nn=epgNowNext(epgSlotsFor(map,row.ch),nowMs);
+    if(nn&&nn.now){const sm=document.createElement('small');sm.textContent='Now: '+nn.now.t;nameBtn.appendChild(sm);}
+    nameBtn.title='Play '+cleanItemName(row.ch.name);
+    nameBtn.onclick=()=>guidePlay(row.ch);
+    r.appendChild(nameBtn);
+    const track=document.createElement('div');track.className='guideTrack';
+    row.progs.forEach(sl=>{
+      const a=Date.parse(sl.s),b=Date.parse(sl.e);
+      const left=Math.max(0,(a-winStart)/span*100),right=Math.min(100,(b-winStart)/span*100);
+      if(right-left<1.5)return;
+      const pb=document.createElement('button');pb.type='button';
+      pb.className='guideProg'+(a<=nowMs&&nowMs<b?' nowProg':'');
+      pb.style.left=left+'%';pb.style.width=(right-left)+'%';
+      const bold=document.createElement('b');bold.textContent=sl.t||'Programme';
+      const when=document.createElement('span');when.textContent=epgUkTime(sl.s)+'–'+epgUkTime(sl.e);
+      pb.appendChild(bold);pb.appendChild(when);
+      pb.title=(sl.t||'Programme')+' · '+epgUkTime(sl.s)+'–'+epgUkTime(sl.e)+' UK — tap to play '+cleanItemName(row.ch.name);
+      pb.onclick=()=>guidePlay(row.ch);
+      track.appendChild(pb);
+    });
+    r.appendChild(track);inner.appendChild(r);
+  });
+  const line=document.createElement('div');line.className='guideNowLine';
+  // Line sits inside the track area (after the 168px/128px name column):
+  // position it with calc so it tracks the ruler at any width.
+  const nameW=window.innerWidth<=640?128:168;
+  line.style.left='calc('+nameW+'px + (100% - '+nameW+'px) * '+((nowMs-winStart)/span)+')';
+  inner.appendChild(line);
+  scroll.appendChild(inner);grid.appendChild(scroll);
+}
+function guideShow(){
+  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn'),
+        msg=document.getElementById('guideMsg'),grid=document.getElementById('guideGrid'),
+        title=document.getElementById('guideTitle'),sub=document.getElementById('guideSub');
+  if(!panel)return;
+  guideReturnFocus=document.activeElement;
+  guideOpen=true;
+  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+  if(btn)btn.setAttribute('aria-pressed','true');
+  const closeBtn=document.getElementById('guideClose');if(closeBtn)closeBtn.focus();
+  const groupName=guideGroupName(),label=cleanItemName(groupName);
+  const code=EPG_GROUPS[groupName]||null;
+  if(title)title.textContent='📺 '+label+' Guide';
+  if(grid)grid.textContent='';
+  if(!channels.length){
+    if(msg){msg.style.display='block';msg.textContent='Channels are still loading — try the guide again in a moment.';}
+    return;
+  }
+  if(!code){
+    if(sub)sub.textContent='Now & Next · UK time';
+    if(msg){msg.style.display='block';msg.textContent='No TV guide for '+label+' yet — guide data covers Albanian, Kosovo, UK and Italy. Channels still play as normal.';}
+    return;
+  }
+  if(msg){msg.style.display='block';msg.textContent='Loading '+label+' guide…';}
+  const seq=++guideSeq;
+  const load=()=>{
+    epgLoad(code).then(map=>{
+      if(!guideOpen||seq!==guideSeq)return;
+      if(!map){
+        if(msg){msg.style.display='block';msg.textContent='Guide for '+label+' could not load right now. Channels still play as normal.';}
+        return;
+      }
+      guideRender(groupName,map);
+    });
+  };
+  load();
+  if(guideTimer)clearInterval(guideTimer);
+  guideTimer=setInterval(()=>{if(guideOpen&&seq===guideSeq)load();},60000);
+}
+function guideToggle(){if(guideOpen)guideClose();else guideShow();}
+(function(){
+  const b=document.getElementById('guideBtn'),c=document.getElementById('guideClose');
+  if(b)b.onclick=guideToggle;
+  if(c)c.onclick=guideClose;
+})();
+document.addEventListener('keydown',e=>{
+  if(guideOpen&&e.key==='Escape'){e.preventDefault();e.stopPropagation();guideClose();}
+},true);
+
 // 🧊 Frozen-segment watchdog: if playback time stops moving for ~13s
 // while supposedly playing (visible + online), one soft reconnect first;
 // only if it stays frozen does the existing fallback take over. The centre
@@ -2766,7 +3015,7 @@ document.addEventListener('mousemove',()=>{
 },true);
 window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion){dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));}});
 
-// ⌨️ Channel zap + B last channel · M mute · D Cinema · U clock local/UTC · R roulette (never while typing)
+// ⌨️ Channel zap + B last channel · M mute · D Cinema · U clock local/UTC · R roulette · I signal · G guide (never while typing)
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;
@@ -2790,6 +3039,10 @@ document.addEventListener('keydown',e=>{
     if(clock)clock.click();
   }else if(key==='r'){
     channelRoulette();
+  }else if(key==='i'){
+    signalSet(!signalOn);
+  }else if(key==='g'){
+    guideToggle();
   }
 });
 try{cinemaSet(localStorage.getItem(LS_CINEMA)==='1',false);}catch(e){cinemaSet(false,false);}
