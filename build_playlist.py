@@ -188,6 +188,103 @@ def is_blocked(name, group=""):
     )
 
 
+# Clean-stream filter (Ed, 2026-12-22): Eagle TV only carries streams that
+# play openly. Rejected: FAST-app scraper hosts (Pluto/Samsung/Rakuten/...),
+# tokenised/signed URLs (the kind that expire), and entries that need a
+# spoofed referrer/cookie/user-agent header to play. Plain HTTP streams are
+# deliberately KEPT for TV apps (see scheme_counts). The token rules are
+# value-aware after auditing the live playlist: short static keys are common
+# on legitimate free streams (TV Apollon's 13-char token, CCTV auth=testpub,
+# key=txiptv, radio sid=<station id>, /proxy/ radio hosting, /session/1/
+# numbering) and must not be rejected; long/high-entropy values, signed-CDN
+# parameters and embedded JWTs are the expiring kind.
+FAST_SCRAPER_HOSTS = (
+    "pluto.tv", "plutotv.net", "samsung.wurl.com", "samsungtvplus",
+    "rakuten.tv", "xiaomi.tv", "tubitv.com", "tubi.io", "plex.tv",
+    "plex.direct", "roku.com", "distro.tv", "xumo.com", "lgchannels",
+    "vidaa.tv", "whaletvplus", "tclchannels",
+    # Wurl is the FAST platforms' own delivery CDN (samsung/roku/plex/
+    # xumo .wurl.tv) — same scraper streams, different suffix. Amagi
+    # playout hosts are deliberately not listed: they also carry
+    # broadcasters' own openly-listed free channels.
+    "wurl.tv",
+)
+# Signed-CDN / session parameters that are tokenised at any value length.
+_STRONG_TOKEN_PARAMS = {
+    "hdnts", "hdnea", "awsaccesskeyid", "auth_key", "hdauth", "av_vauth",
+}
+# Parameters that are only tokenised when the value looks signed (long).
+_WEAK_TOKEN_PARAMS = {"token", "auth", "key", "session", "sid", "st", "hash", "acl"}
+_SIGNATURE_PARAMS = {"sig", "signature", "hmac"}
+_EXPIRY_PARAMS = {"e", "exp", "expires"}
+_JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")
+_HEADER_LOCKED_RE = re.compile(
+    r"^#EXT(?:VLCOPT|HTTP):.*http-(?:referrer|referer|cookie|user-agent)\b",
+    re.I,
+)
+# /proxy/ and /relay/ are legitimate radio hosting and /session/<n>/ is
+# plain numbering, so they are not rejected; DRM/auth endpoints are.
+_TOKEN_PATH_RE = re.compile(r"/(?:token|auth|drm|widevine|fairplay)(?:/|\.|$)", re.I)
+# Sanity guards: if the clean filter ever rejects a huge share of the
+# playlist (or of Albanian/Kosovo), upstream has probably changed shape —
+# fail the build and keep the previous playlist instead of gutting it.
+CLEAN_MAX_REJECTED_FRACTION = 0.20
+CLEAN_PRIORITY_MAX_REJECTED_FRACTION = 0.25
+
+
+def _host_matches(hostname, patterns):
+    host = (hostname or "").lower()
+    return any(
+        host == p or host.endswith("." + p) if "." in p else p in host
+        for p in patterns
+    )
+
+
+def classify_clean_stream(url, block=None):
+    """Return 'fast-host', 'tokenized' or 'header-locked' if the stream is
+    not openly playable, else None. HTTP alone is never a reason."""
+    if block:
+        for line in block[1:]:
+            if _HEADER_LOCKED_RE.match(line.strip()):
+                return "header-locked"
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except (ValueError, UnicodeError):
+        return None  # valid_stream_url() handles invalid URLs separately
+    if _host_matches(parsed.hostname, FAST_SCRAPER_HOSTS):
+        return "fast-host"
+    if parsed.username or parsed.password:
+        return "tokenized"  # embedded credentials
+    if _JWT_RE.search(f"{parsed.path}?{parsed.query}"):
+        return "tokenized"
+    if _TOKEN_PATH_RE.search(parsed.path):
+        return "tokenized"
+    params = {}
+    for key, value in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True):
+        params.setdefault(key.lower(), []).append(value)
+    for key, values in params.items():
+        longest = max((len(v) for v in values), default=0)
+        if key in _STRONG_TOKEN_PARAMS or key.startswith("x-amz-"):
+            return "tokenized"
+        if key == "policy" and longest >= 24:
+            return "tokenized"  # CloudFront signed policy
+        if key in _SIGNATURE_PARAMS and longest >= 16:
+            return "tokenized"
+        if key in _WEAK_TOKEN_PARAMS and longest >= 24:
+            return "tokenized"
+        if ("token" in key or "auth" in key) and longest >= 24:
+            return "tokenized"
+        # Akamai-style compound values: st=...~exp=...~acl=...~hmac=...
+        if any("~exp=" in v or "~hmac=" in v for v in values):
+            return "tokenized"
+    # Expiry timestamp + a signature-ish companion (e.g. Rutube e=...&s=...)
+    if params.keys() & _EXPIRY_PARAMS:
+        for key in ("s", "sig", "signature", "hash", "hmac"):
+            if any(len(v) >= 16 for v in params.get(key, [])):
+                return "tokenized"
+    return None
+
+
 def valid_stream_url(url):
     if not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
         return False
@@ -377,6 +474,13 @@ def accept_candidate(candidate, seen, my_blocked, stats):
     if not valid_stream_url(url):
         stats["invalid_url"] += 1
         return None
+    clean_reason = classify_clean_stream(url, candidate.get("block"))
+    if clean_reason:
+        stats[f"clean_{clean_reason}"] += 1
+        if group in HEALTH_GROUPS:
+            stats[f"clean_priority_{group}"] += 1
+            print(f"Clean filter: rejecting {group} channel {name!r} ({clean_reason})")
+        return None
     if url in seen:
         stats["duplicate"] += 1
         return None
@@ -410,6 +514,7 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
     malformed = 0
     invalid_urls = 0
     leaks = []
+    clean_leaks = []
     for entry in entries:
         if entry.url in seen:
             duplicates += 1
@@ -423,6 +528,12 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
                 invalid_urls += 1
         if is_blocked(entry.name, entry.group):
             leaks.append(f"{entry.group}: {entry.name}")
+        block = entry.text.splitlines()[:-1] if entry.text else []
+        for stream in (entry.url,) + tuple(entry.backups):
+            reason = classify_clean_stream(stream, block)
+            if reason:
+                clean_leaks.append(f"{entry.group}: {entry.name} ({reason})")
+                break
     if duplicates:
         errors.append(f"{duplicates} duplicate stream URL(s) remain")
     if malformed:
@@ -432,6 +543,10 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
     if leaks:
         errors.append(
             "premium/adult/geo-blocked leak(s) remain: " + "; ".join(leaks[:10])
+        )
+    if clean_leaks:
+        errors.append(
+            "clean-stream leak(s) remain: " + "; ".join(clean_leaks[:10])
         )
 
     for key in ("total", "tv", "radio", "groups"):
@@ -787,6 +902,30 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
                 stats,
             ))
 
+    # Clean-filter sanity guard: a sudden mass rejection means upstream
+    # changed shape (e.g. every URL gained a token), not that Eagle TV
+    # should lose a fifth of its channels overnight. Fail the build and
+    # keep the previous playlist.
+    clean_rejected = sum(
+        stats[f"clean_{reason}"]
+        for reason in ("fast-host", "tokenized", "header-locked")
+    )
+    considered = stats["accepted"] + clean_rejected
+    if considered and clean_rejected > considered * CLEAN_MAX_REJECTED_FRACTION:
+        raise PlaylistValidationError(
+            f"clean filter rejected {clean_rejected}/{considered} streams "
+            f"(over {CLEAN_MAX_REJECTED_FRACTION:.0%}) — distrusting filter, "
+            "keeping existing playlist"
+        )
+    for group in HEALTH_GROUPS:
+        removed = stats[f"clean_priority_{group}"]
+        kept = len(by_group.get(group, []))
+        if removed > max(2, (kept + removed) * CLEAN_PRIORITY_MAX_REJECTED_FRACTION):
+            raise PlaylistValidationError(
+                f"clean filter rejected {removed} {group} channels "
+                f"(kept {kept}) — distrusting filter, keeping existing playlist"
+            )
+
     order = [g for g in PRIORITY if g in by_group] + sorted(
         g for g in by_group if g not in PRIORITY
     )
@@ -1129,6 +1268,13 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         f"duplicate={removal_stats['duplicate']} "
         f"blocked={removal_stats['blocked']} "
         f"source_failed={removal_stats['source_failed']}"
+    )
+    print(
+        "Clean filter rejected: "
+        f"fast-host={removal_stats['clean_fast-host']} "
+        f"tokenized={removal_stats['clean_tokenized']} "
+        f"header-locked={removal_stats['clean_header-locked']} "
+        "(http streams kept for TV apps)"
     )
     print(
         "Backups/health: "

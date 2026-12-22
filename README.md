@@ -5,7 +5,10 @@ around the world: Albanian, Kosovo, Italy, UK, Montenegro and 180+
 countries, merged from the [iptv-org](https://github.com/iptv-org/iptv)
 and [Free-TV](https://github.com/Free-TV/IPTV) public lists, plus free
 radio from radio-browser.info. Premium-looking and geo-blocked channels
-are filtered out automatically. No subscription, no account.
+are filtered out automatically, as are tokenised/signed stream links,
+FAST-app scraper streams and channels that need a spoofed
+referrer/user-agent header — only openly playable free streams stay.
+No subscription, no account.
 
 ## Watch in your browser
 
