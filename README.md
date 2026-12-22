@@ -32,9 +32,14 @@ apps ignore it. In the web player, a stream whose codec the browser
 provably cannot decode is skipped to its backup or the next channel instead
 of spinning.
 
-Albanian, Kosovo, Italy and UK channels show a TV guide **Now / Next**
-line under the player when guide data is available (guide data from
-[Open-EPG](https://www.open-epg.com), refreshed with the daily rebuild).
+Channels in 24 countries — Albanian, Kosovo, Italy, UK, Montenegro,
+Germany, France, Spain, Portugal, Netherlands, Poland, Turkiye, United
+States, Romania, Serbia, Greece, Bulgaria, Croatia, Hungary, Sweden,
+Belgium, Austria, Switzerland and Canada — show a TV guide **Now / Next**
+line under the player and a **G** guide grid when guide data is available
+(guide data from [Open-EPG](https://www.open-epg.com), US guide from the
+source named in iptv-org's playlist header, refreshed with the daily
+rebuild).
 
 ## Use the playlist in any IPTV app
 

@@ -919,14 +919,14 @@ document.getElementById('surprise').onclick=()=>{
 renderTop();
 continueSync();
 
-// 📺 EPG Now/Next for Albanian, Kosovo, Italy and UK (guide files built daily)
-const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb"};
+// 📺 EPG Now/Next + guide grid (guide files built daily, fetched lazily per country)
+const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb","Montenegro":"me","Germany":"de","France":"fr","Spain":"es","Portugal":"pt","Netherlands":"nl","Poland":"pl","Turkiye":"tr","United States":"us","Romania":"ro","Serbia":"rs","Greece":"gr","Bulgaria":"bg","Croatia":"hr","Hungary":"hu","Sweden":"se","Belgium":"be","Austria":"at","Switzerland":"ch","Canada":"ca"};
 const EPG_TTL_MS=15*60*1000;
 const epgCache=new Map(); // code -> {at, promise}
 let epgTimer=null;
 function epgNormName(value){
   return (value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-    .replace(/\.(al|xk|it|uk|gb|me)\b/g," ")
+    .replace(/\.(al|xk|it|uk|gb|me|de|fr|es|pt|nl|pl|tr|us|ro|rs|gr|bg|hr|hu|se|be|at|ch|ca)\b/g," ")
     .replace(/\([^)]*\)|\[[^\]]*\]/g," ")
     .replace(/\b\d{3,4}p\b/g," ")
     .split(/[^a-z0-9]+/).filter(t=>t&&!["hd","fhd","uhd","4k","8k","sd","hevc","h264","aac"].includes(t)).join("");
@@ -3101,7 +3101,7 @@ function guideShow(){
   }
   if(!code){
     if(sub)sub.textContent='Now & Next · UK time';
-    if(msg){msg.style.display='block';msg.textContent='No TV guide for '+label+' yet — guide data covers Albanian, Kosovo, UK and Italy. Channels still play as normal.';}
+    if(msg){msg.style.display='block';msg.textContent='No TV guide for '+label+' yet — guide data covers 24 countries including Albanian, Kosovo, UK, Italy, Montenegro, Germany, France, Spain and the United States. Channels still play as normal.';}
     return;
   }
   if(msg){msg.style.display='block';msg.textContent='Loading '+label+' guide…';}

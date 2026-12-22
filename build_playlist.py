@@ -53,27 +53,84 @@ PRIORITY = [
 REQUIRED_GROUPS = [g for g in PRIORITY if g != "My Channels"]
 RADIO_PREFIX = "📻 Radio "
 
-# 📺 EPG (TV guide) Now/Next for Ed's main countries. Open-EPG only (free,
-# refreshed daily); Kosovo has no guide file of its own, so it uses the
-# Albania file, which carries RTK/RTV21 etc. Montenegro is skipped (only
-# 1 of 3 channels matched in testing). Guide JSON is written to epg/*.json
-# during the same daily run; the player fetches one small file lazily.
+# 📺 EPG (TV guide) Now/Next + guide grid. Sources are free and refreshed
+# daily: Open-EPG country files, except the United States, where the
+# Open-EPG file is ~320 MB of XML; the guide named in iptv-org's own
+# playlist header (epg.kanya.io, keyed by iptv-org ids) matches well at a
+# fraction of the size. Kosovo has no guide file of its own, so it uses
+# the Albania file, which carries RTK/RTV21 etc. Countries were added
+# 2026-12-22 only where a live probe matched a worthwhile share of Eagle
+# channels with current programmes (Montenegro 1/2, Germany 76/165,
+# France 76/184, Spain 39/272, Portugal 9/30, Netherlands 43/144,
+# Poland 54/111, Turkiye 55/140, United States 316/1245, Romania 92/203,
+# Serbia 19/30, Greece 19/65, Bulgaria 19/36, Croatia 8/17, Hungary
+# 31/87, Sweden 27/116, Belgium 17/40, Austria 14/84, Switzerland 15/25,
+# Canada 27/205). Low-match countries (Ireland, Denmark, Norway, Ukraine,
+# Bosnia, North Macedonia) were left out rather than showing a near-empty
+# guide. Guide JSON is written to epg/*.json during the same daily run;
+# the player fetches one small file lazily per country.
 # EPG trouble must never break the playlist: on any failure the previous
 # guide file is kept and a warning is logged.
 EPG_SOURCES = {
     "al": "https://www.open-epg.com/files/albania.xml.gz",
     "it": "https://www.open-epg.com/files/italy.xml.gz",
     "gb": "https://www.open-epg.com/files/unitedkingdom.xml.gz",
+    "me": "https://www.open-epg.com/files/montenegro.xml.gz",
+    "de": "https://www.open-epg.com/files/germany.xml.gz",
+    "fr": "https://www.open-epg.com/files/france.xml.gz",
+    "es": "https://www.open-epg.com/files/spain.xml.gz",
+    "pt": "https://www.open-epg.com/files/portugal.xml.gz",
+    "nl": "https://www.open-epg.com/files/netherlands.xml.gz",
+    "pl": "https://www.open-epg.com/files/poland.xml.gz",
+    "tr": "https://www.open-epg.com/files/turkey.xml.gz",
+    "us": "https://epg.kanya.io/us/guide.xml.gz",
+    "ro": "https://www.open-epg.com/files/romania.xml.gz",
+    "rs": "https://www.open-epg.com/files/serbia.xml.gz",
+    "gr": "https://www.open-epg.com/files/greece.xml.gz",
+    "bg": "https://www.open-epg.com/files/bulgaria.xml.gz",
+    "hr": "https://www.open-epg.com/files/croatia.xml.gz",
+    "hu": "https://www.open-epg.com/files/hungary.xml.gz",
+    "se": "https://www.open-epg.com/files/sweden.xml.gz",
+    "be": "https://www.open-epg.com/files/belgium.xml.gz",
+    "at": "https://www.open-epg.com/files/austria.xml.gz",
+    "ch": "https://www.open-epg.com/files/switzerland.xml.gz",
+    "ca": "https://www.open-epg.com/files/canada.xml.gz",
 }
 EPG_GROUPS = {  # playlist group -> guide code (Kosovo rides on Albania)
     "Albanian": "al",
     "Kosovo": "xk",
     "Italy": "it",
     "UK": "gb",
+    "Montenegro": "me",
+    "Germany": "de",
+    "France": "fr",
+    "Spain": "es",
+    "Portugal": "pt",
+    "Netherlands": "nl",
+    "Poland": "pl",
+    "Turkiye": "tr",
+    "United States": "us",
+    "Romania": "ro",
+    "Serbia": "rs",
+    "Greece": "gr",
+    "Bulgaria": "bg",
+    "Croatia": "hr",
+    "Hungary": "hu",
+    "Sweden": "se",
+    "Belgium": "be",
+    "Austria": "at",
+    "Switzerland": "ch",
+    "Canada": "ca",
 }
-EPG_GROUP_SOURCE = {"al": "al", "xk": "al", "it": "it", "gb": "gb"}
+EPG_GROUP_SOURCE = {code: code for code in EPG_GROUPS.values()}
+EPG_GROUP_SOURCE["xk"] = "al"  # Kosovo rides on the Albania guide file
 # Matched-channel floors: below these a guide is treated as collapsed.
-EPG_FLOORS = {"al": 10, "xk": 3, "it": 35, "gb": 25}
+EPG_FLOORS = {
+    "al": 10, "xk": 3, "it": 35, "gb": 25, "me": 1, "de": 35, "fr": 35,
+    "es": 18, "pt": 4, "nl": 20, "pl": 25, "tr": 25, "us": 150,
+    "ro": 45, "rs": 9, "gr": 9, "bg": 9, "hr": 4, "hu": 15, "se": 13,
+    "be": 8, "at": 7, "ch": 7, "ca": 13,
+}
 # Guide-size guard: a single absurd country file must never stall the
 # player. Current files are ~20-250 KB; 1 MB is a generous ceiling.
 EPG_MAX_BYTES = 1_000_000
@@ -1090,7 +1147,7 @@ def epg_norm_name(value):
     and parentheticals, and a trailing guide country suffix like '.al'."""
     text = unicodedata.normalize("NFKD", value or "")
     text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-    text = re.sub(r"\.(al|xk|it|uk|gb|me)\b", " ", text)
+    text = re.sub(r"\.(al|xk|it|uk|gb|me|de|fr|es|pt|nl|pl|tr|us|ro|rs|gr|bg|hr|hu|se|be|at|ch|ca)\b", " ", text)
     text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text)
     text = re.sub(r"\b\d{3,4}p\b", " ", text)
     tokens = [t for t in re.split(r"[^a-z0-9]+", text) if t and t not in _QUALITY_TOKENS]
@@ -1228,7 +1285,8 @@ def _atomic_write_text(path, text):
 
 
 def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
-    """Write epg/{al,xk,it,gb}.json. Never raises: guide trouble keeps the
+    """Write epg/<code>.json for every EPG_GROUPS country. Never raises:
+    guide trouble keeps the
     previous guide file and must not stop the playlist publishing."""
     base_dir = Path(base_dir)
     now = now or datetime.now(timezone.utc)
@@ -1239,16 +1297,34 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
         code = EPG_GROUPS.get(entry.group)
         if code:
             by_group.setdefault(code, []).append(entry)
+    # Fetch/index the needed sources in parallel (bounded: some country
+    # XML files are tens of MB). A source failure is stored, not raised,
+    # so one bad country never blocks the others or the playlist.
+    needed_sources = sorted({EPG_GROUP_SOURCE[code] for code in by_group})
     indexes = {}
+    source_errors = {}
+
+    def _load_source(source):
+        return index_xmltv(
+            epg_fetcher(EPG_SOURCES[source]), window_start, window_end
+        )
+
+    if needed_sources:
+        with ThreadPoolExecutor(max_workers=min(4, len(needed_sources))) as pool:
+            futures = {pool.submit(_load_source, src): src
+                       for src in needed_sources}
+            for future, source in futures.items():
+                try:
+                    indexes[source] = future.result()
+                except Exception as exc:
+                    source_errors[source] = exc
     results = {}
     for code, group_entries in sorted(by_group.items()):
         out_path = base_dir / "epg" / f"{code}.json"
         try:
             source = EPG_GROUP_SOURCE[code]
-            if source not in indexes:
-                indexes[source] = index_xmltv(
-                    epg_fetcher(EPG_SOURCES[source]), window_start, window_end
-                )
+            if source in source_errors:
+                raise source_errors[source]
             guide = {}
             matched = 0
             for entry in group_entries:
