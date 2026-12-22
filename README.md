@@ -20,7 +20,12 @@ channel, and it plays. You can also paste your own M3U link.
 Duplicate copies of the same channel are merged into one entry with backup
 streams (the Eagle TV players try a backup automatically if the main stream
 fails), and Albanian/Kosovo channels are health-checked on each rebuild —
-channels proven dead are hidden until they recover.
+channels proven dead are hidden until they recover. Each entry also carries
+an internal source tag (iptv-org / Free-TV / radio-browser / your own
+`extra.txt`) so a broken feed can be traced to its origin; ordinary IPTV
+apps ignore it. In the web player, a stream whose codec the browser
+provably cannot decode is skipped to its backup or the next channel instead
+of spinning.
 
 Albanian, Kosovo, Italy and UK channels show a TV guide **Now / Next**
 line under the player when guide data is available (guide data from

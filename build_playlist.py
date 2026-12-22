@@ -25,12 +25,18 @@ from pathlib import Path
 # If validation fails, the previous playlist is left untouched and this script
 # exits non-zero, so the daily GitHub workflow fails visibly instead of
 # committing a broken or collapsed playlist.
+# Source provenance (Ed, 2026-12-22): every published entry carries an
+# internal eagle-source attribute (iptv-org / free-tv / radio-browser /
+# user) so a broken feed can be traced to its origin in seconds. Backup
+# streams carry aligned eagle-backup-source values. Ordinary IPTV apps
+# ignore both attributes; nothing visible changes for viewers.
 SOURCES = [
-    ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u"),
-    ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u"),
-    ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8"),
-    (None, "https://iptv-org.github.io/iptv/index.country.m3u"),  # whole world, group = country
+    ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u", "iptv-org"),
+    ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u", "iptv-org"),
+    ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8", "free-tv"),
+    (None, "https://iptv-org.github.io/iptv/index.country.m3u", "iptv-org"),  # whole world, group = country
 ]
+KNOWN_SOURCES = {"iptv-org", "free-tv", "radio-browser", "user", "unknown"}
 RADIO_URL = (
     "https://de1.api.radio-browser.info/json/stations/search"
     "?hidebroken=true&order=clickcount&reverse=true&limit=12000"
@@ -176,6 +182,8 @@ class Entry:
     url: str
     text: str
     backups: tuple = ()
+    source: str = "unknown"
+    backup_sources: tuple = ()
 
 
 def is_blocked(name, group=""):
@@ -415,6 +423,22 @@ TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"')
 
 
 BACKUP_ATTR_RE = re.compile(r'\s*eagle-backup="[^"]*"')
+SOURCE_ATTR_RE = re.compile(r'\s*eagle-source="[^"]*"')
+BACKUP_SOURCE_ATTR_RE = re.compile(r'\s*eagle-backup-source="[^"]*"')
+SOURCE_VALUE_RE = re.compile(r'eagle-source="([^"]*)"')
+
+
+def _clean_source(value):
+    value = (value or "").strip().lower()
+    return value if value in KNOWN_SOURCES else "unknown"
+
+
+def _source_attrs(source, backup_sources=()):
+    attrs = f' eagle-source="{_clean_source(source)}"'
+    if backup_sources:
+        attrs += ' eagle-backup-source="' + "|".join(
+            _clean_source(x) for x in backup_sources) + '"'
+    return attrs
 
 
 def _backup_attr(backups):
@@ -422,7 +446,7 @@ def _backup_attr(backups):
     return f' eagle-backup="{encoded}"' if encoded else ""
 
 
-def _entry_text(group, name, url, block=None, backups=()):
+def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=()):
     group = _clean_group(group)
     name = _collapse_space(name)
     if block:
@@ -460,18 +484,21 @@ def _entry_text(group, name, url, block=None, backups=()):
         head, sep, _tail = lines[0].rpartition(",")
         if sep:
             lines[0] = f"{head},{name}"
+        lines[0] = BACKUP_SOURCE_ATTR_RE.sub("", lines[0])
         lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
-        if backups:
-            lines[0] = re.sub(
-                r"^(#EXTINF:-?\d+(?:\.\d+)?)",
-                lambda m: m.group(1) + _backup_attr(backups),
-                lines[0],
-                count=1,
-            )
+        lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
+        lines[0] = re.sub(
+            r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+            lambda m: m.group(1) + _backup_attr(backups)
+            + _source_attrs(source, backup_sources),
+            lines[0],
+            count=1,
+        )
         return "\n".join(lines + [url])
     fallback = _fallback_tvg_id(group, name, url)
     return (
-        f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)} '
+        f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)}'
+        f'{_source_attrs(source, backup_sources)} '
         f'group-title="{group}",{name}\n{url}'
     )
 
@@ -500,7 +527,11 @@ def accept_candidate(candidate, seen, my_blocked, stats):
         stats["blocked"] += 1
         return None
     seen.add(url)
-    return Entry(group, name, url, _entry_text(group, name, url, candidate.get("block")))
+    source = _clean_source(candidate.get("source"))
+    return Entry(group, name, url,
+                 _entry_text(group, name, url, candidate.get("block"),
+                             source=source),
+                 source=source)
 
 
 def playlist_stats(entries):
@@ -512,6 +543,9 @@ def playlist_stats(entries):
         "radio": radio,
         "groups": len(groups),
         "group_counts": dict(groups),
+        "source_counts": dict(Counter(
+            _clean_source(getattr(entry, "source", "unknown"))
+            for entry in entries)),
     }
 
 
@@ -540,6 +574,11 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
                 invalid_urls += 1
         if is_blocked(entry.name, entry.group):
             leaks.append(f"{entry.group}: {entry.name}")
+        source_match = SOURCE_VALUE_RE.search(entry.text or "")
+        if (not source_match
+                or _clean_source(source_match.group(1)) != _clean_source(entry.source)
+                or len(entry.backup_sources) != len(entry.backups)):
+            malformed += 1
         block = entry.text.splitlines()[:-1] if entry.text else []
         for stream in (entry.url,) + tuple(entry.backups):
             reason = classify_clean_stream(stream, block)
@@ -605,10 +644,15 @@ def previous_playlist_stats(path):
         candidates, malformed = parse_m3u(path.read_text(encoding="utf-8", errors="ignore"))
     except OSError:
         return None
-    entries = [
-        Entry(c["group"], c["name"], c["url"], _entry_text(c["group"], c["name"], c["url"], c["block"]))
-        for c in candidates
-    ]
+    entries = []
+    for c in candidates:
+        m = SOURCE_VALUE_RE.search(c["block"][0]) if c.get("block") else None
+        source = _clean_source(m.group(1)) if m else "unknown"
+        entries.append(Entry(
+            c["group"], c["name"], c["url"],
+            _entry_text(c["group"], c["name"], c["url"], c["block"],
+                        source=source),
+            source=source))
     if not entries:
         return None
     stats = playlist_stats(entries)
@@ -688,19 +732,28 @@ def _channel_identity(entry):
 
 def _with_streams(entry, streams):
     """Entry with streams[0] as primary and the rest as backups, keeping
-    the first-seen name/logo/tvg-id metadata."""
-    primary, backups = streams[0], tuple(streams[1:1 + MAX_BACKUP_STREAMS])
+    the first-seen name/logo/tvg-id metadata. Streams are (url, source)
+    pairs so provenance follows whichever copy becomes primary."""
+    pairs = [(u, _clean_source(src)) if isinstance((u, src), tuple) else (u, "unknown")
+             for u, src in [(x if isinstance(x, tuple) else (x, "unknown"))
+                            for x in streams]]
+    primary, source = pairs[0]
+    backups = tuple(u for u, _ in pairs[1:1 + MAX_BACKUP_STREAMS])
+    backup_sources = tuple(src for _, src in pairs[1:1 + MAX_BACKUP_STREAMS])
     lines = entry.text.splitlines()
+    lines[0] = BACKUP_SOURCE_ATTR_RE.sub("", lines[0])
     lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
-    if backups:
-        lines[0] = re.sub(
-            r"^(#EXTINF:-?\d+(?:\.\d+)?)",
-            lambda m: m.group(1) + _backup_attr(backups),
-            lines[0],
-            count=1,
-        )
+    lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
+    lines[0] = re.sub(
+        r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+        lambda m: m.group(1) + _backup_attr(backups)
+        + _source_attrs(source, backup_sources),
+        lines[0],
+        count=1,
+    )
     return Entry(entry.group, entry.name, primary,
-                 "\n".join(lines[:-1] + [primary]), backups)
+                 "\n".join(lines[:-1] + [primary]), backups,
+                 source, backup_sources)
 
 
 def merge_duplicate_channels(entries, stats):
@@ -714,19 +767,19 @@ def merge_duplicate_channels(entries, stats):
         if identity is None or identity not in by_identity:
             if identity is not None:
                 by_identity[identity] = len(merged)
-            merged.append([entry, [entry.url]])
+            merged.append([entry, [(entry.url, entry.source)]])
             continue
         slot = merged[by_identity[identity]]
-        if entry.url not in slot[1]:
-            slot[1].append(entry.url)
+        if entry.url not in [u for u, _ in slot[1]]:
+            slot[1].append((entry.url, entry.source))
             stats["backup_stream"] += 1
     result = []
     for entry, streams in merged:
         if len(streams) > 1:
             streams = sorted(
                 streams,
-                key=lambda u: (0 if u.lower().startswith("https://") else 1,
-                               streams.index(u)),
+                key=lambda pair: (0 if pair[0].lower().startswith("https://") else 1,
+                                  streams.index(pair)),
             )
             stats["merged_duplicate"] += 1
         result.append(_with_streams(entry, streams))
@@ -789,14 +842,16 @@ def apply_health_check(entries, stats, prober=probe_stream):
     kept_by_group = Counter()
     decisions = {}
     for entry in targets:
-        streams = (entry.url,) + entry.backups
+        pairs = [(entry.url, entry.source)] + list(
+            zip(entry.backups,
+                entry.backup_sources or ("unknown",) * len(entry.backups)))
         ordered = sorted(
-            streams,
-            key=lambda u: (rank[statuses[u]],
-                           0 if u.lower().startswith("https://") else 1,
-                           streams.index(u)),
+            pairs,
+            key=lambda pair: (rank[statuses[pair[0]]],
+                              0 if pair[0].lower().startswith("https://") else 1,
+                              pairs.index(pair)),
         )
-        if all(statuses[u] == "dead" for u in streams):
+        if all(statuses[u] == "dead" for u, _ in pairs):
             decisions[id(entry)] = None
             hidden_by_group[entry.group] += 1
         else:
@@ -845,7 +900,7 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             by_group.setdefault(entry.group, []).append(entry)
             stats["accepted"] += 1
 
-    for forced, url in SOURCES:
+    for forced, url, source in SOURCES:
         try:
             data = source_fetcher(url)
         except Exception as exc:
@@ -856,6 +911,7 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         stats["malformed"] += malformed
         before = stats["accepted"]
         for candidate in candidates:
+            candidate["source"] = source
             add(accept_candidate(candidate, seen, my_blocked, stats))
         print(f"Source {forced or 'World'}: accepted {stats['accepted'] - before}")
 
@@ -878,7 +934,8 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             if per_country[country] >= 30:
                 continue
             entry = accept_candidate(
-                {"group": f"{RADIO_PREFIX}{country}", "name": f"📻 {name}", "url": stream},
+                {"group": f"{RADIO_PREFIX}{country}", "name": f"📻 {name}",
+                 "url": stream, "source": "radio-browser"},
                 seen,
                 my_blocked,
                 stats,
@@ -908,7 +965,8 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
                 continue
             name, stream = [part.strip() for part in line.split("|", 1)]
             add(accept_candidate(
-                {"group": "My Channels", "name": name, "url": stream},
+                {"group": "My Channels", "name": name, "url": stream,
+                 "source": "user"},
                 seen,
                 my_blocked,
                 stats,
@@ -1287,6 +1345,10 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         f"tokenized={removal_stats['clean_tokenized']} "
         f"header-locked={removal_stats['clean_header-locked']} "
         "(http streams kept for TV apps)"
+    )
+    print(
+        "Provenance: " + " ".join(
+            f"{k}={v}" for k, v in sorted(stats.get("source_counts", {}).items()))
     )
     print(
         "Backups/health: "

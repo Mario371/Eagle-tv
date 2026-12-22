@@ -596,6 +596,19 @@ let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");re
 let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false,currentTriedStreams=new Set();
 function streamUrlOf(ch){return (ch&&(ch.activeUrl||ch.url))||"";}
 function allStreamsOf(ch){const list=[ch&&ch.url,...((ch&&ch.backups)||[])].filter(Boolean);return [...new Set(list)];}
+// 🏷️ Source provenance (internal only): iptv-org / free-tv / radio-browser
+// / user, tagged by the builder in eagle-source. Follows the active
+// stream, so a backup copy reports its own origin in diagnostics.
+const KNOWN_SOURCES=['iptv-org','free-tv','radio-browser','user','unknown'];
+function cleanSource(x){const v=String(x||'').trim().toLowerCase();return KNOWN_SOURCES.includes(v)?v:'unknown';}
+function sourceOf(ch){
+  if(!ch)return 'unknown';
+  const active=streamUrlOf(ch);
+  const idx=(ch.backups||[]).indexOf(active);
+  if(idx>=0&&ch.backupSources&&ch.backupSources[idx])return cleanSource(ch.backupSources[idx]);
+  return cleanSource(ch.source);
+}
+let currentCodecInfo='';
 let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
 let sleepEndAt=0,sleepChoice=0,sleepTimer=null,sleepBaseVolume=1,sleepBaseMuted=false,sleepFading=false;
 let teardownSuppressUntil=0,lastDiagnostic=null,lastPlayerKind="none";
@@ -705,7 +718,7 @@ function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3)});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3)});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
@@ -955,15 +968,21 @@ function epgShow(ch,gen){
 // Old favourites/recent saved before tvg-id was kept: re-resolve from list
 function resolveSavedTvg(){
   const fix=item=>{
-    if(!item||item.tvgId)return;
+    if(!item)return;
     const match=channels.find(c=>keyOf(c)===keyOf(item))||
       channels.find(c=>c.name===item.name&&c.grp===item.grp);
-    if(match){item.tvgId=match.tvgId||"";item.tvgName=match.tvgName||"";}
+    if(!match)return;
+    if(!item.tvgId){item.tvgId=match.tvgId||"";item.tvgName=match.tvgName||"";}
+    if(!item.source||item.source==='unknown')item.source=cleanSource(match.source);
+    if((!item.backups||!item.backups.length)&&match.backups&&match.backups.length){
+      item.backups=match.backups.slice(0,3);
+      item.backupSources=(match.backupSources||[]).slice(0,3);
+    }
   };
   favourites.forEach(fix);recent.forEach(fix);
 }
-function parse(text){
-  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[];
+function parse(text,fallbackSource){
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[];
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
@@ -975,8 +994,13 @@ function parse(text){
       // same channel). Ordinary IPTV apps ignore this attribute.
       const bm=line.match(/eagle-backup="([^"]*)"/i);
       backups=bm?bm[1].split("|").map(x=>{try{return decodeURIComponent(x);}catch(e){return "";}}).filter(x=>/^https?:\/\//i.test(x)).slice(0,3):[];
+      const sm=line.match(/eagle-source="([^"]*)"/i);
+      source=sm?cleanSource(sm[1]):cleanSource(fallbackSource);
+      const bsm=line.match(/eagle-backup-source="([^"]*)"/i);
+      backupSources=bsm?bsm[1].split("|").map(cleanSource).slice(0,backups.length):[];
+      while(backupSources.length<backups.length)backupSources.push('unknown');
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups});name="";logo="";tvgId="";tvgName="";backups=[];
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];
     }
   }return out;
 }
@@ -1002,10 +1026,62 @@ function teardownPlayer(){
 function isMixedContent(ch){
   try{return location.protocol==='https:'&&/^http:\/\//i.test(streamUrlOf(ch));}catch(e){return false;}
 }
+// 🎞️ Codec gate: only skip when the HLS manifest explicitly names codecs
+// and EVERY level is provably undecodable here (MediaSource + canPlayType
+// both say no). Unknown/absent codec info never skips — the stream gets
+// its normal chance, so no working channel is lost to a guess.
+// __CODEC_PURE_START__
+function codecListOfLevel(level){
+  if(!level)return '';
+  const attrs=level.attrs||{};
+  const raw=attrs.CODECS||attrs.codecs||level.codecs||
+    [level.videoCodec,level.audioCodec].filter(Boolean).join(',');
+  return String(raw||'').trim();
+}
+function codecMime(codecs){
+  const list=String(codecs||'').split(',').map(x=>x.trim()).filter(Boolean);
+  if(!list.length)return '';
+  const video=list.some(c=>/^(avc[13]|hvc1|hev1|av01|vp0?9|vp8|mp4v)/i.test(c));
+  return (video?'video/mp4':'audio/mp4')+'; codecs="'+list.join(', ')+'"';
+}
+function codecVerdict(levels,isSupported){
+  const explicit=(levels||[]).map(codecListOfLevel).filter(Boolean);
+  if(!explicit.length)return {verdict:'unknown',codecs:''};
+  const unique=[...new Set(explicit)];
+  // Any supported OR unknown level keeps the stream: ABR/backup/error
+  // handling deals with the rest. Only all-provably-unsupported skips.
+  if(unique.some(c=>isSupported(c)!==false))
+    return {verdict:'ok',codecs:unique.join(' | ')};
+  return {verdict:'incompatible',codecs:unique.join(' | ')};
+}
+// __CODEC_PURE_END__
+function codecSupportedHere(codecs){
+  const mime=codecMime(codecs);
+  if(!mime)return null;
+  let sawApi=false;
+  try{
+    const MS=window.MediaSource||window.ManagedMediaSource;
+    if(MS&&typeof MS.isTypeSupported==='function'){
+      sawApi=true;
+      if(MS.isTypeSupported(mime))return true;
+    }
+  }catch(e){}
+  try{
+    if(v&&typeof v.canPlayType==='function'){
+      sawApi=true;
+      if(v.canPlayType(mime))return true;
+    }
+  }catch(e){}
+  return sawApi?false:null;
+}
 function classifyFailure(ch,info){
   info=info||{};
   if(isMixedContent(ch))return{kind:'browser-blocked',reason:'mixed-content: http stream on https page'};
   const details=String(info.details||"");
+  if(info.source==='codec-gate')
+    return{kind:'browser-blocked',reason:'unsupported codec in this browser: '+(info.codec||details||'unknown')};
+  if(details==='NotSupportedError'||/media error 4\b/.test(details))
+    return{kind:'browser-blocked',reason:'unsupported codec/container in this browser: '+details};
   const code=(info.responseCode===undefined||info.responseCode===null)?null:Number(info.responseCode);
   const loadDetails=['manifestLoadError','levelLoadError','fragLoadError','keyLoadError','audioTrackLoadError'];
   if(info.source==='hls'&&loadDetails.includes(details)&&(code===null||code===0||Number.isNaN(code))){
@@ -1037,6 +1113,8 @@ function diagnosticText(d){
     'Group/country: '+d.group,
     'tvg-id: '+(d.tvgId||'(none)'),
     'Stream: '+d.stream,
+    'Source: '+(d.source||'unknown'),
+    'Codec: '+(d.codec||'(unknown)'),
     'Classification: '+d.classification,
     'Reason: '+d.reason,
     'Error: '+d.error,
@@ -1055,6 +1133,8 @@ function setDiagnostic(ch,classification,info){
     group:ch?(ch.grp||'(none)'):'(none)',
     tvgId:ch?(ch.tvgId||''):'',
     stream:ch?redactStreamUrl(streamUrlOf(ch)):'(none)',
+    source:ch?sourceOf(ch):'unknown',
+    codec:(info&&info.codec)||currentCodecInfo||'',
     classification:classification?classification.kind:'unknown',
     reason:classification?classification.reason:'',
     error:[info.source,info.type,info.details,(info.responseCode!==undefined&&info.responseCode!==null)?('HTTP '+info.responseCode):'',info.message].filter(Boolean).join(' / ')||'(none)',
@@ -1098,8 +1178,13 @@ function play(ch,el,opts){
   if((!ch.backups||!ch.backups.length)&&typeof channels!=="undefined"&&channels.length){
     const canonical=channels.find(c=>shareIdOf(c)===shareIdOf(ch))||
       channels.find(c=>c.name===ch.name&&c.grp===ch.grp);
-    if(canonical&&canonical.backups&&canonical.backups.length)ch.backups=canonical.backups.slice();
+    if(canonical&&canonical.backups&&canonical.backups.length){
+      ch.backups=canonical.backups.slice();
+      ch.backupSources=(canonical.backupSources||[]).slice(0,3);
+    }
+    if(canonical&&(!ch.source||ch.source==='unknown'))ch.source=cleanSource(canonical.source);
   }
+  currentCodecInfo='';
   ch.activeUrl=opts.streamUrl||(opts.reconnect?streamUrlOf(ch):ch.url);
   currentTriedStreams=new Set(opts.triedStreams||[ch.activeUrl]);
   continueDismissed=true;continueSync();
@@ -1187,7 +1272,20 @@ function play(ch,el,opts){
         capLevelToPlayerSize:true,
         ...(liteMode?{maxBufferLength:12,maxMaxBufferLength:24,backBufferLength:0}:{})});hls=instance;
       const onTracks=()=>{if(gen===playGeneration&&hls===instance){qualitySync();ccSync();audioSync();}};
-      if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onTracks);
+      const onManifest=(event,data)=>{
+        if(gen!==playGeneration||hls!==instance)return;
+        onTracks();
+        const levels=(data&&data.levels)||instance.levels||[];
+        const gate=codecVerdict(levels,codecSupportedHere);
+        if(gate.codecs)currentCodecInfo=gate.codecs;
+        if(gate.verdict==='incompatible'&&!hasPlayedCurrent){
+          try{instance.stopLoad();}catch(e){}
+          handleFatal(gen,{source:'codec-gate',details:'unsupported codec',
+            codec:gate.codecs,
+            message:'This browser cannot decode '+gate.codecs});
+        }
+      };
+      if(Hls.Events.MANIFEST_PARSED)instance.on(Hls.Events.MANIFEST_PARSED,onManifest);
       if(Hls.Events.LEVEL_SWITCHED)instance.on(Hls.Events.LEVEL_SWITCHED,onTracks);
       if(Hls.Events.SUBTITLE_TRACKS_UPDATED)instance.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,onTracks);
       if(Hls.Events.SUBTITLE_TRACK_SWITCH)instance.on(Hls.Events.SUBTITLE_TRACK_SWITCH,onTracks);
@@ -1414,7 +1512,7 @@ function renderFallback(){
   });
 }
 function loadText(text,label){
-  const parsed=parse(text||"");
+  const parsed=parse(text||"",label?'user':'unknown');
   if(!parsed.length)return 0;
   channels=parsed;
   try{resolveSavedTvg();}catch(e){}
@@ -2244,7 +2342,13 @@ function sanitizeFavItem(x){
     url:url,
     logo:logo,
     tvgId:typeof x.tvgId==='string'?x.tvgId.trim().slice(0,300):'',
-    tvgName:typeof x.tvgName==='string'?x.tvgName.trim().slice(0,300):''
+    tvgName:typeof x.tvgName==='string'?x.tvgName.trim().slice(0,300):'',
+    backups:(Array.isArray(x.backups)?x.backups:[])
+      .filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u.trim()))
+      .map(u=>u.trim().slice(0,2000)).slice(0,3),
+    source:cleanSource(x.source),
+    backupSources:(Array.isArray(x.backupSources)?x.backupSources:[])
+      .map(cleanSource).slice(0,3)
   };
 }
 function parseFavBackup(text){
