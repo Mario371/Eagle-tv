@@ -20,7 +20,12 @@ channel, and it plays. You can also paste your own M3U link.
 Duplicate copies of the same channel are merged into one entry with backup
 streams (the Eagle TV players try a backup automatically if the main stream
 fails), and Albanian/Kosovo channels are health-checked on each rebuild —
-channels proven dead are hidden until they recover. Each entry also carries
+channels proven dead are hidden until they recover. Albanian, Kosovo, Italy
+and UK channels that answer live over HTTPS on the daily check carry a
+**✓ Verified** badge in the web player (a channel that plays on your device
+earns the badge there too), and Channel Up/Down zap sticks to Verified
+channels by default — the footer **Zap: Stable/All** toggle switches that,
+while search, roulette and number jump always reach every channel. Each entry also carries
 an internal source tag (iptv-org / Free-TV / radio-browser / your own
 `extra.txt`) so a broken feed can be traced to its origin; ordinary IPTV
 apps ignore it. In the web player, a stream whose codec the browser

@@ -30,6 +30,10 @@ from pathlib import Path
 # user) so a broken feed can be traced to its origin in seconds. Backup
 # streams carry aligned eagle-backup-source values. Ordinary IPTV apps
 # ignore both attributes; nothing visible changes for viewers.
+# Verified tier (Ed, 2026-12-22): Albanian/Kosovo/Italy/UK streams are
+# probed on each rebuild; an entry with a live HTTPS stream carries
+# eagle-verified="1" so the player can badge it and default Channel zap
+# to stable channels. Ordinary IPTV apps ignore the attribute.
 SOURCES = [
     ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u", "iptv-org"),
     ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u", "iptv-org"),
@@ -111,8 +115,12 @@ PRIORITY_RELATIVE_FLOOR = 0.50
 # proven dead are hidden until they recover. HTTP, restricted (401/403/451)
 # and otherwise uncertain streams are always kept.
 HEALTH_GROUPS = ("Albanian", "Kosovo")
+# Verified tier: these groups are probed every rebuild and live HTTPS
+# entries are tagged eagle-verified="1". Only HEALTH_GROUPS entries are
+# ever hidden as dead; Italy/UK are probe-and-tag only, never hidden.
+VERIFIED_GROUPS = ("Albanian", "Kosovo", "Italy", "UK")
 HEALTH_TIMEOUT_SECONDS = 6
-HEALTH_WORKERS = 12
+HEALTH_WORKERS = 16
 MAX_BACKUP_STREAMS = 3
 # Probe-outage guard: if a group would keep less than this share of its
 # entries, the probe itself is distrusted and nothing is hidden.
@@ -184,6 +192,7 @@ class Entry:
     backups: tuple = ()
     source: str = "unknown"
     backup_sources: tuple = ()
+    verified: bool = False
 
 
 def is_blocked(name, group=""):
@@ -426,6 +435,8 @@ BACKUP_ATTR_RE = re.compile(r'\s*eagle-backup="[^"]*"')
 SOURCE_ATTR_RE = re.compile(r'\s*eagle-source="[^"]*"')
 BACKUP_SOURCE_ATTR_RE = re.compile(r'\s*eagle-backup-source="[^"]*"')
 SOURCE_VALUE_RE = re.compile(r'eagle-source="([^"]*)"')
+VERIFIED_ATTR_RE = re.compile(r'\s*eagle-verified="[^"]*"')
+VERIFIED_VALUE_RE = re.compile(r'eagle-verified="([^"]*)"')
 
 
 def _clean_source(value):
@@ -441,12 +452,16 @@ def _source_attrs(source, backup_sources=()):
     return attrs
 
 
+def _verified_attr(verified):
+    return ' eagle-verified="1"' if verified else ""
+
+
 def _backup_attr(backups):
     encoded = "|".join(urllib.parse.quote(u, safe="") for u in backups)
     return f' eagle-backup="{encoded}"' if encoded else ""
 
 
-def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=()):
+def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=(), verified=False):
     group = _clean_group(group)
     name = _collapse_space(name)
     if block:
@@ -487,10 +502,12 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
         lines[0] = BACKUP_SOURCE_ATTR_RE.sub("", lines[0])
         lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
         lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
+        lines[0] = VERIFIED_ATTR_RE.sub("", lines[0])
         lines[0] = re.sub(
             r"^(#EXTINF:-?\d+(?:\.\d+)?)",
             lambda m: m.group(1) + _backup_attr(backups)
-            + _source_attrs(source, backup_sources),
+            + _source_attrs(source, backup_sources)
+            + _verified_attr(verified),
             lines[0],
             count=1,
         )
@@ -498,7 +515,7 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
     fallback = _fallback_tvg_id(group, name, url)
     return (
         f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)}'
-        f'{_source_attrs(source, backup_sources)} '
+        f'{_source_attrs(source, backup_sources)}{_verified_attr(verified)} '
         f'group-title="{group}",{name}\n{url}'
     )
 
@@ -546,6 +563,9 @@ def playlist_stats(entries):
         "source_counts": dict(Counter(
             _clean_source(getattr(entry, "source", "unknown"))
             for entry in entries)),
+        "verified_counts": dict(Counter(
+            entry.group for entry in entries
+            if getattr(entry, "verified", False))),
     }
 
 
@@ -578,6 +598,14 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
         if (not source_match
                 or _clean_source(source_match.group(1)) != _clean_source(entry.source)
                 or len(entry.backup_sources) != len(entry.backups)):
+            malformed += 1
+        verified_match = VERIFIED_VALUE_RE.search(entry.text or "")
+        if bool(getattr(entry, "verified", False)) != bool(
+                verified_match and verified_match.group(1) == "1"):
+            malformed += 1
+        if getattr(entry, "verified", False) and (
+                entry.group not in VERIFIED_GROUPS
+                or not entry.url.lower().startswith("https://")):
             malformed += 1
         block = entry.text.splitlines()[:-1] if entry.text else []
         for stream in (entry.url,) + tuple(entry.backups):
@@ -730,7 +758,7 @@ def _channel_identity(entry):
     return None
 
 
-def _with_streams(entry, streams):
+def _with_streams(entry, streams, verified=None):
     """Entry with streams[0] as primary and the rest as backups, keeping
     the first-seen name/logo/tvg-id metadata. Streams are (url, source)
     pairs so provenance follows whichever copy becomes primary."""
@@ -744,16 +772,19 @@ def _with_streams(entry, streams):
     lines[0] = BACKUP_SOURCE_ATTR_RE.sub("", lines[0])
     lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
     lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
+    lines[0] = VERIFIED_ATTR_RE.sub("", lines[0])
     lines[0] = re.sub(
         r"^(#EXTINF:-?\d+(?:\.\d+)?)",
         lambda m: m.group(1) + _backup_attr(backups)
-        + _source_attrs(source, backup_sources),
+        + _source_attrs(source, backup_sources)
+        + _verified_attr(entry.verified if verified is None else verified),
         lines[0],
         count=1,
     )
     return Entry(entry.group, entry.name, primary,
                  "\n".join(lines[:-1] + [primary]), backups,
-                 source, backup_sources)
+                 source, backup_sources,
+                 entry.verified if verified is None else verified)
 
 
 def merge_duplicate_channels(entries, stats):
@@ -823,11 +854,17 @@ def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
 
 
 def apply_health_check(entries, stats, prober=probe_stream):
-    """Probe Albanian/Kosovo streams; hide entries whose every stream is
-    proven dead, and order each entry's streams live-first so a working
-    backup becomes the primary. Sanity guard: if a group would lose more
-    than half its entries, distrust the probe and hide nothing there."""
-    targets = [e for e in entries if e.group in HEALTH_GROUPS]
+    """Probe Albanian/Kosovo/Italy/UK streams (Verified tier).
+
+    Entries with a live HTTPS stream are tagged verified. Albanian and
+    Kosovo entries whose every stream is proven dead are hidden until
+    they recover; Italy/UK entries are never hidden, only tagged.
+    Streams are ordered live-first so a working backup becomes the
+    primary. Sanity guard: if hiding would lose more than half of an
+    Albanian/Kosovo group, distrust the probe and hide nothing there
+    (verified tags from streams that did answer live still stand).
+    """
+    targets = [e for e in entries if e.group in VERIFIED_GROUPS]
     if not targets:
         return entries
     urls = []
@@ -840,6 +877,7 @@ def apply_health_check(entries, stats, prober=probe_stream):
     rank = {"live": 0, "uncertain": 1, "dead": 2}
     hidden_by_group = Counter()
     kept_by_group = Counter()
+    verified_by_group = Counter()
     decisions = {}
     for entry in targets:
         pairs = [(entry.url, entry.source)] + list(
@@ -851,12 +889,20 @@ def apply_health_check(entries, stats, prober=probe_stream):
                               0 if pair[0].lower().startswith("https://") else 1,
                               pairs.index(pair)),
         )
-        if all(statuses[u] == "dead" for u, _ in pairs):
+        verified = any(
+            statuses[u] == "live" and u.lower().startswith("https://")
+            for u, _ in pairs)
+        if (entry.group in HEALTH_GROUPS
+                and all(statuses[u] == "dead" for u, _ in pairs)):
             decisions[id(entry)] = None
             hidden_by_group[entry.group] += 1
         else:
-            decisions[id(entry)] = _with_streams(entry, ordered)
+            decisions[id(entry)] = _with_streams(entry, ordered,
+                                                 verified=verified)
             kept_by_group[entry.group] += 1
+            if verified:
+                verified_by_group[entry.group] += 1
+                stats[f"verified_{entry.group}"] += 1
     distrusted = set()
     for group in HEALTH_GROUPS:
         total = hidden_by_group[group] + kept_by_group[group]
@@ -870,22 +916,42 @@ def apply_health_check(entries, stats, prober=probe_stream):
             )
     result = []
     for entry in entries:
-        if entry.group not in HEALTH_GROUPS or entry.group in distrusted:
+        if entry.group not in VERIFIED_GROUPS:
             result.append(entry)
             continue
         decision = decisions[id(entry)]
         if decision is None:
-            stats["health_hidden"] += 1
-            print(f"Health check: hiding dead {entry.group} channel "
-                  f"{entry.name!r} until it recovers")
+            if entry.group in distrusted:
+                # Keep the channel; it has no live stream, so no
+                # verified tag either.
+                result.append(_with_streams(
+                    entry,
+                    [(entry.url, entry.source)] + list(zip(
+                        entry.backups,
+                        entry.backup_sources
+                        or ("unknown",) * len(entry.backups))),
+                    verified=False))
+            else:
+                stats["health_hidden"] += 1
+                print(f"Health check: hiding dead {entry.group} channel "
+                      f"{entry.name!r} until it recovers")
         else:
             result.append(decision)
-    for group in HEALTH_GROUPS:
-        if group not in distrusted:
+    for group in VERIFIED_GROUPS:
+        if group in distrusted:
+            print(f"Health check {group}: kept all "
+                  f"{kept_by_group[group] + hidden_by_group[group]} "
+                  "(probe distrusted), "
+                  f"verified {verified_by_group[group]}")
+        elif group in HEALTH_GROUPS:
             print(f"Health check {group}: kept {kept_by_group[group]}, "
-                  f"hid {hidden_by_group[group]} dead")
+                  f"hid {hidden_by_group[group]} dead, "
+                  f"verified {verified_by_group[group]}")
+        else:
+            print(f"Verified probe {group}: "
+                  f"{verified_by_group[group]}/{kept_by_group[group]} "
+                  "live HTTPS")
     return result
-
 
 
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
@@ -1355,6 +1421,12 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         f"merged_duplicates={removal_stats['merged_duplicate']} "
         f"backup_streams={removal_stats['backup_stream']} "
         f"health_hidden={removal_stats['health_hidden']}"
+    )
+    print(
+        "Verified tier: " + " ".join(
+            f"{group}={stats.get('verified_counts', {}).get(group, 0)}/"
+            f"{stats['group_counts'].get(group, 0)}"
+            for group in VERIFIED_GROUPS)
     )
     if previous:
         print(

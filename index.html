@@ -115,8 +115,8 @@ details.country .grid{padding:0 12px 14px;display:grid;grid-template-columns:rep
 .ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
 .ch .g{opacity:.65;font-size:13px;margin-top:4px}
 footer{padding:20px;opacity:.65;font-size:13px}
-#resetMarksBtn{margin-left:10px;background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
-#resetMarksBtn:hover{border-color:rgba(255,255,255,.55)}
+#resetMarksBtn,#zapModeBtn{margin-left:10px;background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+#resetMarksBtn:hover,#zapModeBtn:hover{border-color:rgba(255,255,255,.55)}
 #resetMarksMsg{margin-left:8px}
 #topSections{padding:6px 20px 0}
 details.topSec{border-color:#3a4a86}
@@ -284,6 +284,9 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .favBackupStatus:empty{display:none}
 .deadBadge{display:none;margin-top:4px;padding:2px 7px;border-radius:999px;background:rgba(200,16,46,.18);color:#ffb3c0;font-size:11px;font-weight:800;letter-spacing:.02em}
 .ch.dead .deadBadge,.ch.blocked .deadBadge{display:inline-block}
+.verifiedBadge{display:none;margin-top:4px;margin-right:5px;padding:2px 7px;border-radius:999px;background:rgba(46,160,90,.16);color:#8fe3ae;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ch.verified .verifiedBadge{display:inline-block}
+.ch.dead .verifiedBadge,.ch.blocked .verifiedBadge{display:none}
 
 /* 🌙 Cinema mode: dim everything around the player, never the player itself */
 body{transition:background .35s ease}
@@ -388,18 +391,20 @@ button.active,#surprise,#installBtn{color:#ffffff}
 html[data-theme="daylight"] h1{text-shadow:none}
 html[data-theme="daylight"] #eagleClock{text-shadow:none}
 html[data-theme="daylight"] #eagleClock:hover{background:rgba(27,27,29,.06)}
-html[data-theme="daylight"] .pinBtn,html[data-theme="daylight"] #resetMarksBtn{border-color:rgba(27,27,29,.35)}
+html[data-theme="daylight"] .pinBtn,html[data-theme="daylight"] #resetMarksBtn,html[data-theme="daylight"] #zapModeBtn{border-color:rgba(27,27,29,.35)}
 html[data-theme="daylight"] .pinBtn:hover{background:rgba(27,27,29,.06)}
 html[data-theme="daylight"] #liveBtn,html[data-theme="daylight"] #aspectBtn,html[data-theme="daylight"] #ccBtn,html[data-theme="daylight"] #tvSleepBtn,html[data-theme="daylight"] #qualitySel,html[data-theme="daylight"] #audioSel{border-color:var(--controlBorder);color:var(--text)}
 html[data-theme="daylight"] .deadBadge{background:rgba(200,16,46,.12);color:#8f1024}
+html[data-theme="daylight"] .verifiedBadge{background:rgba(22,120,60,.12);color:#14663a}
 html[data-theme="daylight"] .favBackupStatus{color:var(--accent)}
 html[data-theme="daylight"] footer a[href*="buymeacoffee"]{color:#7a550f!important}
 html[data-theme="daylight"] .snowflake{color:#a8c0cf;text-shadow:0 0 6px rgba(120,150,170,.55)}
 html[data-theme="contrast"] h1,html[data-theme="contrast"] #eagleClock{text-shadow:none}
-html[data-theme="contrast"] .pinBtn,html[data-theme="contrast"] #resetMarksBtn{border-color:#ffffff}
+html[data-theme="contrast"] .pinBtn,html[data-theme="contrast"] #resetMarksBtn,html[data-theme="contrast"] #zapModeBtn{border-color:#ffffff}
 html[data-theme="contrast"] #liveBtn,html[data-theme="contrast"] #aspectBtn,html[data-theme="contrast"] #ccBtn,html[data-theme="contrast"] #tvSleepBtn,html[data-theme="contrast"] #qualitySel,html[data-theme="contrast"] #audioSel{border-color:#ffffff;color:#ffffff;background:#111111}
 html[data-theme="contrast"] .ch.playing{outline:3px solid var(--focus)}
 html[data-theme="contrast"] .deadBadge{background:#7a0016;color:#ffffff}
+html[data-theme="contrast"] .verifiedBadge{background:#063d1e;color:#ffffff}
 html[data-theme="contrast"] .favBackupStatus{color:var(--accent)}
 html[data-theme="contrast"] footer a[href*="buymeacoffee"]{color:#ffe600!important}
 html[data-theme="contrast"] #radioFooter{background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -518,7 +523,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -628,6 +633,33 @@ function saveBlocked(){try{sessionStorage.setItem(SS_BLOCKED,JSON.stringify(bloc
 function pruneBlocked(){const cutoff=Date.now()-BLOCKED_MS;let changed=false;Object.keys(blockedMap).forEach(id=>{if(!blockedMap[id]||blockedMap[id]<cutoff){delete blockedMap[id];changed=true;}});if(changed)saveBlocked();}
 function isBlocked(ch){if(!ch)return false;const t=blockedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-BLOCKED_MS;}
 function isUnavailable(ch){return isDead(ch)||isBlocked(ch);}
+// ✅ Verified tier: builder tags live-HTTPS Albanian/Kosovo/Italy/UK
+// channels (eagle-verified), and a channel that plays successfully on
+// this device earns a local verified mark too. Channel zap defaults to
+// Stable (verified, not dead, not browser-blocked); the footer toggle
+// switches to All. Search, roulette and number jump always reach all.
+const LS_VERIFIED="eagleTvVerifiedChannels",LS_ZAPMODE="eagleTvZapMode";
+const VERIFIED_MS=30*24*60*60*1000;
+let verifiedMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_VERIFIED)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
+let zapStable=true;try{zapStable=localStorage.getItem(LS_ZAPMODE)!=="all";}catch(e){}
+function saveVerified(){try{localStorage.setItem(LS_VERIFIED,JSON.stringify(verifiedMap))}catch(e){}}
+function pruneVerified(){const cutoff=Date.now()-VERIFIED_MS;let changed=false;Object.keys(verifiedMap).forEach(id=>{if(!verifiedMap[id]||verifiedMap[id]<cutoff){delete verifiedMap[id];changed=true;}});const ids=Object.keys(verifiedMap);if(ids.length>1000){ids.sort((a,b)=>verifiedMap[a]-verifiedMap[b]).slice(0,ids.length-1000).forEach(id=>delete verifiedMap[id]);changed=true;}if(changed)saveVerified();}
+function isVerified(ch){if(!ch)return false;if(ch.verified)return true;const t=verifiedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-VERIFIED_MS;}
+function refreshVerifiedCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const on=card.dataset.verified==='1'||(!!verifiedMap[card.dataset.shareId]&&verifiedMap[card.dataset.shareId]>=Date.now()-VERIFIED_MS);card.classList.toggle('verified',on);});}
+function markVerifiedLocal(ch){if(!ch||isVerified(ch))return;verifiedMap[shareIdOf(ch)]=Date.now();pruneVerified();saveVerified();refreshVerifiedCards();}
+pruneVerified();
+// __VERIFIED_PURE_START__
+function zapUnavailableFor(items,current,stableMode,isVer,isUnav){
+  if(!stableMode)return isUnav;
+  const radioOf=c=>!!c&&(((c.grp||"").startsWith("📻"))||String(c.name||"").startsWith("📻"));
+  const pool=(items||[]).filter(c=>current&&c.grp===current.grp&&radioOf(c)===radioOf(current));
+  const anyStable=pool.some(c=>!(c===current||(c.url===current.url&&c.name===current.name))&&isVer(c)&&!isUnav(c));
+  if(!anyStable)return isUnav;
+  return c=>isUnav(c)||!isVer(c);
+}
+// __VERIFIED_PURE_END__
+function zapModeSync(){const b=document.getElementById('zapModeBtn');if(!b)return;b.textContent=zapStable?'✓ Zap: Stable':'Zap: All';b.setAttribute('aria-pressed',zapStable?'true':'false');}
+(function(){const b=document.getElementById('zapModeBtn');if(b)b.onclick=()=>{zapStable=!zapStable;try{localStorage.setItem(LS_ZAPMODE,zapStable?'stable':'all');}catch(e){}zapModeSync();const msg=document.getElementById('resetMarksMsg');if(msg)msg.textContent=zapStable?'Channel zap sticks to ✓ Verified channels.':'Channel zap goes through every channel.';};zapModeSync();})();
 function markBlocked(ch){if(!ch)return;blockedMap[shareIdOf(ch)]=Date.now();pruneBlocked();saveBlocked();refreshDeadCards();}
 function clearBlocked(ch){if(!ch)return;const id=shareIdOf(ch);if(blockedMap[id]){delete blockedMap[id];saveBlocked();refreshDeadCards();}}
 pruneBlocked();
@@ -718,18 +750,18 @@ function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3)});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3)},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c,number){
-  const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':(isBlocked(c)?' blocked':''));d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);
+  const d=document.createElement('div');d.className='ch'+(isDead(c)?' dead':(isBlocked(c)?' blocked':''))+(isVerified(c)?' verified':'');d.dataset.key=keyOf(c);d.dataset.shareId=shareIdOf(c);if(c.verified)d.dataset.verified='1';
   if(number)d.dataset.number=String(number);
   d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Play '+(number?number+'. ':'')+c.name);const _origin=prewarmOriginOf(c.url);if(_origin)d.dataset.origin=_origin;
-  d.innerHTML="<span class='chNum' aria-hidden='true'></span><span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='deadBadge'>"+(isBlocked(c)&&!isDead(c)?"Didn't play here":"Didn't play")+"</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
+  d.innerHTML="<span class='chNum' aria-hidden='true'></span><span class='chLogoWrap' aria-hidden='true'><span class='chLogoFallback'></span></span><div class='chMain'><div class='chName'></div><div class='g'></div><span class='verifiedBadge' title='Known to play: passed the daily check or played on this device'>✓ Verified</span><span class='deadBadge'>"+(isBlocked(c)&&!isDead(c)?"Didn't play here":"Didn't play")+"</span></div><button type='button' class='favBtn' aria-label='Favourite'></button>";
   const isRadio=(c.grp||"").startsWith("📻")||c.name.startsWith("📻");
   d.querySelector('.chLogoFallback').textContent=flagFor(c.grp)||(isRadio?"📻":"📺");
   if(!liteMode&&c.logo&&/^https?:\/\//i.test(c.logo)){
@@ -974,6 +1006,7 @@ function resolveSavedTvg(){
     if(!match)return;
     if(!item.tvgId){item.tvgId=match.tvgId||"";item.tvgName=match.tvgName||"";}
     if(!item.source||item.source==='unknown')item.source=cleanSource(match.source);
+    if(match.verified)item.verified=true;
     if((!item.backups||!item.backups.length)&&match.backups&&match.backups.length){
       item.backups=match.backups.slice(0,3);
       item.backupSources=(match.backupSources||[]).slice(0,3);
@@ -982,7 +1015,7 @@ function resolveSavedTvg(){
   favourites.forEach(fix);recent.forEach(fix);
 }
 function parse(text,fallbackSource){
-  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[];
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[],verified=false;
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
@@ -999,8 +1032,9 @@ function parse(text,fallbackSource){
       const bsm=line.match(/eagle-backup-source="([^"]*)"/i);
       backupSources=bsm?bsm[1].split("|").map(cleanSource).slice(0,backups.length):[];
       while(backupSources.length<backups.length)backupSources.push('unknown');
+      verified=/eagle-verified="1"/i.test(line);
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources,verified});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];verified=false;
     }
   }return out;
 }
@@ -1114,6 +1148,7 @@ function diagnosticText(d){
     'tvg-id: '+(d.tvgId||'(none)'),
     'Stream: '+d.stream,
     'Source: '+(d.source||'unknown'),
+    'Verified: '+(d.verified?'yes':'no'),
     'Codec: '+(d.codec||'(unknown)'),
     'Classification: '+d.classification,
     'Reason: '+d.reason,
@@ -1134,6 +1169,7 @@ function setDiagnostic(ch,classification,info){
     tvgId:ch?(ch.tvgId||''):'',
     stream:ch?redactStreamUrl(streamUrlOf(ch)):'(none)',
     source:ch?sourceOf(ch):'unknown',
+    verified:ch?isVerified(ch):false,
     codec:(info&&info.codec)||currentCodecInfo||'',
     classification:classification?classification.kind:'unknown',
     reason:classification?classification.reason:'',
@@ -1367,13 +1403,18 @@ function handleFatal(gen,info){
   const startIdx=channels.findIndex(c=>shareIdOf(c)===shareIdOf(failed));
   let next=null;
   if(state.skips<3&&channels.length){
-    for(let step=1;step<=channels.length;step++){
-      const idx=startIdx>=0?(startIdx+step)%channels.length:step-1;
-      const cand=channels[idx];
-      const candRadio=(cand.grp||"").startsWith("📻")||cand.name.startsWith("📻");
-      if(cand.grp!==state.group||candRadio!==state.isRadio)continue;
-      if(state.tried.has(shareIdOf(cand))||isUnavailable(cand))continue;
-      next=cand;break;
+    // Prefer a ✓ Verified neighbour in Stable mode, then any available.
+    for(const verifiedOnly of (zapStable?[true,false]:[false])){
+      for(let step=1;step<=channels.length&&!next;step++){
+        const idx=startIdx>=0?(startIdx+step)%channels.length:step-1;
+        const cand=channels[idx];
+        const candRadio=(cand.grp||"").startsWith("📻")||cand.name.startsWith("📻");
+        if(cand.grp!==state.group||candRadio!==state.isRadio)continue;
+        if(state.tried.has(shareIdOf(cand))||isUnavailable(cand))continue;
+        if(verifiedOnly&&!isVerified(cand))continue;
+        next=cand;
+      }
+      if(next)break;
     }
   }
   if(!next){
@@ -1729,6 +1770,7 @@ function tuneMarkStarted(gen){
   tuneStartedGen=gen;hasPlayedCurrent=true;expectedSwitchPause=false;userPausedCurrent=false;
   if(!connectionOffline)connectionStatusSet("");
   if(currentItem)clearDead(currentItem);
+  if(currentItem)markVerifiedLocal(currentItem);
   if(typeof clearDiagnostic==='function')clearDiagnostic();
   if(currentWasFallback&&currentItem)addRecent(currentItem);
   currentWasFallback=false;cancelFallback();tuneHide();syncHashToCurrent();
@@ -2347,6 +2389,7 @@ function sanitizeFavItem(x){
       .filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u.trim()))
       .map(u=>u.trim().slice(0,2000)).slice(0,3),
     source:cleanSource(x.source),
+    verified:x.verified===true,
     backupSources:(Array.isArray(x.backupSources)?x.backupSources:[])
       .map(cleanSource).slice(0,3)
   };
@@ -2712,7 +2755,8 @@ function zapNeighbour(items,current,dir,unavailable){
 // __ZAP_PURE_END__
 function mediaZap(dir){
   if(!currentItem)return;
-  const next=zapNeighbour(channels,currentItem,dir,isUnavailable);
+  const unavailable=zapUnavailableFor(channels,currentItem,zapStable,isVerified,isUnavailable);
+  const next=zapNeighbour(channels,currentItem,dir,unavailable);
   if(next)play(next,null,{noScroll:true});
 }
 // ↩ B: back to the last channel/station, toggling between the two like a
