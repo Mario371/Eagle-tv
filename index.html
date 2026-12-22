@@ -644,6 +644,19 @@ let favourites=lsGet(LS_FAV),recent=lsGet(LS_REC),currentKey=null;
 const LS_PIN="eagleTvPinnedCountries";
 let pinnedCountries=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_PIN)||"{}");const clean=a=>Array.isArray(a)?[...new Set(a.filter(g=>typeof g==="string"&&g))]:[];return{tv:clean(x&&x.tv),radio:clean(x&&x.radio)}}catch(e){return{tv:[],radio:[]}}})();
 let preserveOpenGroups=null;
+// 🌍 Country memory (per device, NO IP lookup, no third party): remember
+// the last country/group watched or opened and expand it next visit
+// instead of always Albanian. Pinned countries still sit on top, a
+// shared-channel link wins and does not overwrite the memory, and the
+// page never auto-scrolls past the player/continue bar.
+const LS_LAST_GROUP="eagleTvLastCountry";
+let lastGroup="";try{lastGroup=localStorage.getItem(LS_LAST_GROUP)||"";}catch(e){}
+let countryMemoryRestored=false;
+function rememberGroup(g){
+  if(!g||typeof g!=="string")return;
+  lastGroup=g;
+  try{localStorage.setItem(LS_LAST_GROUP,g);}catch(e){}
+}
 const pinTypeOf=g=>g.startsWith("📻")?"radio":"tv";
 const isPinned=g=>pinnedCountries[pinTypeOf(g)].includes(g);
 function orderWithPins(gs){
@@ -1099,6 +1112,7 @@ function play(ch,el,opts){
   // previous item through this same path, so it toggles both ways.
   if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
   currentItem=ch;currentKey=keyOf(ch);
+  if(!opts.shared)rememberGroup(ch.grp);
   if(!opts.fallback&&!opts.reconnect)addRecent(ch);
   markPlayingByKey();
   shareSync();mediaSet(ch,(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻"));
@@ -1270,6 +1284,8 @@ function render(){
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
   const byGroup=channelsByGroup();
+  const hasSharedLink=!!(location.hash&&location.hash.includes('channel='));
+  const restoreGroup=(!q&&!countryMemoryRestored&&!hasSharedLink&&lastGroup&&byGroup.has(lastGroup))?lastGroup:null;
   let liteSearchBudget=LITE_SEARCH_BUDGET;
   [["📺 TV Channels",orderWithPins(orderedGroups().filter(g=>!isRadio(g)))],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
@@ -1290,7 +1306,7 @@ function render(){
       if(!liteMode)det.open=true;
       else if(liteSearchBudget>0){det.open=true;liteSearchBudget-=Math.min(matches.length,LITE_CARD_CAP);}
     }
-    else if(g==="Albanian")det.open=true;
+    else if(restoreGroup?g===restoreGroup:g==="Albanian")det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
@@ -1322,7 +1338,12 @@ function render(){
       }
     };
     if(det.open)fill();
-    det.addEventListener('toggle',()=>{if(det.open)fill();});
+    det.addEventListener('toggle',()=>{
+      if(!det.open)return;
+      fill();
+      const qNow=(document.getElementById('q').value||"").trim();
+      if(countryMemoryRestored&&!qNow)rememberGroup(g);
+    });
     det.appendChild(grid);
     colAppend(det);
     });
@@ -1338,6 +1359,7 @@ function render(){
     empty.appendChild(clear);list.appendChild(empty);
   }
   preserveOpenGroups=null;
+  if(channels.length)countryMemoryRestored=true;
   markPlayingByKey();
 }
 function groups(){}
@@ -1353,7 +1375,9 @@ function renderFallback(){
   });
   names.forEach(g=>{
     const items=groups.get(g);
-    const det=document.createElement('details');det.className='country';if(g==="Albanian")det.open=true;
+    const det=document.createElement('details');det.className='country';
+    const fbRestore=(!(location.hash||'').includes('channel=')&&lastGroup&&groups.has(lastGroup))?lastGroup:null;
+    if(fbRestore?g===fbRestore:g==="Albanian")det.open=true;
     const sum=document.createElement('summary');sum.textContent=g+" — "+items.length+" channels";det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     items.slice(0,400).forEach((c,i)=>{
