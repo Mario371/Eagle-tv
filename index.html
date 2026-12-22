@@ -465,7 +465,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   </button>
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -511,7 +511,7 @@ let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
 const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep'),tvSleepBtn=document.getElementById('tvSleepBtn');
-let currentIsRadio=false,currentItem=null;
+let currentIsRadio=false,currentItem=null,previousItem=null;
 function rfSync(){
   const playing=!v.paused&&!v.ended;
   rfPlay.textContent=playing?"❚❚":"▶";
@@ -1037,6 +1037,13 @@ function play(ch,el,opts){
   setTimeout(()=>{if(gen===playGeneration)expectedSwitchPause=false;},1000);
   document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
   if(el)el.classList.add('playing');
+  // ↩ B last-channel history, tracked in the real play flow (TV + radio,
+  // zap, roulette, Surprise, favourites, shared links all come through
+  // here). Auto-skip fallback and reconnect deliberately do NOT update
+  // it: B should return to the channel before the one that failed, never
+  // poison the toggle with the dead channel itself. Pressing B plays the
+  // previous item through this same path, so it toggles both ways.
+  if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
   currentItem=ch;currentKey=keyOf(ch);
   if(!opts.fallback&&!opts.reconnect)addRecent(ch);
   markPlayingByKey();
@@ -2499,6 +2506,18 @@ function mediaZap(dir){
   const next=zapNeighbour(channels,currentItem,dir,isUnavailable);
   if(next)play(next,null,{noScroll:true});
 }
+// ↩ B: back to the last channel/station, toggling between the two like a
+// proper remote's Last/Recall button. Works across TV and radio.
+function lastChannelBack(){
+  const msg=document.getElementById('playerMsg');
+  if(!previousItem||!currentItem||keyOf(previousItem)===keyOf(currentItem)){
+    if(msg)msg.textContent='↩ No last channel yet — play another channel or station first, then press B.';
+    return;
+  }
+  const target=previousItem;
+  play(target,null,{noScroll:true});
+  if(msg)msg.textContent='↩ Back to '+cleanItemName(target.name)+' — press B again to return.';
+}
 
 // 🧊 Frozen-segment watchdog: if playback time stops moving for ~13s
 // while supposedly playing (visible + online), one soft reconnect first;
@@ -2619,7 +2638,7 @@ document.addEventListener('mousemove',()=>{
 },true);
 window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion){dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));}});
 
-// ⌨️ Channel zap + M mute · D Cinema · U clock local/UTC · R roulette (never while typing)
+// ⌨️ Channel zap + B last channel · M mute · D Cinema · U clock local/UTC · R roulette (never while typing)
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;
@@ -2631,7 +2650,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ChannelDown'||e.key==='PageDown'||e.key===']'){e.preventDefault();mediaZap(1);return;}
   if(e.repeat)return;
   const key=String(e.key||'').toLowerCase();
-  if(key==='m'){
+  if(key==='b'){
+    e.preventDefault();lastChannelBack();
+  }else if(key==='m'){
     v.muted=!v.muted;
     document.getElementById('playerMsg').textContent=v.muted?'🔇 Muted':'🔊 Sound on';
   }else if(key==='d'){
