@@ -215,11 +215,16 @@ _STRONG_TOKEN_PARAMS = {
 }
 # Parameters that are only tokenised when the value looks signed (long).
 _WEAK_TOKEN_PARAMS = {"token", "auth", "key", "session", "sid", "st", "hash", "acl"}
-_SIGNATURE_PARAMS = {"sig", "signature", "hmac"}
+_SIGNATURE_PARAMS = {"sig", "sign", "signature", "hmac"}
 _EXPIRY_PARAMS = {"e", "exp", "expires"}
 _JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")
+# Header-locked entries declare the spoofed header in the playlist:
+#   #EXTVLCOPT:http-referrer=... / http-referer= / http-cookie= /
+#   http-user-agent=...
+#   #EXTHTTP:{"Referer":"...","Cookie":"...","User-Agent":"..."}
 _HEADER_LOCKED_RE = re.compile(
-    r"^#EXT(?:VLCOPT|HTTP):.*http-(?:referrer|referer|cookie|user-agent)\b",
+    r"^#EXTVLCOPT:http-(?:referrer|referer|cookie|user-agent)\b"
+    r'|^#EXTHTTP:.*"(?:referrer|referer|cookie|user-agent)"\s*:',
     re.I,
 )
 # /proxy/ and /relay/ are legitimate radio hosting and /session/<n>/ is
@@ -273,6 +278,13 @@ def classify_clean_stream(url, block=None):
         if key in _WEAK_TOKEN_PARAMS and longest >= 24:
             return "tokenized"
         if ("token" in key or "auth" in key) and longest >= 24:
+            return "tokenized"
+        # Session/token params under compound names (playsessionid,
+        # wssession, RadioJar rj-tok). Cache-busters and region/language
+        # params (nocache, cb, t, _, ver, region...) are not matched.
+        if "session" in key and longest >= 16:
+            return "tokenized"
+        if (key == "tok" or key.endswith("-tok")) and longest >= 16:
             return "tokenized"
         # Akamai-style compound values: st=...~exp=...~acl=...~hmac=...
         if any("~exp=" in v or "~hmac=" in v for v in values):
