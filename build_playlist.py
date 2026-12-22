@@ -1,4 +1,8 @@
 import gzip
+import socket
+import ssl
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
@@ -92,6 +96,22 @@ RELATIVE_FLOORS = {
 }
 PRIORITY_RELATIVE_FLOOR = 0.50
 
+# Backup streams + Albanian/Kosovo health check (Ed, 2026-12-22). Duplicate
+# copies of the same channel are merged into one entry; extra stream URLs
+# ride in an eagle-backup EXTINF attribute (URL-encoded, pipe-separated) so
+# the M3U stays valid for ordinary IPTV apps, which simply ignore it, while
+# the Eagle TV players try backups before auto-skipping. Only Albanian and
+# Kosovo streams are health-probed daily: entries whose every stream is
+# proven dead are hidden until they recover. HTTP, restricted (401/403/451)
+# and otherwise uncertain streams are always kept.
+HEALTH_GROUPS = ("Albanian", "Kosovo")
+HEALTH_TIMEOUT_SECONDS = 6
+HEALTH_WORKERS = 12
+MAX_BACKUP_STREAMS = 3
+# Probe-outage guard: if a group would keep less than this share of its
+# entries, the probe itself is distrusted and nothing is hidden.
+HEALTH_MIN_KEPT_FRACTION = 0.5
+
 # Premium-looking brands. Keep this targeted: free public/FAST channels that merely
 # share a word (e.g. Sky News, Blue Sky TV, Kan Bet radio) must not be removed.
 BLOCKED = re.compile(r"""(?ix)
@@ -155,6 +175,7 @@ class Entry:
     name: str
     url: str
     text: str
+    backups: tuple = ()
 
 
 def is_blocked(name, group=""):
@@ -284,7 +305,15 @@ def parse_m3u(text, forced_group=None):
 TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"')
 
 
-def _entry_text(group, name, url, block=None):
+BACKUP_ATTR_RE = re.compile(r'\s*eagle-backup="[^"]*"')
+
+
+def _backup_attr(backups):
+    encoded = "|".join(urllib.parse.quote(u, safe="") for u in backups)
+    return f' eagle-backup="{encoded}"' if encoded else ""
+
+
+def _entry_text(group, name, url, block=None, backups=()):
     group = _clean_group(group)
     name = _collapse_space(name)
     if block:
@@ -322,9 +351,20 @@ def _entry_text(group, name, url, block=None):
         head, sep, _tail = lines[0].rpartition(",")
         if sep:
             lines[0] = f"{head},{name}"
+        lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
+        if backups:
+            lines[0] = re.sub(
+                r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+                lambda m: m.group(1) + _backup_attr(backups),
+                lines[0],
+                count=1,
+            )
         return "\n".join(lines + [url])
     fallback = _fallback_tvg_id(group, name, url)
-    return f'#EXTINF:-1 tvg-id="{fallback}" group-title="{group}",{name}\n{url}'
+    return (
+        f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)} '
+        f'group-title="{group}",{name}\n{url}'
+    )
 
 
 def accept_candidate(candidate, seen, my_blocked, stats):
@@ -378,6 +418,9 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
             malformed += 1
         if not valid_stream_url(entry.url):
             invalid_urls += 1
+        for backup in entry.backups:
+            if not valid_stream_url(backup) or backup == entry.url:
+                invalid_urls += 1
         if is_blocked(entry.name, entry.group):
             leaks.append(f"{entry.group}: {entry.name}")
     if duplicates:
@@ -466,7 +509,205 @@ def load_my_blocked(base_dir):
     ]
 
 
-def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio):
+# ------------------------------------------------- backups + health ----
+_IDENTITY_QUALITY = {"hd", "fhd", "uhd", "4k", "8k", "sd", "hevc", "h264"}
+_IDENTITY_COUNTRY_TOKENS = {
+    "Albanian": {"albania", "albanian"},
+    "Kosovo": {"kosovo"},
+    "Italy": {"italy", "italian"},
+    "UK": {"uk"},
+    "Montenegro": {"montenegro"},
+}
+
+
+def _identity_name(name, group):
+    """Normalised channel name for duplicate detection. Quality tags,
+    parentheticals, circled symbols (e.g. the Free-TV Ⓢ mark) and a
+    trailing country word are dropped; regional words are kept, so
+    Rai 3 Friuli and ABC TV NSW stay separate channels."""
+    text = "".join(ch for ch in (name or "") if unicodedata.category(ch) != "So")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text)
+    tokens = [
+        t for t in re.split(r"[^a-z0-9]+", text)
+        if t and t not in _IDENTITY_QUALITY and not re.fullmatch(r"\d{3,4}p", t)
+    ]
+    country_tokens = _IDENTITY_COUNTRY_TOKENS.get(group, set())
+    while tokens and tokens[-1] in country_tokens:
+        tokens.pop()
+    return "".join(tokens)
+
+
+def _channel_identity(entry):
+    """Same-channel key, or None when merging would be guesswork.
+
+    Upstream tvg-id (feed suffix stripped) + normalised name merges e.g.
+    A2 CNN / A2 CNN Albania and SD/HD copies, while regional feeds with
+    different names stay separate. Without an upstream tvg-id, only radio
+    and Ed's priority countries merge on name alone.
+    """
+    match = TVG_ID_RE.search(entry.text.splitlines()[0]) if entry.text else None
+    tvg_id = match.group(1).strip().lower() if match else ""
+    if tvg_id and not tvg_id.startswith("eagle."):
+        return (entry.group, "tvg", tvg_id.split("@", 1)[0],
+                _identity_name(entry.name, entry.group))
+    if entry.group.startswith(RADIO_PREFIX) or entry.group in (
+        "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
+    ):
+        return (entry.group, "name", _identity_name(entry.name, entry.group))
+    return None
+
+
+def _with_streams(entry, streams):
+    """Entry with streams[0] as primary and the rest as backups, keeping
+    the first-seen name/logo/tvg-id metadata."""
+    primary, backups = streams[0], tuple(streams[1:1 + MAX_BACKUP_STREAMS])
+    lines = entry.text.splitlines()
+    lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
+    if backups:
+        lines[0] = re.sub(
+            r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+            lambda m: m.group(1) + _backup_attr(backups),
+            lines[0],
+            count=1,
+        )
+    return Entry(entry.group, entry.name, primary,
+                 "\n".join(lines[:-1] + [primary]), backups)
+
+
+def merge_duplicate_channels(entries, stats):
+    """Merge duplicate copies of the same channel into one entry with
+    backup streams. HTTPS is preferred as primary (browsers block plain
+    HTTP on the HTTPS player); source order breaks ties."""
+    merged = []
+    by_identity = {}
+    for entry in entries:
+        identity = _channel_identity(entry)
+        if identity is None or identity not in by_identity:
+            if identity is not None:
+                by_identity[identity] = len(merged)
+            merged.append([entry, [entry.url]])
+            continue
+        slot = merged[by_identity[identity]]
+        if entry.url not in slot[1]:
+            slot[1].append(entry.url)
+            stats["backup_stream"] += 1
+    result = []
+    for entry, streams in merged:
+        if len(streams) > 1:
+            streams = sorted(
+                streams,
+                key=lambda u: (0 if u.lower().startswith("https://") else 1,
+                               streams.index(u)),
+            )
+            stats["merged_duplicate"] += 1
+        result.append(_with_streams(entry, streams))
+    return result
+
+
+def _probe_once(url, timeout):
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "EagleTV/1.0 health-check",
+                 "Range": "bytes=0-2047"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            response.read(2048)
+            return "live" if 200 <= response.status < 300 else "uncertain"
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 410):
+            return "dead"
+        if exc.code >= 500:
+            return "dead"
+        # 401/403/451/429 and friends: restricted or rate-limited, not
+        # proven dead — the channel may play fine for viewers.
+        return "uncertain"
+    except (ssl.SSLError, ssl.CertificateError):
+        return "uncertain"
+    except (urllib.error.URLError, socket.timeout, TimeoutError,
+            ConnectionError, OSError):
+        return "dead"
+    except Exception:
+        return "uncertain"
+
+
+def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
+    """'live', 'dead' or 'uncertain'. A dead verdict needs two failed
+    attempts, so one transient drop never hides a channel."""
+    result = _probe_once(url, timeout)
+    if result == "dead":
+        result = _probe_once(url, timeout)
+    return result
+
+
+def apply_health_check(entries, stats, prober=probe_stream):
+    """Probe Albanian/Kosovo streams; hide entries whose every stream is
+    proven dead, and order each entry's streams live-first so a working
+    backup becomes the primary. Sanity guard: if a group would lose more
+    than half its entries, distrust the probe and hide nothing there."""
+    targets = [e for e in entries if e.group in HEALTH_GROUPS]
+    if not targets:
+        return entries
+    urls = []
+    for entry in targets:
+        for url in (entry.url,) + entry.backups:
+            if url not in urls:
+                urls.append(url)
+    with ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as pool:
+        statuses = dict(zip(urls, pool.map(prober, urls)))
+    rank = {"live": 0, "uncertain": 1, "dead": 2}
+    hidden_by_group = Counter()
+    kept_by_group = Counter()
+    decisions = {}
+    for entry in targets:
+        streams = (entry.url,) + entry.backups
+        ordered = sorted(
+            streams,
+            key=lambda u: (rank[statuses[u]],
+                           0 if u.lower().startswith("https://") else 1,
+                           streams.index(u)),
+        )
+        if all(statuses[u] == "dead" for u in streams):
+            decisions[id(entry)] = None
+            hidden_by_group[entry.group] += 1
+        else:
+            decisions[id(entry)] = _with_streams(entry, ordered)
+            kept_by_group[entry.group] += 1
+    distrusted = set()
+    for group in HEALTH_GROUPS:
+        total = hidden_by_group[group] + kept_by_group[group]
+        if total and kept_by_group[group] < total * HEALTH_MIN_KEPT_FRACTION:
+            distrusted.add(group)
+            print(
+                f"Health check {group}: probe would hide "
+                f"{hidden_by_group[group]}/{total} — distrusting probe, "
+                "keeping every channel",
+                file=sys.stderr,
+            )
+    result = []
+    for entry in entries:
+        if entry.group not in HEALTH_GROUPS or entry.group in distrusted:
+            result.append(entry)
+            continue
+        decision = decisions[id(entry)]
+        if decision is None:
+            stats["health_hidden"] += 1
+            print(f"Health check: hiding dead {entry.group} channel "
+                  f"{entry.name!r} until it recovers")
+        else:
+            result.append(decision)
+    for group in HEALTH_GROUPS:
+        if group not in distrusted:
+            print(f"Health check {group}: kept {kept_by_group[group]}, "
+                  f"hid {hidden_by_group[group]} dead")
+    return result
+
+
+
+def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
+                  health_prober=probe_stream):
     my_blocked = load_my_blocked(base_dir)
     seen = set()
     by_group = {}
@@ -552,6 +793,9 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
     entries = []
     for group in order:
         entries.extend(by_group[group])
+    entries = merge_duplicate_channels(entries, stats)
+    if health_prober is not None:
+        entries = apply_health_check(entries, stats, health_prober)
     return entries, stats
 
 
@@ -840,12 +1084,14 @@ def format_sanity_summary(stats, schemes, epg_results=None):
 
 
 def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
-                   absolute_floors=None, epg_fetcher=fetch_epg_bytes):
+                   absolute_floors=None, epg_fetcher=fetch_epg_bytes,
+                   health_prober=probe_stream):
     base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
     output_path = base_dir / "eagle-tv.m3u"
     previous = previous_playlist_stats(output_path)
 
-    entries, removal_stats = build_entries(base_dir, source_fetcher, radio_fetcher)
+    entries, removal_stats = build_entries(base_dir, source_fetcher, radio_fetcher,
+                                           health_prober)
     try:
         stats = validate_entries(entries, previous, absolute_floors)
     except PlaylistValidationError as exc:
@@ -883,6 +1129,12 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         f"duplicate={removal_stats['duplicate']} "
         f"blocked={removal_stats['blocked']} "
         f"source_failed={removal_stats['source_failed']}"
+    )
+    print(
+        "Backups/health: "
+        f"merged_duplicates={removal_stats['merged_duplicate']} "
+        f"backup_streams={removal_stats['backup_stream']} "
+        f"health_hidden={removal_stats['health_hidden']}"
     )
     if previous:
         print(

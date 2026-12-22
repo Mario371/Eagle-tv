@@ -593,7 +593,9 @@ const reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-mo
 function scrollBehavior(){return reducedMotion?"auto":"smooth";}
 const DEAD_MS=24*60*60*1000;
 let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
-let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false;
+let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false,currentTriedStreams=new Set();
+function streamUrlOf(ch){return (ch&&(ch.activeUrl||ch.url))||"";}
+function allStreamsOf(ch){const list=[ch&&ch.url,...((ch&&ch.backups)||[])].filter(Boolean);return [...new Set(list)];}
 let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
 let sleepEndAt=0,sleepChoice=0,sleepTimer=null,sleepBaseVolume=1,sleepBaseMuted=false,sleepFading=false;
 let teardownSuppressUntil=0,lastDiagnostic=null,lastPlayerKind="none";
@@ -703,11 +705,11 @@ function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||""});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3)});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3)},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c,number){
@@ -961,7 +963,7 @@ function resolveSavedTvg(){
   favourites.forEach(fix);recent.forEach(fix);
 }
 function parse(text){
-  const out=[];let name="",grp="",logo="",tvgId="",tvgName="";
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[];
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
@@ -969,8 +971,12 @@ function parse(text){
       const lm=line.match(/tvg-logo="([^"]*)"/i);logo=lm?lm[1].trim():"";
       const im=line.match(/tvg-id="([^"]*)"/i);tvgId=im?im[1].trim():"";
       const nm=line.match(/tvg-name="([^"]*)"/i);tvgName=nm?nm[1].trim():"";
+      // 🛟 Backup streams merged by the builder (duplicate copies of the
+      // same channel). Ordinary IPTV apps ignore this attribute.
+      const bm=line.match(/eagle-backup="([^"]*)"/i);
+      backups=bm?bm[1].split("|").map(x=>{try{return decodeURIComponent(x);}catch(e){return "";}}).filter(x=>/^https?:\/\//i.test(x)).slice(0,3):[];
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName});name="";logo="";tvgId="";tvgName="";
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups});name="";logo="";tvgId="";tvgName="";backups=[];
     }
   }return out;
 }
@@ -994,7 +1000,7 @@ function teardownPlayer(){
   try{v.load();}catch(e){}
 }
 function isMixedContent(ch){
-  try{return location.protocol==='https:'&&/^http:\/\//i.test(ch&&ch.url||"");}catch(e){return false;}
+  try{return location.protocol==='https:'&&/^http:\/\//i.test(streamUrlOf(ch));}catch(e){return false;}
 }
 function classifyFailure(ch,info){
   info=info||{};
@@ -1048,7 +1054,7 @@ function setDiagnostic(ch,classification,info){
     name:ch?cleanItemName(ch.name):'(none)',
     group:ch?(ch.grp||'(none)'):'(none)',
     tvgId:ch?(ch.tvgId||''):'',
-    stream:ch?redactStreamUrl(ch.url):'(none)',
+    stream:ch?redactStreamUrl(streamUrlOf(ch)):'(none)',
     classification:classification?classification.kind:'unknown',
     reason:classification?classification.reason:'',
     error:[info.source,info.type,info.details,(info.responseCode!==undefined&&info.responseCode!==null)?('HTTP '+info.responseCode):'',info.message].filter(Boolean).join(' / ')||'(none)',
@@ -1087,6 +1093,15 @@ async function copyDiagnostic(){
 }
 function play(ch,el,opts){
   opts=opts||{};
+  // 🛟 Saved favourites/recent may predate backup streams: borrow the
+  // current playlist copy's backups for the same channel.
+  if((!ch.backups||!ch.backups.length)&&typeof channels!=="undefined"&&channels.length){
+    const canonical=channels.find(c=>shareIdOf(c)===shareIdOf(ch))||
+      channels.find(c=>c.name===ch.name&&c.grp===ch.grp);
+    if(canonical&&canonical.backups&&canonical.backups.length)ch.backups=canonical.backups.slice();
+  }
+  ch.activeUrl=opts.streamUrl||(opts.reconnect?streamUrlOf(ch):ch.url);
+  currentTriedStreams=new Set(opts.triedStreams||[ch.activeUrl]);
   continueDismissed=true;continueSync();
   if(!opts.fallback&&!opts.reconnect&&typeof idleWake==='function')idleWake();
   const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
@@ -1191,11 +1206,11 @@ function play(ch,el,opts){
           message:data.error&&data.error.message?data.error.message:''
         });
       });
-      instance.loadSource(ch.url);instance.attachMedia(v);
+      instance.loadSource(streamUrlOf(ch));instance.attachMedia(v);
       return true;
     }
     lastPlayerKind=v.canPlayType('application/vnd.apple.mpegurl')?'native HLS':'native (no HLS support detected)';
-    v.src=ch.url;
+    v.src=streamUrlOf(ch);
     return true;
   };
   // Wait for the pinned hls.js script when this browser could use it
@@ -1231,6 +1246,16 @@ function handleFatal(gen,info){
   }
   handledFatalGeneration=gen;
   const failed=currentItem;
+  // 🛟 Backup stream first: a duplicate copy of the same channel gets its
+  // chance before any dead/browser-blocked mark or auto-skip.
+  const backup=allStreamsOf(failed).find(u=>!currentTriedStreams.has(u));
+  if(backup){
+    const tried=new Set(currentTriedStreams);tried.add(backup);
+    play(failed,null,{fallback:true,fallbackState:fallbackState,noScroll:true,
+      streamUrl:backup,triedStreams:tried,
+      tuneMessage:"Main stream didn't play — trying backup stream…"});
+    return;
+  }
   const isRadio=(failed.grp||"").startsWith("📻")||failed.name.startsWith("📻");
   const classification=classifyFailure(failed,info);
   setDiagnostic(failed,classification,info);
@@ -1606,6 +1631,7 @@ function tuneMarkStarted(gen){
   tuneStartedGen=gen;hasPlayedCurrent=true;expectedSwitchPause=false;userPausedCurrent=false;
   if(!connectionOffline)connectionStatusSet("");
   if(currentItem)clearDead(currentItem);
+  if(typeof clearDiagnostic==='function')clearDiagnostic();
   if(currentWasFallback&&currentItem)addRecent(currentItem);
   currentWasFallback=false;cancelFallback();tuneHide();syncHashToCurrent();
 }

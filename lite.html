@@ -112,6 +112,8 @@ var reconnectTimer = null;
 var reconnectAttempts = 0;
 var MAX_RECONNECTS = 5;
 var reconnecting = false;
+var activeStreamUrl = "";
+var triedStreamUrls = [];
 var loadingChannel = false;
 var attemptStartedAt = 0;
 var lastProgressAt = 0;
@@ -239,7 +241,14 @@ function loadFavourites() {
           for (i = 0; i < parsed.length && favourites.length < 200; i++) {
             var f = parsed[i];
             if (f && f.name && f.url && /^https?:\/\//i.test(String(f.url))) {
-              favourites.push({ name: String(f.name), grp: String(f.grp || "Other"), url: String(f.url) });
+              var fb = [];
+              if (f.backups && typeof f.backups.length === "number") {
+                var bj;
+                for (bj = 0; bj < f.backups.length && fb.length < 3; bj++) {
+                  if (/^https?:\/\//i.test(String(f.backups[bj]))) { fb.push(String(f.backups[bj])); }
+                }
+              }
+              favourites.push({ name: String(f.name), grp: String(f.grp || "Other"), url: String(f.url), backups: fb });
             }
           }
         }
@@ -269,7 +278,7 @@ function toggleFavourite() {
     favourites = kept;
     setStatus("Removed from favourites: " + currentChannel.name);
   } else {
-    favourites.push({ name: currentChannel.name, grp: currentChannel.grp, url: currentChannel.url });
+    favourites.push({ name: currentChannel.name, grp: currentChannel.grp, url: currentChannel.url, backups: (currentChannel.backups || []).slice(0, 3) });
     setStatus("⭐ Added to favourites: " + currentChannel.name);
   }
   saveFavourites();
@@ -289,6 +298,7 @@ function parsePlaylist(text) {
   var lines = String(text || "").split(/\r?\n/);
   var name = "";
   var grp = "Other";
+  var backups = [];
   var i;
   var line;
   var m;
@@ -299,12 +309,27 @@ function parsePlaylist(text) {
       name = comma >= 0 ? trimText(line.substring(comma + 1)) : "";
       m = /group-title="([^"]*)"/.exec(line);
       grp = m && trimText(m[1]) ? trimText(m[1]) : "Other";
+      /* Backup streams merged by the builder (duplicate copies of the
+         same channel); ordinary IPTV apps ignore this attribute. */
+      backups = [];
+      m = /eagle-backup="([^"]*)"/.exec(line);
+      if (m) {
+        var parts = m[1].split("|");
+        var bi;
+        for (bi = 0; bi < parts.length && backups.length < 3; bi++) {
+          try {
+            var decoded = decodeURIComponent(parts[bi]);
+            if (/^https?:\/\//i.test(decoded)) { backups.push(decoded); }
+          } catch (e) {}
+        }
+      }
     } else {
       var url = trimText(line);
       if (url && url.charAt(0) !== "#" && name) {
-        out.push({ name: name, grp: grp, url: url });
+        out.push({ name: name, grp: grp, url: url, backups: backups });
         name = "";
         grp = "Other";
+        backups = [];
       }
     }
   }
@@ -434,6 +459,24 @@ function giveUpReconnecting() {
   updatePlayButton();
 }
 
+function tryBackupStream() {
+  if (!currentChannel) { return false; }
+  var streams = [currentChannel.url].concat(currentChannel.backups || []);
+  var i;
+  for (i = 0; i < streams.length; i++) {
+    if (streams[i] && triedStreamUrls.indexOf(streams[i]) < 0) {
+      activeStreamUrl = streams[i];
+      triedStreamUrls.push(streams[i]);
+      reconnectAttempts = 0;
+      setStatus("Main stream didn't play — trying backup stream for " +
+        currentChannel.name + "…");
+      loadCurrentChannel(false);
+      return true;
+    }
+  }
+  return false;
+}
+
 function scheduleReconnect() {
   if (!wantPlaying || !currentChannel || reconnectTimer) { return; }
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -442,7 +485,14 @@ function scheduleReconnect() {
     updatePlayButton();
     return;
   }
+  /* Backup copy of the same channel first: straight away if this stream
+     never started, or after two reconnect tries if it played then
+     stopped. Only when backups are exhausted does Lite give up. */
+  if ((!hasPlayedAttempt || reconnectAttempts >= 2) && tryBackupStream()) {
+    return;
+  }
   if (reconnectAttempts >= MAX_RECONNECTS) {
+    if (tryBackupStream()) { return; }
     giveUpReconnecting();
     return;
   }
@@ -482,13 +532,13 @@ function loadCurrentChannel(isReconnect) {
   if (isReconnect) {
     setStatus("Reconnecting… " + ch.name +
       " (try " + reconnectAttempts + " of " + MAX_RECONNECTS + ")");
-  } else if (window.location.protocol === "https:" && ch.url.indexOf("http://") === 0) {
+  } else if (window.location.protocol === "https:" && (activeStreamUrl || ch.url).indexOf("http://") === 0) {
     setStatus("Trying " + ch.name + "… this one may be blocked by the TV browser. If it does not play, try another channel.");
   } else {
     setStatus("Trying " + ch.name + "…");
   }
   try { player.pause(); } catch (e) {}
-  player.src = reconnectUrl(ch.url, isReconnect ? reconnectAttempts : 1);
+  player.src = reconnectUrl(activeStreamUrl || ch.url, isReconnect ? reconnectAttempts : 1);
   try { player.load(); } catch (e2) {}
   try {
     var p = player.play();
@@ -521,6 +571,18 @@ function playChannel(ch, list, index) {
   if (list) { currentList = list; }
   currentIndex = typeof index === "number" ? index : -1;
   currentChannel = ch;
+  if ((!ch.backups || !ch.backups.length) && channels.length) {
+    var ci;
+    for (ci = 0; ci < channels.length; ci++) {
+      if (channels[ci].name === ch.name && channels[ci].grp === ch.grp &&
+          channels[ci].backups && channels[ci].backups.length) {
+        ch.backups = channels[ci].backups.slice(0, 3);
+        break;
+      }
+    }
+  }
+  activeStreamUrl = ch.url;
+  triedStreamUrls = [ch.url];
   wantPlaying = true;
   playbackGeneration++;
   clearReconnectTimer();

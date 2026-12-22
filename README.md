@@ -14,6 +14,11 @@ https://mario371.github.io/Eagle-tv/
 Pick a country drop-down (TV on the left, Radio on the right), tap a
 channel, and it plays. You can also paste your own M3U link.
 
+Duplicate copies of the same channel are merged into one entry with backup
+streams (the Eagle TV players try a backup automatically if the main stream
+fails), and Albanian/Kosovo channels are health-checked on each rebuild —
+channels proven dead are hidden until they recover.
+
 Albanian, Kosovo, Italy and UK channels show a TV guide **Now / Next**
 line under the player when guide data is available (guide data from
 [Open-EPG](https://www.open-epg.com), refreshed with the daily rebuild).
