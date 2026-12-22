@@ -146,6 +146,16 @@ details.topSec{border-color:#3a4a86}
 #numJump.show{display:block}
 #numJumpDigits{font-size:clamp(38px,7vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#f5c542}
 #numJumpGroup{margin-top:5px;font-size:13px;font-weight:700;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 📺 Channel overlay: number + name in the player corner on zap/play,
+   brief fade, never centre-screen, never blocks taps */
+#chanOverlay{position:absolute;top:12px;left:12px;z-index:5;display:flex;align-items:center;gap:10px;max-width:min(420px,78vw);box-sizing:border-box;padding:9px 14px 9px 10px;border-radius:14px;border:2px solid #f5c542;background:rgba(5,8,20,.86);color:#fff;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+#chanOverlay.show{opacity:1;visibility:visible}
+#chanOverlayNum{flex:0 0 auto;min-width:38px;text-align:center;padding:4px 8px;border-radius:999px;background:rgba(245,197,66,.16);color:#f5c542;font-size:20px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+#chanOverlayNum:empty{display:none}
+#chanOverlayMain{min-width:0}
+#chanOverlayName{font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chanOverlayGroup{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){#chanOverlay{transition:none}}
 .ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible,select:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
 
 
@@ -353,6 +363,8 @@ details.topSec{border-color:var(--borderStrong)}
 .chNum{background:var(--surface2);border-color:var(--borderStrong);color:var(--accent)}
 #numJump{border-color:var(--accent)}
 #numJumpDigits{color:var(--accent)}
+#chanOverlay{border-color:var(--accent)}
+#chanOverlayNum{color:var(--accent)}
 .chLogo{background:var(--logoBg)}
 .ch:focus-visible,button:focus-visible,summary:focus-visible,.uploadBtn:focus-visible,select:focus-visible{outline-color:var(--focus)}
 #radioFooter{border-top-color:var(--accent)}
@@ -411,6 +423,7 @@ html[data-theme="contrast"] #radioFooter{background:#050505;backdrop-filter:none
 html[data-theme="contrast"] #miniNow{background:#050505;backdrop-filter:none;-webkit-backdrop-filter:none}
 html[data-theme="contrast"] #tuneOverlay{background:#000000}
 html[data-theme="contrast"] #numJump{background:#000000;border-color:#ffe600;box-shadow:none}
+html[data-theme="contrast"] #chanOverlay{background:#000000;border-color:#ffe600;box-shadow:none}
 html[data-theme="contrast"] #shareToast{background:#050505;border-color:#ffe600}
 html[data-theme="contrast"] #dvdLogo{background:#050505}
 html[data-theme="contrast"] .ch:focus-visible,html[data-theme="contrast"] button:focus-visible,html[data-theme="contrast"] summary:focus-visible,html[data-theme="contrast"] .uploadBtn:focus-visible,html[data-theme="contrast"] select:focus-visible,html[data-theme="contrast"] #eagleClock:focus-visible{outline:5px solid var(--focus);outline-offset:3px}
@@ -489,6 +502,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </div>
 <div id="tuneOverlay" role="status" aria-live="polite"><div class="tuneBox"><div class="tuneRing" aria-hidden="true"></div><div id="tuneText">🦅 Tuning in…</div></div></div>
 <div id="numJump" role="status" aria-live="polite" aria-hidden="true"><div id="numJumpDigits"></div><div id="numJumpGroup"></div></div>
+<div id="chanOverlay" aria-hidden="true"><span id="chanOverlayNum"></span><span id="chanOverlayMain"><span id="chanOverlayName"></span><br><span id="chanOverlayGroup"></span></span></div>
 </div>
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Pick a channel below 👇</div>
@@ -523,7 +537,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/chummystau2" target="_blank" rel="noopener" style="color:#ffdd00">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -748,6 +762,27 @@ const keyOf=c=>c.url+"|"+c.name;
 const isFav=c=>favourites.some(f=>keyOf(f)===keyOf(c));
 function refreshStars(){document.querySelectorAll('.ch').forEach(card=>{const b=card.querySelector('.favBtn');if(!b)return;const on=favourites.some(f=>keyOf(f)===card.dataset.key);b.textContent=on?"⭐":"☆";b.classList.toggle('on',on);b.title=on?"Remove from My Favourites":"Add to My Favourites";});}
 function markPlayingByKey(){if(!currentKey)return;document.querySelectorAll('.ch').forEach(e=>{if(e.dataset.key===currentKey)e.classList.add('playing')});}
+// 📺 Channel overlay (zap / number jump / B / any play): number inside
+// its country + name + group, top-left corner of the player, fades
+// after 2.5s. Reconnects of the same channel don't re-show it.
+let chanOverlayTimer=null;
+function chanNumberOf(ch){
+  try{
+    const pool=channelsByGroup().get(ch.grp)||[];
+    const i=pool.findIndex(c=>keyOf(c)===keyOf(ch));
+    return i>=0?i+1:null;
+  }catch(e){return null;}
+}
+function chanOverlayShow(ch){
+  const box=document.getElementById('chanOverlay');if(!box||!ch)return;
+  const num=chanNumberOf(ch);
+  document.getElementById('chanOverlayNum').textContent=num?String(num):'';
+  document.getElementById('chanOverlayName').textContent=cleanItemName(ch.name);
+  document.getElementById('chanOverlayGroup').textContent=cleanItemName(ch.grp||'');
+  box.classList.add('show');
+  if(chanOverlayTimer)clearTimeout(chanOverlayTimer);
+  chanOverlayTimer=setTimeout(()=>{chanOverlayTimer=null;box.classList.remove('show');},2500);
+}
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
   else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified});
@@ -1248,6 +1283,7 @@ function play(ch,el,opts){
   // previous item through this same path, so it toggles both ways.
   if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
   currentItem=ch;currentKey=keyOf(ch);
+  if(!opts.reconnect)chanOverlayShow(ch);
   if(!opts.shared)rememberGroup(ch.grp);
   if(!opts.fallback&&!opts.reconnect)addRecent(ch);
   markPlayingByKey();
@@ -3213,7 +3249,7 @@ document.addEventListener('mousemove',()=>{
 },true);
 window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion){dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));}});
 
-// ⌨️ Channel zap + B last channel · M mute · D Cinema · U clock local/UTC · R roulette · I signal · G guide (never while typing)
+// ⌨️ Channel zap + B last channel · F favourite · S search · Space play/pause · M mute · D Cinema · U clock local/UTC · R roulette · I signal · G guide (never while typing)
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;
@@ -3225,7 +3261,30 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ChannelDown'||e.key==='PageDown'||e.key===']'){e.preventDefault();mediaZap(1);return;}
   if(e.repeat)return;
   const key=String(e.key||'').toLowerCase();
-  if(key==='b'){
+  if(typeof guideOpen!=='undefined'&&guideOpen&&(e.key===' '||e.key==='Spacebar'||key==='f'||key==='s'))return;
+  if(e.key===' '||e.key==='Spacebar'){
+    // Space play/pause — but never steal it from buttons, links, cards
+    // or summaries, where Space already activates the focused control,
+    // nor from the video element's own native controls.
+    if(t===v||(t&&t.closest&&t.closest('button,a,summary,.ch,.uploadBtn,[role="button"]')))return;
+    if(!currentItem)return;
+    e.preventDefault();
+    if(v.paused||v.ended){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}
+    else{cancelFallback();v.pause();}
+    const msg=document.getElementById('playerMsg');
+    if(msg)msg.textContent=(v.paused?'⏸ Paused ':'▶ Playing ')+cleanItemName(currentItem.name);
+  }else if(key==='f'){
+    e.preventDefault();
+    const msg=document.getElementById('playerMsg');
+    if(!currentItem){if(msg)msg.textContent='⭐ Pick a channel first, then press F to favourite it.';return;}
+    const wasFav=isFav(currentItem);
+    toggleFav(currentItem);
+    if(msg)msg.textContent=wasFav?('☆ Removed '+cleanItemName(currentItem.name)+' from My Favourites.'):('⭐ Added '+cleanItemName(currentItem.name)+' to My Favourites.');
+  }else if(key==='s'){
+    e.preventDefault();
+    const q=document.getElementById('q');
+    if(q){q.scrollIntoView({behavior:scrollBehavior(),block:'center'});q.focus({preventScroll:true});q.select();}
+  }else if(key==='b'){
     e.preventDefault();lastChannelBack();
   }else if(key==='m'){
     v.muted=!v.muted;
