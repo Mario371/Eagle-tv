@@ -457,6 +457,8 @@ https://d2hrvno5bw6tg2.cloudfront.net/smrtv-ch02/smil:ch-02.smil/master.m3u8
 https://senato-live.morescreens.com/SENATO_1_001/playlist.m3u8
 #EXTINF:-1 eagle-source="iptv-org" eagle-verified="1" tvg-id="SophiaTV.it@SD" tvg-logo="https://i.imgur.com/RPXusvS.png" group-title="Italy",Sophia TV (Italy) (720p)
 https://bild-und-ton.stream/sophiatv-it/smil:sophia-tv-it.smil/playlist.m3u8
+#EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" eagle-verified="1" tvg-id="Sportitalia.it@SD" tvg-logo="https://i.imgur.com/0CJGGgd.png" group-title="Italy",Sportitalia (1080p)
+https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8
 #EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" eagle-verified="1" tvg-id="SportitaliaSolocalcio.it@SD" tvg-logo="https://i.imgur.com/hu56Ya5.png" group-title="Italy",Sportitalia Solocalcio (1080p)
 https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8
 #EXTINF:-1 eagle-source="iptv-org" eagle-verified="1" tvg-id="Stereo5TV.it@SD" tvg-logo="https://i.imgur.com/sCDcYFW.png" group-title="Italy",Stereo 5 TV (720p)
@@ -661,6 +663,8 @@ https://amg00353-amg00353c30-samsung-au-3440.playouts.now.amagi.tv/playlist.m3u8
 https://amg01753-narrativeuk-amg01753c3-lg-gb-1833.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatmovies-lggb/playlist.m3u8
 #EXTINF:-1 eagle-category="movies" eagle-source="iptv-org" eagle-verified="1" tvg-id="GREATromance.uk@UK" tvg-logo="https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3643.png" group-title="UK",GREAT! romance (1080p)
 https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8
+#EXTINF:-1 eagle-category="general" eagle-source="iptv-org" eagle-verified="1" tvg-id="HalaLondon.uk@SD" tvg-logo="https://i.imgur.com/bM4VZDH.png" group-title="UK",Hala London (1080p)
+https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8
 #EXTINF:-1 eagle-category="series" eagle-source="iptv-org" eagle-verified="1" tvg-id="HellsKitchen.us@UK" tvg-logo="https://i.imgur.com/P9eT0O9.png" group-title="UK",Hell's Kitchen (1080p)
 https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8
 #EXTINF:-1 eagle-category="series" eagle-source="iptv-org" eagle-verified="1" tvg-id="HighwaytoHeaven.us@UK" tvg-logo="https://i.imgur.com/e6pvibn.png" group-title="UK",Highway to Heaven
@@ -859,16 +863,16 @@ https://stream-156.zeno.fm/vzp9uf0u3ehvv?zs=Jubk5XJHTEC2zFWm3mOTfA
 https://www.rtvpendimi.com:8020/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.pri-radio.aff8544a3b" group-title="📻 Radio Albania",📻 Pri Radio
 https://a1.asurahosting.com:8780/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.alfa-omega-radio.a192140b61" group-title="📻 Radio Albania",📻 Alfa & Omega Radio
-https://broadcast.shoutcheap.com/proxy/alban/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-marimanga.09ea688702" group-title="📻 Radio Albania",📻 Radio Marimanga
 https://a9.asurahosting.com/listen/radio_marimanga/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-dashuria.e188e63371" group-title="📻 Radio Albania",📻 Radio Dashuria
-https://play.radioking.io/radiodashuria1
+#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.alfa-omega-radio.a192140b61" group-title="📻 Radio Albania",📻 Alfa & Omega Radio
+https://broadcast.shoutcheap.com/proxy/alban/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-club-fm-tirana-100-4-mhz.195ff15aff" group-title="📻 Radio Albania",📻 Radio Club FM - Tirana 100.4 MHz
 https://cp1.sednastream.com/proxy/clubfm?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-zemra.187089ca53" group-title="📻 Radio Albania",📻 Radio Zemra
 https://live.radio-zemra.eu/stream
+#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-dashuria.e188e63371" group-title="📻 Radio Albania",📻 Radio Dashuria
+https://play.radioking.io/radiodashuria1
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.club-fm-kosova.22521e7975" group-title="📻 Radio Albania",📻 Club FM Kosova
 https://cp1.sednastream.com/proxy/clubfmkosova?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-liria.a86ffbcfb3" group-title="📻 Radio Albania",📻 Radio Liria
@@ -881,8 +885,8 @@ https://stream.zeno.fm/y6uk7h9uhkhvv
 https://stream.radiojar.com/431m8b6qcm5tv
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.phish-radio.aed15ae747" group-title="📻 Radio Albania",📻 Phish Radio
 https://streaming.radio.co/sd71de59b3/listen
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.best-pro-radio.418f8bf1d4" group-title="📻 Radio Albania",📻 Best Pro Radio
-https://az1.sednastream.com/listen/bestproradio/Live
+#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.arnisa-radio-hd.9268e4fcf1" group-title="📻 Radio Albania",📻 Arnisa Radio HD
+https://stream.zeno.fm/7vdpuvp57zhvv
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-helix-104-4-fm.68656d7df3" group-title="📻 Radio Kosovo",📻 Radio Helix 104.4 FM
 https://radyo1.radyo-dinle.tc:8276/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radyo-hisar.946fa209c0" group-title="📻 Radio Kosovo",📻 Radyo Hisar
@@ -915,8 +919,6 @@ http://cfm.albaservers.com:8010/
 https://onair.armisa.it/listen/armisa/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.virgin-radio-italy.52a26a868f" group-title="📻 Radio Italy",📻 Virgin Radio Italy
 https://icy.unitedradio.it/Virgin.mp3
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.70-80-90.c05d1365ef" group-title="📻 Radio Italy",📻 70 80 90
-https://rblive.it:8170/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-105.4282dba5d0" group-title="📻 Radio Italy",📻 Radio 105
 https://icecast.unitedradio.it/Radio105.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.lattemiele.302848a129" group-title="📻 Radio Italy",📻 Lattemiele
@@ -931,8 +933,6 @@ https://onair18.xdevel.com/proxy/7080it?mp=/stream
 https://nr9.newradio.it/proxy/ebaruffa?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.cafe-roma-lounge-music-jazz-ambient-lounge-and-c.8525a3a915" group-title="📻 Radio Italy",📻 Cafe Roma Lounge | Music Jazz Ambient Lounge and Chillout 24/7 From Rome
 https://cafe-roma-lounge.stream.laut.fm/cafe-roma-lounge
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-70-80-90-marche.cd49916d97" group-title="📻 Radio Italy",📻 Radio 70 80 90 Marche
-https://rblive.it:8020/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-dimensione-relax.eb7c69cecd" group-title="📻 Radio Italy",📻 RADIO DIMENSIONE RELAX
 https://az1.mediacp.eu/listen/radiodimensionerelax/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-raisport.1462d93a84" group-title="📻 Radio Italy",📻 Radio RaiSport
@@ -21983,10 +21983,10 @@ https://audio-edge-3mayu.fra.h.radiomast.io/04b1ce4c-24f2-4172-b756-065832ef78bf
 https://radyo1.radyo-dinle.tc/8284/stream;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.al-bilad-radio-yaqoubi.9e87acc7be" group-title="📻 Radio Iraq",📻 Al-bilad Radio/Yaqoubi
 https://streamer.radio.co/sb38bf6e66/listen
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.m-radio-105-5-fm.21df6d108c" group-title="📻 Radio Iraq",📻 M Radio 105.5 FM
-https://usa13.fastcast4u.com/proxy/mradio02?mp=%2F1
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.babylon-fm.174e70f5a0" group-title="📻 Radio Iraq",📻 Babylon FM
 https://eu7.fastcast4u.com/proxy/babylonarabia?mp=%2F1
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.m-radio-105-5-fm.21df6d108c" group-title="📻 Radio Iraq",📻 M Radio 105.5 FM
+https://usa13.fastcast4u.com/proxy/mradio02?mp=%2F1
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.shafaq-radio.d19c596fc3" group-title="📻 Radio Iraq",📻 Shafaq radio
 https://radio.shafaq.com/radio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.parzink.ba00aeffc1" group-title="📻 Radio Iraq",📻 Parzink
@@ -24251,10 +24251,10 @@ https://zamrock-relay.mega-utilities.com/stream/radio.mp3
 https://akkinifm-unicast2u.radioca.st/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.swiss-groove.00c5b7f365" group-title="📻 Radio Switzerland",📻 SWISS GROOVE
 https://relay2.swissgroove.ch/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.virgin-radio-switzerland.d5ae98327b" group-title="📻 Radio Switzerland",📻 VIRGIN RADIO SWITZERLAND
-https://stream.streambase.ch/vrock/mp3-192/chmedia-radio-web/1795358444372_78819457?aw_0_req.userConsentV2=CQuFeUAQuFeUAAfD_BDEC6FgAAAAAAAAAAQ4HvQAwAmgMPAe8AAAAAA.IKRpB9G7caCFDCDJ3YLsAYIQXw1hoZEAgAACAAgABCDKAIAQGEmESIAwAICACABAAIBBAAAAgGAgAAUCAAIAAABCACAAAAAAAIABAACAAQAAACAgIAABgQAAAAAAOAkAAgAAACBIAAIAAAAAACAAAAAAAAAABAAAIACAAAAAQAAAAQAAAgAAAAAAAAAAIAAAIAAAAAAAAAAAAAAAAAAAAACACBAAAEI.YAAAAAAAAAA&amp;metaid=1795358444260_53619227
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.music-radio-lo-fi.385d76da0c" group-title="📻 Radio Switzerland",📻 Music Radio Lo-Fi
 https://radio.musicradio.ai/listen/music_radio_lo-fi/radio.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.virgin-radio-switzerland.d5ae98327b" group-title="📻 Radio Switzerland",📻 VIRGIN RADIO SWITZERLAND
+https://stream.streambase.ch/vrock/mp3-192/chmedia-radio-web/1795358444372_78819457?aw_0_req.userConsentV2=CQuFeUAQuFeUAAfD_BDEC6FgAAAAAAAAAAQ4HvQAwAmgMPAe8AAAAAA.IKRpB9G7caCFDCDJ3YLsAYIQXw1hoZEAgAACAAgABCDKAIAQGEmESIAwAICACABAAIBBAAAAgGAgAAUCAAIAAABCACAAAAAAAIABAACAAQAAACAgIAABgQAAAAAAOAkAAgAAACBIAAIAAAAAACAAAAAAAAAABAAAIACAAAAAQAAAAQAAAgAAAAAAAAAAIAAAIAAAAAAAAAAAAAAAAAAAAACACBAAAEI.YAAAAAAAAAA&amp;metaid=1795358444260_53619227
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-32.b8c89f6daa" group-title="📻 Radio Switzerland",📻 Radio 32
 https://stream.streambase.ch/radio32/mp3-192/chmedia-today-web
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-central.4b99560351" group-title="📻 Radio Switzerland",📻 Radio Central
