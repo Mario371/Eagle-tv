@@ -3,10 +3,14 @@
 ## Unreleased — feature freeze
 
 - 🔊 Listen spoken news: standby news and Teletext can read the
-  bulletin aloud with the device's best natural voice for the
-  player language (en-GB for English), headline, summary and
-  source, moving to the next headline by itself; standby music
-  ducks under the voice and any channel stops it
+  bulletin aloud with two presenters — the device's best female
+  voice for the main headlines, best male voice for Sport, and
+  alternating the other sections (single-voice fallback where a
+  device has only one), headline, summary and source, moving to
+  the next headline by itself; a 🎙️ News voices picker in the
+  footer lists every voice on the device for each presenter,
+  remembered with a spoken preview; standby music ducks under
+  the voice and any channel stops it
 - Country order is personal now: pinned countries first in pin
   order, then last-watched, then the device language's region
   country, then alphabetical — Albanian is no longer forced to

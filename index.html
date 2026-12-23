@@ -4057,13 +4057,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
    Standby music ducks under the voice; any channel stops it. */
 (function(){
   var synth=window.speechSynthesis;
-  var LABELS={en:["🔊 Listen","⏹ Stop listening","Listen to the news bulletin","Stop listening to the news","Source"],
-    sq:["🔊 Dëgjo","⏹ Ndalo dëgjimin","Dëgjo buletinin e lajmeve","Ndalo dëgjimin e lajmeve","Burimi"],
-    it:["🔊 Ascolta","⏹ Ferma ascolto","Ascolta il notiziario","Ferma l'ascolto delle notizie","Fonte"],
-    de:["🔊 Anhören","⏹ Anhören stoppen","Nachrichten anhören","Nachrichten-Anhören stoppen","Quelle"],
-    fr:["🔊 Écouter","⏹ Arrêter l'écoute","Écouter le bulletin d'actualités","Arrêter l'écoute des actualités","Source"],
-    es:["🔊 Escuchar","⏹ Dejar de escuchar","Escuchar el boletín de noticias","Dejar de escuchar las noticias","Fuente"],
-    tr:["🔊 Dinle","⏹ Dinlemeyi durdur","Haber bültenini dinle","Haberleri dinlemeyi durdur","Kaynak"]};
+  var LABELS={en:["🔊 Listen","⏹ Stop listening","Listen to the news bulletin","Stop listening to the news","Source","🎙️ News voices ","♀ Female presenter","♂ Male presenter","Auto"],
+    sq:["🔊 Dëgjo","⏹ Ndalo dëgjimin","Dëgjo buletinin e lajmeve","Ndalo dëgjimin e lajmeve","Burimi","🎙️ Zërat e lajmeve ","♀ Prezantuesja","♂ Prezantuesi","Auto"],
+    it:["🔊 Ascolta","⏹ Ferma ascolto","Ascolta il notiziario","Ferma l'ascolto delle notizie","Fonte","🎙️ Voci notizie ","♀ Presentatrice","♂ Presentatore","Auto"],
+    de:["🔊 Anhören","⏹ Anhören stoppen","Nachrichten anhören","Nachrichten-Anhören stoppen","Quelle","🎙️ Nachrichtenstimmen ","♀ Sprecherin","♂ Sprecher","Auto"],
+    fr:["🔊 Écouter","⏹ Arrêter l'écoute","Écouter le bulletin d'actualités","Arrêter l'écoute des actualités","Source","🎙️ Voix des actualités ","♀ Présentatrice","♂ Présentateur","Auto"],
+    es:["🔊 Escuchar","⏹ Dejar de escuchar","Escuchar el boletín de noticias","Dejar de escuchar las noticias","Fuente","🎙️ Voces de noticias ","♀ Presentadora","♂ Presentador","Auto"],
+    tr:["🔊 Dinle","⏹ Dinlemeyi durdur","Haber bültenini dinle","Haberleri dinlemeyi durdur","Kaynak","🎙️ Haber sesleri ","♀ Kadın sunucu","♂ Erkek sunucu","Otomatik"]};
   var TARGET={en:"en-GB",sq:"sq-AL",it:"it-IT",de:"de-DE",fr:"fr-FR",es:"es-ES",tr:"tr-TR"};
   var mode=null,gen=0,gapTimer=0;
   function labels(){return LABELS[window.__eagleLang]||LABELS.en;}
@@ -4076,27 +4076,61 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       b.setAttribute('aria-label',mine?L[3]:L[2]);
     });
   }
-  function pickVoice(){
-    if(!synth)return null;
+  var FEMALE=/\bfemale\b|samantha|karen|moira|tessa|fiona|serena|kate|susan|hazel|sonia|libby|mia|aria|jenny|ana|zira|catherine|allison|ava|emma|joanna|salli|amy|nicole|alice|federica|elsa|isabella|anna|katja|amala|audrey|am\u00e9lie|amelie|virginie|denise|monica|paulina|elvira|yelda|emel|sevim/i;
+  var MALE=/\bmale\b|daniel|arthur|ryan|thomas|george|david|mark|guy|christopher|eric|brian|matthew|james|oliver|luca|cosimo|stefan|yannick|conrad|henri|jorge|diego|alvaro|\u00e1lvaro|cem|ahmet/i;
+  function genderOf(v){var n=String((v&&v.name)||'');if(FEMALE.test(n))return 'female';if(MALE.test(n))return 'male';return '';}
+  function allVoices(){try{return synth.getVoices()||[];}catch(e){return[];}}
+  function savedVoice(key){
+    var id='';try{id=localStorage.getItem(key)||'';}catch(e){}
+    if(!id)return null;
+    var vs=allVoices();
+    for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===id||vs[i].name===id)return vs[i];
+    return null;
+  }
+  function scoreVoice(v,gender,exclude){
     var target=TARGET[window.__eagleLang]||"en-GB",prefix=target.split('-')[0];
-    var voices=[];try{voices=synth.getVoices()||[];}catch(e){}
+    var vl=String(v.lang||'').replace('_','-'),name=String(v.name||''),score=0;
+    if(vl.toLowerCase()===target.toLowerCase())score+=100;
+    else if(vl.toLowerCase().split('-')[0]===prefix)score+=60;
+    else if(prefix!=='en'&&vl.toLowerCase()==='en-gb')score+=10;
+    else return -1;
+    if(/natural|neural|enhanced|premium/i.test(name))score+=50;
+    if(/google/i.test(name))score+=40;
+    if(/microsoft/i.test(name)&&/natural|neural|online/i.test(name))score+=35;
+    if(/siri/i.test(name))score+=30;
+    if(v.localService)score+=5;
+    if(v.default)score+=2;
+    var g=genderOf(v);
+    if(gender&&g===gender)score+=80;
+    else if(gender&&g&&g!==gender)score-=80;
+    if(exclude&&v===exclude)score-=200;
+    return score;
+  }
+  function pickVoice(gender,exclude){
+    if(!synth)return null;
+    var manual=savedVoice(gender==='male'?'eagleVoiceMale':'eagleVoiceFemale');
+    if(manual)return manual;
     var best=null,bestScore=-1;
-    voices.forEach(function(v){
-      var vl=String(v.lang||'').replace('_','-'),name=String(v.name||'');
-      var score=0;
-      if(vl.toLowerCase()===target.toLowerCase())score+=100;
-      else if(vl.toLowerCase().split('-')[0]===prefix)score+=60;
-      else if(prefix!=='en'&&vl.toLowerCase()==='en-gb')score+=10; /* headlines are English: a good en-GB voice beats a poor mismatch */
-      else return;
-      if(/natural|neural|enhanced|premium/i.test(name))score+=50;
-      if(/google/i.test(name))score+=40;
-      if(/microsoft/i.test(name)&&/natural|neural|online/i.test(name))score+=35;
-      if(/siri/i.test(name))score+=30;
-      if(v.localService)score+=5;
-      if(v.default)score+=2;
+    allVoices().forEach(function(v){
+      var score=scoreVoice(v,gender,exclude);
       if(score>bestScore){bestScore=score;best=v;}
     });
-    return best;
+    return bestScore>=0?best:null;
+  }
+  /* Two presenters, like Ed's examples 3 (female, friendly) and 4
+     (male, warm): she reads the main headlines, he reads Sport,
+     and they alternate the other sections. If the device only has
+     one usable voice, both fall back to it (slight pitch change). */
+  function presenterFor(page){
+    if(page==='108'||page==='110')return 'male';
+    return 'female';
+  }
+  function voiceFor(page){
+    var gender=presenterFor(page);
+    var other=pickVoice(gender==='male'?'female':'male');
+    var mine=pickVoice(gender,other);
+    if(!mine)mine=other;
+    return {voice:mine,gender:gender,same:!!(mine&&other&&mine===other)};
   }
   function textFor(it){
     var L=labels(),parts=[];
@@ -4105,12 +4139,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(it.source)parts.push(L[4]+': '+it.source);
     return parts.join('. ').replace(/\.\./g,'.');
   }
-  function speak(it,myGen,done){
+  function speak(it,myGen,done,page){
     var u=new SpeechSynthesisUtterance(textFor(it));
-    var voice=pickVoice();
+    var p=voiceFor(page||it._page||'101'),voice=p.voice;
     if(voice){u.voice=voice;u.lang=voice.lang;}
     else u.lang=TARGET[window.__eagleLang]||"en-GB";
-    u.rate=0.95;u.pitch=1;u.volume=1;
+    u.rate=0.95;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=1;
     var finished=false;
     function finish(){if(finished)return;finished=true;if(myGen===gen&&mode)done();}
     u.onend=finish;
@@ -4139,7 +4173,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       later(function(){teletextStep(myGen,0);},350,myGen);return;
     }
     tt.highlight(i);
-    speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},400,myGen);});
+    speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},400,myGen);},tt.page());
   }
   function start(m){
     if(!synth)return;
@@ -4173,7 +4207,59 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     Array.prototype.forEach.call(document.querySelectorAll('.eagleListenBtn'),function(b){b.style.display='none';});
     return;
   }
-  if(synth.addEventListener)synth.addEventListener('voiceschanged',function(){});
+  /* 🎙️ Voice picker: every voice on this device, for each
+     presenter. Auto picks the best female/male voice for the
+     player language; a manual pick is remembered and previewed. */
+  var voiceLabel=null,voiceSels={};
+  function buildVoicePicker(){
+    var foot=document.querySelector('footer');if(!foot)return;
+    var L=labels();
+    if(!voiceLabel){
+      voiceLabel=document.createElement('label');voiceLabel.id='voicePicker';voiceLabel.style.marginLeft='8px';
+      voiceLabel.appendChild(document.createTextNode(L[5]));
+      ['female','male'].forEach(function(g){
+        var sel=document.createElement('select');
+        sel.id=g==='female'?'voiceFemaleSel':'voiceMaleSel';
+        sel.setAttribute('aria-label',g==='female'?L[6]:L[7]);
+        sel.style.cssText='font-size:13px;padding:6px 9px;border-radius:999px;border:1px solid var(--controlBorder,#334);background:var(--surface2,rgba(255,255,255,.06));color:var(--text,#fff);cursor:pointer;max-width:190px;margin-left:4px';
+        sel.addEventListener('change',function(){
+          try{if(sel.value)localStorage.setItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale',sel.value);
+              else localStorage.removeItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale');}catch(e){}
+          if(!mode){ /* preview the chosen presenter */
+            try{synth.cancel();}catch(e){}
+            var u=new SpeechSynthesisUtterance('Good evening, and welcome to Eagle TV News.');
+            var v=pickVoice(g);if(v){u.voice=v;u.lang=v.lang;}
+            u.rate=0.95;try{synth.speak(u);}catch(e){}
+          }
+        });
+        voiceSels[g]=sel;voiceLabel.appendChild(sel);
+      });
+      foot.appendChild(voiceLabel);
+    }
+    voiceLabel.firstChild.textContent=L[5];
+    var target=(TARGET[window.__eagleLang]||'en-GB').toLowerCase(),prefix=target.split('-')[0];
+    var vs=allVoices().slice().sort(function(a,b){
+      function rank(v){var vl=String(v.lang||'').replace('_','-').toLowerCase();
+        return vl===target?0:(vl.split('-')[0]===prefix?1:2);}
+      return rank(a)-rank(b)||String(a.name).localeCompare(String(b.name));
+    });
+    ['female','male'].forEach(function(g){
+      var sel=voiceSels[g];if(!sel)return;
+      sel.setAttribute('aria-label',g==='female'?L[6]:L[7]);
+      var saved='';try{saved=localStorage.getItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale')||'';}catch(e){}
+      sel.innerHTML='';
+      var auto=document.createElement('option');auto.value='';
+      auto.textContent=(g==='female'?'♀ ':'♂ ')+L[8];sel.appendChild(auto);
+      vs.forEach(function(v){
+        var op=document.createElement('option');op.value=v.voiceURI||v.name;
+        op.textContent=v.name+' ('+v.lang+')';sel.appendChild(op);
+      });
+      sel.value=saved;
+      if(sel.value!==saved)sel.value='';
+    });
+  }
+  buildVoicePicker();
+  if(synth.addEventListener)synth.addEventListener('voiceschanged',buildVoicePicker);
   var v=document.getElementById('v');
   if(v){var onPlay=function(){if((v.currentSrc||v.getAttribute('src'))&&mode)stop();};
     v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
