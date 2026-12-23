@@ -3756,19 +3756,29 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     setTimeout(function(){idx=(idx+1)%items.length;render();body.classList.remove('fade');},460);
   }
 
-  /* Quiet standby music: a tiny ambient loop generated with WebAudio —
-     soft pad chords plus sparse bell notes, made by code so there is
-     no audio file and no licence to worry about. Off by default;
-     browsers require a tap before any audio can start anyway. */
+  /* Quiet standby music: a warm newsroom loop generated with WebAudio —
+     bright major-key pads with a gentle marimba-like pulse, made by
+     code so there is no audio file and no licence to worry about.
+     Off by default; browsers require a tap before audio can start. */
   var AC=window.AudioContext||window.webkitAudioContext;
   var musicOn=false,actx=null,master=null,musicTimers=[],musicNodes=[];
+  /* Cadd9 → Gadd9 → Fmaj9 → Gadd9: all major, moving every 5 seconds
+     so it feels awake and forward-looking, never mournful. */
   var CHORDS=[
-    [110.00,164.81,246.94,261.63],   /* Am9  */
-    [87.31,130.81,164.81,220.00],    /* Fmaj7 */
-    [130.81,196.00,246.94,329.63],   /* Cmaj7 */
-    [98.00,146.83,246.94,329.63]     /* G6   */
+    [130.81,196.00,293.66,329.63],   /* Cadd9 */
+    [98.00,196.00,246.94,440.00],    /* Gadd9 */
+    [87.31,174.61,261.63,392.00],    /* Fmaj9 */
+    [98.00,196.00,293.66,493.88]     /* Gadd9, lifted voicing */
   ];
-  var BELLS=[440.00,523.25,587.33,659.25,783.99,659.25,587.33,523.25];
+  /* Marimba pattern per chord: ten half-second steps, 0 = rest.
+     Pentatonic and mostly stepwise, so it murmurs under the
+     headlines instead of playing a tune at you. */
+  var MARIMBA=[
+    [329.63,0,392.00,440.00,0,392.00,329.63,0,293.66,329.63],
+    [293.66,0,392.00,493.88,0,440.00,392.00,0,293.66,0],
+    [349.23,0,440.00,523.25,0,440.00,392.00,0,349.23,392.00],
+    [392.00,0,493.88,440.00,0,392.00,329.63,0,293.66,329.63]
+  ];
   function musicLater(fn,ms){musicTimers.push(setTimeout(fn,ms));}
   function padChord(freqs){
     if(!musicOn||!actx)return;
@@ -3776,40 +3786,46 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     freqs.forEach(function(f,i){
       var o=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
       o.type=i<2?'sine':'triangle';o.frequency.value=f;
-      fl.type='lowpass';fl.frequency.value=900;fl.Q.value=0.4;
+      fl.type='lowpass';fl.frequency.value=1400;fl.Q.value=0.4;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(0.055,t+2.6);
-      g.gain.setValueAtTime(0.055,t+7.6);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+10.8);
+      g.gain.exponentialRampToValueAtTime(0.042,t+1.1);
+      g.gain.setValueAtTime(0.042,t+4.4);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+6.6);
       o.connect(fl);fl.connect(g);g.connect(master);
-      o.start(t);o.stop(t+11);
+      o.start(t);o.stop(t+6.8);
       musicNodes.push(o);
       o.onended=function(){var k=musicNodes.indexOf(o);if(k>=0)musicNodes.splice(k,1);};
     });
   }
-  function bell(freq){
-    if(!musicOn||!actx)return;
+  function marimba(freq,vol){
+    if(!musicOn||!actx||!freq)return;
     var t=actx.currentTime;
-    [[freq,0.14],[freq*2,0.035]].forEach(function(pair){
-      var o=actx.createOscillator(),g=actx.createGain();
+    /* Short woody knock: fundamental plus a quiet octave, gone in
+       under a second — a pulse, not a chime. */
+    [[freq,vol],[freq*2,vol*0.22],[freq*3.01,vol*0.05]].forEach(function(pair){
+      var o=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
       o.type='sine';o.frequency.value=pair[0];
+      fl.type='lowpass';fl.frequency.value=2200;fl.Q.value=0.3;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(pair[1],t+0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+2.9);
-      o.connect(g);g.connect(master);
-      o.start(t);o.stop(t+3);
+      g.gain.exponentialRampToValueAtTime(pair[1],t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.85);
+      o.connect(fl);fl.connect(g);g.connect(master);
+      o.start(t);o.stop(t+0.9);
       musicNodes.push(o);
       o.onended=function(){var k=musicNodes.indexOf(o);if(k>=0)musicNodes.splice(k,1);};
     });
   }
-  function musicLoop(chordIdx,bellIdx){
+  function musicLoop(chordIdx){
     if(!musicOn)return;
-    padChord(CHORDS[chordIdx%CHORDS.length]);
-    musicLater(function(){musicLoop(chordIdx+1,bellIdx+3);},8000);
-    /* Sparse bells over the pad, with rests so it never feels busy. */
-    [0,3200,6400].forEach(function(delay,i){
-      if((bellIdx+i)%4===3)return;
-      musicLater(function(){bell(BELLS[(bellIdx+i)%BELLS.length]);},delay+900);
+    var ci=chordIdx%CHORDS.length;
+    padChord(CHORDS[ci]);
+    musicLater(function(){musicLoop(chordIdx+1);},5000);
+    /* Gentle half-second pulse over the pad, with rests and the
+       first note of each bar a touch stronger, like a newsroom
+       clock ticking quietly in the background. */
+    MARIMBA[ci].forEach(function(freq,step){
+      if(!freq)return;
+      musicLater(function(){marimba(freq,step===0?0.11:0.075);},step*500);
     });
   }
   function syncMusicBtn(){
@@ -3832,7 +3848,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       master.gain.cancelScheduledValues(t);
       master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
       master.gain.exponentialRampToValueAtTime(0.16,t+1.2);
-      musicLoop(0,0);
+      musicLoop(0);
     }catch(e){musicOn=false;syncMusicBtn();}
   }
   function stopMusic(){
