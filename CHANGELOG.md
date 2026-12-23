@@ -2,10 +2,10 @@
 
 ## Unreleased — feature freeze
 
-- Standby music brightened: the slow minor pad is replaced with a
-  warm major-key newsroom loop (Cadd9 → Gadd9 → Fmaj9 → Gadd9) and a
-  gentle marimba-like pulse, still generated in the browser, quiet
-  and off by default
+- Standby music is now Ed's chosen drums groove: kick, snare, hats
+  and shaker over warm bass and soft chords, recreated in the
+  browser (no audio file), quiet, off by default, and it stops when
+  toggled off or any channel — including YouTube Live — plays
 - Category browsing: Countries/Categories toggle above the channel
   list (News, Sport, Movies, Kids, Music and more across all
   countries), tagged daily from iptv-org categories
