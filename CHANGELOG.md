@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Fix standby footer overflow: the news card now grows the
+  player area instead of spilling over the channel count, so
+  Listen / Loudspeaker / Horoscope / Music wrap onto their own
+  fully visible, tappable row in every language (Music was
+  half-hidden under "12,734 kanal" in German). Count labels
+  ("12,734 Kanäle", "2 gespeichert") and the signal pill now
+  re-translate when switching language instead of staying in
+  the previous one. Standby/Teletext buttons get clean gold
+  SVG icons (speaker, headphones, sparkle, music note, stop)
+  instead of emoji
+
 - 👋 Welcome Preview in every language: the full six-line
   presenter script is now translated into Albanian, Italian,
   German, French, Spanish and Turkish, pre-rendered by each
