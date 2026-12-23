@@ -3593,7 +3593,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 
 <style>
 /* 📰 Standby news cycle: Teletext headlines rotate on the pre-play
-   screen until a channel/radio plays. No music, no autoplay audio. */
+   screen until a channel/radio plays. Optional quiet generated
+   ambient music, off until tapped — never autoplay audio. */
 #prePlayPoster{pointer-events:auto;touch-action:manipulation}
 #standbyNews{display:none;width:min(860px,94%);max-height:100%;box-sizing:border-box;text-align:left;background:rgba(11,15,25,.88);border:1px solid #232E47;border-left:4px solid #E5B84B;border-radius:12px;padding:16px 20px 14px;color:#F1F5F9;font-variant-numeric:tabular-nums}
 #prePlayPoster.newsOn{justify-content:center;padding:18px 14px 42px}
@@ -3607,6 +3608,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snHeadline[href]:hover{text-decoration:underline;text-decoration-color:#E5B84B;text-underline-offset:4px}
 .snHeadline:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
 .snHint{color:#E5B84B;white-space:nowrap}
+.snMusic{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
+.snMusic:hover{border-color:#E5B84B}
+.snMusic:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snMusic[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
 .snSummary{margin:0;color:#cbd5e1;font-size:clamp(14px,1.8vw,17px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
@@ -3614,7 +3619,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snBar{flex:1;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
-@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}}
+@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:8px}.snMusic{padding:4px 10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
 <script>
@@ -3627,12 +3632,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span>P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
-      count=box.querySelector('.snCount'),hint=box.querySelector('.snHint');
+      count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
+      musicBtn=box.querySelector('.snMusic');
   var items=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -3670,6 +3676,108 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     body.classList.add('fade');
     setTimeout(function(){idx=(idx+1)%items.length;render();body.classList.remove('fade');},460);
   }
+
+  /* Quiet standby music: a tiny ambient loop generated with WebAudio —
+     soft pad chords plus sparse bell notes, made by code so there is
+     no audio file and no licence to worry about. Off by default;
+     browsers require a tap before any audio can start anyway. */
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var musicOn=false,actx=null,master=null,musicTimers=[],musicNodes=[];
+  var CHORDS=[
+    [110.00,164.81,246.94,261.63],   /* Am9  */
+    [87.31,130.81,164.81,220.00],    /* Fmaj7 */
+    [130.81,196.00,246.94,329.63],   /* Cmaj7 */
+    [98.00,146.83,246.94,329.63]     /* G6   */
+  ];
+  var BELLS=[440.00,523.25,587.33,659.25,783.99,659.25,587.33,523.25];
+  function musicLater(fn,ms){musicTimers.push(setTimeout(fn,ms));}
+  function padChord(freqs){
+    if(!musicOn||!actx)return;
+    var t=actx.currentTime;
+    freqs.forEach(function(f,i){
+      var o=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
+      o.type=i<2?'sine':'triangle';o.frequency.value=f;
+      fl.type='lowpass';fl.frequency.value=900;fl.Q.value=0.4;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+2.6);
+      g.gain.setValueAtTime(0.055,t+7.6);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+10.8);
+      o.connect(fl);fl.connect(g);g.connect(master);
+      o.start(t);o.stop(t+11);
+      musicNodes.push(o);
+      o.onended=function(){var k=musicNodes.indexOf(o);if(k>=0)musicNodes.splice(k,1);};
+    });
+  }
+  function bell(freq){
+    if(!musicOn||!actx)return;
+    var t=actx.currentTime;
+    [[freq,0.14],[freq*2,0.035]].forEach(function(pair){
+      var o=actx.createOscillator(),g=actx.createGain();
+      o.type='sine';o.frequency.value=pair[0];
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(pair[1],t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+2.9);
+      o.connect(g);g.connect(master);
+      o.start(t);o.stop(t+3);
+      musicNodes.push(o);
+      o.onended=function(){var k=musicNodes.indexOf(o);if(k>=0)musicNodes.splice(k,1);};
+    });
+  }
+  function musicLoop(chordIdx,bellIdx){
+    if(!musicOn)return;
+    padChord(CHORDS[chordIdx%CHORDS.length]);
+    musicLater(function(){musicLoop(chordIdx+1,bellIdx+3);},8000);
+    /* Sparse bells over the pad, with rests so it never feels busy. */
+    [0,3200,6400].forEach(function(delay,i){
+      if((bellIdx+i)%4===3)return;
+      musicLater(function(){bell(BELLS[(bellIdx+i)%BELLS.length]);},delay+900);
+    });
+  }
+  function syncMusicBtn(){
+    if(!musicBtn)return;
+    musicBtn.setAttribute('aria-pressed',musicOn?'true':'false');
+    musicBtn.setAttribute('aria-label',musicOn?'Stop standby music':'Play quiet standby music');
+    musicBtn.textContent=musicOn?'♪ Music on':'♪ Music';
+  }
+  function startMusic(){
+    if(musicOn||!AC)return;
+    try{
+      if(!actx){
+        actx=new AC();
+        master=actx.createGain();master.gain.value=0.0001;
+        master.connect(actx.destination);
+      }
+      if(actx.state==='suspended')actx.resume();
+      musicOn=true;syncMusicBtn();
+      var t=actx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
+      master.gain.exponentialRampToValueAtTime(0.16,t+1.2);
+      musicLoop(0,0);
+    }catch(e){musicOn=false;syncMusicBtn();}
+  }
+  function stopMusic(){
+    if(!musicOn&&!actx){syncMusicBtn();return;}
+    musicOn=false;syncMusicBtn();
+    musicTimers.forEach(clearTimeout);musicTimers=[];
+    if(actx&&master){
+      var t=actx.currentTime;
+      try{
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
+        master.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+      }catch(e){}
+      var nodes=musicNodes.slice();musicNodes=[];
+      setTimeout(function(){nodes.forEach(function(o){try{o.stop();}catch(e){}});},520);
+    }
+  }
+  if(musicBtn){
+    if(!AC){musicBtn.style.display='none';}
+    musicBtn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      if(musicOn)stopMusic();else startMusic();
+    });
+  }
   function hasSrc(){return !!(v.currentSrc||v.getAttribute('src'));}
   function start(){
     if(!loaded||!items.length||active)return;
@@ -3684,7 +3792,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
        standby screen can make the empty <video> fire 'play' with no
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
-    active=false;clearInterval(timer);timer=0;
+    active=false;clearInterval(timer);timer=0;stopMusic();
     poster.classList.remove('newsOn');poster.classList.add('hide');
     poster.setAttribute('aria-hidden','true');
     bar.classList.remove('run');
@@ -3717,13 +3825,14 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snMusic')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');}
-    else if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}
+    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(musicOn&&actx&&actx.state==='running')actx.suspend();}
+    else{if(musicOn&&actx&&actx.state==='suspended')actx.resume();if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
   });
   load();
 })();

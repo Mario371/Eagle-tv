@@ -3,12 +3,14 @@
 ## Unreleased — feature freeze
 
 - Standby news cycle: Teletext headlines rotate on the pre-play screen
-  until a channel or radio station plays (no music; reduced-motion
+  until a channel or radio station plays (reduced-motion
   visitors see one static headline). Tapping the standby screen no
   longer stops the cycle — only actually playing a channel does.
   Tapping a headline opens the full article in a new tab
   (“Tap headline to read” hint); the cycle pauses while the article
-  is in front and resumes on return
+  is in front and resumes on return. Optional ♪ Music toggle plays
+  a quiet ambient loop generated in the browser (no audio file);
+  off by default, stops when toggled off or a channel plays
 
 - Radio fix: Albania/Kosovo/Italy/UK/Montenegro stations fetched per
   country, picked HTTPS-first using Radio Browser health fields,
