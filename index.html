@@ -174,7 +174,7 @@ details.topSec{border-color:#3a4a86}
 #signalPill.show{display:inline-flex}
 #signalDot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#f5b301;box-shadow:0 0 8px currentColor;color:#f5b301}
 #signalDot.green{background:#2ecc71;color:#2ecc71}#signalDot.amber{background:#f5b301;color:#f5b301}#signalDot.red{background:#ff3b30;color:#ff3b30}
-#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 /* 📺 Guide grid slide-over */
 #guidePanel{position:fixed;top:0;right:0;bottom:0;z-index:1200;width:min(920px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
 #guidePanel.open{transform:none}
@@ -203,6 +203,30 @@ details.topSec{border-color:#3a4a86}
 .guideNowLine{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#ff3b30;z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(255,59,48,.8)}
 @media(max-width:640px){#signalPill{margin-left:12px;margin-right:12px;max-width:calc(100% - 24px)}#guideTitle{font-size:17px}.guideInner{min-width:680px}.guideRuler{margin-left:128px}.guideRow{grid-template-columns:128px 1fr}}
 html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contrast"] .guideProg.nowProg{color:#000}
+
+
+/* 📰 Teletext World News: broadcast text pages, Eagle palette */
+#newsPanel{position:fixed;top:0;right:0;bottom:0;z-index:1250;width:min(760px,100vw);box-sizing:border-box;background:#0B0F19;color:#F1F5F9;border-left:2px solid #E5B84B;box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .15s cubic-bezier(.2,0,0,1);display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+#newsPanel.open{transform:none}
+#newsHead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #232E47}
+#newsPageNo{color:#E5B84B;font-weight:900;font-size:22px}
+#newsTitle{flex:1;min-width:0;font-size:20px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#newsClock{color:#94A3B8;font-weight:800}
+#newsClose{border-radius:999px;padding:8px 13px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47}
+#newsBody{overflow:auto;padding:14px 18px 20px;-webkit-overflow-scrolling:touch}
+.newsItem{padding:12px 0;border-bottom:1px solid #1b2438}
+.newsItem h3{margin:0 0 5px;font-size:19px;line-height:1.3}
+.newsItem p{margin:0;color:#cbd5e1;font-size:15px;line-height:1.45}
+.newsMeta{margin-top:6px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.newsMeta b{color:#E5B84B}
+.newsIndex{display:grid;gap:8px}
+.newsIndex button{text-align:left;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:12px;padding:14px 16px;font-size:18px;font-weight:800;cursor:pointer}
+.newsIndex button b{color:#E5B84B;margin-right:12px}
+#newsFoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid #232E47}
+#newsFoot button{flex:1;min-width:96px;border-radius:999px;padding:10px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font-weight:800}
+#newsFoot button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
+#newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
+@media(max-width:640px){.newsItem h3{font-size:17px}#newsTitle{font-size:17px}}
 
 /* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
 #radioFooter{position:absolute;bottom:0;left:0;right:0;min-height:92px;box-sizing:border-box;background:rgba(5,8,20,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:3px solid #f5c542;box-shadow:0 -4px 25px rgba(245,197,66,.25);color:#fff;display:none;align-items:center;justify-content:space-around;gap:18px;padding:12px 22px;z-index:4}
@@ -540,7 +564,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -568,7 +592,12 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="color:#f6d365">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · Esc back</div></footer>
+<aside id="newsPanel" role="dialog" aria-labelledby="newsTitle" aria-hidden="true">
+  <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
+  <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
+  <div id="newsFoot"></div>
+</aside>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="color:#f6d365">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -3450,5 +3479,91 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .favBackupTitle{letter-spacing:.02em}
 .headerActions a{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(212,160,23,.22)}
 </style>
+
+<script>
+/* 📰 Teletext World News (T / News button): build-time headlines from
+   shards/news.json. Audio keeps playing — radio companion. */
+(function(){
+  var panel=document.getElementById('newsPanel'),btn=document.getElementById('newsBtn'),
+      closeBtn=document.getElementById('newsClose'),content=document.getElementById('newsContent'),
+      msg=document.getElementById('newsMsg'),foot=document.getElementById('newsFoot'),
+      pageNo=document.getElementById('newsPageNo'),title=document.getElementById('newsTitle'),
+      clock=document.getElementById('newsClock');
+  if(!panel||!btn)return;
+  var data=null,page='100',open=false,typed='',typedTimer=0;
+  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky'};
+  function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+  function renderFoot(){
+    foot.innerHTML=Object.keys(labels).map(function(p){
+      return '<button type="button" data-page="'+p+'" class="'+(p===page?'on':'')+'">'+p+' '+labels[p]+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(foot.querySelectorAll('button'),function(b){
+      b.onclick=function(){show(b.dataset.page);};
+    });
+  }
+  function show(p){
+    page=labels[p]?p:'100';pageNo.textContent='P'+page;tick();renderFoot();
+    if(!data){title.textContent='World News';msg.textContent='Loading headlines…';msg.style.display='block';content.innerHTML='';return;}
+    msg.style.display='none';
+    if(page==='100'){
+      title.textContent='News Index';
+      content.innerHTML='<div class="newsIndex">'+Object.keys(labels).slice(1).map(function(p){
+        var pg=data.pages[p];return '<button type="button" data-page="'+p+'"><b>'+p+'</b>'+esc(pg?pg.title:labels[p])+'</button>';
+      }).join('')+'</div><p class="newsMeta">Updated '+esc(when(data.updated))+' · Type a page number or use arrows</p>';
+      Array.prototype.forEach.call(content.querySelectorAll('button'),function(b){b.onclick=function(){show(b.dataset.page);};});
+      return;
+    }
+    var pg=data.pages[page];
+    title.textContent=pg?pg.title:labels[page];
+    if(!pg||!pg.items||!pg.items.length){content.innerHTML='<p>No headlines on this page right now.</p>';return;}
+    content.innerHTML=pg.items.map(function(it){
+      return '<article class="newsItem"><h3>'+esc(it.title)+'</h3>'+(it.summary?'<p>'+esc(it.summary)+'</p>':'')+
+        '<div class="newsMeta"><b>'+esc(it.source)+'</b>'+(it.time?' · '+esc(when(it.time)):'')+'</div></article>';
+    }).join('');
+    document.getElementById('newsBody').scrollTop=0;
+  }
+  function load(){
+    if(data){show(page);return;}
+    show(page);
+    fetch('./shards/news.json',{cache:'no-cache'}).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();
+    }).then(function(j){data=j;show(page==='100'?'101':page);}).catch(function(){
+      msg.style.display='block';msg.textContent='News could not load right now. Channels and radio still play as normal.';content.innerHTML='';
+    });
+  }
+  function setOpen(on){
+    open=!!on;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');
+    btn.setAttribute('aria-pressed',open?'true':'false');
+    if(open){load();var f=foot.querySelector('button.on')||closeBtn;if(f)f.focus();}
+    else btn.focus();
+  }
+  btn.onclick=function(){setOpen(!open);};
+  closeBtn.onclick=function(){setOpen(false);};
+  document.addEventListener('keydown',function(e){
+    var t=e.target,typing=t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]');
+    if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(open){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen(false);return;}
+      if(/^[0-9]$/.test(e.key)){
+        e.preventDefault();e.stopPropagation();typed+=e.key;pageNo.textContent='P'+typed;
+        clearTimeout(typedTimer);
+        if(typed.length===3){var p=typed;typed='';show(p);}
+        else typedTimer=setTimeout(function(){typed='';show(page);},1400);
+        return;
+      }
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        var keys=Object.keys(labels),i=keys.indexOf(page);
+        i=(i+(e.key==='ArrowRight'?1:-1)+keys.length)%keys.length;
+        e.preventDefault();show(keys[i]);return;
+      }
+      return;
+    }
+    if(String(e.key||'').toLowerCase()==='t'&&!e.repeat){e.preventDefault();setOpen(true);}
+  },true);
+  setInterval(function(){if(open)tick();},30000);
+})();
+</script>
 </body>
 </html>

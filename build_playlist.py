@@ -1,4 +1,6 @@
 import gzip
+import html as html_lib
+from email.utils import parsedate_to_datetime
 import socket
 import ssl
 import urllib.error
@@ -1391,6 +1393,104 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
     return results
 
 
+# 📰 Teletext World News: public RSS headlines trimmed at build time into
+# one tiny shards/news.json, so TVs never fetch/parse XML or hit CORS.
+# Failure keeps the previous shard and never breaks the playlist.
+NEWS_SOURCES = [
+    (102, "BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    (103, "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    (104, "The Guardian", "https://www.theguardian.com/world/rss"),
+    (105, "DW", "https://rss.dw.com/rdf/rss-en-all"),
+    (106, "Sky News", "https://feeds.skynews.com/feeds/rss/world.xml"),
+]
+NEWS_MAX_BYTES = 60_000
+
+def _news_clean(value, limit):
+    text = re.sub(r"<[^>]+>", " ", html_lib.unescape(str(value or "")))
+    text = re.sub(r"\s+", " ", text).strip()
+    return text[:limit].rstrip() + ("…" if len(text) > limit else "")
+
+def _news_time(value):
+    value = str(value or "").strip()
+    for parser in (lambda v: parsedate_to_datetime(v),
+                   lambda v: datetime.fromisoformat(v.replace("Z", "+00:00"))):
+        try:
+            dt = parser(value)
+            if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        except Exception:
+            pass
+    return ""
+
+def parse_news_feed(xml_bytes, source, limit=8):
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        fields = {}
+        for child in node:
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "link" and child.get("href"):
+                fields.setdefault("link", child.get("href"))
+            elif child.text and child.text.strip():
+                fields.setdefault(tag, child.text.strip())
+        title = _news_clean(fields.get("title"), 140)
+        if not title:
+            continue
+        items.append({
+            "title": title,
+            "summary": _news_clean(fields.get("description") or fields.get("summary") or "", 220),
+            "source": source,
+            "time": _news_time(fields.get("pubDate") or fields.get("published") or fields.get("updated") or fields.get("date")),
+            "link": str(fields.get("link") or "")[:300],
+        })
+        if len(items) >= limit:
+            break
+    return items
+
+def fetch_news_bytes(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "EagleTV/1.0 (+https://eagle-tv.netlify.app)"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return resp.read(2_000_000)
+
+def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
+    """Write shards/news.json. Never raises; keeps previous on failure."""
+    out = Path(base_dir) / "shards" / "news.json"
+    def load(spec):
+        page, name, url = spec
+        return page, name, parse_news_feed(news_fetcher(url), name)
+    pages, ok = {}, 0
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = {pool.submit(load, spec): spec for spec in NEWS_SOURCES}
+        for fut, spec in futures.items():
+            try:
+                page, name, items = fut.result()
+                if items:
+                    pages[str(page)] = {"title": name, "items": items}; ok += 1
+                else:
+                    print(f"News {name}: no items")
+            except Exception as exc:
+                print(f"News {spec[1]}: failed ({exc})")
+    total = sum(len(v["items"]) for v in pages.values())
+    if ok < 3 or total < 20:
+        print(f"News: only {ok} sources/{total} items — keeping previous shard")
+        return {"ok": ok, "total": total, "kept_previous": True}
+    mixed = [item for v in pages.values() for item in v["items"]]
+    mixed.sort(key=lambda i: i.get("time") or "", reverse=True)
+    pages["101"] = {"title": "World News", "items": mixed[:10]}
+    payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+               "pages": dict(sorted(pages.items()))}
+    rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    if len(rendered.encode()) > NEWS_MAX_BYTES:
+        print("News: shard too large — keeping previous")
+        return {"ok": ok, "total": total, "kept_previous": True}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_text(out, rendered)
+    print(f"News: {ok} sources, {total} headlines, {len(rendered.encode())} bytes -> shards/news.json")
+    return {"ok": ok, "total": total, "kept_previous": False}
+
+
 def scheme_counts(entries):
     """HTTPS hygiene audit counts (streams + logos).
 
@@ -1560,6 +1660,10 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     except Exception as exc:
         print(f"EPG update failed ({exc}) — playlist already published",
               file=sys.stderr)
+    try:
+        update_news(base_dir)
+    except Exception as exc:
+        print(f"News update failed ({exc}) — playlist already published", file=sys.stderr)
     print(format_sanity_summary(stats, schemes, epg_results))
     return stats
 
