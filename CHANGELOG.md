@@ -2,9 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- ▶ Top News added to YouTube Live (panel + group, 11 entries):
+  Top News has no separate official YouTube channel — its
+  programmes and live streams are on the official Top Channel
+  Albania channel — so the Top News entry plays that same
+  official live embed, easy to find by name
+
 - ▶ YouTube Live button in the player controls (where the Signal
-  button was): opens its own panel listing the 10 official
-  broadcaster embeds (Top Channel, TV Klan, RTSH, Syri TV, TËVË 1,
+  button was): opens its own panel listing the official
+  broadcaster embeds (Top Channel, Top News, TV Klan, RTSH, Syri TV, TËVË 1,
   Euronews, Sky News, FRANCE 24, DW News, Al Jazeera English) so
   they are easy to find; tapping one plays it. The ▶ YouTube Live
   group in the channel list stays too
