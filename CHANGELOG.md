@@ -7,7 +7,10 @@
   natural pauses between headline and summary, spoken-friendly
   text) and played a little lower, while the standby music now
   stays clearly audible underneath the voice instead of
-  disappearing — voice on top, music below, both hearable
+  disappearing — voice on top, music below, both hearable. Several British
+  neural voices were auditioned in the daily build; the female
+  and male candidates sounded near-identical, so the original
+  presenters stay with the warmer delivery
 
 - 👋 Welcome greeting: first-time visitors get a Welcome card on
   the standby screen with a ▶ Preview what we're about button —

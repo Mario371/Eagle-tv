@@ -1779,16 +1779,19 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
 # only falls back to the device voice when no MP3 exists. Failure
 # here never breaks the playlist or the news shard.
 NEWS_VOICES = {"female": "en-GB-SoniaNeural", "male": "en-GB-RyanNeural"}
+# Auditioned in Actions 23 Dec: Sonia/Libby/Maisie and Ryan/Thomas
+# render near-identical en-GB audio, so Sonia + Ryan stay as the
+# newsreader pair; the win is warmer, lower, slower delivery.
 # Gentler delivery than the first render: a touch slower, slightly
 # lower pitch and softer volume reads less robotic and leaves room
 # for the standby music underneath (Ed's mix note, 23 Dec).
 NEWS_VOICE_STYLE = {
-    "female": {"rate": "-8%", "pitch": "-2Hz", "volume": "-8%"},
-    "male": {"rate": "-8%", "pitch": "-3Hz", "volume": "-8%"},
+    "female": {"rate": "-10%", "pitch": "-8Hz", "volume": "-8%"},
+    "male": {"rate": "-9%", "pitch": "-5Hz", "volume": "-8%"},
     "female-low": {"rate": "-12%", "pitch": "-10Hz", "volume": "-8%"},
     "male-low": {"rate": "-10%", "pitch": "-6Hz", "volume": "-8%"},
 }
-AUDIO_STYLE_VERSION = "v2-natural-mix"
+AUDIO_STYLE_VERSION = "v3-warmer-gb"
 VOICE_TEST_LINE = ("Good evening, and welcome to Eagle TV News. "
                    "Here are today's headlines, from around the world... "
                    "And later, the sport, with all the latest results.")
