@@ -3421,5 +3421,25 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   v.addEventListener('play',hide);v.addEventListener('playing',hide);v.addEventListener('loadeddata',function(){if(v.currentSrc)hide();});
 })();
 </script>
+<style>
+/* Final polish: corner badge only during playback (poster badge covers
+   standby), extra bottom breathing room for Safari's floating bar,
+   snow softer still and behind card backgrounds. */
+#eagleMark{opacity:0!important;transition:opacity .6s ease}
+body.eaglePlaying #eagleMark{opacity:.92!important}
+body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
+body.miniNowOn{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}
+.snowflake{opacity:.16!important;text-shadow:none!important;z-index:0!important}
+main,section,header,footer{position:relative;z-index:1}
+</style>
+<script>
+(function(){
+  var v=document.getElementById('v');if(!v)return;
+  function on(){document.body.classList.add('eaglePlaying');}
+  function off(){if(v.paused||v.ended)document.body.classList.remove('eaglePlaying');}
+  v.addEventListener('playing',on);v.addEventListener('play',on);
+  v.addEventListener('pause',off);v.addEventListener('ended',off);
+})();
+</script>
 </body>
 </html>
