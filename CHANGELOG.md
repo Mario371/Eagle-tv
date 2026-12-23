@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Presenters no longer say "Source: ..." after every
+  headline — the source stays shown on screen and in Teletext,
+  the spoken bulletin is just headline and summary
+
 - 🎚️ Presenter mix polish: both newsreader voices re-rendered
   with a gentler, more natural delivery (slightly slower, softer,
   natural pauses between headline and summary, spoken-friendly

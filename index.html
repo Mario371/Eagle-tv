@@ -4139,7 +4139,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var L=labels(),parts=[];
     if(it.title)parts.push(String(it.title).trim());
     if(it.summary){var sm=String(it.summary).trim();if(sm.length>260)sm=sm.slice(0,257).replace(/\s+\S*$/,'')+'…';parts.push(sm);}
-    if(it.source)parts.push(L[4]+': '+it.source);
+    /* Source stays on screen, never spoken (Ed, 2026-12-23). */
     return parts.join('. ').replace(/\.\./g,'.');
   }
   var audioEl=null;

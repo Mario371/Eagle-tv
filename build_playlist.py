@@ -1835,9 +1835,11 @@ def _clean_speech(text):
     text = re.sub(r"\s+", " ", text).strip(" -–—")
     return text
 
-def _speech_text(title, summary, source):
-    """Mirror the player's spoken text: title, summary, source.
+def _speech_text(title, summary, source=None):
+    """Mirror the player's spoken text: title and summary only.
 
+    The source stays on screen / in Teletext but is NOT spoken
+    (Ed, 2026-12-23: no "Source: ..." after every headline).
     Ellipses give the neural voice a natural breath between the
     headline and the summary instead of running them together.
     """
@@ -1849,8 +1851,6 @@ def _speech_text(title, summary, source):
         if len(sm) > 260:
             sm = re.sub(r"\s+\S*$", "", sm[:257]) + "…"
         parts.append(sm.rstrip("."))
-    if source:
-        parts.append("Source, " + _clean_speech(source))
     return "... ".join(parts) + "." if parts else ""
 
 def render_news_audio(base_dir):
