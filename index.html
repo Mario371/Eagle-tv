@@ -843,14 +843,14 @@ function makeCard(c,number){
   d.onkeydown=e=>{if(e.target.closest('.favBtn'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();play(c,d);}};
   return d;
 }
-function topSection(title,items,emptyText,q,withBackup){
+function topSection(title,items,emptyText,q,withBackup,countLabel){
   const shown=q?items.filter(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q)):items;
   if(q&&!shown.length)return null;
   const det=document.createElement('details');det.className='country topSec';det.open=true;
   const sum=document.createElement('summary');
   sum.innerHTML="<span></span><span class='count'></span>";
   sum.children[0].textContent=title;
-  sum.children[1].textContent=formatCount(shown,"saved");det._matchItems=shown;det._countEl=sum.children[1];det._countLabel="saved";
+  sum.children[1].textContent=formatCount(shown,countLabel||"saved");det._matchItems=shown;det._countEl=sum.children[1];det._countLabel=countLabel||"saved";
   det.appendChild(sum);
   const grid=document.createElement('div');grid.className='grid';
   if(shown.length){
@@ -879,7 +879,7 @@ function renderTop(){
   wrap.innerHTML="";
   const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true);
   if(fav)wrap.appendChild(fav);
-  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q);
+  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent");
   if(rec)wrap.appendChild(rec);
   markPlayingByKey();
 }
@@ -3375,8 +3375,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 <script>
-// Temporary Christmas snow — remove after Christmas
-(function(){if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<36;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*10)+'px';f.style.opacity=.18+Math.random()*.38;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
+// Seasonal snow: 1 December to 6 January only, then it switches itself off.
+(function(){var now=new Date(),m=now.getMonth(),d=now.getDate();if(!((m===11&&d>=1)||(m===0&&d<=6)))return;if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<36;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*10)+'px';f.style.opacity=.18+Math.random()*.38;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}try{var end=new Date(now.getFullYear()+(m===11?1:0),0,7,0,0,0,0);setTimeout(function(){document.querySelectorAll('.snowflake').forEach(function(el){el.remove();});},Math.max(0,end-now));}catch(e){}})();
 </script>
 <script>
 (function(){

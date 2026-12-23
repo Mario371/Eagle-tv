@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — feature freeze
+
+- Seasonal snow now runs 1 December to 6 January only and switches itself
+  off automatically (Lite never had snow)
+- Recently watched count now reads “0 recent” instead of “0 saved”
+- Feature freeze from 23 December 2026: daily playlist/guide updates keep
+  running unattended while real-world use is watched; fixes only
+
 ## v1.0 — 23 December 2026
 
 First proper release of Eagle TV.
