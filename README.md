@@ -14,17 +14,22 @@ channels and radio, updated daily.
 
 - **12,800+ free TV channels and radio stations** in country drop-downs
   (TV on the left, Radio on the right) with flags, logos and search
-- **✓ Verified tier** — Albanian, Kosovo, Italy and UK channels proven
-  live on the daily check carry a Verified badge; Channel Up/Down zap
-  sticks to verified channels by default (footer Zap: Stable/All toggle),
-  while search, roulette and number jump reach every channel
+- **✓ Verified tier** — Albanian, Kosovo, Italy and UK channels, plus
+  Albania/Kosovo/Italy/UK/Montenegro radio, proven live on the daily
+  check carry a Verified badge; Channel Up/Down zap sticks to verified
+  channels by default (footer Zap: Stable/All toggle), while search,
+  roulette and number jump reach every channel
+- **Radio that plays** — priority-country stations are picked per country,
+  HTTPS-first (browsers block plain-HTTP radio), health-checked daily,
+  and proven-dead stations are hidden until they recover
 - **TV guide** — Now/Next under the player and a **G** guide grid in
   24 countries including Albanian, Kosovo, Montenegro, Italy, UK,
   Germany, France, Spain and the United States
 - **Backup streams** — duplicate copies of a channel merge into one entry;
   if the main stream fails, the player tries a backup automatically
-- **Health checks** — dead Albanian/Kosovo channels are hidden until they
-  recover; dead-channel auto-skip and auto-reconnect everywhere else
+- **Health checks** — dead Albanian/Kosovo channels and dead
+  priority-country radio stations are hidden until they recover;
+  dead-channel auto-skip and auto-reconnect everywhere else
 - **Favourites, recently watched, pinned countries, continue watching**
   and country memory (opens where you left off, no IP lookup, nothing
   sent anywhere)

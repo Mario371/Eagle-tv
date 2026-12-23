@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Radio fix: Albania/Kosovo/Italy/UK/Montenegro stations fetched per
+  country, picked HTTPS-first using Radio Browser health fields,
+  probed daily with proven-dead stations hidden and live HTTPS
+  stations Verified-badged (Montenegro radio 2 → 20 playable)
 - Seasonal snow now runs 1 December to 6 January only and switches itself
   off automatically (Lite never had snow)
 - Recently watched count now reads “0 recent” instead of “0 saved”

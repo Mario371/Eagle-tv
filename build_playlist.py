@@ -36,6 +36,12 @@ from pathlib import Path
 # probed on each rebuild; an entry with a live HTTPS stream carries
 # eagle-verified="1" so the player can badge it and default Channel zap
 # to stable channels. Ordinary IPTV apps ignore the attribute.
+# Radio fix (Ed, 2026-12-23): priority-country radio (Albania, Kosovo,
+# Italy, UK, Montenegro) is fetched per country instead of relying on
+# the global click-count list, which starved small countries; stations
+# are picked HTTPS-first using Radio Browser health fields, then probed
+# daily like Albanian TV — proven-dead stations are hidden until they
+# recover and live HTTPS stations carry the Verified badge.
 SOURCES = [
     ("Kosovo", "https://iptv-org.github.io/iptv/countries/xk.m3u", "iptv-org"),
     ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u", "iptv-org"),
@@ -47,6 +53,23 @@ RADIO_URL = (
     "https://de1.api.radio-browser.info/json/stations/search"
     "?hidebroken=true&order=clickcount&reverse=true&limit=12000"
 )
+# Priority radio countries are fetched per country (label -> ISO code):
+# the global click-count list gave Montenegro 2 stations and Kosovo 8
+# (none playable in a browser), while per-country queries return far
+# better material. Limit 300 gives the HTTPS-first picker plenty to
+# choose the top 30 from; small countries simply return everything.
+RADIO_PRIORITY_COUNTRIES = {
+    "Albania": "AL",
+    "Kosovo": "XK",
+    "Italy": "IT",
+    "UK": "GB",
+    "Montenegro": "ME",
+}
+RADIO_PRIORITY_URL = (
+    "https://de1.api.radio-browser.info/json/stations/search"
+    "?hidebroken=true&order=clickcount&reverse=true&limit=300&countrycode={code}"
+)
+RADIO_PER_COUNTRY = 30
 PRIORITY = [
     "My Channels", "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
     "📻 Radio Albania", "📻 Radio Kosovo", "📻 Radio Italy",
@@ -150,11 +173,11 @@ ABSOLUTE_FLOORS = {
     "Italy": 50,
     "UK": 50,
     "Montenegro": 1,
-    "📻 Radio Albania": 5,
-    "📻 Radio Kosovo": 1,
-    "📻 Radio Italy": 10,
-    "📻 Radio UK": 10,
-    "📻 Radio Montenegro": 1,
+    "📻 Radio Albania": 15,
+    "📻 Radio Kosovo": 3,
+    "📻 Radio Italy": 15,
+    "📻 Radio UK": 15,
+    "📻 Radio Montenegro": 10,
 }
 # A new build must retain at least these fractions of the previous playlist.
 RELATIVE_FLOORS = {
@@ -174,10 +197,17 @@ PRIORITY_RELATIVE_FLOOR = 0.50
 # proven dead are hidden until they recover. HTTP, restricted (401/403/451)
 # and otherwise uncertain streams are always kept.
 HEALTH_GROUPS = ("Albanian", "Kosovo")
+# Priority radio groups get the same daily probe-and-hide treatment:
+# proven-dead stations are hidden until they recover. HTTP stations
+# that answer live are kept (they play in IPTV apps) but never verified.
+RADIO_HEALTH_GROUPS = tuple(
+    f"📻 Radio {label}" for label in RADIO_PRIORITY_COUNTRIES
+)
+HIDE_DEAD_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 # Verified tier: these groups are probed every rebuild and live HTTPS
-# entries are tagged eagle-verified="1". Only HEALTH_GROUPS entries are
-# ever hidden as dead; Italy/UK are probe-and-tag only, never hidden.
-VERIFIED_GROUPS = ("Albanian", "Kosovo", "Italy", "UK")
+# entries are tagged eagle-verified="1". Only HIDE_DEAD_GROUPS entries
+# are ever hidden as dead; Italy/UK TV are probe-and-tag only.
+VERIFIED_GROUPS = ("Albanian", "Kosovo", "Italy", "UK") + RADIO_HEALTH_GROUPS
 HEALTH_TIMEOUT_SECONDS = 6
 HEALTH_WORKERS = 16
 MAX_BACKUP_STREAMS = 3
@@ -768,9 +798,83 @@ def fetch_text(url):
     return urllib.request.urlopen(url, timeout=90).read().decode("utf-8", "ignore")
 
 
-def fetch_radio():
-    request = urllib.request.Request(RADIO_URL, headers={"User-Agent": "EagleTV/1.0"})
+def _fetch_radio_url(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "EagleTV/1.0"})
     return json.loads(urllib.request.urlopen(request, timeout=90).read().decode("utf-8", "ignore"))
+
+
+def fetch_radio():
+    """Global station list plus per-country priority fetches.
+
+    Priority stations come first, tagged with their Eagle country label,
+    and the global copies of those countries are dropped so selection
+    uses the richer per-country material. If a per-country fetch fails,
+    that country's global stations are kept as the fallback.
+    """
+    stations = _fetch_radio_url(RADIO_URL)
+    priority = []
+    fetched_codes = set()
+    for label, code in RADIO_PRIORITY_COUNTRIES.items():
+        try:
+            country_stations = _fetch_radio_url(
+                RADIO_PRIORITY_URL.format(code=code))
+        except Exception as exc:
+            print(f"radio priority fetch {label} failed ({exc}) — "
+                  "falling back to global list", file=sys.stderr)
+            continue
+        if not country_stations:
+            print(f"radio priority fetch {label} returned nothing — "
+                  "falling back to global list", file=sys.stderr)
+            continue
+        fetched_codes.add(code)
+        for station in country_stations:
+            tagged = dict(station)
+            tagged["_eagle_country"] = label
+            priority.append(tagged)
+        print(f"Radio priority {label}: {len(country_stations)} candidates")
+    rest = [
+        station for station in stations
+        if (station.get("countrycode") or "").upper() not in fetched_codes
+    ]
+    return priority + rest
+
+
+_RADIO_CODEC_RANK = {"MP3": 0, "AAC": 1, "AAC+": 2, "OGG": 3, "OPUS": 3}
+
+
+def _radio_stream(station):
+    return (station.get("url_resolved") or station.get("url") or "").strip()
+
+
+def _radio_unhealthy(station):
+    """Radio Browser health fields: an explicitly failed last check, or
+    an HTTPS stream with a known SSL error, never gets picked. Missing
+    fields (older records) are not treated as failures."""
+    if station.get("lastcheckok") == 0:
+        return True
+    if _radio_stream(station).lower().startswith("https://") \
+            and station.get("ssl_error"):
+        return True
+    return False
+
+
+def _radio_sort_key(station):
+    """HTTPS first (browsers block plain HTTP on the HTTPS player),
+    then healthy, browser-friendly codec, popular, recently checked."""
+    stream = _radio_stream(station)
+    lastcheck = station.get("lastchecktime") or ""
+    try:
+        checked = datetime.fromisoformat(
+            lastcheck.replace("Z", "+00:00")).timestamp()
+    except (ValueError, AttributeError):
+        checked = 0
+    return (
+        0 if stream.lower().startswith("https://") else 1,
+        0 if station.get("lastcheckok") == 1 else 1,
+        _RADIO_CODEC_RANK.get((station.get("codec") or "").upper(), 4),
+        -(station.get("clickcount") or 0),
+        -checked,
+    )
 
 
 def load_my_blocked(base_dir):
@@ -930,15 +1034,17 @@ def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
 
 
 def apply_health_check(entries, stats, prober=probe_stream):
-    """Probe Albanian/Kosovo/Italy/UK streams (Verified tier).
+    """Probe Verified-tier streams (priority TV and priority radio).
 
-    Entries with a live HTTPS stream are tagged verified. Albanian and
-    Kosovo entries whose every stream is proven dead are hidden until
-    they recover; Italy/UK entries are never hidden, only tagged.
-    Streams are ordered live-first so a working backup becomes the
-    primary. Sanity guard: if hiding would lose more than half of an
-    Albanian/Kosovo group, distrust the probe and hide nothing there
-    (verified tags from streams that did answer live still stand).
+    Entries with a live HTTPS stream are tagged verified. Albanian,
+    Kosovo and priority-radio entries whose every stream is proven
+    dead are hidden until they recover; Italy/UK TV entries are never
+    hidden, only tagged. Streams are ordered live-HTTPS-first so a
+    working browser-playable backup becomes the primary. Sanity guard:
+    if hiding would lose more than half of a hide-dead group, distrust
+    the probe and hide nothing there (verified tags from streams that
+    did answer live still stand). Verified radio stations are listed
+    first in their group so the playable ones are what viewers tap.
     """
     targets = [e for e in entries if e.group in VERIFIED_GROUPS]
     if not targets:
@@ -950,7 +1056,14 @@ def apply_health_check(entries, stats, prober=probe_stream):
                 urls.append(url)
     with ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as pool:
         statuses = dict(zip(urls, pool.map(prober, urls)))
-    rank = {"live": 0, "uncertain": 1, "dead": 2}
+    def stream_rank(url):
+        # Live HTTPS (plays in the browser) first, then uncertain HTTPS,
+        # then live/uncertain HTTP (IPTV apps only), dead last.
+        https = url.lower().startswith("https://")
+        return {("live", True): 0, ("uncertain", True): 1,
+                ("live", False): 2, ("uncertain", False): 3}.get(
+                    (statuses[url], https), 4)
+
     hidden_by_group = Counter()
     kept_by_group = Counter()
     verified_by_group = Counter()
@@ -961,14 +1074,10 @@ def apply_health_check(entries, stats, prober=probe_stream):
                 entry.backup_sources or ("unknown",) * len(entry.backups)))
         ordered = sorted(
             pairs,
-            key=lambda pair: (rank[statuses[pair[0]]],
-                              0 if pair[0].lower().startswith("https://") else 1,
-                              pairs.index(pair)),
+            key=lambda pair: (stream_rank(pair[0]), pairs.index(pair)),
         )
-        verified = any(
-            statuses[u] == "live" and u.lower().startswith("https://")
-            for u, _ in pairs)
-        if (entry.group in HEALTH_GROUPS
+        verified = bool(ordered) and stream_rank(ordered[0][0]) == 0
+        if (entry.group in HIDE_DEAD_GROUPS
                 and all(statuses[u] == "dead" for u, _ in pairs)):
             decisions[id(entry)] = None
             hidden_by_group[entry.group] += 1
@@ -980,7 +1089,7 @@ def apply_health_check(entries, stats, prober=probe_stream):
                 verified_by_group[entry.group] += 1
                 stats[f"verified_{entry.group}"] += 1
     distrusted = set()
-    for group in HEALTH_GROUPS:
+    for group in HIDE_DEAD_GROUPS:
         total = hidden_by_group[group] + kept_by_group[group]
         if total and kept_by_group[group] < total * HEALTH_MIN_KEPT_FRACTION:
             distrusted.add(group)
@@ -1019,7 +1128,7 @@ def apply_health_check(entries, stats, prober=probe_stream):
                   f"{kept_by_group[group] + hidden_by_group[group]} "
                   "(probe distrusted), "
                   f"verified {verified_by_group[group]}")
-        elif group in HEALTH_GROUPS:
+        elif group in HIDE_DEAD_GROUPS:
             print(f"Health check {group}: kept {kept_by_group[group]}, "
                   f"hid {hidden_by_group[group]} dead, "
                   f"verified {verified_by_group[group]}")
@@ -1027,7 +1136,18 @@ def apply_health_check(entries, stats, prober=probe_stream):
             print(f"Verified probe {group}: "
                   f"{verified_by_group[group]}/{kept_by_group[group]} "
                   "live HTTPS")
-    return result
+    # Verified (proven-playable) radio first within each priority radio
+    # group; TV order is untouched so channel numbers stay stable.
+    group_order = {}
+    for entry in result:
+        group_order.setdefault(entry.group, len(group_order))
+    return sorted(
+        result,
+        key=lambda entry: (
+            group_order[entry.group],
+            0 if entry.group not in RADIO_HEALTH_GROUPS or entry.verified else 1,
+        ),
+    )
 
 
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
@@ -1057,23 +1177,31 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             add(accept_candidate(candidate, seen, my_blocked, stats))
         print(f"Source {forced or 'World'}: accepted {stats['accepted'] - before}")
 
-    # Radio: free public stations from radio-browser.info, top stations per country.
+    # Radio: free public stations from radio-browser.info. Priority
+    # countries arrive as richer per-country fetches (see fetch_radio);
+    # every country keeps its top stations picked HTTPS-first with
+    # Radio Browser health fields, so browser-playable stations win
+    # the per-country slots over popular-but-blocked HTTP ones.
     try:
-        stations = radio_fetcher()
+        stations = sorted(radio_fetcher(), key=_radio_sort_key)
         per_country = Counter()
         before = stats["accepted"]
         for station in stations:
-            country = _collapse_space(station.get("country"))
+            country = station.get("_eagle_country") or _collapse_space(
+                station.get("country"))
             country = {
                 "The United Kingdom Of Great Britain And Northern Ireland": "UK",
                 "The United States Of America": "USA",
             }.get(country, country)
             name = _collapse_space((station.get("name") or "").replace(",", " "))
-            stream = (station.get("url_resolved") or station.get("url") or "").strip()
+            stream = _radio_stream(station)
             if not country or not name:
                 stats["malformed"] += 1
                 continue
-            if per_country[country] >= 30:
+            if _radio_unhealthy(station):
+                stats["radio_unhealthy"] += 1
+                continue
+            if per_country[country] >= RADIO_PER_COUNTRY:
                 continue
             entry = accept_candidate(
                 {"group": f"{RADIO_PREFIX}{country}", "name": f"📻 {name}",
