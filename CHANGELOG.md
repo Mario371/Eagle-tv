@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Country order is personal now: pinned countries first in pin
+  order, then last-watched, then the device language's region
+  country, then alphabetical — Albanian is no longer forced to
+  the top or opened for everyone
 - Fix: Countries/Categories toggle froze after auto language —
   the language observer now translates only newly added nodes
   instead of the whole page on every clock tick/render, and the

@@ -783,7 +783,7 @@ let pinnedCountries=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_PIN)||"
 let preserveOpenGroups=null;
 // 🌍 Country memory (per device, NO IP lookup, no third party): remember
 // the last country/group watched or opened and expand it next visit
-// instead of always Albanian. Pinned countries still sit on top, a
+// Pinned countries sit on top in pin order, a
 // shared-channel link wins and does not overwrite the memory, and the
 // page never auto-scrolls past the player/continue bar.
 const LS_LAST_GROUP="eagleTvLastCountry";
@@ -796,10 +796,43 @@ function rememberGroup(g){
 }
 const pinTypeOf=g=>g.startsWith("📻")?"radio":"tv";
 const isPinned=g=>pinnedCountries[pinTypeOf(g)].includes(g);
+// First-visit order (Ed, 2026-12-23): nobody gets Albanian forced on
+// them. Pinned countries first in pin order, then last-watched
+// memory, then the device language's region country if sensible,
+// then alphabetical. Existing pins/memory are untouched.
+function deviceRegionGroup(gs){
+  try{
+    const langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+    const byCode=code=>gs.find(g=>FLAG_MAP[normCountry(g)]===code)||null;
+    const langHome={sq:"AL",it:"IT",de:"DE",fr:"FR",es:"ES",tr:"TR",pt:"PT",nl:"NL",pl:"PL",ro:"RO",el:"GR",bg:"BG",hr:"HR",hu:"HU",sv:"SE",da:"DK",nb:"NO",nn:"NO",no:"NO",fi:"FI",cs:"CZ",sk:"SK",sl:"SI",sr:"RS",bs:"BA",mk:"MK",uk:"UA",ru:"RU",zh:"CN",ja:"JP",ko:"KR",hi:"IN",id:"ID",vi:"VN",th:"TH",fa:"IR",ur:"PK",bn:"BD"};
+    for(const raw of langs){
+      const parts=String(raw||"").split("-").filter(Boolean);
+      if(!parts.length)continue;
+      const region=parts.slice(1).find(x=>/^[A-Za-z]{2}$/.test(x));
+      if(region){const hit=byCode(region.toUpperCase());if(hit)return hit;continue;}
+      const home=langHome[parts[0].toLowerCase()];
+      if(home){const hit=byCode(home);if(hit)return hit;}
+    }
+  }catch(e){}
+  return null;
+}
 function orderWithPins(gs){
   if(!gs.length)return gs;
   const pins=pinnedCountries[pinTypeOf(gs[0])].filter(g=>gs.includes(g));
-  return [...pins,...gs.filter(g=>!pins.includes(g))];
+  const head=[...pins];
+  if(lastGroup&&gs.includes(lastGroup)&&!head.includes(lastGroup))head.push(lastGroup);
+  if(gs.includes("My Channels")&&!head.includes("My Channels"))head.push("My Channels");
+  const region=deviceRegionGroup(gs);
+  if(region&&!head.includes(region))head.push(region);
+  const key=g=>g.replace(/^[^\p{L}\p{N}]+/u,"");
+  const rest=gs.filter(g=>!head.includes(g)).sort((a,b)=>key(a).localeCompare(key(b)));
+  return [...head,...rest];
+}
+function defaultOpenGroup(gs,restoreGroup){
+  if(restoreGroup&&gs.includes(restoreGroup))return restoreGroup;
+  const pins=pinnedCountries[pinTypeOf(gs[0]||"")].filter(g=>gs.includes(g));
+  if(pins.length)return pins[0];
+  return deviceRegionGroup(gs);
 }
 function togglePin(g){
   const type=pinTypeOf(g),list=pinnedCountries[type];
@@ -1565,7 +1598,6 @@ function handleFatal(gen,info){
   state.skips++;state.tried.add(shareIdOf(next));fallbackState=state;
   play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:(classification.kind==='browser-blocked'?"That one didn't play here — trying ":"That one's offline — trying ")+cleanItemName(next.name)+"…"});
 }
-const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","▶ YouTube Live","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
 let groupCacheFor=null,groupCache=null;
 function channelsByGroup(){
   if(groupCacheFor===channels&&groupCache)return groupCache;
@@ -1574,9 +1606,7 @@ function channelsByGroup(){
   groupCacheFor=channels;groupCache=map;return map;
 }
 function orderedGroups(){
-  const all=[...channelsByGroup().keys()];
-  const allSet=new Set(all);
-  return [...PRIORITY.filter(g=>allSet.has(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
+  return [...channelsByGroup().keys()];
 }
 // ▶ Official YouTube Live (Ed, 2026-12-23): broadcasters' own live
 // streams embedded with YouTube's player — never extracted. Some are
@@ -1657,7 +1687,7 @@ function render(){
       if(!liteMode)det.open=true;
       else if(liteSearchBudget>0){det.open=true;liteSearchBudget-=Math.min(matches.length,LITE_CARD_CAP);}
     }
-    else if(browseMode==="categories"?g.endsWith(" News"):(restoreGroup?g===restoreGroup:g==="Albanian"))det.open=true;
+    else if(browseMode==="categories"?g.endsWith(" News"):(!countryMemoryRestored&&g===defaultOpenGroup(gs,restoreGroup)))det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
@@ -1720,15 +1750,14 @@ function renderFallback(){
   list.innerHTML="";
   const groups=new Map();
   channels.forEach(c=>{const g=c.grp||"Other";if(!groups.has(g))groups.set(g,[]);groups.get(g).push(c);});
-  const names=[...groups.keys()].sort((a,b)=>{
-    const rank=g=>{const i=PRIORITY.indexOf(g);return i<0?999:i;};
-    return rank(a)-rank(b)||a.localeCompare(b);
-  });
+  const allNames=[...groups.keys()];
+  const names=[...orderWithPins(allNames.filter(g=>!g.startsWith("📻"))),
+               ...orderWithPins(allNames.filter(g=>g.startsWith("📻")))];
   names.forEach(g=>{
     const items=groups.get(g);
     const det=document.createElement('details');det.className='country';
     const fbRestore=(!(location.hash||'').includes('channel=')&&lastGroup&&groups.has(lastGroup))?lastGroup:null;
-    if(fbRestore?g===fbRestore:g==="Albanian")det.open=true;
+    if(g===defaultOpenGroup(names,fbRestore))det.open=true;
     const sum=document.createElement('summary');sum.textContent=g+" — "+items.length.toLocaleString("en-GB")+" channels";det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     items.slice(0,400).forEach((c,i)=>{
@@ -2986,10 +3015,10 @@ function lastChannelBack(){
 }
 
 // 🔢 Channel-number jump (0–9): numbers are positions inside one
-// country/group, exactly as shown on the channel cards — type 12 in
-// Albanian for the 12th Albanian channel. The group is the one being
+// country/group, exactly as shown on the channel cards — type 12 for
+// the 12th channel in that country. The group is the one being
 // browsed (focused card/summary), else the playing channel's group,
-// else Albanian. Big digits show in the player corner only, briefly;
+// else your first country (pinned / last-watched / device region). Big digits show in the player corner only, briefly;
 // Enter jumps at once, Esc cancels, Backspace deletes a digit, and
 // it commits by itself after ~1.2s. Adapted into the real play flow,
 // so B/zap history updates exactly like a tapped channel.
@@ -2998,7 +3027,6 @@ function numJumpGroupName(groups,currentGroup,focusedGroup){
   const gs=Array.isArray(groups)?groups:[];
   if(focusedGroup&&gs.includes(focusedGroup))return focusedGroup;
   if(currentGroup&&gs.includes(currentGroup))return currentGroup;
-  if(gs.includes('Albanian'))return 'Albanian';
   return gs[0]||null;
 }
 function numJumpTarget(items,groupName,digits){
@@ -3036,7 +3064,7 @@ function numJumpResolveGroup(){
     const det=document.activeElement&&document.activeElement.closest?document.activeElement.closest('details.country[data-group]'):null;
     if(det&&det.dataset)focused=det.dataset.group||null;
   }catch(e){}
-  return numJumpGroupName([...channelsByGroup().keys()],currentItem?currentItem.grp:null,focused);
+  return numJumpGroupName(orderWithPins(orderedGroups().filter(g=>!g.startsWith('📻'))),currentItem?currentItem.grp:null,focused);
 }
 function numJumpCommit(){
   const digits=numJumpBuffer,group=numJumpGroup;
@@ -3178,7 +3206,8 @@ function signalSet(on){
 let guideOpen=false,guideTimer=null,guideReturnFocus=null,guideSeq=0;
 function guideGroupName(){
   const g=numJumpResolveGroup();
-  return g||'Albanian';
+  if(g&&EPG_GROUPS[g])return g;
+  return orderWithPins(orderedGroups().filter(x=>!x.startsWith('📻'))).find(x=>EPG_GROUPS[x])||g||'UK';
 }
 function guideClose(){
   guideOpen=false;guideSeq++;
