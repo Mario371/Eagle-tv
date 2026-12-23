@@ -1,0 +1,23 @@
+# Changelog
+
+## v1.0 — 23 December 2026
+
+First proper release of Eagle TV.
+
+- Free TV channels and radio stations from around the world in one web player,
+  plus a Lite page for weaker smart TVs
+- 12,800+ entries, rebuilt daily at 05:00 UTC from public lists
+  (iptv-org, Free-TV, Radio Browser); same playlist link every day
+- Clean-stream filter: premium, geo-blocked, tokenised, FAST-scraper and
+  header-locked streams removed; no ads, no reselling
+- ✓ Verified tier with stable channel zapping
+- TV guide (Now/Next + grid) for 24 countries
+- Backup streams, dead-channel auto-skip, auto-reconnect
+- Albanian/Kosovo health check hiding dead channels until they recover
+- Favourites, pinned countries, recently watched, country memory
+- 12 themes including Daylight, Adriatic, High-Contrast and System auto
+- Remote/keyboard controls: Channel zap, B last channel, number jump,
+  R roulette, F favourite, S search, Space play/pause, I signal info,
+  G guide, M mute, D cinema, U clock
+- Live Signal info pill, lock-screen controls, share channel links,
+  own M3U paste/upload

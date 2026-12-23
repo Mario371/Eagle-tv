@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement for Eagle TV
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Eagle TV to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: How would you use it day to day?
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it belong?
+      options:
+        - Main player
+        - Lite page (weaker TVs)
+        - Playlist / channels
+        - TV guide
+        - Not sure
