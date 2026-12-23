@@ -4052,6 +4052,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      recreated with WebAudio — kick, snare, hats and shaker over warm
      bass and soft chords, so there is no audio file and no licence
      to worry about. Off by default; browsers require a tap first. */
+  /* iPhone loudspeaker: ask iOS for a playback audio session so
+     presenter MP3s and standby music come out of the loudspeaker,
+     not the earpiece, and are not silenced by the silent switch.
+     Supported on newer iOS Safari; harmless where unsupported. */
+  window.__eaglePlaybackAudio=function(){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  };
   var AC=window.AudioContext||window.webkitAudioContext;
   var musicOn=false,actx=null,master=null,musicTimers=[],musicNodes=[],noiseBuf=null,barIdx=0,ducked=false;
   var STEP=60/100/4; /* 100 BPM, sixteenth notes, as in the example */
@@ -4131,6 +4138,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   }
   function startMusic(){
     if(musicOn||!AC)return;
+    window.__eaglePlaybackAudio();
     try{
       if(!actx){
         actx=new AC();
@@ -4453,7 +4461,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       function fallback(){if(finished)return;finished=true;stopAudio();speakDevice(it,myGen,done,page);}
       try{
         stopAudio();
-        audioEl=new Audio('./'+it.audio);audioEl.volume=0.85;
+        if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
+        audioEl=new Audio('./'+it.audio);audioEl.volume=1;audioEl.muted=false;
+        audioEl.playsInline=true;audioEl.setAttribute('playsinline','');
+        audioEl.setAttribute('webkit-playsinline','');
         audioEl.preload='auto';
         audioEl.onended=finish;
         audioEl.onerror=fallback;
@@ -4470,7 +4481,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var p=voiceFor(page||it._page||'101'),voice=p.voice;
     if(voice){u.voice=voice;u.lang=voice.lang;}
     else u.lang=TARGET[window.__eagleLang]||"en-GB";
-    u.rate=0.92;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=0.85;
+    u.rate=0.92;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=1;
     var finished=false;
     function finish(){if(finished)return;finished=true;if(myGen===gen&&mode)done();}
     u.onend=finish;
@@ -4515,6 +4526,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     speak(it,myGen,function(){stop();},'107');
   }
   function start(m){
+    if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
     stop(true);
     mode=m;var myGen=++gen;
     try{synth.cancel();}catch(e){}
@@ -4588,9 +4600,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
               else localStorage.removeItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale');}catch(e){}
           if(!mode){ /* preview the chosen presenter */
             try{synth.cancel();}catch(e){}
+            if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
             var u=new SpeechSynthesisUtterance('Good evening, and welcome to Eagle TV News.');
             var v=pickVoice(g);if(v){u.voice=v;u.lang=v.lang;}
-            u.rate=0.95;try{synth.speak(u);}catch(e){}
+            u.rate=0.95;u.volume=1;try{synth.speak(u);}catch(e){}
           }
         });
         voiceSels[g]=sel;voiceLabel.appendChild(sel);
@@ -5102,13 +5115,17 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     Array.prototype.forEach.call(linesBox.children,function(el,k){el.classList.toggle('on',k===i);});
     var src=list[i].audio;
     if(!src){playFrom(i+1,myGen);return;}
-    audio=new Audio(src);audio.volume=0.85;
+    if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
+    audio=new Audio(src);audio.volume=1;audio.muted=false;
+    audio.playsInline=true;audio.setAttribute('playsinline','');
+    audio.setAttribute('webkit-playsinline','');
     audio.onended=function(){playFrom(i+1,myGen);};
     audio.onerror=function(){playFrom(i+1,myGen);};
     var pr=audio.play();
     if(pr&&pr.catch)pr.catch(function(){playFrom(i+1,myGen);});
   }
   function preview(){
+    if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
     if(playing){stopAudio();return;}
     linesBox.classList.add('show');
     var start=function(){

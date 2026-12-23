@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 iPhone loudspeaker fix: Listen presenters, horoscope,
+  welcome preview and standby music now ask iOS for a playback
+  audio session (`navigator.audioSession.type = 'playback'`
+  where supported) on tap, play at full volume and inline, so
+  the voices come out of the loudspeaker instead of the earpiece
+
 - 📶 Signal button removed from the player controls (Ed
   doesn't use it) — the live signal pill is still there on the
   **I** keyboard shortcut for anyone who wants it
