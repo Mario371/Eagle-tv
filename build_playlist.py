@@ -1796,6 +1796,12 @@ VOICE_TEST_CANDIDATES = {
     "maisie": ("en-GB-MaisieNeural", "female"),
     "ryan": ("en-GB-RyanNeural", "male"),
     "thomas": ("en-GB-ThomasNeural", "male"),
+    "aria": ("en-US-AriaNeural", "female"),
+    "jenny": ("en-US-JennyNeural", "female"),
+    "guy": ("en-US-GuyNeural", "male"),
+    "christopher": ("en-US-ChristopherNeural", "male"),
+    "natasha": ("en-AU-NatashaNeural", "female"),
+    "william": ("en-AU-WilliamNeural", "male"),
 }
 
 # 👋 Welcome greeting: both presenters introduce Eagle TV on a
