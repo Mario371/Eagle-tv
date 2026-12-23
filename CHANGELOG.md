@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- ▶ YouTube Live button in the player controls (where the Signal
+  button was): opens its own panel listing the 10 official
+  broadcaster embeds (Top Channel, TV Klan, RTSH, Syri TV, TËVË 1,
+  Euronews, Sky News, FRANCE 24, DW News, Al Jazeera English) so
+  they are easy to find; tapping one plays it. The ▶ YouTube Live
+  group in the channel list stays too
+
 - 🔊 iPhone loudspeaker fix: Listen presenters, horoscope,
   welcome preview and standby music now ask iOS for a playback
   audio session (`navigator.audioSession.type = 'playback'`
