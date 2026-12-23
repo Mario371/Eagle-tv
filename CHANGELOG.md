@@ -2,6 +2,9 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Fix blank player: missing comma in the YouTube Live list
+  crashed the main script, so no channels showed
+
 - ▶ YouTube Live expanded with popular official live channels:
   ABC News, NBC News, GB News, Channel 4 News, NASA and
   Lofi Girl (verified live and embeddable; BBC skipped as its
