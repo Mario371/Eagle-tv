@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 🔮 Horoscope sign pinning fixed: no sign pinned on a device no
+  longer defaults to Aries — the standby 🔮 button opens a 12-sign
+  picker, tapping a sign pins it on that device only and reads it,
+  the button is labelled with the pinned sign (📌 first in the
+  picker and on Teletext P107), and a ✎ button changes it. Listen
+  on P107 reads the pinned sign only
+
 - ⚽ Teletext P112 Football: Premier League, La Liga, Serie A,
   Bundesliga, Ligue 1 and Champions League — fixtures, finished
   results, live scores refreshing every minute while the page is

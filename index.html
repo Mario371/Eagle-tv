@@ -3684,11 +3684,17 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(page==='107'){
       if(!pg||!pg.signs||!pg.signs.length){content.innerHTML='<p>No horoscope on this page right now.</p>';return;}
       var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
-      var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||pg.signs[0];
-      content.innerHTML='<div class="signGrid">'+pg.signs.map(function(x){
-        return '<button type="button" data-sign="'+esc(x.sign)+'" class="'+(x.sign===sel.sign?'on':'')+'">'+esc(x.sign)+'<small>'+esc(x.dates)+'</small></button>';
-      }).join('')+'</div><article class="newsItem horoReading"><h3>'+esc(sel.sign)+' · '+esc(sel.dates)+'</h3><p class="horoText">'+esc(sel.text)+'</p><div class="newsMeta"><b>Daily horoscope</b>'+(sel.date?' · '+esc(sel.date):'')+'</div></article>';
-      Array.prototype.forEach.call(content.querySelectorAll('.signGrid button'),function(b){b.onclick=function(){try{localStorage.setItem('eagle_horoscope_sign',b.dataset.sign);}catch(e){}show('107',true);};});
+      /* No sign pinned on this device = no default. Never fall back
+         to Aries; the visitor picks their own sign and
+         it is pinned in this device's localStorage only. */
+      var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||null;
+      var ordered=sel?[sel].concat(pg.signs.filter(function(x){return x.sign!==sel.sign;})):pg.signs;
+      content.innerHTML='<div class="signGrid">'+ordered.map(function(x){
+        return '<button type="button" data-sign="'+esc(x.sign)+'" aria-pressed="'+(sel&&x.sign===sel.sign?'true':'false')+'" class="'+(sel&&x.sign===sel.sign?'on':'')+'">'+(sel&&x.sign===sel.sign?'📌 ':'')+esc(x.sign)+'<small>'+esc(x.dates)+'</small></button>';
+      }).join('')+'</div>'+(sel
+        ?'<article class="newsItem horoReading"><h3>'+esc(sel.sign)+' · '+esc(sel.dates)+'</h3><p class="horoText">'+esc(sel.text)+'</p><div class="newsMeta"><b>Daily horoscope</b>'+(sel.date?' · '+esc(sel.date):'')+'</div></article>'
+        :'<article class="newsItem horoReading"><h3>Pick your sign</h3><p class="horoText">Tap your sign above. It stays pinned on this device, and Listen will read that sign.</p></article>');
+      Array.prototype.forEach.call(content.querySelectorAll('.signGrid button'),function(b){b.onclick=function(){try{localStorage.setItem('eagle_horoscope_sign',b.dataset.sign);}catch(e){}if(window.__eagleStandbyNews&&window.__eagleStandbyNews.refreshHoroscopeButton)window.__eagleStandbyNews.refreshHoroscopeButton();show('107',true);};});
       var body=document.getElementById('newsBody'),art=content.querySelector('.horoReading');
       if(scrollReading&&art){
         var top=body.scrollTop+art.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
@@ -3809,8 +3815,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       if(!data)return null;
       if(page==='107'){var pg=data.pages['107'];if(!pg||!pg.signs||!pg.signs.length)return[];
         var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
-        var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||pg.signs[0];
-        return[{title:sel.sign+' · '+sel.dates,summary:sel.text,source:'Daily horoscope',audio:sel.audio}];}
+        var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||null;
+        if(!sel)return[];
+        return[{title:sel.sign+' · '+sel.dates,summary:sel.text,source:'Daily horoscope',audio:sel.audio,sign:sel.sign}];}
       if(page==='112'){var ms=(fbLive||fbShardMatches());
         return ms.slice(0,20).map(function(m){
           var score=(m.hs==null||m.as==null)?'versus':m.hs+' , '+m.as;
@@ -3874,6 +3881,20 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snMusic:hover,.snListen:hover,.snHoro:hover{border-color:#E5B84B}
 .snMusic:focus-visible,.snListen:focus-visible,.snHoro:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
 .snMusic[aria-pressed="true"],.snListen[aria-pressed="true"],.snHoro[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
+.snHoroChange{flex:none;background:transparent;color:#94A3B8;border:1px solid #232E47;border-radius:999px;padding:5px 8px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.snHoroChange:hover{border-color:#E5B84B;color:#F1F5F9}
+.snHoroChange:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snSignPicker{margin-top:12px;border-top:1px solid #232E47;padding-top:10px}
+.snSignPicker[hidden]{display:none}
+.snSignTitle{color:#E5B84B;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.snSignGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.snSignGrid button{text-align:left;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;font-size:13px;font-weight:800}
+.snSignGrid button small{display:block;color:#94A3B8;font-weight:700;font-size:11px;margin-top:2px}
+.snSignGrid button:hover{border-color:#E5B84B}
+.snSignGrid button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snSignGrid button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
+.snSignGrid button.on small{color:#0B0F19}
+@media(max-width:560px){.snSignGrid{grid-template-columns:repeat(3,1fr)}.snSignGrid button{padding:7px 8px;font-size:12px}}
 .snSummary{margin:0;color:#cbd5e1;font-size:clamp(14px,1.8vw,17px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
@@ -3894,13 +3915,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snHoro" aria-pressed="false" aria-label="Listen to your horoscope">🔮 Horoscope</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">🔮 Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),sectionEl=box.querySelector('.snSection');
+      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4064,22 +4085,92 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
       master.gain.exponentialRampToValueAtTime(ducked?0.16:0.34,t+0.4);}catch(e){}}
   };
+  /* Pinned horoscope sign: saved per device in localStorage, so
+     everyone gets their own sign. No sign pinned = the horoscope
+     button opens the 12-sign picker instead of reading Aries. */
+  var ZODIAC=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  var PICK_LABEL={en:'Pick your sign — pinned on this device',sq:'Zgjidh shenjën tënde — ruhet në këtë pajisje',it:'Scegli il tuo segno — salvato su questo dispositivo',de:'Wähle dein Sternzeichen — auf diesem Gerät gespeichert',fr:'Choisis ton signe — enregistré sur cet appareil',es:'Elige tu signo — guardado en este dispositivo',tr:'Burcunu seç — bu cihazda saklanır'};
+  function pinnedSign(){
+    var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+    return ZODIAC.indexOf(saved)>=0?saved:'';
+  }
+  function updateHoroBtn(){
+    var sign=pinnedSign();
+    if(horoBtn){
+      horoBtn.textContent=sign?'🔮 '+sign:'🔮 Horoscope';
+      horoBtn.setAttribute('aria-label',sign?'Listen to your '+sign+' horoscope':'Pick your horoscope sign');
+      horoBtn.title=sign?sign+' pinned on this device':'Pick your sign';
+    }
+    if(horoChangeBtn)horoChangeBtn.hidden=!sign;
+    if(window.__eagleNewsVoice&&window.__eagleNewsVoice.refreshLabels)window.__eagleNewsVoice.refreshLabels();
+  }
+  function renderSignPicker(){
+    if(!signGrid)return;
+    if(signTitle)signTitle.textContent=PICK_LABEL[window.__eagleLang]||PICK_LABEL.en;
+    var sign=pinnedSign();
+    if(!signs.length){signGrid.innerHTML='<span style="color:#94A3B8;font-weight:700">Loading signs…</span>';return;}
+    var ordered=sign?signs.filter(function(x){return x.sign===sign;}).concat(signs.filter(function(x){return x.sign!==sign;})):signs;
+    signGrid.innerHTML='';
+    ordered.forEach(function(x){
+      var b=document.createElement('button');
+      b.type='button';b.dataset.sign=x.sign;
+      b.className=(x.sign===sign?'on':'');
+      b.setAttribute('aria-pressed',x.sign===sign?'true':'false');
+      b.textContent=(x.sign===sign?'📌 ':'')+x.sign;
+      var sm=document.createElement('small');sm.textContent=x.dates||'';b.appendChild(sm);
+      b.addEventListener('click',function(e){
+        e.preventDefault();e.stopPropagation();
+        try{localStorage.setItem('eagle_horoscope_sign',x.sign);}catch(err){}
+        closeSignPicker();updateHoroBtn();
+        if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
+      });
+      signGrid.appendChild(b);
+    });
+  }
+  function openSignPicker(){
+    if(!signPicker)return;
+    renderSignPicker();
+    signPicker.hidden=false;
+    if(horoBtn)horoBtn.setAttribute('aria-expanded','true');
+    clearInterval(timer);timer=0;bar.classList.remove('run');
+    var first=signGrid&&signGrid.querySelector('button');
+    if(first)first.focus();
+  }
+  function closeSignPicker(){
+    if(signPicker)signPicker.hidden=true;
+    if(horoBtn)horoBtn.setAttribute('aria-expanded','false');
+  }
+  if(horoChangeBtn)horoChangeBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(signPicker&&!signPicker.hidden){closeSignPicker();return;}
+    openSignPicker();
+  });
   if(listenBtn)listenBtn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
     if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleStandby();
   });
   if(horoBtn)horoBtn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
+    if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isHoroscope()){window.__eagleNewsVoice.toggleHoroscope();return;}
+    if(!pinnedSign()){
+      if(signPicker&&!signPicker.hidden)closeSignPicker();else openSignPicker();
+      return;
+    }
+    closeSignPicker();
     if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
   });
   window.__eagleStandbyNews={
     items:function(){return items;},
     horoscope:function(){
       if(!signs.length)return null;
-      var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
-      var sel=signs.filter(function(x){return x.sign===saved;})[0]||signs[0];
-      return {title:sel.sign+' · '+sel.dates,summary:sel.text,audio:sel.audio};
+      var sign=pinnedSign();if(!sign)return null;
+      var sel=signs.filter(function(x){return x.sign===sign;})[0]||null;
+      if(!sel)return null;
+      return {title:sel.sign+' · '+sel.dates,summary:sel.text,audio:sel.audio,sign:sel.sign};
     },
+    pinnedSign:pinnedSign,
+    signs:function(){return signs;},
+    refreshHoroscopeButton:updateHoroBtn,
     index:function(){return idx;},
     isActive:function(){return active;},
     showAt:function(i){if(!items.length)return;idx=((i%items.length)+items.length)%items.length;render();},
@@ -4131,6 +4222,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
         });
       });
       items=out;signs=(j&&j.pages&&j.pages['107']&&j.pages['107'].signs)||[];
+      updateHoroBtn();
+      if(signPicker&&!signPicker.hidden)renderSignPicker();
       if(items.length)start();
     }).catch(function(){/* keep the plain poster */});
   }
@@ -4145,7 +4238,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen,.snHoro')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
@@ -4154,6 +4247,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(musicOn){musicTimers.forEach(clearTimeout);musicTimers=[];if(actx&&actx.state==='running')actx.suspend();}}
     else{if(musicOn&&actx){if(actx.state==='suspended')actx.resume();musicLoop();}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
   });
+  updateHoroBtn();
   load();
 })();
 </script>
@@ -4187,11 +4281,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       b.textContent=mine?L[1]:L[0];
       b.setAttribute('aria-label',mine?L[3]:L[2]);
     });
+    var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+    if(['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'].indexOf(pinned)<0)pinned='';
     Array.prototype.forEach.call(document.querySelectorAll('.snHoro'),function(b){
       var mine=(mode==='horoscope'&&horoFrom==='standby');
       b.setAttribute('aria-pressed',mine?'true':'false');
-      b.textContent=mine?L[10]:L[9];
-      b.setAttribute('aria-label',mine?L[12]:L[11]);
+      b.textContent=mine?L[10]:(pinned?'🔮 '+pinned:L[9]);
+      b.setAttribute('aria-label',mine?L[12]:(pinned?L[11]+' ('+pinned+')':L[11]));
     });
   }
   var FEMALE=/\bfemale\b|samantha|karen|moira|tessa|fiona|serena|kate|susan|hazel|sonia|libby|mia|aria|jenny|ana|zira|catherine|allison|ava|emma|joanna|salli|amy|nicole|alice|federica|elsa|isabella|anna|katja|amala|audrey|am\u00e9lie|amelie|virginie|denise|monica|paulina|elvira|yelda|emel|sevim/i;
@@ -4369,7 +4465,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     stop:function(){stop();},
     isStandby:function(){return mode==='standby';},
     isTeletext:function(){return mode==='teletext';},
-    isHoroscope:function(){return mode==='horoscope';}
+    isHoroscope:function(){return mode==='horoscope';},
+    refreshLabels:function(){sync();}
   };
   if(!synth){
     /* No device voice: Listen still works from the pre-rendered
