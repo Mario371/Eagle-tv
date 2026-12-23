@@ -1909,6 +1909,182 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     return {"ok": ok, "total": total, "kept_previous": False, "sections": sorted(sections)}
 
 
+# 🌍 Multilingual news (Ed, 2026-12-23): headlines on screen and
+# presenter voices in the device/UI language. English stays in
+# shards/news.json (with horoscope, football and welcome); each
+# other UI language gets shards/news-<lang>.json from native,
+# reputable public RSS feeds, refreshed on the same 3-hour cycle.
+# Smaller than English (3 sources x6, sections x6) to keep the
+# 3-hourly presenter-audio renders sane. Horoscope/football are
+# merged from the English shard by the player.
+NEWS_LANGS = {
+    "sq": {
+        "world": "Lajme nga Bota",
+        "sources": [(102, "RTSH", "https://rtsh.al/feed/"),
+                    (103, "Euronews Shqip", "https://euronews.al/feed/"),
+                    (104, "Telegrafi", "https://telegrafi.com/feed/")],
+        "sections": [(108, "Sporti", [("Euronews Sport", "https://euronews.al/category/sport/feed/")]),
+                     (109, "Ekonomia", [("Euronews Ekonomi", "https://euronews.al/category/ekonomia/feed/")]),
+                     (110, "Teknologjia", [("Euronews Teknologji", "https://euronews.al/category/teknologji/feed/")]),
+                     (111, "Kultura", [("Telegrafi Magazina", "https://telegrafi.com/category/magazina/feed/")])],
+        "voices": {"female": "sq-AL-AnilaNeural", "male": "sq-AL-IlirNeural"},
+        "welcome": ("Mirë se vini në Eagle TV News. Ja titujt e sotëm nga e gjithë bota.",
+                    "Dhe më vonë, sporti, me rezultatet më të fundit."),
+    },
+    "it": {
+        "world": "Notizie dal Mondo",
+        "sources": [(102, "ANSA", "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml"),
+                    (103, "Corriere", "https://xml2.corriereobjects.it/rss/homepage.xml"),
+                    (104, "La Repubblica", "https://www.repubblica.it/rss/homepage/rss2.0.xml")],
+        "sections": [(108, "Sport", [("ANSA Sport", "https://www.ansa.it/sito/notizie/sport/sport_rss.xml")]),
+                     (109, "Economia", [("ANSA Economia", "https://www.ansa.it/sito/notizie/economia/economia_rss.xml")]),
+                     (110, "Tecnologia", [("ANSA Tecnologia", "https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml")]),
+                     (111, "Cultura", [("ANSA Cultura", "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml")])],
+        "voices": {"female": "it-IT-ElsaNeural", "male": "it-IT-GiuseppeNeural"},
+        "welcome": ("Benvenuti a Eagle TV News. Ecco i titoli di oggi da tutto il mondo.",
+                    "E più tardi, lo sport, con gli ultimi risultati."),
+    },
+    "de": {
+        "world": "Weltnachrichten",
+        "sources": [(102, "Tagesschau", "https://www.tagesschau.de/xml/rss2/"),
+                    (103, "DW Deutsch", "https://rss.dw.com/rdf/rss-de-all"),
+                    (104, "Spiegel", "https://www.spiegel.de/schlagzeilen/index.rss")],
+        "sections": [(108, "Sport", [("Sportschau", "https://www.sportschau.de/index~rss2.xml")]),
+                     (109, "Wirtschaft", [("Handelsblatt", "https://www.handelsblatt.com/contentexport/feed/schlagzeilen")]),
+                     (110, "Technologie", [("Heise", "https://www.heise.de/rss/heise.rdf")]),
+                     (111, "Kultur", [("Spiegel Kultur", "https://www.spiegel.de/kultur/index.rss")])],
+        "voices": {"female": "de-DE-KatjaNeural", "male": "de-DE-ConradNeural"},
+        "welcome": ("Willkommen bei Eagle TV News. Hier sind die heutigen Schlagzeilen aus aller Welt.",
+                    "Und später der Sport, mit den neuesten Ergebnissen."),
+    },
+    "fr": {
+        "world": "Actualités du Monde",
+        "sources": [(102, "France 24", "https://www.france24.com/fr/rss"),
+                    (103, "Le Monde", "https://www.lemonde.fr/rss/une.xml"),
+                    (104, "Franceinfo", "https://www.francetvinfo.fr/titres.rss")],
+        "sections": [(108, "Sport", [("L'Équipe", "https://www.lequipe.fr/rss/actu_rss.xml")]),
+                     (109, "Économie", [("Les Échos", "https://www.lesechos.fr/rss/rss_une.xml")]),
+                     (110, "Technologie", [("Numerama", "https://www.numerama.com/feed/")]),
+                     (111, "Culture", [("Franceinfo Culture", "https://www.francetvinfo.fr/culture.rss")])],
+        "voices": {"female": "fr-FR-DeniseNeural", "male": "fr-FR-HenriNeural"},
+        "welcome": ("Bienvenue sur Eagle TV News. Voici les titres d'aujourd'hui du monde entier.",
+                    "Et plus tard, le sport, avec les derniers résultats."),
+    },
+    "es": {
+        "world": "Noticias del Mundo",
+        "sources": [(102, "El País", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"),
+                    (103, "RTVE", "https://api2.rtve.es/rss/temas_noticias.xml"),
+                    (104, "El Mundo", "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml")],
+        "sections": [(108, "Deportes", [("Marca", "https://e00-marca.uecdn.es/rss/portada.xml")]),
+                     (109, "Economía", [("Cinco Días", "https://cincodias.elpais.com/seccion/rss/mercados/")]),
+                     (110, "Tecnología", [("Xataka", "https://www.xataka.com/feedburner.xml")]),
+                     (111, "Cultura", [("El País Cultura", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada")])],
+        "voices": {"female": "es-ES-ElviraNeural", "male": "es-ES-AlvaroNeural"},
+        "welcome": ("Bienvenidos a Eagle TV News. Estos son los titulares de hoy de todo el mundo.",
+                    "Y más tarde, el deporte, con los últimos resultados."),
+    },
+    "tr": {
+        "world": "Dünya Haberleri",
+        "sources": [(102, "TRT Haber", "https://www.trthaber.com/sondakika_articles.rss"),
+                    (103, "Anadolu", "https://www.aa.com.tr/tr/rss/default?cat=guncel"),
+                    (104, "NTV", "https://www.ntv.com.tr/son-dakika.rss")],
+        "sections": [(108, "Spor", [("Hürriyet Spor", "https://www.hurriyet.com.tr/rss/spor")]),
+                     (109, "Ekonomi", [("NTV Ekonomi", "https://www.ntv.com.tr/ekonomi.rss")]),
+                     (110, "Teknoloji", [("Webtekno", "https://www.webtekno.com/rss.xml")]),
+                     (111, "Kültür", [("Hürriyet Kelebek", "https://www.hurriyet.com.tr/rss/kelebek")])],
+        "voices": {"female": "tr-TR-EmelNeural", "male": "tr-TR-AhmetNeural"},
+        "welcome": ("Eagle TV News'e hoş geldiniz. İşte dünyanın dört bir yanından bugünün manşetleri.",
+                    "Ve daha sonra spor, en son sonuçlarla."),
+    },
+}
+NEWS_LANG_MAX_BYTES = 90_000
+
+def update_news_lang(base_dir, lang, news_fetcher=fetch_news_bytes, now=None):
+    """Write shards/news-<lang>.json. Never raises; keeps previous."""
+    spec = NEWS_LANGS[lang]
+    out = Path(base_dir) / "shards" / f"news-{lang}.json"
+    previous = {}
+    if out.exists():
+        try:
+            previous = (json.loads(out.read_text(encoding="utf-8")).get("pages") or {})
+        except Exception:
+            previous = {}
+    def load_source(src):
+        page, name, url = src
+        return page, name, parse_news_feed(news_fetcher(url), name, limit=6)
+    def load_section(sec):
+        page, title, sources = sec
+        items, seen = [], set()
+        for name, url in sources:
+            try:
+                for item in parse_news_feed(news_fetcher(url), name, limit=6):
+                    key = item["title"].lower().strip()
+                    if key and key not in seen:
+                        seen.add(key); items.append(item)
+            except Exception as exc:
+                print(f"News {lang} {name}: failed ({exc})")
+        items.sort(key=lambda i: i.get("time") or "", reverse=True)
+        return page, title, items[:6]
+    pages, ok = {}, 0
+    with ThreadPoolExecutor(max_workers=7) as pool:
+        futs = [pool.submit(load_source, src) for src in spec["sources"]]
+        sec_futs = [pool.submit(load_section, sec) for sec in spec["sections"]]
+        for fut, src in zip(futs, spec["sources"]):
+            try:
+                page, name, items = fut.result()
+                if items:
+                    pages[str(page)] = {"title": name, "items": items}; ok += 1
+                else:
+                    print(f"News {lang} {name}: no items")
+            except Exception as exc:
+                print(f"News {lang} {src[1]}: failed ({exc})")
+        sections = {}
+        for fut in sec_futs:
+            try:
+                page, title, items = fut.result()
+                if items:
+                    sections[str(page)] = {"title": title, "items": items}
+            except Exception as exc:
+                print(f"News {lang} section: failed ({exc})")
+    for page, _title, _srcs in spec["sections"]:
+        if str(page) not in sections and previous.get(str(page), {}).get("items"):
+            sections[str(page)] = previous[str(page)]
+    total = sum(len(v["items"]) for v in pages.values())
+    if ok < 2 or total < 10:
+        print(f"News {lang}: only {ok} sources/{total} items — keeping previous shard")
+        return {"lang": lang, "ok": ok, "total": total, "kept_previous": True}
+    mixed = [item for v in pages.values() for item in v["items"]]
+    mixed.sort(key=lambda i: i.get("time") or "", reverse=True)
+    pages["101"] = {"title": spec["world"], "items": mixed[:10]}
+    pages.update(sections)
+    payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+               "lang": lang, "pages": dict(sorted(pages.items()))}
+    rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    if len(rendered.encode()) > NEWS_LANG_MAX_BYTES:
+        print(f"News {lang}: shard too large — keeping previous")
+        return {"lang": lang, "ok": ok, "total": total, "kept_previous": True}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_text(out, rendered)
+    section_total = sum(len(v["items"]) for v in sections.values())
+    print(f"News {lang}: {ok} sources, {total} headlines + {section_total} section "
+          f"headlines ({', '.join(sorted(sections))}), {len(rendered.encode())} bytes "
+          f"-> shards/news-{lang}.json")
+    return {"lang": lang, "ok": ok, "total": total, "kept_previous": False,
+            "sections": sorted(sections)}
+
+def update_all_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
+    """English shard + one native shard per UI language."""
+    result = update_news(base_dir, news_fetcher, now)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futs = {pool.submit(update_news_lang, base_dir, lang, news_fetcher, now): lang
+                for lang in NEWS_LANGS}
+        for fut, lang in futs.items():
+            try:
+                fut.result()
+            except Exception as exc:
+                print(f"News {lang}: failed ({exc}) — previous shard kept")
+    return result
+
 # 🎙️ Listen presenters: device speechSynthesis sounded robotic on
 # Ed's iPhone, so the daily build pre-renders each headline as a
 # neural MP3 (edge-tts, free, no key): Sonia reads the main
@@ -1967,15 +2143,23 @@ WELCOME_LINES = [
 def _presenter_for(page):
     return "male" if str(page) in ("108", "110") else "female"
 
-def _clean_speech(text):
+_SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
+                 "it": ("e", "per cento"), "de": ("und", "Prozent"),
+                 "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
+                 "tr": ("ve", "yüzde")}
+
+def _clean_speech(text, lang="en"):
     """Make headline text sound spoken, not read off a page."""
+    and_word, percent_word = _SPEECH_WORDS.get(lang, _SPEECH_WORDS["en"])
     text = re.sub(r"https?://\S+|www\.\S+", "", str(text))
-    text = text.replace("&", " and ").replace("|", ", ")
-    text = re.sub(r"\b(\d+)\s*%", r"\1 percent", text)
+    text = text.replace("&", " " + and_word + " ").replace("|", ", ")
+    text = re.sub(r"\b(\d+)\s*%", r"\1 " + percent_word, text)
+    if lang == "tr":  # Turkish writes %5, spoken "yüzde 5"
+        text = re.sub(r"%(\d+)", percent_word + r" \1", text)
     text = re.sub(r"\s+", " ", text).strip(" -–—")
     return text
 
-def _speech_text(title, summary, source=None):
+def _speech_text(title, summary, source=None, lang="en"):
     """Mirror the player's spoken text: title and summary only.
 
     The source stays on screen / in Teletext but is NOT spoken
@@ -1985,9 +2169,9 @@ def _speech_text(title, summary, source=None):
     """
     parts = []
     if title:
-        parts.append(_clean_speech(title).rstrip("."))
+        parts.append(_clean_speech(title, lang).rstrip("."))
     if summary:
-        sm = _clean_speech(summary)
+        sm = _clean_speech(summary, lang)
         if len(sm) > 260:
             sm = re.sub(r"\s+\S*$", "", sm[:257]) + "…"
         parts.append(sm.rstrip("."))
@@ -2000,43 +2184,65 @@ def render_news_audio(base_dir):
     field and the player falls back to the device voice for them.
     """
     import asyncio
-    shard = Path(base_dir) / "shards" / "news.json"
     audio_dir = Path(base_dir) / "shards" / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
-    if not shard.exists():
+    # English shard plus one native shard per UI language; jobs are
+    # collected across ALL shards before pruning, so no language's
+    # MP3s are deleted as "stale" by another language's render.
+    shard_specs = [("en", Path(base_dir) / "shards" / "news.json", NEWS_VOICES)]
+    for lang, spec in NEWS_LANGS.items():
+        shard_specs.append((lang, Path(base_dir) / "shards" / f"news-{lang}.json",
+                            spec["voices"]))
+    payloads = []  # (lang, shard path, payload)
+    for lang, shard, _voices in shard_specs:
+        if not shard.exists():
+            continue
+        try:
+            payloads.append((lang, shard, json.loads(shard.read_text(encoding="utf-8"))))
+        except Exception as exc:
+            print(f"News audio {lang}: shard unreadable ({exc}) — skipping")
+    if not payloads:
         print("News audio: no news shard — skipping")
         return {"rendered": 0, "reused": 0, "failed": 0}
-    try:
-        payload = json.loads(shard.read_text(encoding="utf-8"))
-    except Exception as exc:
-        print(f"News audio: shard unreadable ({exc}) — skipping")
-        return {"rendered": 0, "reused": 0, "failed": 0}
-    jobs = {}   # filename -> (voice, text)
+    voices_by_lang = {lang: voices for lang, _p, voices in shard_specs}
+    jobs = {}   # filename -> (voice, text, presenter)
     targets = []  # (item dict, filename)
-    for page, pg in (payload.get("pages") or {}).items():
-        voice = NEWS_VOICES[_presenter_for(page)]
-        entries = []
-        for it in pg.get("items") or []:
-            entries.append((it, _speech_text(it.get("title"), it.get("summary"), it.get("source"))))
-        for sign in pg.get("signs") or []:
-            entries.append((sign, _speech_text(sign.get("sign"), sign.get("text"), "Daily horoscope")))
-        presenter = _presenter_for(page)
-        for item, text in entries:
-            if not text:
-                item.pop("audio", None)
-                continue
-            name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
-            jobs.setdefault(name, (voice, text, presenter))
-            targets.append((item, name))
-    payload["welcome"] = [dict(line) for line in WELCOME_LINES]
-    for line in payload["welcome"]:
-        voice = NEWS_VOICES[line["presenter"]]
-        name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
-        jobs.setdefault(name, (voice, line["text"], line["presenter"]))
-        targets.append((line, name))
+    for lang, _shard, payload in payloads:
+        voices = voices_by_lang[lang]
+        for page, pg in (payload.get("pages") or {}).items():
+            presenter = _presenter_for(page)
+            voice = voices[presenter]
+            entries = []
+            for it in pg.get("items") or []:
+                entries.append((it, _speech_text(it.get("title"), it.get("summary"), it.get("source"), lang)))
+            for sign in pg.get("signs") or []:
+                entries.append((sign, _speech_text(sign.get("sign"), sign.get("text"), "Daily horoscope", lang)))
+            for item, text in entries:
+                if not text:
+                    item.pop("audio", None)
+                    continue
+                name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
+                jobs.setdefault(name, (voice, text, presenter))
+                targets.append((item, name))
+    en_payload = next((pl for lg, _p, pl in payloads if lg == "en"), None)
+    if en_payload is not None:
+        en_payload["welcome"] = [dict(line) for line in WELCOME_LINES]
+        for line in en_payload["welcome"]:
+            voice = NEWS_VOICES[line["presenter"]]
+            name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
+            jobs.setdefault(name, (voice, line["text"], line["presenter"]))
+            targets.append((line, name))
     for slug, (voice, presenter) in VOICE_TEST_CANDIDATES.items():
         name = "voice-test-" + slug + ".mp3"
         jobs.setdefault(name, (voice, VOICE_TEST_LINE, presenter))
+    # Per-language presenter samples so Ed can judge pronunciation:
+    # shards/audio/voice-test-<lang>-female.mp3 / -male.mp3.
+    for lang, spec in NEWS_LANGS.items():
+        female_line, male_line = spec["welcome"]
+        jobs.setdefault(f"voice-test-{lang}-female.mp3",
+                        (spec["voices"]["female"], female_line, "female"))
+        jobs.setdefault(f"voice-test-{lang}-male.mp3",
+                        (spec["voices"]["male"], male_line, "male"))
     todo = {n: v for n, v in jobs.items()
             if not (audio_dir / n).exists() or (audio_dir / n).stat().st_size < 1000}
     rendered = failed = 0
@@ -2071,7 +2277,7 @@ def render_news_audio(base_dir):
                                 await asyncio.sleep(2)
                     return False
             async def render_all():
-                sem = asyncio.Semaphore(5)
+                sem = asyncio.Semaphore(8)
                 return await asyncio.gather(*[
                     render_one(sem, n, v, t, pr) for n, (v, t, pr) in todo.items()])
             results = asyncio.run(render_all())
@@ -2093,8 +2299,9 @@ def render_news_audio(base_dir):
                 old.unlink()
             except OSError:
                 pass
-    rendered_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    _atomic_write_text(shard, rendered_json)
+    for _lang, shard, payload in payloads:
+        rendered_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        _atomic_write_text(shard, rendered_json)
     print(f"News audio: {rendered} rendered, {reused} reused, {failed} failed, "
           f"{len(keep)} MP3s in shards/audio/")
     return {"rendered": rendered, "reused": reused, "failed": failed}
@@ -2270,7 +2477,7 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         print(f"EPG update failed ({exc}) — playlist already published",
               file=sys.stderr)
     try:
-        update_news(base_dir)
+        update_all_news(base_dir)
     except Exception as exc:
         print(f"News update failed ({exc}) — playlist already published", file=sys.stderr)
     try:
@@ -2287,7 +2494,7 @@ def update_news_only(base_dir=None):
     cannot disturb the channels. Failures keep the previous shard."""
     base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
     try:
-        update_news(base_dir)
+        update_all_news(base_dir)
     except Exception as exc:
         print(f"News update failed ({exc}) — previous headlines kept", file=sys.stderr)
     try:

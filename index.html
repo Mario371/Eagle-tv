@@ -3678,6 +3678,47 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 </style>
 
 <script>
+/* 🌍 News language: same detection as the UI language (which loads
+   later), so standby/Teletext fetch the native shard first:
+   shards/news-<lang>.json, English shards/news.json fallback.
+   Horoscope (107) and Football (112) merge in from English. */
+(function(){
+  var LANGS=["en","sq","it","de","fr","es","tr"];
+  function norm(x){x=String(x||"").toLowerCase().split("-")[0];return LANGS.indexOf(x)>=0?x:null;}
+  window.__eagleUiLang=function(){
+    if(window.__eagleLang&&norm(window.__eagleLang))return window.__eagleLang;
+    try{var q=new URLSearchParams(location.search).get("lang");if(norm(q))return norm(q);}catch(e){}
+    try{var saved=localStorage.getItem("eagleTvLang");
+      if(saved&&saved!=="auto"&&norm(saved))return norm(saved);}catch(e){}
+    var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];
+    for(var i=0;i<list.length;i++){var n=norm(list[i]);if(n)return n;}
+    return "en";
+  };
+  function fetchJson(url){
+    return fetch(url,{cache:"no-cache"}).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  window.__eagleLoadNews=function(){
+    var lang=window.__eagleUiLang();
+    if(lang==="en")return fetchJson("./shards/news.json");
+    return Promise.all([
+      fetchJson("./shards/news-"+lang+".json").catch(function(){return null;}),
+      fetchJson("./shards/news.json").catch(function(){return null;})
+    ]).then(function(parts){
+      var native=parts[0],en=parts[1];
+      if(!native||!native.pages||!native.pages["101"])return en;
+      if(en&&en.pages){
+        ["107","112"].forEach(function(pg){
+          if(!native.pages[pg]&&en.pages[pg])native.pages[pg]=en.pages[pg];});
+        if(en.welcome&&!native.welcome)native.welcome=en.welcome;
+      }
+      return native;
+    });
+  };
+})();
+</script>
+
+<script>
 /* 📰 Teletext World News (T / News button): build-time headlines from
    shards/news.json. Audio keeps playing — radio companion. */
 (function(){
@@ -3689,6 +3730,15 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   if(!panel||!btn)return;
   var data=null,page='100',open=false,typed='',typedTimer=0;
   var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope','108':'Sport','109':'Business','110':'Technology','111':'Entertainment','112':'Football'};
+  var BASE_LABELS=JSON.parse(JSON.stringify(labels));
+  function applyShardLabels(){
+    labels=JSON.parse(JSON.stringify(BASE_LABELS));
+    if(!data||!data.pages)return;
+    ['101','102','103','104','105','106','108','109','110','111'].forEach(function(pg){
+      var t=data.pages[pg]&&data.pages[pg].title;
+      if(t)labels[pg]=t.length>16?t.slice(0,15)+'…':t;
+    });
+  }
   function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -3827,15 +3877,17 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     fbLiveFetch();
     fbTimer=setInterval(fbLiveFetch,60000);
   }
-  function load(){
-    if(data){show(page);return;}
+  function load(force){
+    if(data&&!force){show(page);return;}
     show(page);
-    fetch('./shards/news.json',{cache:'no-cache'}).then(function(r){
-      if(!r.ok)throw new Error(r.status);return r.json();
-    }).then(function(j){data=j;show(page==='100'?'101':page);}).catch(function(){
+    window.__eagleLoadNews().then(function(j){
+      if(!j||!j.pages)throw new Error('empty');
+      data=j;applyShardLabels();show(page==='100'?'101':page);
+    }).catch(function(){
       msg.style.display='block';msg.textContent='News could not load right now. Channels and radio still play as normal.';content.innerHTML='';
     });
   }
+  document.addEventListener('eagle-lang-change',function(){data=null;if(open)load(true);});
   function setOpen(on){
     open=!!on;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');
     btn.setAttribute('aria-pressed',open?'true':'false');
@@ -4239,11 +4291,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     poster.setAttribute('aria-hidden','true');
     bar.classList.remove('run');
   }
-  function load(){
-    if(loaded)return;loaded=true;
-    fetch('./shards/news.json',{cache:'no-cache'}).then(function(r){
-      if(!r.ok)throw new Error(r.status);return r.json();
-    }).then(function(j){
+  function load(force){
+    if(loaded&&!force)return;loaded=true;
+    window.__eagleLoadNews().then(function(j){
+      if(!j||!j.pages)throw new Error('empty');
       var seen={},out=[];
       /* Standby order: main news first, then Sport, Business,
          Technology and Entertainment, then the deeper main-source
@@ -4258,11 +4309,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
         });
       });
       items=out;signs=(j&&j.pages&&j.pages['107']&&j.pages['107'].signs)||[];
-      updateHoroBtn();
+      idx=0;updateHoroBtn();
       if(signPicker&&!signPicker.hidden)renderSignPicker();
-      if(items.length)start();
+      if(items.length){if(active)render();else start();}
     }).catch(function(){/* keep the plain poster */});
   }
+  document.addEventListener('eagle-lang-change',function(){load(true);});
   v.addEventListener('play',stop);
   v.addEventListener('playing',stop);
   v.addEventListener('loadeddata',function(){if(hasSrc()&&!v.paused)stop();});
@@ -4952,6 +5004,7 @@ function buildPicker(){
    try{localStorage.setItem("eagleTvLang",sel.value);}catch(e){}
    state.choice=sel.value;lang=sel.value==="auto"?autoLang():sel.value;d=T[lang]||T.en;window.__eagleLang=lang;
    label.firstChild.textContent=d.language;applyStatic();
+   try{document.dispatchEvent(new Event("eagle-lang-change"));}catch(e){}
  });
  label.appendChild(sel);foot.appendChild(label);
 }

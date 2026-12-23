@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Multilingual news: headlines on screen and the two
+  presenters now follow the device/UI language — Albanian,
+  Italian, German, French, Spanish and Turkish each get native
+  reputable RSS sources (main + Sport/Business/Technology/
+  Culture sections) in shards/news-<lang>.json with matching
+  neural presenter voices, refreshed every 3 hours like English.
+  English stays the fallback; horoscope and football merge in
+  from the English shard
+
 - 🏖️ Holidays panel now has two tabs: **Destinations** (popular
   cities and places to visit for the searched country, from
   Wikivoyage — free, no key, no booking or ads, each place links
