@@ -1713,6 +1713,7 @@ const YOUTUBE_LIVE=[
   url:"https://www.youtube.com/embed/live_stream?channel="+id+"&autoplay=1&playsinline=1&rel=0",
   logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
   verified:true,category,youtube:id}));
+window.__eagleYouTubeLive=YOUTUBE_LIVE;
 let browseMode="countries";
 try{browseMode=localStorage.getItem("eagleTvBrowseMode")==="categories"?"categories":"countries";}catch(e){}
 function browseSync(){
@@ -5243,8 +5244,10 @@ var btn=document.getElementById('youtubeBtn'),panel=document.getElementById('ytP
 if(!btn||!panel)return;
 var closeBtn=document.getElementById('ytClose'),listEl=document.getElementById('ytList'),open=false;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var FALLBACK=[["Top Channel", "UCyny-dfYPbE-CjAkzkZqF8A", "general"],["Top News", "UCyny-dfYPbE-CjAkzkZqF8A", "news"],["TV Klan", "UCQFOH34LO3V_SEIVRs-ZNqw", "general"],["RTSH", "UCpiewjt_Bvzkebn6l1hwWOg", "general"],["Syri TV", "UCrhOdWxeea0IF_H7jV4y7tQ", "news"],["TËVË 1", "UCm7xhcX-x1Yi3E0WYy4RiZQ", "general"],["Euronews", "UCSrZ3UV4jOidv8ppoVuvW9Q", "news"],["Sky News", "UCoMdktPbSTixAyNGwb-UYkQ", "news"],["FRANCE 24", "UCCCPCZNChQdGa9EkATeye4g", "news"],["DW News", "UCknLrEdhRCp1aegoMqRaCZg", "news"],["Al Jazeera English", "UCNye-wNBqNL5ZzHSJj3l8Bg", "news"],["ABC News", "UCBi2mrWuNuyYy4gbM6fU18Q", "news"],["NBC News", "UCeY0bbntWzzVIaj2z3QigXg", "news"],["GB News", "UC0vn8ISa4LKMunLbzaXLnOQ", "news"],["Channel 4 News", "UCTrQ7HXWRRxr7OsOtodr2_w", "news"],["NASA", "UCLA_DiR1FfKNvjuUpBHmylQ", "science"],["Lofi Girl", "UCSJ4gkVC6NrvII8umztf0Ow", "music"]].map(function(e){return{name:e[0]+' (YouTube Live)',grp:'▶ YouTube Live',url:'https://www.youtube.com/embed/live_stream?channel='+e[1]+'&autoplay=1&playsinline=1&rel=0',logo:'',tvgId:'',tvgName:'',backups:[],source:'unknown',backupSources:[],verified:true,category:e[2],youtube:e[1]};});
+function getChans(){try{if(window.__eagleYouTubeLive&&window.__eagleYouTubeLive.length)return window.__eagleYouTubeLive;}catch(e){}try{if(typeof YOUTUBE_LIVE!=='undefined'&&YOUTUBE_LIVE&&YOUTUBE_LIVE.length)return YOUTUBE_LIVE;}catch(e){}return FALLBACK;}
 function render(){
-  var chans=(typeof YOUTUBE_LIVE!=='undefined'&&YOUTUBE_LIVE)?YOUTUBE_LIVE:[];
+  var chans=getChans();
   listEl.innerHTML=chans.map(function(ch,i){
     var name=ch.name.replace(/ \(YouTube Live\)$/,'');
     return '<button type="button" data-yt="'+i+'"><span class="ytPlay" aria-hidden="true">▶</span><span>'+esc(name)+'<small>YouTube Live</small></span></button>';
@@ -5257,12 +5260,13 @@ function setOpen(on){
   btn.setAttribute('aria-pressed',open?'true':'false');
   if(open){render();if(closeBtn)closeBtn.focus();}
 }
+render();
 btn.addEventListener('click',function(){setOpen(!open);});
 if(closeBtn)closeBtn.addEventListener('click',function(){setOpen(false);btn.focus();});
 listEl.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('button[data-yt]'):null;
   if(!b)return;
-  var ch=(typeof YOUTUBE_LIVE!=='undefined'&&YOUTUBE_LIVE)?YOUTUBE_LIVE[Number(b.getAttribute('data-yt'))]:null;
+  var ch=getChans()[Number(b.getAttribute('data-yt'))]||null;
   if(!ch)return;
   setOpen(false);
   if(typeof play==='function')play(ch,null);

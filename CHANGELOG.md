@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Fix empty YouTube Live panel: the panel now carries its
+  own fallback list of all 17 channels and pre-renders on load,
+  so it shows even if the main script fails before defining
+  its list (header/note only, empty list on iPhone)
+
 - 🐛 Fix blank player: missing comma in the YouTube Live list
   crashed the main script, so no channels showed
 
