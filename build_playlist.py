@@ -1785,6 +1785,8 @@ NEWS_VOICES = {"female": "en-GB-SoniaNeural", "male": "en-GB-RyanNeural"}
 NEWS_VOICE_STYLE = {
     "female": {"rate": "-8%", "pitch": "-2Hz", "volume": "-8%"},
     "male": {"rate": "-8%", "pitch": "-3Hz", "volume": "-8%"},
+    "female-low": {"rate": "-12%", "pitch": "-10Hz", "volume": "-8%"},
+    "male-low": {"rate": "-10%", "pitch": "-6Hz", "volume": "-8%"},
 }
 AUDIO_STYLE_VERSION = "v2-natural-mix"
 VOICE_TEST_LINE = ("Good evening, and welcome to Eagle TV News. "
@@ -1802,6 +1804,8 @@ VOICE_TEST_CANDIDATES = {
     "christopher": ("en-US-ChristopherNeural", "male"),
     "natasha": ("en-AU-NatashaNeural", "female"),
     "william": ("en-AU-WilliamNeural", "male"),
+    "sonia-low": ("en-GB-SoniaNeural", "female-low"),
+    "ryan-low": ("en-GB-RyanNeural", "male-low"),
 }
 
 # 👋 Welcome greeting: both presenters introduce Eagle TV on a
