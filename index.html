@@ -230,6 +230,18 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 #newsFoot button{flex:0 0 auto;min-width:0;white-space:nowrap;border-radius:999px;padding:7px 11px;font-size:13px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font-weight:800}
 #newsFoot button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
 #newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible,#newsListenBtn:focus-visible,.signGrid button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
+.fbLeague{color:#E5B84B;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin:16px 0 4px}
+.fbMatch{padding:9px 0;border-bottom:1px solid #1b2438}
+.fbRow{display:flex;align-items:center;gap:10px;font-size:16px}
+.fbTeam{flex:1;min-width:0}
+.fbTeam.away{text-align:right}
+.fbScore{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbScore.live{color:#ff5a5a}
+.fbWhen{color:#94A3B8;font-size:12px;font-weight:800;text-align:center;margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+.fbForm{display:inline-flex;gap:3px;vertical-align:middle}
+.fbChip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:17px;height:22px;border-radius:5px;font-size:10px;font-weight:900;line-height:1.05;color:#0B0F19}
+.fbChip small{font-size:7px;font-weight:800;opacity:.75}
+.fbChip.W{background:#3ecf6e}.fbChip.D{background:#94A3B8}.fbChip.L{background:#e5484d;color:#fff}
 .signGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
 .signGrid button{text-align:left;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:12px;padding:12px;cursor:pointer;font-weight:800}
 .signGrid button small{display:block;color:#94A3B8;font-weight:700;margin-top:3px}
@@ -3640,7 +3652,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       clock=document.getElementById('newsClock');
   if(!panel||!btn)return;
   var data=null,page='100',open=false,typed='',typedTimer=0;
-  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope','108':'Sport','109':'Business','110':'Technology','111':'Entertainment'};
+  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope','108':'Sport','109':'Business','110':'Technology','111':'Entertainment','112':'Football'};
   function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -3684,12 +3696,94 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       }else body.scrollTop=0;
       return;
     }
+    if(page==='112'){fbStart();return;}
+    clearInterval(fbTimer);
     if(!pg||!pg.items||!pg.items.length){content.innerHTML='<p>No headlines on this page right now.</p>';return;}
     content.innerHTML=pg.items.map(function(it){
       return '<article class="newsItem"><h3>'+esc(it.title)+'</h3>'+(it.summary?'<p>'+esc(it.summary)+'</p>':'')+
         '<div class="newsMeta"><b>'+esc(it.source)+'</b>'+(it.time?' · '+esc(when(it.time)):'')+'</div></article>';
     }).join('');
     document.getElementById('newsBody').scrollTop=0;
+  }
+  var fbTimer=0,fbLive=null;
+  function fbChips(form){
+    if(!form||!form.length)return '';
+    return '<span class="fbForm">'+form.map(function(f){
+      return '<span class="fbChip '+esc(f.r)+'" title="'+esc(f.r)+' ('+(f.ha==='H'?'home':'away')+')">'+esc(f.r)+'<small>'+esc(f.ha)+'</small></span>';
+    }).join('')+'</span>';
+  }
+  function fbWhen(m){
+    var d=new Date(m.date);
+    if(m.state==='in')return 'LIVE '+(m.clock||'');
+    if(m.state==='post')return 'Full time · '+d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+    return d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }
+  function renderFootball(matches,note){
+    if(page!=='112'||!open)return;
+    title.textContent='Football';
+    if(!matches||!matches.length){content.innerHTML='<p>No football scores right now.</p>';return;}
+    var order=['Premier League','La Liga','Serie A','Bundesliga','Ligue 1','Champions League'],html='';
+    order.forEach(function(lg){
+      var ms=matches.filter(function(m){return m.league===lg;});
+      if(!ms.length)return;
+      ms.sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+      html+='<div class="fbLeague">'+esc(lg)+'</div>'+ms.map(function(m){
+        var score=(m.hs==null||m.as==null)?'v':esc(m.hs)+' – '+esc(m.as);
+        return '<article class="fbMatch"><div class="fbRow"><span class="fbTeam">'+esc(m.home)+' '+fbChips(m.homeForm)+'</span>'+
+          '<span class="fbScore'+(m.state==='in'?' live':'')+'">'+score+'</span>'+
+          '<span class="fbTeam away">'+fbChips(m.awayForm)+' '+esc(m.away)+'</span></div>'+
+          '<div class="fbWhen">'+esc(fbWhen(m))+'</div></article>';
+      }).join('');
+    });
+    content.innerHTML=html+'<p class="newsMeta">'+esc(note||'')+'</p>';
+  }
+  function fbShardMatches(){
+    var pg=data&&data.pages&&data.pages['112'];
+    return (pg&&pg.matches)||[];
+  }
+  function fbLiveFetch(){
+    if(page!=='112'||!open)return;
+    var leagues=[['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['uefa.champions','Champions League']];
+    var shard=fbShardMatches(),formByTeam={};
+    shard.forEach(function(m){
+      if(m.homeForm)formByTeam[m.home]=m.homeForm;
+      if(m.awayForm)formByTeam[m.away]=m.awayForm;
+    });
+    Promise.all(leagues.map(function(L){
+      return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+L[0]+'/scoreboard')
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+        .then(function(j){
+          return (j.events||[]).map(function(ev){
+            var comp=(ev.competitions||[{}])[0],cs=comp.competitors||[];
+            var home=cs.filter(function(c){return c.homeAway==='home';})[0]||cs[0]||{};
+            var away=cs.filter(function(c){return c.homeAway==='away';})[0]||cs[1]||{};
+            function nm(c){return (c.team&&(c.team.shortDisplayName||c.team.displayName))||'?';}
+            function sc(c){return (c.score&&typeof c.score==='object')?c.score.displayValue:c.score;}
+            var st=(ev.status&&ev.status.type)||{};
+            var m={league:L[1],home:nm(home),away:nm(away),hs:sc(home),as:sc(away),
+              date:ev.date||'',state:st.state||'pre',clock:(ev.status&&ev.status.displayClock)||''};
+            if(formByTeam[m.home])m.homeForm=formByTeam[m.home];
+            if(formByTeam[m.away])m.awayForm=formByTeam[m.away];
+            return m;
+          });
+        }).catch(function(){return null;});
+    })).then(function(parts){
+      if(page!=='112'||!open)return;
+      var live=[],failed=0;
+      parts.forEach(function(x){if(x===null)failed++;else live=live.concat(x);});
+      if(!live.length){renderFootball(shard,'Scores from the last update · live refresh unavailable');return;}
+      /* Keep finished results from the shard that live no longer lists. */
+      var keys={};live.forEach(function(m){keys[m.home+'|'+m.away]=1;});
+      shard.forEach(function(m){if(m.state==='post'&&!keys[m.home+'|'+m.away])live.push(m);});
+      fbLive=live;
+      renderFootball(live,'Live scores · updates every minute · form: last 5 (H home, A away)');
+    });
+  }
+  function fbStart(){
+    clearInterval(fbTimer);
+    renderFootball(fbLive||fbShardMatches(),'Live scores · updates every minute · form: last 5 (H home, A away)');
+    fbLiveFetch();
+    fbTimer=setInterval(fbLiveFetch,60000);
   }
   function load(){
     if(data){show(page);return;}
@@ -3704,7 +3798,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     open=!!on;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');
     btn.setAttribute('aria-pressed',open?'true':'false');
     if(open){load();var f=foot.querySelector('button.on')||closeBtn;if(f)f.focus();}
-    else {if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isTeletext()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();btn.focus();}
+    else {clearInterval(fbTimer);if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isTeletext()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();btn.focus();}
   }
   var listenBtn=document.getElementById('newsListenBtn');
   if(listenBtn)listenBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleTeletext();});
@@ -3717,6 +3811,11 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
         var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
         var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||pg.signs[0];
         return[{title:sel.sign+' · '+sel.dates,summary:sel.text,source:'Daily horoscope',audio:sel.audio}];}
+      if(page==='112'){var ms=(fbLive||fbShardMatches());
+        return ms.slice(0,20).map(function(m){
+          var score=(m.hs==null||m.as==null)?'versus':m.hs+' , '+m.as;
+          return {title:m.league+'. '+m.home+' '+score+' '+m.away,summary:fbWhen(m)};
+        });}
       var pg2=data.pages[page];return (pg2&&pg2.items)||[];
     },
     showPage:function(p){window.__eagleVoiceDriving=true;try{show(p);}finally{window.__eagleVoiceDriving=false;}},
@@ -4213,6 +4312,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var items=tt.items();
     if(items===null){later(function(){teletextStep(myGen,0);},600,myGen);return;}
     if(!items.length||i>=items.length){
+      if(tt.page()==='112')return stop(); /* football read on its own */
       var next=PAGE_ORDER[(PAGE_ORDER.indexOf(tt.page())+1)%PAGE_ORDER.length];
       tt.showPage(next);
       later(function(){teletextStep(myGen,0);},350,myGen);return;

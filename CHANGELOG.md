@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- ⚽ Teletext P112 Football: Premier League, La Liga, Serie A,
+  Bundesliga, Ligue 1 and Champions League — fixtures, finished
+  results, live scores refreshing every minute while the page is
+  open, and last-5 form chips (W/D/L, home/away) per team
+
 - 📰 News now refreshes every 3 hours (headlines, sections,
   horoscope and presenter audio only — channels still rebuild
   once a day at 05:00 UTC)

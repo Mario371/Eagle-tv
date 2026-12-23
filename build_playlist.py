@@ -1583,7 +1583,7 @@ NEWS_SECTIONS = [
     (111, "Entertainment", [("BBC Entertainment", "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"),
                             ("Guardian Culture", "https://www.theguardian.com/culture/rss")]),
 ]
-NEWS_MAX_BYTES = 120_000
+NEWS_MAX_BYTES = 180_000
 HOROSCOPE_SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
 HOROSCOPE_DATES = {"Aries":"21 Mar–19 Apr","Taurus":"20 Apr–20 May","Gemini":"21 May–20 Jun","Cancer":"21 Jun–22 Jul","Leo":"23 Jul–22 Aug","Virgo":"23 Aug–22 Sep","Libra":"23 Sep–22 Oct","Scorpio":"23 Oct–21 Nov","Sagittarius":"22 Nov–21 Dec","Capricorn":"22 Dec–19 Jan","Aquarius":"20 Jan–18 Feb","Pisces":"19 Feb–20 Mar"}
 
@@ -1695,6 +1695,136 @@ def fetch_news_sections(news_fetcher=fetch_news_bytes):
                 print(f"News {spec[1]}: failed ({exc})")
     return pages
 
+
+# ⚽ Football P112 (Ed, 2026-12-23): Premier League + Champions
+# League, La Liga, Serie A, Bundesliga, Ligue 1 + Champions
+# League from ESPN's public scoreboard (free, no key, CORS * so
+# the player can also refresh live every 60s). The shard carries fixtures, finished
+# results and last-5 form (W/D/L, home/away) per ESPN team; the
+# player live-refreshes scores on top and falls back to this shard.
+FOOTBALL_ESPN = [("eng.1", "Premier League"), ("esp.1", "La Liga"),
+                 ("ita.1", "Serie A"), ("ger.1", "Bundesliga"),
+                 ("fra.1", "Ligue 1"), ("uefa.champions", "Champions League")]
+FOOTBALL_TSDB = []  # Ed final: England/Spain/Italy/Germany/France + UCL only
+
+def _espn_score(c):
+    sc = c.get("score")
+    if isinstance(sc, dict):
+        return sc.get("displayValue")
+    return sc
+
+def _espn_match(ev, league):
+    comp = (ev.get("competitions") or [{}])[0]
+    cs = comp.get("competitors") or []
+    home = next((c for c in cs if c.get("homeAway") == "home"), cs[0] if cs else {})
+    away = next((c for c in cs if c.get("homeAway") == "away"), cs[1] if len(cs) > 1 else {})
+    st = ((ev.get("status") or {}).get("type") or {})
+    return {
+        "league": league,
+        "home": ((home.get("team") or {}).get("shortDisplayName") or (home.get("team") or {}).get("displayName") or "?"),
+        "away": ((away.get("team") or {}).get("shortDisplayName") or (away.get("team") or {}).get("displayName") or "?"),
+        "homeId": (home.get("team") or {}).get("id"),
+        "awayId": (away.get("team") or {}).get("id"),
+        "hs": _espn_score(home), "as": _espn_score(away),
+        "date": ev.get("date") or "",
+        "state": st.get("state") or "pre",
+        "detail": st.get("shortDetail") or "",
+        "clock": (ev.get("status") or {}).get("displayClock") or "",
+    }
+
+def _team_form(fetcher, code, team_id):
+    """Last 5 finished results for one team: [{r: W/D/L, ha: H/A}]."""
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams/{team_id}/schedule"
+    data = json.loads(fetcher(url).decode("utf-8", "replace"))
+    done = []
+    for ev in data.get("events") or []:
+        comp = (ev.get("competitions") or [{}])[0]
+        if ((comp.get("status") or {}).get("type") or {}).get("state") != "post":
+            continue
+        cs = comp.get("competitors") or []
+        me = next((c for c in cs if str((c.get("team") or {}).get("id")) == str(team_id)), None)
+        op = next((c for c in cs if c is not me), None)
+        if not me or not op:
+            continue
+        try:
+            mine, theirs = int(_espn_score(me)), int(_espn_score(op))
+        except (TypeError, ValueError):
+            continue
+        done.append((ev.get("date") or "", {
+            "r": "W" if mine > theirs else ("D" if mine == theirs else "L"),
+            "ha": "H" if me.get("homeAway") == "home" else "A",
+        }))
+    done.sort(key=lambda x: x[0])
+    return [f for _d, f in done[-5:]]
+
+def _football_bytes(url):
+    # ESPN 403s the EagleTV user-agent; a plain browser UA works.
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; EagleTV/1.0)"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return resp.read(2_000_000)
+
+def fetch_football(fetcher=None, now=None):
+    """P112 matches with form. Never raises; [] on total failure."""
+    fetcher = fetcher or _football_bytes
+    now = now or datetime.now(timezone.utc)
+    matches = []
+    form_jobs = {}  # (code, team_id) -> [match dicts needing home/away form]
+    for code, league in FOOTBALL_ESPN:
+        seen, evs = set(), []
+        for suffix in ("", "?dates=" + now.strftime("%Y%m%d"),
+                       "?dates=" + (now - timedelta(days=1)).strftime("%Y%m%d")):
+            try:
+                url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard{suffix}"
+                data = json.loads(fetcher(url).decode("utf-8", "replace"))
+                for ev in data.get("events") or []:
+                    if ev.get("id") not in seen:
+                        seen.add(ev.get("id")); evs.append(ev)
+            except Exception as exc:
+                print(f"Football {league}: scoreboard failed ({exc})")
+        ms = [_espn_match(ev, league) for ev in evs]
+        ms.sort(key=lambda m: m["date"])
+        finished = [m for m in ms if m["state"] == "post"][-10:]
+        upcoming = [m for m in ms if m["state"] != "post"][:12]
+        for m in finished + upcoming:
+            matches.append(m)
+            for side in ("home", "away"):
+                tid = m.pop(side + "Id", None)
+                if tid:
+                    form_jobs.setdefault((code, tid), []).append((m, side))
+    if form_jobs:
+        def load_form(job):
+            (code, tid), targets = job
+            try:
+                form = _team_form(fetcher, code, tid)
+            except Exception:
+                form = []
+            for m, side in targets:
+                if form:
+                    m[side + "Form"] = form
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(load_form, list(form_jobs.items())[:72]))
+    for league_id, league in FOOTBALL_TSDB:
+        for kind in ("eventsnextleague", "eventspastleague"):
+            try:
+                url = f"https://www.thesportsdb.com/api/v1/json/123/{kind}.php?id={league_id}"
+                data = json.loads(fetcher(url).decode("utf-8", "replace"))
+                for ev in (data.get("events") or [])[:5]:
+                    hs, as_ = ev.get("intHomeScore"), ev.get("intAwayScore")
+                    matches.append({
+                        "league": league,
+                        "home": ev.get("strHomeTeam") or "?",
+                        "away": ev.get("strAwayTeam") or "?",
+                        "hs": hs, "as": as_,
+                        "date": (ev.get("dateEvent") or "") + "T" + (ev.get("strTime") or "00:00:00") + "Z",
+                        "state": "post" if hs is not None else "pre",
+                        "detail": ev.get("strStatus") or "",
+                        "clock": "",
+                    })
+            except Exception as exc:
+                print(f"Football {league}: failed ({exc})")
+    matches.sort(key=lambda m: (m["league"], m["date"]))
+    return matches
+
 def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     """Write shards/news.json. Never raises; keeps previous on failure."""
     out = Path(base_dir) / "shards" / "news.json"
@@ -1720,6 +1850,12 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
         horoscope = fetch_horoscope(news_fetcher)
     except Exception as exc:
         print(f"Horoscope: failed ({exc})"); horoscope = []
+    try:
+        football = fetch_football(now=now)
+    except Exception as exc:
+        print(f"Football: failed ({exc})"); football = []
+    if not football and previous.get("112", {}).get("matches"):
+        football = previous["112"]["matches"]
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures = {pool.submit(load, spec): spec for spec in NEWS_SOURCES}
         for fut, spec in futures.items():
@@ -1734,12 +1870,14 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     total = sum(len(v["items"]) for v in pages.values())
     if ok < 3 or total < 20:
         print(f"News: only {ok} sources/{total} items — keeping previous headlines")
-        if (len(horoscope) >= 10 or sections) and out.exists():
+        if (len(horoscope) >= 10 or sections or football) and out.exists():
             try:
                 payload = json.loads(out.read_text(encoding="utf-8"))
                 if len(horoscope) >= 10:
                     payload.setdefault("pages", {})["107"] = {"title": "Horoscope", "signs": horoscope}
                 payload.setdefault("pages", {}).update(sections)
+                if football:
+                    payload["pages"]["112"] = {"title": "Football", "matches": football}
                 payload["pages"] = dict(sorted(payload["pages"].items()))
                 rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
                 if len(rendered.encode()) <= NEWS_MAX_BYTES:
@@ -1755,6 +1893,8 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     if len(horoscope) >= 10:
         pages["107"] = {"title": "Horoscope", "signs": horoscope}
     pages.update(sections)
+    if football:
+        pages["112"] = {"title": "Football", "matches": football}
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
