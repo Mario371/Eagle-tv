@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Standby news cycle: Teletext headlines rotate on the pre-play screen
+  until a channel or radio station plays (no music; reduced-motion
+  visitors see one static headline)
+
 - Radio fix: Albania/Kosovo/Italy/UK/Montenegro stations fetched per
   country, picked HTTPS-first using Radio Browser health fields,
   probed daily with proven-dead stations hidden and live HTTPS
