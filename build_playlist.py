@@ -1403,7 +1403,9 @@ NEWS_SOURCES = [
     (105, "DW", "https://rss.dw.com/rdf/rss-en-all"),
     (106, "Sky News", "https://feeds.skynews.com/feeds/rss/world.xml"),
 ]
-NEWS_MAX_BYTES = 60_000
+NEWS_MAX_BYTES = 90_000
+HOROSCOPE_SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
+HOROSCOPE_DATES = {"Aries":"21 Mar–19 Apr","Taurus":"20 Apr–20 May","Gemini":"21 May–20 Jun","Cancer":"21 Jun–22 Jul","Leo":"23 Jul–22 Aug","Virgo":"23 Aug–22 Sep","Libra":"23 Sep–22 Oct","Scorpio":"23 Oct–21 Nov","Sagittarius":"22 Nov–21 Dec","Capricorn":"22 Dec–19 Jan","Aquarius":"20 Jan–18 Feb","Pisces":"19 Feb–20 Mar"}
 
 def _news_clean(value, limit):
     text = re.sub(r"<[^>]+>", " ", html_lib.unescape(str(value or "")))
@@ -1454,6 +1456,30 @@ def fetch_news_bytes(url):
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.read(2_000_000)
 
+def fetch_horoscope(fetcher=fetch_news_bytes):
+    """Daily horoscopes (free horoscope-app-api, no key) for P107."""
+    def load(sign):
+        url = "https://horoscope-app-api.vercel.app/api/v1/get-horoscope/daily?sign=" + sign + "&day=TODAY"
+        data = json.loads(fetcher(url).decode("utf-8", "replace"))
+        d = data.get("data") or {}
+        text = _news_clean(d.get("horoscope"), 700)
+        if not text:
+            raise ValueError("empty horoscope")
+        return {"sign": sign, "dates": HOROSCOPE_DATES[sign], "text": text,
+                "date": str(d.get("date") or "")[:10]}
+    signs = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = {pool.submit(load, sign): sign for sign in HOROSCOPE_SIGNS}
+        for fut, sign in futs.items():
+            try:
+                signs.append(fut.result())
+            except Exception as exc:
+                print(f"Horoscope {sign}: failed ({exc})")
+    order = {sign: i for i, sign in enumerate(HOROSCOPE_SIGNS)}
+    signs.sort(key=lambda x: order[x["sign"]])
+    return signs
+
+
 def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     """Write shards/news.json. Never raises; keeps previous on failure."""
     out = Path(base_dir) / "shards" / "news.json"
@@ -1461,6 +1487,10 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
         page, name, url = spec
         return page, name, parse_news_feed(news_fetcher(url), name)
     pages, ok = {}, 0
+    try:
+        horoscope = fetch_horoscope(news_fetcher)
+    except Exception as exc:
+        print(f"Horoscope: failed ({exc})"); horoscope = []
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures = {pool.submit(load, spec): spec for spec in NEWS_SOURCES}
         for fut, spec in futures.items():
@@ -1474,11 +1504,25 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
                 print(f"News {spec[1]}: failed ({exc})")
     total = sum(len(v["items"]) for v in pages.values())
     if ok < 3 or total < 20:
-        print(f"News: only {ok} sources/{total} items — keeping previous shard")
+        print(f"News: only {ok} sources/{total} items — keeping previous headlines")
+        if len(horoscope) >= 10 and out.exists():
+            try:
+                payload = json.loads(out.read_text(encoding="utf-8"))
+                payload.setdefault("pages", {})["107"] = {"title": "Horoscope", "signs": horoscope}
+                payload["pages"] = dict(sorted(payload["pages"].items()))
+                rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+                if len(rendered.encode()) <= NEWS_MAX_BYTES:
+                    _atomic_write_text(out, rendered)
+                    print(f"Horoscope: {len(horoscope)} signs -> shards/news.json P107")
+                    return {"ok": ok, "total": total, "kept_previous": False, "horoscope": len(horoscope)}
+            except Exception as exc:
+                print(f"Horoscope merge: failed ({exc})")
         return {"ok": ok, "total": total, "kept_previous": True}
     mixed = [item for v in pages.values() for item in v["items"]]
     mixed.sort(key=lambda i: i.get("time") or "", reverse=True)
     pages["101"] = {"title": "World News", "items": mixed[:10]}
+    if len(horoscope) >= 10:
+        pages["107"] = {"title": "Horoscope", "signs": horoscope}
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

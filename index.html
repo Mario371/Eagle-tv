@@ -225,7 +225,13 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 #newsFoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid #232E47}
 #newsFoot button{flex:1;min-width:96px;border-radius:999px;padding:10px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font-weight:800}
 #newsFoot button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
-#newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
+#newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible,.signGrid button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
+.signGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.signGrid button{text-align:left;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:12px;padding:12px;cursor:pointer;font-weight:800}
+.signGrid button small{display:block;color:#94A3B8;font-weight:700;margin-top:3px}
+.signGrid button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
+.signGrid button.on small{color:#0B0F19}
+.horoText{font-size:18px;line-height:1.6;color:#F1F5F9}
 @media(max-width:640px){.newsItem h3{font-size:17px}#newsTitle{font-size:17px}}
 
 /* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
@@ -3491,7 +3497,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       clock=document.getElementById('newsClock');
   if(!panel||!btn)return;
   var data=null,page='100',open=false,typed='',typedTimer=0;
-  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky'};
+  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope'};
   function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -3517,6 +3523,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     }
     var pg=data.pages[page];
     title.textContent=pg?pg.title:labels[page];
+    if(page==='107'){
+      if(!pg||!pg.signs||!pg.signs.length){content.innerHTML='<p>No horoscope on this page right now.</p>';return;}
+      var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+      var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||pg.signs[0];
+      content.innerHTML='<div class="signGrid">'+pg.signs.map(function(x){
+        return '<button type="button" data-sign="'+esc(x.sign)+'" class="'+(x.sign===sel.sign?'on':'')+'">'+esc(x.sign)+'<small>'+esc(x.dates)+'</small></button>';
+      }).join('')+'</div><article class="newsItem"><h3>'+esc(sel.sign)+' · '+esc(sel.dates)+'</h3><p class="horoText">'+esc(sel.text)+'</p><div class="newsMeta"><b>Daily horoscope</b>'+(sel.date?' · '+esc(sel.date):'')+'</div></article>';
+      Array.prototype.forEach.call(content.querySelectorAll('.signGrid button'),function(b){b.onclick=function(){try{localStorage.setItem('eagle_horoscope_sign',b.dataset.sign);}catch(e){}show('107');};});
+      document.getElementById('newsBody').scrollTop=0;return;
+    }
     if(!pg||!pg.items||!pg.items.length){content.innerHTML='<p>No headlines on this page right now.</p>';return;}
     content.innerHTML=pg.items.map(function(it){
       return '<article class="newsItem"><h3>'+esc(it.title)+'</h3>'+(it.summary?'<p>'+esc(it.summary)+'</p>':'')+
