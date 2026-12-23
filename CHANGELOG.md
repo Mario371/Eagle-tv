@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Auto language: main player writing follows the phone/TV browser
+  language (Albanian, Italian, German, French, Spanish, Turkish;
+  English fallback), with a manual Language picker in the footer
+  and ?lang=sq style test override
 - Cast button in the player controls: AirPlay picker on Apple
   devices and Remote Playback (Chromecast etc.) where the browser
   supports it; it only appears when a real TV target is available
