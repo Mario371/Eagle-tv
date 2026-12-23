@@ -3938,7 +3938,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       var t=actx.currentTime;
       master.gain.cancelScheduledValues(t);
       master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
-      master.gain.exponentialRampToValueAtTime(ducked?0.07:0.30,t+0.8);
+      master.gain.exponentialRampToValueAtTime(ducked?0.16:0.34,t+0.8);
       barIdx=0;musicLoop();
     }catch(e){musicOn=false;syncMusicBtn();}
   }
@@ -3963,7 +3963,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(actx&&master&&musicOn){var t=actx.currentTime;
       try{master.gain.cancelScheduledValues(t);
       master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
-      master.gain.exponentialRampToValueAtTime(ducked?0.07:0.30,t+0.4);}catch(e){}}
+      master.gain.exponentialRampToValueAtTime(ducked?0.16:0.34,t+0.4);}catch(e){}}
   };
   if(listenBtn)listenBtn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
@@ -4155,7 +4155,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       function fallback(){if(finished)return;finished=true;stopAudio();speakDevice(it,myGen,done,page);}
       try{
         stopAudio();
-        audioEl=new Audio('./'+it.audio);
+        audioEl=new Audio('./'+it.audio);audioEl.volume=0.85;
         audioEl.preload='auto';
         audioEl.onended=finish;
         audioEl.onerror=fallback;
@@ -4172,7 +4172,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var p=voiceFor(page||it._page||'101'),voice=p.voice;
     if(voice){u.voice=voice;u.lang=voice.lang;}
     else u.lang=TARGET[window.__eagleLang]||"en-GB";
-    u.rate=0.95;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=1;
+    u.rate=0.92;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=0.85;
     var finished=false;
     function finish(){if(finished)return;finished=true;if(myGen===gen&&mode)done();}
     u.onend=finish;
@@ -4186,7 +4186,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!items||!items.length||!sb.isActive())return stop();
     var it=items[sb.index()%items.length];
     speak(it,myGen,function(){
-      later(function(){sb.showAt(sb.index()+1);standbyStep(myGen);},400,myGen);
+      later(function(){sb.showAt(sb.index()+1);standbyStep(myGen);},650,myGen);
     });
   }
   var PAGE_ORDER=['101','108','109','110','111','102','103','104','105','106','107'];
@@ -4201,7 +4201,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       later(function(){teletextStep(myGen,0);},350,myGen);return;
     }
     tt.highlight(i);
-    speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},400,myGen);},tt.page());
+    speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},650,myGen);},tt.page());
   }
   function start(m){
     stop(true);
@@ -4481,7 +4481,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var poster=document.getElementById('prePlayPoster'),v=document.getElementById('v');
   if(!poster)return;
   var FALLBACK=[
-    {presenter:'female',text:"Welcome to Eagle TV. Free TV and radio from around the world, all in one place, with no sign-up and nothing to pay. Thousands of channels and radio stations are checked and updated every single day, so your list is always fresh."},
+    {presenter:'female',text:"Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."},
     {presenter:'male',text:"Browse by country, or switch to Categories to find news, sport, films, music, kids and more across every country. Radio is here too, by country, for music, sport and news wherever you are."},
     {presenter:'female',text:"You will also find official YouTube Live channels from broadcasters, a TV guide showing what is on now and next, and our Teletext pages with world news, sport, business, technology, entertainment and your daily horoscope."},
     {presenter:'male',text:"Tap Listen and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music while the news cycles on screen."},
@@ -4527,7 +4527,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     Array.prototype.forEach.call(linesBox.children,function(el,k){el.classList.toggle('on',k===i);});
     var src=list[i].audio;
     if(!src){playFrom(i+1,myGen);return;}
-    audio=new Audio(src);
+    audio=new Audio(src);audio.volume=0.85;
     audio.onended=function(){playFrom(i+1,myGen);};
     audio.onerror=function(){playFrom(i+1,myGen);};
     var pr=audio.play();

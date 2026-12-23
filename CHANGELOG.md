@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 🎚️ Presenter mix polish: both newsreader voices re-rendered
+  with a gentler, more natural delivery (slightly slower, softer,
+  natural pauses between headline and summary, spoken-friendly
+  text) and played a little lower, while the standby music now
+  stays clearly audible underneath the voice instead of
+  disappearing — voice on top, music below, both hearable
+
 - 👋 Welcome greeting: first-time visitors get a Welcome card on
   the standby screen with a ▶ Preview what we're about button —
   both presenters introduce Eagle TV (free TV & radio from around

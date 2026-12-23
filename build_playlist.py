@@ -1779,36 +1779,56 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
 # only falls back to the device voice when no MP3 exists. Failure
 # here never breaks the playlist or the news shard.
 NEWS_VOICES = {"female": "en-GB-SoniaNeural", "male": "en-GB-RyanNeural"}
+# Gentler delivery than the first render: a touch slower, slightly
+# lower pitch and softer volume reads less robotic and leaves room
+# for the standby music underneath (Ed's mix note, 23 Dec).
+NEWS_VOICE_STYLE = {
+    "female": {"rate": "-8%", "pitch": "-2Hz", "volume": "-8%"},
+    "male": {"rate": "-8%", "pitch": "-3Hz", "volume": "-8%"},
+}
+AUDIO_STYLE_VERSION = "v2-natural-mix"
 
 # 👋 Welcome greeting: both presenters introduce Eagle TV on a
 # visitor's first visit. Pre-rendered like the headlines so every
 # device hears the same proper voices; text ships in the shard as
 # the fallback transcript.
 WELCOME_LINES = [
-    {"presenter": "female", "text": "Welcome to Eagle TV. Free TV and radio from around the world, all in one place, with no sign-up and nothing to pay. Thousands of channels and radio stations are checked and updated every single day, so your list is always fresh."},
-    {"presenter": "male", "text": "Browse by country, or switch to Categories to find news, sport, films, music, kids and more across every country. Radio is here too, by country, for music, sport and news wherever you are."},
-    {"presenter": "female", "text": "You will also find official YouTube Live channels from broadcasters, a TV guide showing what is on now and next, and our Teletext pages with world news, sport, business, technology, entertainment and your daily horoscope."},
-    {"presenter": "male", "text": "Tap Listen and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music while the news cycles on screen."},
-    {"presenter": "female", "text": "Watch your way: cast to your TV, use Cinema mode to dim everything around the picture, choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple and fast."},
-    {"presenter": "male", "text": "Eagle TV is free for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below, and happy watching!"},
+    {"presenter": "female", "text": "Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."},
+    {"presenter": "male", "text": "You can browse by country. Or, switch to Categories, and find news, sport, films, music, kids and more, across every country. Radio is here too, by country, so wherever you are, there's music, sport and news to listen to."},
+    {"presenter": "female", "text": "You'll also find official YouTube Live channels from the broadcasters themselves. There's a TV guide, showing what's on now, and what's on next. And our Teletext pages bring you world news, sport, business, technology, entertainment, and even your daily horoscope."},
+    {"presenter": "male", "text": "Tap Listen, and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music, while the news cycles on screen."},
+    {"presenter": "female", "text": "Watch your way. Cast to your TV. Use Cinema mode, to dim everything around the picture. Choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple, and fast."},
+    {"presenter": "male", "text": "Eagle TV is free, for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below... and happy watching!"},
 ]
 
 def _presenter_for(page):
     return "male" if str(page) in ("108", "110") else "female"
 
+def _clean_speech(text):
+    """Make headline text sound spoken, not read off a page."""
+    text = re.sub(r"https?://\S+|www\.\S+", "", str(text))
+    text = text.replace("&", " and ").replace("|", ", ")
+    text = re.sub(r"\b(\d+)\s*%", r"\1 percent", text)
+    text = re.sub(r"\s+", " ", text).strip(" -–—")
+    return text
+
 def _speech_text(title, summary, source):
-    """Mirror the player's spoken text: title, summary, source."""
+    """Mirror the player's spoken text: title, summary, source.
+
+    Ellipses give the neural voice a natural breath between the
+    headline and the summary instead of running them together.
+    """
     parts = []
     if title:
-        parts.append(str(title).strip())
+        parts.append(_clean_speech(title).rstrip("."))
     if summary:
-        sm = str(summary).strip()
+        sm = _clean_speech(summary)
         if len(sm) > 260:
             sm = re.sub(r"\s+\S*$", "", sm[:257]) + "…"
-        parts.append(sm)
+        parts.append(sm.rstrip("."))
     if source:
-        parts.append("Source: " + str(source))
-    return ". ".join(parts).replace("..", ".")
+        parts.append("Source, " + _clean_speech(source))
+    return "... ".join(parts) + "." if parts else ""
 
 def render_news_audio(base_dir):
     """Pre-render neural MP3s for every headline in shards/news.json.
@@ -1837,18 +1857,19 @@ def render_news_audio(base_dir):
             entries.append((it, _speech_text(it.get("title"), it.get("summary"), it.get("source"))))
         for sign in pg.get("signs") or []:
             entries.append((sign, _speech_text(sign.get("sign"), sign.get("text"), "Daily horoscope")))
+        presenter = _presenter_for(page)
         for item, text in entries:
             if not text:
                 item.pop("audio", None)
                 continue
-            name = hashlib.sha1((voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
-            jobs.setdefault(name, (voice, text))
+            name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
+            jobs.setdefault(name, (voice, text, presenter))
             targets.append((item, name))
     payload["welcome"] = [dict(line) for line in WELCOME_LINES]
     for line in payload["welcome"]:
         voice = NEWS_VOICES[line["presenter"]]
-        name = hashlib.sha1((voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
-        jobs.setdefault(name, (voice, line["text"]))
+        name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
+        jobs.setdefault(name, (voice, line["text"], line["presenter"]))
         targets.append((line, name))
     todo = {n: v for n, v in jobs.items()
             if not (audio_dir / n).exists() or (audio_dir / n).stat().st_size < 1000}
@@ -1861,12 +1882,13 @@ def render_news_audio(base_dir):
             todo = {}
             failed = len(jobs)
         if todo:
-            async def render_one(sem, name, voice, text):
+            async def render_one(sem, name, voice, text, presenter):
                 async with sem:
                     for attempt in range(2):
                         tmp = audio_dir / ("." + name + ".tmp")
                         try:
-                            comm = edge_tts.Communicate(text, voice, rate="-5%")
+                            style = NEWS_VOICE_STYLE[presenter]
+                            comm = edge_tts.Communicate(text, voice, **style)
                             await asyncio.wait_for(comm.save(str(tmp)), timeout=90)
                             if tmp.stat().st_size < 1000:
                                 raise ValueError("audio too small")
@@ -1885,7 +1907,7 @@ def render_news_audio(base_dir):
             async def render_all():
                 sem = asyncio.Semaphore(5)
                 return await asyncio.gather(*[
-                    render_one(sem, n, v, t) for n, (v, t) in todo.items()])
+                    render_one(sem, n, v, t, pr) for n, (v, t, pr) in todo.items()])
             results = asyncio.run(render_all())
             rendered = sum(1 for r in results if r)
             failed = len(results) - rendered
