@@ -2,7 +2,12 @@
 
 ## Unreleased — feature freeze
 
-- ▶ Top News added to YouTube Live (panel + group, 11 entries):
+- ▶ YouTube Live expanded with popular official live channels:
+  ABC News, NBC News, GB News, Channel 4 News, NASA and
+  Lofi Girl (verified live and embeddable; BBC skipped as its
+  embed is geo/unreliable in the UK)
+
+- ▶ Top News added to YouTube Live (panel + group, 17 entries):
   Top News has no separate official YouTube channel — its
   programmes and live streams are on the official Top Channel
   Albania channel — so the Top News entry plays that same
