@@ -1787,6 +1787,16 @@ NEWS_VOICE_STYLE = {
     "male": {"rate": "-8%", "pitch": "-3Hz", "volume": "-8%"},
 }
 AUDIO_STYLE_VERSION = "v2-natural-mix"
+VOICE_TEST_LINE = ("Good evening, and welcome to Eagle TV News. "
+                   "Here are today's headlines, from around the world... "
+                   "And later, the sport, with all the latest results.")
+VOICE_TEST_CANDIDATES = {
+    "sonia": ("en-GB-SoniaNeural", "female"),
+    "libby": ("en-GB-LibbyNeural", "female"),
+    "maisie": ("en-GB-MaisieNeural", "female"),
+    "ryan": ("en-GB-RyanNeural", "male"),
+    "thomas": ("en-GB-ThomasNeural", "male"),
+}
 
 # 👋 Welcome greeting: both presenters introduce Eagle TV on a
 # visitor's first visit. Pre-rendered like the headlines so every
@@ -1871,6 +1881,9 @@ def render_news_audio(base_dir):
         name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
         jobs.setdefault(name, (voice, line["text"], line["presenter"]))
         targets.append((line, name))
+    for slug, (voice, presenter) in VOICE_TEST_CANDIDATES.items():
+        name = "voice-test-" + slug + ".mp3"
+        jobs.setdefault(name, (voice, VOICE_TEST_LINE, presenter))
     todo = {n: v for n, v in jobs.items()
             if not (audio_dir / n).exists() or (audio_dir / n).stat().st_size < 1000}
     rendered = failed = 0
@@ -1919,6 +1932,8 @@ def render_news_audio(base_dir):
             keep.add(name)
         else:
             item.pop("audio", None)
+    keep.update(n for n in jobs if n.startswith("voice-test-")
+                and (audio_dir / n).exists() and (audio_dir / n).stat().st_size >= 1000)
     for old in audio_dir.glob("*.mp3"):
         if old.name not in keep:
             try:
