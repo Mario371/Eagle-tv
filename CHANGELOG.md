@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 🏖️ Holidays panel now has two tabs: **Destinations** (popular
+  cities and places to visit for the searched country, from
+  Wikivoyage — free, no key, no booking or ads, each place links
+  to its Wikivoyage guide) and **Public holidays** (the existing
+  upcoming-holidays list). Country and tab are remembered on
+  that device
+
 - 🏖️ Holidays tab replaces the duplicate written Full Screen
   button in the player controls (Full Screen stays on the video's
   own controls): search/pick a country and see its upcoming public
