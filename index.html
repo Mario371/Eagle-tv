@@ -3603,7 +3603,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snHead .snClock{margin-left:auto;color:#94A3B8}
 .snBody{transition:opacity .45s cubic-bezier(.2,0,0,1)}
 .snBody.fade{opacity:0}
-.snHeadline{margin:10px 0 6px;font-size:clamp(20px,3.4vw,34px);line-height:1.18;font-weight:900}
+.snHeadline{display:block;margin:10px 0 6px;font-size:clamp(20px,3.4vw,34px);line-height:1.18;font-weight:900;color:inherit;text-decoration:none;cursor:pointer}
+.snHeadline[href]:hover{text-decoration:underline;text-decoration-color:#E5B84B;text-underline-offset:4px}
+.snHeadline:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
+.snHint{color:#E5B84B;white-space:nowrap}
 .snSummary{margin:0;color:#cbd5e1;font-size:clamp(14px,1.8vw,17px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
@@ -3611,7 +3614,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snBar{flex:1;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
-@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}}
+@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
 <script>
@@ -3621,24 +3624,37 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 (function(){
   var poster=document.getElementById('prePlayPoster'),v=document.getElementById('v');
   if(!poster||!v)return;
-  var box=document.createElement('div');box.id='standbyNews';box.setAttribute('aria-hidden','true');
+  var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span>P101 World News</span><span class="snClock"></span></div>'+
-    '<div class="snBody"><div class="snHeadline"></div><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span>Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span></div>';
+    '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
-      count=box.querySelector('.snCount');
+      count=box.querySelector('.snCount'),hint=box.querySelector('.snHint');
   var items=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
   function tickClock(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function safeLink(u){
+    try{var x=new URL(String(u||''));return (x.protocol==='https:'||x.protocol==='http:')?x.href:'';}
+    catch(e){return '';}
+  }
   function render(){
     if(!items.length)return;
     var it=items[idx%items.length];
     head.textContent=it.title||'';
+    var link=safeLink(it.link);
+    if(link){
+      head.href=link;
+      head.setAttribute('aria-label',(it.title||'Headline')+' — read the full article (opens in a new tab)');
+      hint.style.display='';
+    }else{
+      head.removeAttribute('href');head.removeAttribute('aria-label');
+      hint.style.display='none';
+    }
     sum.textContent=it.summary||'';
     sum.style.display=it.summary?'':'none';
     meta.innerHTML='';
@@ -3659,6 +3675,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!loaded||!items.length||active)return;
     if(hasSrc()&&!v.paused&&!v.ended)return;
     active=true;poster.classList.remove('hide');poster.classList.add('newsOn');
+    poster.removeAttribute('aria-hidden');
     render();
     if(!reduced&&items.length>1&&!document.hidden)timer=setInterval(advance,7500);
   }
@@ -3669,6 +3686,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;
     poster.classList.remove('newsOn');poster.classList.add('hide');
+    poster.setAttribute('aria-hidden','true');
     bar.classList.remove('run');
   }
   function load(){
@@ -3692,8 +3710,15 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   v.addEventListener('playing',stop);
   v.addEventListener('loadeddata',function(){if(hasSrc()&&!v.paused)stop();});
   /* Standby taps land on the poster, never on the empty video's native
-     controls underneath, so the cycle keeps running. */
-  poster.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(!active)start();});
+     controls underneath, so the cycle keeps running. The one exception
+     is the headline itself: tapping it opens the full article in a new
+     tab. The cycle is not stopped — while the article tab is in front,
+     visibilitychange pauses the timer, and it resumes on return. */
+  poster.addEventListener('click',function(e){
+    var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
+    if(a){e.stopPropagation();return;}
+    e.preventDefault();e.stopPropagation();if(!active)start();
+  });
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
