@@ -197,10 +197,11 @@ PRIORITY_RELATIVE_FLOOR = 0.50
 # ride in an eagle-backup EXTINF attribute (URL-encoded, pipe-separated) so
 # the M3U stays valid for ordinary IPTV apps, which simply ignore it, while
 # the Eagle TV players try backups before auto-skipping. Only Albanian and
-# Kosovo streams are health-probed daily: entries whose every stream is
-# proven dead are hidden until they recover. HTTP, restricted (401/403/451)
+# Kosovo, Italy, UK and Montenegro TV streams are health-probed daily:
+# entries whose every stream is proven dead are hidden until they recover
+# (50% kept guard per group). HTTP, restricted (401/403/451)
 # and otherwise uncertain streams are always kept.
-HEALTH_GROUPS = ("Albanian", "Kosovo")
+HEALTH_GROUPS = ("Albanian", "Kosovo", "Italy", "UK", "Montenegro")
 # Priority radio groups get the same daily probe-and-hide treatment:
 # proven-dead stations are hidden until they recover. HTTP stations
 # that answer live are kept (they play in IPTV apps) but never verified.
@@ -210,8 +211,8 @@ RADIO_HEALTH_GROUPS = tuple(
 HIDE_DEAD_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 # Verified tier: these groups are probed every rebuild and live HTTPS
 # entries are tagged eagle-verified="1". Only HIDE_DEAD_GROUPS entries
-# are ever hidden as dead; Italy/UK TV are probe-and-tag only.
-VERIFIED_GROUPS = ("Albanian", "Kosovo", "Italy", "UK") + RADIO_HEALTH_GROUPS
+# are ever hidden as dead.
+VERIFIED_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 HEALTH_TIMEOUT_SECONDS = 6
 HEALTH_WORKERS = 16
 MAX_BACKUP_STREAMS = 3
@@ -1041,9 +1042,8 @@ def apply_health_check(entries, stats, prober=probe_stream):
     """Probe Verified-tier streams (priority TV and priority radio).
 
     Entries with a live HTTPS stream are tagged verified. Albanian,
-    Kosovo and priority-radio entries whose every stream is proven
-    dead are hidden until they recover; Italy/UK TV entries are never
-    hidden, only tagged. Streams are ordered live-HTTPS-first so a
+    Kosovo, Italy, UK, Montenegro and priority-radio entries whose
+    every stream is proven dead are hidden until they recover. Streams are ordered live-HTTPS-first so a
     working browser-playable backup becomes the primary. Sanity guard:
     if hiding would lose more than half of a hide-dead group, distrust
     the probe and hide nothing there (verified tags from streams that

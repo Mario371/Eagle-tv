@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Hide failed: daily proven-dead hiding extended to Italy, UK and
+  Montenegro TV (50% kept guard per group; HTTP/uncertain kept), plus
+  a persisted Hide failed toggle in the main player footer that hides
+  channels marked dead/failed on this device, in all player languages
 - Auto language: main player writing follows the phone/TV browser
   language (Albanian, Italian, German, French, Spanish, Turkish;
   English fallback), with a manual Language picker in the footer
