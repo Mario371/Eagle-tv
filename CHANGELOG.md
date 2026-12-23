@@ -4,7 +4,8 @@
 
 - Standby news cycle: Teletext headlines rotate on the pre-play screen
   until a channel or radio station plays (no music; reduced-motion
-  visitors see one static headline)
+  visitors see one static headline). Tapping the standby screen no
+  longer stops the cycle — only actually playing a channel does
 
 - Radio fix: Albania/Kosovo/Italy/UK/Montenegro stations fetched per
   country, picked HTTPS-first using Radio Browser health fields,

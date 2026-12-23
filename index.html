@@ -3454,8 +3454,8 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   var poster=document.getElementById('prePlayPoster'),sub=document.getElementById('pppSub'),v=document.getElementById('v');
   if(!poster||!v)return;
   try{var rec=JSON.parse(localStorage.getItem('eagleTvRecent')||'[]');if(rec&&rec[0]&&rec[0].name&&sub)sub.textContent='Last watched: '+rec[0].name;}catch(e){}
-  function hide(){poster.classList.add('hide');}
-  v.addEventListener('play',hide);v.addEventListener('playing',hide);v.addEventListener('loadeddata',function(){if(v.currentSrc)hide();});
+  function hide(){if(v.currentSrc||v.getAttribute('src'))poster.classList.add('hide');}
+  v.addEventListener('play',hide);v.addEventListener('playing',hide);v.addEventListener('loadeddata',hide);
 })();
 </script>
 <style>
@@ -3594,6 +3594,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 <style>
 /* 📰 Standby news cycle: Teletext headlines rotate on the pre-play
    screen until a channel/radio plays. No music, no autoplay audio. */
+#prePlayPoster{pointer-events:auto;touch-action:manipulation}
 #standbyNews{display:none;width:min(860px,94%);max-height:100%;box-sizing:border-box;text-align:left;background:rgba(11,15,25,.88);border:1px solid #232E47;border-left:4px solid #E5B84B;border-radius:12px;padding:16px 20px 14px;color:#F1F5F9;font-variant-numeric:tabular-nums}
 #prePlayPoster.newsOn{justify-content:center;padding:18px 14px 42px}
 #prePlayPoster.newsOn .pppBadge,#prePlayPoster.newsOn .pppTitle,#prePlayPoster.newsOn .pppSub{display:none}
@@ -3653,14 +3654,19 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     body.classList.add('fade');
     setTimeout(function(){idx=(idx+1)%items.length;render();body.classList.remove('fade');},460);
   }
+  function hasSrc(){return !!(v.currentSrc||v.getAttribute('src'));}
   function start(){
     if(!loaded||!items.length||active)return;
-    if(!v.paused&&!v.ended)return;
+    if(hasSrc()&&!v.paused&&!v.ended)return;
     active=true;poster.classList.remove('hide');poster.classList.add('newsOn');
     render();
     if(!reduced&&items.length>1&&!document.hidden)timer=setInterval(advance,7500);
   }
   function stop(){
+    /* Only a real channel/radio stream stops the cycle. Tapping the
+       standby screen can make the empty <video> fire 'play' with no
+       source at all — that must never hide the news. */
+    if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;
     poster.classList.remove('newsOn');poster.classList.add('hide');
     bar.classList.remove('run');
@@ -3684,7 +3690,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   }
   v.addEventListener('play',stop);
   v.addEventListener('playing',stop);
-  v.addEventListener('loadeddata',function(){if(v.currentSrc&&!v.paused)stop();});
+  v.addEventListener('loadeddata',function(){if(hasSrc()&&!v.paused)stop();});
+  /* Standby taps land on the poster, never on the empty video's native
+     controls underneath, so the cycle keeps running. */
+  poster.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(!active)start();});
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
