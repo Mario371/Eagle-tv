@@ -6,7 +6,12 @@
   welcome preview and standby music now ask iOS for a playback
   audio session (`navigator.audioSession.type = 'playback'`
   where supported) on tap, play at full volume and inline, so
-  the voices come out of the loudspeaker instead of the earpiece
+  the voices come out of the loudspeaker instead of the earpiece.
+  A 🔊 Loudspeaker / 👂 Earpiece toggle next to Listen (standby
+  and Teletext) switches between the playback session and
+  handing routing back to iOS (`'auto'` — a web page cannot
+  force the earpiece itself); the choice is remembered on that
+  device, loudspeaker by default
 
 - 📶 Signal button removed from the player controls (Ed
   doesn't use it) — the live signal pill is still there on the

@@ -246,9 +246,9 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 #newsPageNo{color:#E5B84B;font-weight:900;font-size:22px}
 #newsTitle{flex:1;min-width:0;font-size:20px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #newsClock{color:#94A3B8;font-weight:800}
-#newsClose,#newsListenBtn{border-radius:999px;padding:8px 13px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font:inherit;font-weight:800;white-space:nowrap}
-#newsListenBtn:hover{border-color:#E5B84B}
-#newsListenBtn[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
+#newsClose,#newsListenBtn,#newsSpeakerBtn{border-radius:999px;padding:8px 13px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font:inherit;font-weight:800;white-space:nowrap}
+#newsListenBtn:hover,#newsSpeakerBtn:hover{border-color:#E5B84B}
+#newsListenBtn[aria-pressed="true"],#newsSpeakerBtn[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
 .newsItem.speaking{background:rgba(229,184,75,.10);box-shadow:inset 3px 0 0 #E5B84B;padding-left:10px;border-radius:6px}
 #newsBody{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 18px calc(120px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .newsItem{padding:12px 0;border-bottom:1px solid #1b2438}
@@ -263,7 +263,7 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 #newsFoot::-webkit-scrollbar{display:none}
 #newsFoot button{flex:0 0 auto;min-width:0;white-space:nowrap;border-radius:999px;padding:7px 11px;font-size:13px;cursor:pointer;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;font-weight:800}
 #newsFoot button.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
-#newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible,#newsListenBtn:focus-visible,.signGrid button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
+#newsFoot button:focus-visible,.newsIndex button:focus-visible,#newsClose:focus-visible,#newsListenBtn:focus-visible,#newsSpeakerBtn:focus-visible,.signGrid button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}
 .fbLeague{color:#E5B84B;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin:16px 0 4px}
 .fbMatch{padding:9px 0;border-bottom:1px solid #1b2438}
 .fbRow{display:flex;align-items:center;gap:10px;font-size:16px}
@@ -655,7 +655,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
 <aside id="newsPanel" role="dialog" aria-labelledby="newsTitle" aria-hidden="true">
-  <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsListenBtn" class="eagleListenBtn" type="button" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
+  <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsListenBtn" class="eagleListenBtn" type="button" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button id="newsSpeakerBtn" class="eagleSpeakerBtn" type="button" aria-pressed="true" aria-label="Loudspeaker on — tap for earpiece" title="Loudspeaker / earpiece">🔊</button><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
   <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
   <div id="newsFoot"></div>
 </aside>
@@ -3964,10 +3964,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snHeadline[href]:hover{text-decoration:underline;text-decoration-color:#E5B84B;text-underline-offset:4px}
 .snHeadline:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
 .snHint{color:#E5B84B;white-space:nowrap}
-.snMusic,.snListen,.snHoro{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
-.snMusic:hover,.snListen:hover,.snHoro:hover{border-color:#E5B84B}
-.snMusic:focus-visible,.snListen:focus-visible,.snHoro:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
-.snMusic[aria-pressed="true"],.snListen[aria-pressed="true"],.snHoro[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
+.snMusic,.snListen,.snHoro,.snSpeaker{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
+.snMusic:hover,.snListen:hover,.snHoro:hover,.snSpeaker:hover{border-color:#E5B84B}
+.snMusic:focus-visible,.snListen:focus-visible,.snHoro:focus-visible,.snSpeaker:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snMusic[aria-pressed="true"],.snListen[aria-pressed="true"],.snHoro[aria-pressed="true"],.snSpeaker[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
 .snHoroChange{flex:none;background:transparent;color:#94A3B8;border:1px solid #232E47;border-radius:999px;padding:5px 8px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 .snHoroChange:hover{border-color:#E5B84B;color:#F1F5F9}
 .snHoroChange:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
@@ -3985,11 +3985,11 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snSummary{margin:0;color:#cbd5e1;font-size:clamp(14px,1.8vw,17px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
-.snFoot{display:flex;align-items:center;gap:12px;margin-top:12px;color:#94A3B8;font-size:13px;font-weight:700}
-.snBar{flex:1;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
+.snFoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;color:#94A3B8;font-size:13px;font-weight:700}
+.snBar{flex:1;min-width:36px;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
-@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:8px}.snMusic,.snListen,.snHoro{padding:4px 10px;font-size:12px}}
+@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:8px}.snMusic,.snListen,.snHoro,.snSpeaker{padding:4px 10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
 <script>
@@ -4002,13 +4002,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">🔮 Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snSpeaker eagleSpeakerBtn" aria-pressed="true" aria-label="Loudspeaker on — tap for earpiece" title="Loudspeaker / earpiece">🔊 Loudspeaker</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">🔮 Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),speakerBtn=box.querySelector('.snSpeaker'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4052,13 +4052,52 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      recreated with WebAudio — kick, snare, hats and shaker over warm
      bass and soft chords, so there is no audio file and no licence
      to worry about. Off by default; browsers require a tap first. */
-  /* iPhone loudspeaker: ask iOS for a playback audio session so
-     presenter MP3s and standby music come out of the loudspeaker,
-     not the earpiece, and are not silenced by the silent switch.
-     Supported on newer iOS Safari; harmless where unsupported. */
+  /* iPhone loudspeaker / earpiece choice (Ed, 2026-12-23):
+     Loudspeaker (default) asks iOS for a playback audio session
+     so presenter MP3s and standby music come out of the
+     loudspeaker, not the earpiece, and ignore the silent switch.
+     Earpiece hands routing back to iOS ('auto') — a web page
+     cannot force the earpiece itself, iOS decides (it uses the
+     earpiece in call-like contexts, otherwise the speaker).
+     Choice is remembered on this device. Supported on newer
+     iOS Safari; harmless where unsupported. */
+  var SPEAKER_LABEL={en:['Loudspeaker','Earpiece'],sq:['Altoparlant','Dëgjuese'],
+    it:['Altoparlante','Auricolare'],de:['Lautsprecher','Hörer'],
+    fr:['Haut-parleur','Écouteur'],es:['Altavoz','Auricular'],tr:['Hoparlör','Ahize']};
+  function audioRoute(){
+    var r='';try{r=localStorage.getItem('eagleAudioRoute')||'';}catch(e){}
+    return r==='earpiece'?'earpiece':'speaker';
+  }
   window.__eaglePlaybackAudio=function(){
-    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+    try{if(navigator.audioSession)
+      navigator.audioSession.type=(audioRoute()==='earpiece'?'auto':'playback');}catch(e){}
   };
+  function syncSpeakerBtns(){
+    var ear=audioRoute()==='earpiece';
+    var L=SPEAKER_LABEL[window.__eagleLang]||SPEAKER_LABEL.en;
+    Array.prototype.forEach.call(document.querySelectorAll('.eagleSpeakerBtn'),function(b){
+      b.setAttribute('aria-pressed',ear?'false':'true');
+      b.textContent=b.id==='newsSpeakerBtn'?(ear?'👂':'🔊'):((ear?'👂 ':'🔊 ')+(ear?L[1]:L[0]));
+      b.setAttribute('aria-label',ear?(L[1]+' — tap for '+L[0].toLowerCase()):(L[0]+' — tap for '+L[1].toLowerCase()));
+      b.title=L[0]+' / '+L[1];
+    });
+  }
+  window.__eagleSyncSpeakerBtns=syncSpeakerBtns;
+  function toggleSpeaker(){
+    var next=audioRoute()==='earpiece'?'speaker':'earpiece';
+    try{localStorage.setItem('eagleAudioRoute',next);}catch(e){}
+    window.__eaglePlaybackAudio();
+    syncSpeakerBtns();
+  }
+  if(speakerBtn)speakerBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();toggleSpeaker();
+  });
+  var newsSpeakerBtn=document.getElementById('newsSpeakerBtn');
+  if(newsSpeakerBtn)newsSpeakerBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();toggleSpeaker();
+  });
+  document.addEventListener('eagle-lang-change',syncSpeakerBtns);
+  syncSpeakerBtns();
   var AC=window.AudioContext||window.webkitAudioContext;
   var musicOn=false,actx=null,master=null,musicTimers=[],musicNodes=[],noiseBuf=null,barIdx=0,ducked=false;
   var STEP=60/100/4; /* 100 BPM, sixteenth notes, as in the example */
@@ -4333,7 +4372,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen,.snSpeaker,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
