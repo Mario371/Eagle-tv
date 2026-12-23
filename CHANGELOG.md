@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- 📰 News now refreshes every 3 hours (headlines, sections,
+  horoscope and presenter audio only — channels still rebuild
+  once a day at 05:00 UTC)
+
 - 🔮 Horoscope is read separately: a 🔮 Horoscope button on
   the standby screen reads your remembered sign on its own, and
   Listen on Teletext P107 reads the chosen sign only — it is no

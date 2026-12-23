@@ -2141,7 +2141,26 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     return stats
 
 
-def main():
+def update_news_only(base_dir=None):
+    """News + presenter audio only (Ed, 2026-12-23: fresh headlines
+    every 3 hours). No playlist/EPG rebuild, so it is quick and
+    cannot disturb the channels. Failures keep the previous shard."""
+    base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
+    try:
+        update_news(base_dir)
+    except Exception as exc:
+        print(f"News update failed ({exc}) — previous headlines kept", file=sys.stderr)
+    try:
+        render_news_audio(base_dir)
+    except Exception as exc:
+        print(f"News audio failed ({exc}) — device voice fallback", file=sys.stderr)
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--news-only" in argv:
+        return update_news_only()
     try:
         build_playlist()
     except PlaylistValidationError:
