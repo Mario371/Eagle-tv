@@ -455,6 +455,25 @@ html[data-lite="1"] #miniNow{background:var(--surface2)}
 html[data-lite="1"] .chLogoWrap{display:none}
 html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema .controls,html[data-lite="1"] body.eagleCinema #installHint,html[data-lite="1"] body.eagleCinema #topSections,html[data-lite="1"] body.eagleCinema #list,html[data-lite="1"] body.eagleCinema footer{filter:none}
 </style>
+<style>
+/* 🧹 Declutter: More sheet on narrow screens, BYO playlist drawer, plain LIVE */
+#moreBtn{display:none}
+#liveBtn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default}
+#liveBtn .liveDot{color:#e33}
+#liveBtn.behind{background:#c8102e!important;border-color:#c8102e!important;color:#fff!important;box-shadow:0 0 0 3px rgba(200,16,46,.28)!important;cursor:pointer}
+#ownDrawer{display:none;flex:1 1 100%;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;border:1px solid var(--controlBorder,#334);border-radius:14px;background:var(--surface2,rgba(255,255,255,.04))}
+#ownDrawer.open{display:flex}
+#ownDrawer #own{flex:1 1 260px;min-width:0}
+@media(max-width:720px){
+  #moreBtn{display:inline-block}
+  #playerTools{justify-content:flex-start}
+  #playerTools:not(.more-open) .util{display:none!important}
+  #playerTools.more-open{padding:10px 14px;margin:0 10px 6px;border:1px solid var(--controlBorder,#334);border-radius:16px;background:var(--surface2,rgba(255,255,255,.04))}
+  #playerTools.more-open .util:not(.util-cond){display:inline-block}
+  #playerTools.more-open .util-cond.show{display:inline-block}
+  #playerTools.more-open #moreBtn{background:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:#ffdd00;color:#000;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">🎄 ☕ Support Eagle TV</a></div></header>
@@ -521,15 +540,18 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button id="fullscreenBtn" type="button">⛶ Full Screen</button><button id="pipBtn" type="button">Picture in Picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in Picture</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-  <input id="own" placeholder="Paste your own M3U link…">
-  <button id="loadOwn">Load my link</button>
-  <label id="ownFileLabel" class="uploadBtn" for="ownFile" tabindex="0">📂 Upload M3U file</label>
-  <input id="ownFile" type="file" accept=".m3u,.m3u8,.txt">
-  <span id="ownStatus" aria-live="polite">Your own playlist file stays on this device — it is not uploaded anywhere.</span>
   <button id="surprise" type="button">🎲 Surprise Me</button>
+  <button id="ownToggle" type="button" aria-expanded="false" aria-controls="ownDrawer">📂 Use your own playlist</button>
+  <div id="ownDrawer" hidden>
+    <input id="own" placeholder="Paste your own M3U link…">
+    <button id="loadOwn">Load my link</button>
+    <label id="ownFileLabel" class="uploadBtn" for="ownFile" tabindex="0">📂 Upload M3U file</label>
+    <input id="ownFile" type="file" accept=".m3u,.m3u8,.txt">
+    <span id="ownStatus" aria-live="polite">Your own playlist file stays on this device — it is not uploaded anywhere.</span>
+  </div>
 </div>
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
 <div id="topSections"></div>
@@ -3345,6 +3367,22 @@ function liteSet(on){
 <script>
 // Temporary Christmas snow — remove after Christmas
 (function(){if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<60;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
+</script>
+<script>
+(function(){
+  var tools=document.getElementById('playerTools'),more=document.getElementById('moreBtn');
+  var ownToggle=document.getElementById('ownToggle'),ownDrawer=document.getElementById('ownDrawer');
+  function setMore(open){if(!tools||!more)return;tools.classList.toggle('more-open',!!open);more.setAttribute('aria-expanded',open?'true':'false');more.textContent=open?'⋯ Less':'⋯ More';}
+  if(more)more.addEventListener('click',function(){setMore(!tools.classList.contains('more-open'));});
+  function setOwn(open,focus){if(!ownDrawer||!ownToggle)return;ownDrawer.hidden=!open;ownDrawer.classList.toggle('open',!!open);ownToggle.setAttribute('aria-expanded',open?'true':'false');ownToggle.textContent=open?'📂 Hide your playlist':'📂 Use your own playlist';if(open&&focus){var i=document.getElementById('own');if(i)i.focus();}}
+  if(ownToggle)ownToggle.addEventListener('click',function(){setOwn(ownDrawer.hidden,true);});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(ownDrawer&&!ownDrawer.hidden&&ownDrawer.contains(document.activeElement)){setOwn(false);ownToggle.focus();}
+    else if(tools&&tools.classList.contains('more-open')){setMore(false);if(more)more.focus();}
+  });
+  window.addEventListener('resize',function(){if(window.innerWidth>720)setMore(false);});
+})();
 </script>
 </body>
 </html>
