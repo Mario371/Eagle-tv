@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- Category browsing: Countries/Categories toggle above the channel
+  list (News, Sport, Movies, Kids, Music and more across all
+  countries), tagged daily from iptv-org categories
+- Official YouTube Live group: broadcasters' own live streams
+  embedded with YouTube's player (Top Channel, TV Klan, RTSH, Syri TV,
+  TËVË 1, Euronews, Sky News, FRANCE 24, DW News, Al Jazeera English);
+  nothing is extracted, and some only go live for shows
+
 - Standby news cycle: Teletext headlines rotate on the pre-play screen
   until a channel or radio station plays (reduced-motion
   visitors see one static headline). Tapping the standby screen no

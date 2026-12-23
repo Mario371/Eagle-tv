@@ -12,7 +12,10 @@ channels and radio, updated daily.
 
 ## What you get
 
-- **12,800+ free TV channels and radio stations** in country drop-downs
+- **12,800+ free TV channels and radio stations** in country drop-downs,
+  or browse by category (News, Sport, Movies, Kids, Music…)
+- **▶ YouTube Live** — official broadcaster live streams embedded
+  with YouTube's own player
   (TV on the left, Radio on the right) with flags, logos and search
 - **✓ Verified tier** — Albanian, Kosovo, Italy and UK channels, plus
   Albania/Kosovo/Italy/UK/Montenegro radio, proven live on the daily

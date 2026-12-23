@@ -586,6 +586,10 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   </div>
 </div>
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
+<div id="browseToggle" role="group" aria-label="Browse by" style="display:flex;gap:8px;margin:14px 4px 4px">
+  <button id="browseCountries" type="button" aria-pressed="true">🌍 Countries</button>
+  <button id="browseCategories" type="button" aria-pressed="false">🗂️ Categories</button>
+</div>
 <div id="topSections"></div>
 <div id="list"></div>
 <div id="dvdSaver" aria-hidden="true"><div id="dvdLogo"><img id="dvdLogoImg" alt=""><span>Eagle TV</span></div></div>
@@ -853,11 +857,11 @@ function chanOverlayShow(ch){
 }
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c,number){
@@ -1118,7 +1122,7 @@ function resolveSavedTvg(){
   favourites.forEach(fix);recent.forEach(fix);
 }
 function parse(text,fallbackSource){
-  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[],verified=false;
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[],verified=false,category="";
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
@@ -1136,8 +1140,9 @@ function parse(text,fallbackSource){
       backupSources=bsm?bsm[1].split("|").map(cleanSource).slice(0,backups.length):[];
       while(backupSources.length<backups.length)backupSources.push('unknown');
       verified=/eagle-verified="1"/i.test(line);
+      const cm=line.match(/eagle-category="([^"]*)"/i);category=cm?cm[1].trim().toLowerCase():"";
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources,verified});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];verified=false;
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources,verified,category});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];verified=false;category="";
     }
   }return out;
 }
@@ -1310,8 +1315,31 @@ async function copyDiagnostic(){
     if(msg)msg.textContent='Could not copy stream info in this browser.';
   }
 }
+function ytFrameRemove(){const f=document.getElementById('ytFrame');if(f)f.remove();}
 function play(ch,el,opts){
   opts=opts||{};
+  if(ch&&ch.youtube){
+    teardownPlayer();cancelFallback();
+    if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
+    currentItem=ch;currentKey=keyOf(ch);
+    document.querySelectorAll('.ch').forEach(e=>e.classList.remove('playing'));
+    if(el)el.classList.add('playing');
+    markPlayingByKey();addRecent(ch);shareSync();
+    document.getElementById('radioWall').style.display="none";rfShow(ch,false);
+    const poster=document.getElementById('prePlayPoster');if(poster)poster.classList.add('hide');
+    ytFrameRemove();
+    const f=document.createElement('iframe');f.id='ytFrame';
+    f.src=ch.url;f.title=ch.name;
+    f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.setAttribute('allowfullscreen','');
+    f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:#000';
+    document.getElementById('playerWrap').appendChild(f);
+    now.textContent="▶ "+ch.name;
+    document.getElementById('playerMsg').textContent="Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.";
+    window.scrollTo({top:0,behavior:scrollBehavior()});
+    return;
+  }
+  ytFrameRemove();
   // 🛟 Saved favourites/recent may predate backup streams: borrow the
   // current playlist copy's backups for the same channel.
   if((!ch.backups||!ch.backups.length)&&typeof channels!=="undefined"&&channels.length){
@@ -1533,7 +1561,7 @@ function handleFatal(gen,info){
   state.skips++;state.tried.add(shareIdOf(next));fallbackState=state;
   play(next,null,{fallback:true,fallbackState:state,noScroll:true,tuneMessage:(classification.kind==='browser-blocked'?"That one didn't play here — trying ":"That one's offline — trying ")+cleanItemName(next.name)+"…"});
 }
-const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
+const PRIORITY=["My Channels","Albanian","Kosovo","Italy","UK","Montenegro","▶ YouTube Live","📻 Radio Albania","📻 Radio Kosovo","📻 Radio Italy","📻 Radio Montenegro"];
 let groupCacheFor=null,groupCache=null;
 function channelsByGroup(){
   if(groupCacheFor===channels&&groupCache)return groupCache;
@@ -1546,6 +1574,41 @@ function orderedGroups(){
   const allSet=new Set(all);
   return [...PRIORITY.filter(g=>allSet.has(g)),...all.filter(g=>!PRIORITY.includes(g)).sort()];
 }
+// ▶ Official YouTube Live (Ed, 2026-12-23): broadcasters' own live
+// streams embedded with YouTube's player — never extracted. Some are
+// 24/7, others only live for shows; YouTube shows what's on.
+const YOUTUBE_LIVE=[
+ ["Top Channel","UCyny-dfYPbE-CjAkzkZqF8A","general"],
+ ["TV Klan","UCQFOH34LO3V_SEIVRs-ZNqw","general"],
+ ["RTSH","UCpiewjt_Bvzkebn6l1hwWOg","general"],
+ ["Syri TV","UCrhOdWxeea0IF_H7jV4y7tQ","news"],
+ ["TËVË 1","UCm7xhcX-x1Yi3E0WYy4RiZQ","general"],
+ ["Euronews","UCSrZ3UV4jOidv8ppoVuvW9Q","news"],
+ ["Sky News","UCoMdktPbSTixAyNGwb-UYkQ","news"],
+ ["FRANCE 24","UCCCPCZNChQdGa9EkATeye4g","news"],
+ ["DW News","UCknLrEdhRCp1aegoMqRaCZg","news"],
+ ["Al Jazeera English","UCNye-wNBqNL5ZzHSJj3l8Bg","news"]
+].map(([name,id,category])=>({name:name+" (YouTube Live)",grp:"▶ YouTube Live",
+  url:"https://www.youtube.com/embed/live_stream?channel="+id+"&autoplay=1&playsinline=1&rel=0",
+  logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
+  verified:true,category,youtube:id}));
+let browseMode="countries";
+try{browseMode=localStorage.getItem("eagleTvBrowseMode")==="categories"?"categories":"countries";}catch(e){}
+function browseSync(){
+  const a=document.getElementById('browseCountries'),b=document.getElementById('browseCategories');
+  if(a)a.setAttribute('aria-pressed',browseMode==="countries"?'true':'false');
+  if(b)b.setAttribute('aria-pressed',browseMode==="categories"?'true':'false');
+  if(a)a.style.fontWeight=browseMode==="countries"?'800':'400';
+  if(b)b.style.fontWeight=browseMode==="categories"?'800':'400';
+}
+(function(){
+  const a=document.getElementById('browseCountries'),b=document.getElementById('browseCategories');
+  const set=m=>{browseMode=m;try{localStorage.setItem("eagleTvBrowseMode",m);}catch(e){}browseSync();render();};
+  if(a)a.onclick=()=>set("countries");
+  if(b)b.onclick=()=>set("categories");
+  browseSync();
+})();
+const CATEGORY_ICONS={general:"📺",news:"📰",sports:"⚽",movies:"🎬",series:"🍿",kids:"🧸",music:"🎵",entertainment:"🎭",documentary:"🌍",education:"🎓",comedy:"😂",lifestyle:"🏡",cooking:"🍳",travel:"✈️",business:"💼",weather:"🌦️",science:"🔬",culture:"🎨",family:"👨‍👩‍👧",animation:"✏️",classic:"📼",religious:"🕊️",legislative:"🏛️",shop:"🛍️",auto:"🚗",outdoor:"🏕️",public:"📡",relax:"🌿"};
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   renderTop();
@@ -1555,8 +1618,23 @@ function render(){
   const hasSharedLink=!!(location.hash&&location.hash.includes('channel='));
   const restoreGroup=(!q&&!countryMemoryRestored&&!hasSharedLink&&lastGroup&&byGroup.has(lastGroup))?lastGroup:null;
   let liteSearchBudget=LITE_SEARCH_BUDGET;
-  [["📺 TV Channels",orderWithPins(orderedGroups().filter(g=>!isRadio(g)))],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
-    const visible=gs.filter(g=>{const ig=byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
+  const catMap=new Map();
+  if(browseMode==="categories"){
+    channels.forEach(c=>{
+      if(isRadio(c.grp||""))return;
+      const cats=(c.category||"").split("|").filter(Boolean);
+      (cats.length?cats:["general"]).forEach(cat=>{
+        const label=(CATEGORY_ICONS[cat]||"📺")+" "+cat.charAt(0).toUpperCase()+cat.slice(1);
+        if(!catMap.has(label))catMap.set(label,[]);
+        catMap.get(label).push(c);
+      });
+    });
+  }
+  const tvGroups=browseMode==="categories"
+    ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
+    : orderWithPins(orderedGroups().filter(g=>!isRadio(g)));
+  [["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
+    const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
     const h=document.createElement('div');h.textContent=title;
@@ -1564,7 +1642,7 @@ function render(){
     col.appendChild(h);list.appendChild(col);
     const colAppend=el=>col.appendChild(el);
     visible.forEach(g=>{
-    const inGroup=byGroup.get(g)||[];
+    const inGroup=catMap.get(g)||byGroup.get(g)||[];
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     const numberOf=new Map(inGroup.map((c,i)=>[c,i+1]));
     if(q&&!matches.length)return;
@@ -1574,7 +1652,7 @@ function render(){
       if(!liteMode)det.open=true;
       else if(liteSearchBudget>0){det.open=true;liteSearchBudget-=Math.min(matches.length,LITE_CARD_CAP);}
     }
-    else if(restoreGroup?g===restoreGroup:g==="Albanian")det.open=true;
+    else if(browseMode==="categories"?g.endsWith(" News"):(restoreGroup?g===restoreGroup:g==="Albanian"))det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
@@ -1583,7 +1661,7 @@ function render(){
     pin.textContent='📌';pin.setAttribute('aria-pressed',isPinned(g)?'true':'false');
     pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));
     pin.title=isPinned(g)?'Pinned — tap to unpin':'Pin to top';
-    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};
+    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};if(browseMode==='categories')pin.style.display='none';
     pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
     sum.appendChild(pin);
     det.appendChild(sum);
@@ -1659,7 +1737,7 @@ function renderFallback(){
 function loadText(text,label){
   const parsed=parse(text||"",label?'user':'unknown');
   if(!parsed.length)return 0;
-  channels=parsed;
+  channels=label?parsed:parsed.concat(YOUTUBE_LIVE);
   try{resolveSavedTvg();}catch(e){}
   try{
     render();

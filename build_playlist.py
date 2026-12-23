@@ -49,6 +49,10 @@ SOURCES = [
     (None, "https://iptv-org.github.io/iptv/index.country.m3u", "iptv-org"),  # whole world, group = country
 ]
 KNOWN_SOURCES = {"iptv-org", "free-tv", "radio-browser", "user", "unknown"}
+# Category browsing (Ed, 2026-12-23): iptv-org's category playlist is
+# matched by stream URL / tvg-id and stored as eagle-category, which
+# ordinary IPTV apps ignore. Failure never breaks the playlist.
+CATEGORY_URL = "https://iptv-org.github.io/iptv/index.category.m3u"
 RADIO_URL = (
     "https://de1.api.radio-browser.info/json/stations/search"
     "?hidebroken=true&order=clickcount&reverse=true&limit=12000"
@@ -1150,6 +1154,42 @@ def apply_health_check(entries, stats, prober=probe_stream):
     )
 
 
+def apply_categories(entries, source_fetcher=fetch_text):
+    """Tag entries with eagle-category from iptv-org categories."""
+    try:
+        candidates, _ = parse_m3u(source_fetcher(CATEGORY_URL))
+    except Exception as exc:
+        print(f"category fetch failed ({exc}) — no category tags", file=sys.stderr)
+        return entries
+    by_url, by_tvg = {}, {}
+    for c in candidates:
+        cat = (c.get("group") or "").strip().lower()
+        if not cat or cat == "undefined":
+            continue
+        by_url.setdefault(c["url"], set()).add(cat)
+        m = TVG_ID_RE.search((c.get("block") or [""])[0])
+        if m:
+            by_tvg.setdefault(m.group(1).strip().lower().split("@")[0], set()).add(cat)
+    tagged = 0
+    for e in entries:
+        cats = set(by_url.get(e.url, ()))
+        for b in e.backups:
+            cats |= by_url.get(b, set())
+        m = TVG_ID_RE.search(e.text.splitlines()[0]) if e.text else None
+        if m:
+            cats |= by_tvg.get(m.group(1).strip().lower().split("@")[0], set())
+        if not cats:
+            continue
+        attr = ' eagle-category="' + "|".join(sorted(cats)[:4]) + '"'
+        lines = e.text.splitlines()
+        lines[0] = re.sub(r' eagle-category="[^"]*"', "", lines[0])
+        lines[0] = re.sub(r"^(#EXTINF:-?\d+(?:\.\d+)?)", r"\1" + attr, lines[0], count=1)
+        e.text = "\n".join(lines)
+        tagged += 1
+    print(f"Categories: tagged {tagged}/{len(entries)} entries")
+    return entries
+
+
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
                   health_prober=probe_stream):
     my_blocked = load_my_blocked(base_dir)
@@ -1275,6 +1315,7 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
     entries = merge_duplicate_channels(entries, stats)
     if health_prober is not None:
         entries = apply_health_check(entries, stats, health_prober)
+    entries = apply_categories(entries, source_fetcher)
     return entries, stats
 
 
