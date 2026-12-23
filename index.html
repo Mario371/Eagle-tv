@@ -174,7 +174,7 @@ details.topSec{border-color:#3a4a86}
 #signalPill.show{display:inline-flex}
 #signalDot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#f5b301;box-shadow:0 0 8px currentColor;color:#f5b301}
 #signalDot.green{background:#2ecc71;color:#2ecc71}#signalDot.amber{background:#f5b301;color:#f5b301}#signalDot.red{background:#ff3b30;color:#ff3b30}
-#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"],#holidaysBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 /* 📺 Guide grid slide-over */
 #guidePanel{position:fixed;top:0;right:0;bottom:0;z-index:1200;width:min(920px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
 #guidePanel.open{transform:none}
@@ -203,6 +203,28 @@ details.topSec{border-color:#3a4a86}
 .guideNowLine{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#ff3b30;z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(255,59,48,.8)}
 @media(max-width:640px){#signalPill{margin-left:12px;margin-right:12px;max-width:calc(100% - 24px)}#guideTitle{font-size:17px}.guideInner{min-width:680px}.guideRuler{margin-left:128px}.guideRow{grid-template-columns:128px 1fr}}
 html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contrast"] .guideProg.nowProg{color:#000}
+/* 🏖️ Holidays slide-over */
+#holPanel{position:fixed;top:0;right:0;bottom:0;z-index:1225;width:min(640px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+#holPanel.open{transform:none}
+#holHead{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--border,#24305a)}
+#holTitle{flex:1;min-width:0;font-size:20px;font-weight:900;color:var(--accent,#f5c542);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#holSub{font-size:13px;opacity:.8;font-weight:700}
+#holClose{flex:0 0 auto;border-radius:999px;padding:8px 13px;cursor:pointer}
+#holBody{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#holSearch{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--borderStrong,#3a4a86);background:var(--inputBg,var(--surface,#111a33));color:var(--text,#fff);font:inherit;font-size:16px}
+#holCountries{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#holCountries button{border-radius:999px;padding:8px 13px;cursor:pointer;background:var(--surface,#111a33);color:var(--text,#fff);border:1px solid var(--border,#24305a);font:inherit;font-weight:800}
+#holCountries button.on{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+#holCountries button:focus-visible,#holClose:focus-visible,#holSearch:focus-visible{outline:2px solid var(--accent,#f5c542);outline-offset:2px}
+#holMsg{padding:10px 2px;font-size:15px;line-height:1.5;opacity:.9}
+.holItem{display:flex;gap:14px;padding:11px 2px;border-bottom:1px solid var(--border,#24305a);align-items:baseline}
+.holDate{flex:0 0 118px;font-weight:900;color:var(--accent,#f5c542)}
+.holDate small{display:block;font-weight:700;opacity:.75;color:var(--text,#fff)}
+.holName{flex:1;min-width:0;font-size:16px;font-weight:700}
+.holName small{display:block;opacity:.7;font-weight:600;margin-top:2px}
+.holSoon{flex:0 0 auto;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+@media(max-width:640px){.holDate{flex-basis:96px}#holTitle{font-size:17px}}
+
 
 
 /* 📰 Teletext World News: broadcast text pages, Eagle palette */
@@ -588,7 +610,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Public holidays by country">🏖️ Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -624,6 +646,15 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsListenBtn" class="eagleListenBtn" type="button" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
   <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
   <div id="newsFoot"></div>
+</aside>
+<aside id="holPanel" role="dialog" aria-labelledby="holTitle" aria-hidden="true">
+  <div id="holHead"><div style="flex:1;min-width:0"><div id="holTitle">🏖️ Holidays</div><div id="holSub">Public holidays by country</div></div><button id="holClose" type="button" aria-label="Close holidays">✕ Close</button></div>
+  <div id="holBody">
+    <input id="holSearch" type="search" placeholder="Search countries…" aria-label="Search countries" autocomplete="off">
+    <div id="holCountries"></div>
+    <div id="holMsg" aria-live="polite">Pick a country to see its public holidays.</div>
+    <div id="holList"></div>
+  </div>
 </aside>
 <footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="color:#f6d365">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
@@ -1879,20 +1910,9 @@ document.getElementById('ownFile').onchange=async e=>{
     status.textContent="Could not read "+file.name+" — please try another M3U file. Your Eagle TV channels are unchanged.";
   }
 };
-// ⛶ Full Screen + Picture in Picture for the existing player
+// Picture in Picture for the existing player. Full Screen lives on
+// the video's own controls (top corner) — no duplicate button here.
 const playerMsg=document.getElementById('playerMsg');
-document.getElementById('fullscreenBtn').onclick=async()=>{
-  playerMsg.textContent="";
-  try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else if(document.getElementById('playerWrap').requestFullscreen)await document.getElementById('playerWrap').requestFullscreen();
-    else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
-    else playerMsg.textContent="Full Screen is not available in this browser.";
-  }catch(e){
-    try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else playerMsg.textContent="Full Screen could not start — tap the video controls instead.";}
-    catch(err){playerMsg.textContent="Full Screen could not start — tap the video controls instead.";}
-  }
-};
 document.getElementById('pipBtn').onclick=async()=>{
   playerMsg.textContent="";
   if(!v.src&&!hls){playerMsg.textContent="Pick a channel first, then tap Picture in Picture.";return;}
@@ -1900,8 +1920,8 @@ document.getElementById('pipBtn').onclick=async()=>{
     if(document.pictureInPictureElement)await document.exitPictureInPicture();
     else if(document.pictureInPictureEnabled&&v.requestPictureInPicture)await v.requestPictureInPicture();
     else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==="picture-in-picture"?"inline":"picture-in-picture");
-    else playerMsg.textContent="Picture in Picture is not available in this browser — Full Screen still works.";
-  }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser — Full Screen still works.";}
+    else playerMsg.textContent="Picture in Picture is not available in this browser.";
+  }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser.";}
 };
 // 📺 Cast to TV: AirPlay picker on Apple devices, Remote Playback
 // (Chromecast etc.) elsewhere. The button only appears when the
@@ -1925,7 +1945,7 @@ document.getElementById('pipBtn').onclick=async()=>{
       else playerMsg.textContent="No TV found to cast to — check it is on the same Wi-Fi.";
     }catch(e){
       if(e&&e.name==='NotFoundError')playerMsg.textContent="No TV found to cast to — check it is on the same Wi-Fi.";
-      else if(!(e&&e.name==='AbortError'))playerMsg.textContent="Cast could not start here — Full Screen still works.";
+      else if(!(e&&e.name==='AbortError'))playerMsg.textContent="Cast could not start here.";
     }
   };
 })();
@@ -4551,18 +4571,159 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 })();
 </script>
 <script>
+/* 🏖️ Holidays: public holidays by country (Nager.Date, free, no key).
+   Country search/picker, upcoming list, country remembered per device.
+   Playback keeps running underneath, like News/Guide. */
+(function(){
+"use strict";
+var btn=document.getElementById('holidaysBtn'),panel=document.getElementById('holPanel');
+if(!btn||!panel)return;
+var closeBtn=document.getElementById('holClose'),search=document.getElementById('holSearch'),
+    countriesEl=document.getElementById('holCountries'),msg=document.getElementById('holMsg'),
+    listEl=document.getElementById('holList');
+var API='https://date.nager.at/api/v3';
+var countries=null,current=null,open=false,seq=0;
+function dict(){return window.__eagleI18n||{};}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function flag(code){
+  if(!/^[A-Z]{2}$/.test(code))return'🏳️';
+  return String.fromCodePoint(0x1F1E6+code.charCodeAt(0)-65,0x1F1E6+code.charCodeAt(1)-65);
+}
+function savedCountry(){try{return localStorage.getItem('eagleHolidayCountry')||'';}catch(e){return'';}}
+function deviceCountry(){
+  var langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  for(var i=0;i<langs.length;i++){
+    var m=String(langs[i]||'').match(/[-_]([A-Za-z]{2})\b/);
+    if(m)return m[1].toUpperCase();
+  }
+  return'GB';
+}
+function renderCountries(filter){
+  if(!countries)return;
+  var q=(filter||'').trim().toLowerCase(),shown=0,html='';
+  countries.forEach(function(c){
+    if(q&&c.name.toLowerCase().indexOf(q)<0&&c.countryCode.toLowerCase()!==q)return;
+    if(!q&&shown>=24&&c.countryCode!==current)return;
+    shown++;
+    html+='<button type="button" data-code="'+esc(c.countryCode)+'"'+(c.countryCode===current?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+flag(c.countryCode)+' '+esc(c.name)+'</button>';
+  });
+  countriesEl.innerHTML=html||'<span style="opacity:.8;font-weight:700">—</span>';
+}
+function fmtDate(iso){
+  var d=new Date(iso+'T12:00:00');
+  try{return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+  catch(e){return iso;}
+}
+function soonLabel(iso){
+  var today=new Date();today.setHours(0,0,0,0);
+  var d=new Date(iso+'T00:00:00');
+  var days=Math.round((d-today)/86400000),t=dict();
+  if(days===0)return t.holToday||'Today';
+  if(days===1)return t.holTomorrow||'Tomorrow';
+  if(days>1&&days<=60)return (t.holInDays||'in {n} days').replace('{n}',days);
+  return'';
+}
+function loadHolidays(code){
+  current=code;
+  try{localStorage.setItem('eagleHolidayCountry',code);}catch(e){}
+  renderCountries(search.value);
+  var my=++seq,t=dict();
+  msg.textContent=t.holLoading||'Loading holidays…';listEl.innerHTML='';
+  var now=new Date(),year=now.getFullYear();
+  var todayIso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  function get(y){
+    return fetch(API+'/PublicHolidays/'+y+'/'+encodeURIComponent(code))
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  Promise.all([get(year),get(year+1).catch(function(){return[];})]).then(function(parts){
+    if(my!==seq)return;
+    var all=parts[0].concat(parts[1]).filter(function(h){return h&&h.date>=todayIso;})
+      .sort(function(a,b){return a.date<b.date?-1:1;});
+    /* One row per date+name; regional duplicates collapsed. */
+    var seen={},rows=[];
+    all.forEach(function(h){
+      var k=h.date+'|'+(h.name||h.localName);
+      if(seen[k])return;seen[k]=1;rows.push(h);
+    });
+    rows=rows.slice(0,30);
+    if(!rows.length){msg.textContent=dict().holNone||'No upcoming public holidays found.';return;}
+    var cname=code;
+    if(countries)countries.forEach(function(c){if(c.countryCode===code)cname=c.name;});
+    msg.textContent=flag(code)+' '+cname;
+    listEl.innerHTML=rows.map(function(h){
+      var local=(h.localName&&h.localName!==h.name)?'<small>'+esc(h.localName)+'</small>':'';
+      var soon=soonLabel(h.date);
+      return '<div class="holItem"><div class="holDate">'+esc(fmtDate(h.date))+'</div>'
+        +'<div class="holName">'+esc(h.name||h.localName)+local+'</div>'
+        +(soon?'<div class="holSoon">'+esc(soon)+'</div>':'')+'</div>';
+    }).join('');
+  }).catch(function(){
+    if(my!==seq)return;
+    msg.textContent=dict().holFail||'Could not load holidays — check your connection and try again.';
+  });
+}
+function loadCountries(){
+  if(countries)return Promise.resolve();
+  return fetch(API+'/AvailableCountries')
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(list){
+      countries=(list||[]).filter(function(c){return c&&c.countryCode&&c.name;})
+        .sort(function(a,b){return a.name.localeCompare(b.name);});
+      /* Remembered / device country first, then alphabetical. */
+      var first=savedCountry()||deviceCountry();
+      countries.sort(function(a,b){
+        if(a.countryCode===first)return-1;
+        if(b.countryCode===first)return 1;
+        return a.name.localeCompare(b.name);
+      });
+    });
+}
+function setOpen(on){
+  open=on;
+  panel.classList.toggle('open',on);
+  panel.setAttribute('aria-hidden',on?'false':'true');
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  if(on){
+    var t=dict();
+    if(!current)msg.textContent=t.holPick||'Pick a country to see its public holidays.';
+    loadCountries().then(function(){
+      renderCountries(search.value);
+      if(!current){
+        var pick=savedCountry()||deviceCountry();
+        var exists=countries.some(function(c){return c.countryCode===pick;});
+        loadHolidays(exists?pick:'GB');
+      }
+    }).catch(function(){
+      msg.textContent=dict().holFail||'Could not load holidays — check your connection and try again.';
+    });
+    try{search.focus({preventScroll:true});}catch(e){}
+  }
+}
+btn.addEventListener('click',function(){setOpen(!open);});
+closeBtn.addEventListener('click',function(){setOpen(false);btn.focus();});
+search.addEventListener('input',function(){renderCountries(search.value);});
+countriesEl.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-code]'):null;
+  if(b)loadHolidays(b.getAttribute('data-code'));
+});
+document.addEventListener('keydown',function(e){
+  if(open&&e.key==='Escape'){e.preventDefault();setOpen(false);btn.focus();}
+});
+})();
+</script>
+<script>
 /* 🌍 Auto language: browser language first, manual picker in footer,
    ?lang=sq override. English fallback. Main player only. */
 (function(){
 "use strict";
 var T={
-en:{tagline:"FREE TV & RADIO FROM AROUND THE WORLD",support:"☕ Support",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Select a channel",selectBelow:"Select a channel below",search:"Search channels…",surprise:"🎲 Surprise me",own:"📂 Use your own playlist",ownHide:"📂 Hide your playlist",ownPh:"Paste your own M3U link…",loadLink:"Load my link",upload:"📂 Upload M3U file",ownNote:"Your own playlist file stays on this device — it is not uploaded anywhere.",countries:"🌍 Countries",categories:"🗂️ Categories",share:"📤 Share this channel",more:"⋯ More",signal:"📶 Signal",guide:"📺 Guide",news:"📰 News",fit:"🖼️ Fit",fill:"🖼️ Fill",quality:"⚙️ Quality: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cinema: Off",cinemaOn:"🌙 Cinema: On",fullscreen:"⛶ Full Screen",pip:"Picture in picture",cast:"📺 Cast",copyInfo:"📋 Copy stream info",install:"Install",fav:"⭐ My favourites",recent:"🕐 Recently watched",noFav:"No saved channels yet — star any channel to keep it here.",nothing:"Nothing here yet.",guideTitle:"📺 TV Guide",guideSub:"Now & Next · UK time",close:"✕ Close",loadingGuide:"Loading guide…",worldNews:"World News",loadingNews:"Loading headlines…",footer:"Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. ",supportFooter:"🎄 Support Eagle TV ☕",zapStable:"✓ Zap: Stable",zapAll:"Zap: All",resetMarks:"↺ Reset channel marks",hideFailedOn:"🙈 Hide failed: On",hideFailedOff:"Hide failed: Off",theme:"🎨 Theme ",language:"🌍 Language ",auto:"Auto",tuning:"🦅 Tuning in…",liveRadio:"LIVE RADIO",radio:"Radio",nowPlaying:"Now playing",tapHeadline:"Tap headline to read ↗",music:"♪ Music",musicOn:"♪ Music on",listen:"🔊 Listen",listenStop:"⏹ Stop listening",listenAria:"Listen to the news bulletin",stopListenAria:"Stop listening to the news",sourceWord:"Source",channels:"channels",saved:"saved",recentWord:"recent",shortcuts:"⌨️ Shortcuts: Arrow keys move · Enter play · Channel ↑/↓ zap · 0–9 channel number · B last channel · F favourite · S search · Space play/pause · M mute · D Cinema · G TV guide · T News · Esc back"},
-sq:{tagline:"TV & RADIO FALAS NGA E GJITHË BOTA",support:"☕ Mbështet",liteOff:"⚡ Lite: Fikur",liteOn:"⚡ Lite: Ndezur",select:"Zgjidh një kanal",selectBelow:"Zgjidh një kanal më poshtë",search:"Kërko kanale…",surprise:"🎲 Më befaso",own:"📂 Përdor listën tënde",ownHide:"📂 Fshih listën tënde",ownPh:"Ngjit lidhjen tënde M3U…",loadLink:"Ngarko lidhjen time",upload:"📂 Ngarko skedar M3U",ownNote:"Skedari yt qëndron në këtë pajisje — nuk ngarkohet askund.",countries:"🌍 Shtetet",categories:"🗂️ Kategoritë",share:"📤 Ndaj këtë kanal",more:"⋯ Më shumë",signal:"📶 Sinjali",guide:"📺 Guida",news:"📰 Lajme",fit:"🖼️ Përshtat",fill:"🖼️ Mbush",quality:"⚙️ Cilësia: Auto",audio:"🔊 Audio",sleepOff:"🌙 Gjumi: Fikur",cinemaOff:"🌙 Kinema: Fikur",cinemaOn:"🌙 Kinema: Ndezur",fullscreen:"⛶ Ekran i plotë",pip:"Foto në foto",cast:"📺 Transmeto në TV",copyInfo:"📋 Kopjo info",install:"Instalo",fav:"⭐ Të preferuarat e mia",recent:"🕐 Të shikuara së fundi",noFav:"Ende pa kanale të ruajtura — yll çdo kanal për ta mbajtur këtu.",nothing:"Ende asgjë këtu.",guideTitle:"📺 Guida TV",guideSub:"Tani & Më pas · ora UK",close:"✕ Mbyll",loadingGuide:"Duke ngarkuar guidën…",worldNews:"Lajme nga Bota",loadingNews:"Duke ngarkuar titujt…",footer:"Eagle TV është luajtës për transmetime publike falas. Kanalet transmetohen nga vetë transmetuesit. Lista përditësohet çdo ditë. ",supportFooter:"🎄 Mbështet Eagle TV ☕",zapStable:"✓ Zap: Stabil",zapAll:"Zap: Të gjithë",resetMarks:"↺ Rivendos shenjat",hideFailedOn:"🙈 Fshih të dështuara: Ndezur",hideFailedOff:"Fshih të dështuara: Fikur",theme:"🎨 Tema ",language:"🌍 Gjuha ",auto:"Auto",tuning:"🦅 Duke u lidhur…",liveRadio:"RADIO LIVE",radio:"Radio",nowPlaying:"Duke luajtur tani",tapHeadline:"Prek titullin për të lexuar ↗",music:"♪ Muzikë",musicOn:"♪ Muzika ndezur",listen:"🔊 Dëgjo",listenStop:"⏹ Ndalo dëgjimin",listenAria:"Dëgjo buletinin e lajmeve",stopListenAria:"Ndalo dëgjimin e lajmeve",sourceWord:"Burimi",channels:"kanale",saved:"të ruajtura",recentWord:"të fundit",shortcuts:"⌨️ Shkurtore: Shigjetat lëvizin · Enter luaj · Kanali ↑/↓ zap · 0–9 numri i kanalit · B kanali i fundit · F i preferuar · S kërko · Space luaj/pauzë · M hesht · D Kinema · G Guida TV · T Lajme · Esc mbrapa"},
-it:{tagline:"TV & RADIO GRATIS DA TUTTO IL MONDO",support:"☕ Sostieni",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Seleziona un canale",selectBelow:"Seleziona un canale sotto",search:"Cerca canali…",surprise:"🎲 Sorprendimi",own:"📂 Usa la tua playlist",ownHide:"📂 Nascondi playlist",ownPh:"Incolla il tuo link M3U…",loadLink:"Carica il mio link",upload:"📂 Carica file M3U",ownNote:"Il tuo file resta su questo dispositivo — non viene caricato da nessuna parte.",countries:"🌍 Paesi",categories:"🗂️ Categorie",share:"📤 Condividi canale",more:"⋯ Altro",signal:"📶 Segnale",guide:"📺 Guida",news:"📰 Notizie",fit:"🖼️ Adatta",fill:"🖼️ Riempi",quality:"⚙️ Qualità: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cinema: Off",cinemaOn:"🌙 Cinema: On",fullscreen:"⛶ Schermo intero",pip:"Picture in picture",cast:"📺 Trasmetti",copyInfo:"📋 Copia info",install:"Installa",fav:"⭐ I miei preferiti",recent:"🕐 Visti di recente",noFav:"Nessun canale salvato — metti la stella a un canale per tenerlo qui.",nothing:"Ancora niente qui.",guideTitle:"📺 Guida TV",guideSub:"Ora & Dopo · ora UK",close:"✕ Chiudi",loadingGuide:"Caricamento guida…",worldNews:"Notizie dal Mondo",loadingNews:"Caricamento titoli…",footer:"Eagle TV è un lettore per streaming pubblici gratuiti. I canali arrivano dalle emittenti. Playlist aggiornata ogni giorno. ",supportFooter:"🎄 Sostieni Eagle TV ☕",zapStable:"✓ Zap: Stabile",zapAll:"Zap: Tutti",resetMarks:"↺ Azzera segni",hideFailedOn:"🙈 Nascondi falliti: On",hideFailedOff:"Nascondi falliti: Off",theme:"🎨 Tema ",language:"🌍 Lingua ",auto:"Auto",tuning:"🦅 Sintonizzazione…",liveRadio:"RADIO LIVE",radio:"Radio",nowPlaying:"In riproduzione",tapHeadline:"Tocca il titolo per leggere ↗",music:"♪ Musica",musicOn:"♪ Musica on",listen:"🔊 Ascolta",listenStop:"⏹ Ferma ascolto",listenAria:"Ascolta il notiziario",stopListenAria:"Ferma l'ascolto delle notizie",sourceWord:"Fonte",channels:"canali",saved:"salvati",recentWord:"recenti",shortcuts:"⌨️ Scorciatoie: Frecce · Invio play · Canale ↑/↓ zap · 0–9 numero canale · B ultimo canale · F preferito · S cerca · Spazio play/pausa · M muto · D Cinema · G Guida TV · T Notizie · Esc indietro"},
-de:{tagline:"KOSTENLOSES TV & RADIO AUS ALLER WELT",support:"☕ Unterstützen",liteOff:"⚡ Lite: Aus",liteOn:"⚡ Lite: An",select:"Kanal auswählen",selectBelow:"Kanal unten auswählen",search:"Kanäle suchen…",surprise:"🎲 Überrasch mich",own:"📂 Eigene Playlist nutzen",ownHide:"📂 Playlist ausblenden",ownPh:"Eigenen M3U-Link einfügen…",loadLink:"Meinen Link laden",upload:"📂 M3U-Datei hochladen",ownNote:"Deine Playlist-Datei bleibt auf diesem Gerät — sie wird nirgends hochgeladen.",countries:"🌍 Länder",categories:"🗂️ Kategorien",share:"📤 Kanal teilen",more:"⋯ Mehr",signal:"📶 Signal",guide:"📺 Guide",news:"📰 Nachrichten",fit:"🖼️ Einpassen",fill:"🖼️ Füllen",quality:"⚙️ Qualität: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Aus",cinemaOff:"🌙 Kino: Aus",cinemaOn:"🌙 Kino: An",fullscreen:"⛶ Vollbild",pip:"Bild im Bild",cast:"📺 Übertragen",copyInfo:"📋 Info kopieren",install:"Installieren",fav:"⭐ Meine Favoriten",recent:"🕐 Zuletzt gesehen",noFav:"Noch keine gespeicherten Kanäle — Stern setzen, um ihn hier zu behalten.",nothing:"Noch nichts hier.",guideTitle:"📺 TV-Guide",guideSub:"Jetzt & Danach · UK-Zeit",close:"✕ Schließen",loadingGuide:"Guide wird geladen…",worldNews:"Weltnachrichten",loadingNews:"Schlagzeilen werden geladen…",footer:"Eagle TV ist ein Player für kostenlose öffentliche Streams. Kanäle kommen von den Sendern. Playlist täglich aktualisiert. ",supportFooter:"🎄 Eagle TV unterstützen ☕",zapStable:"✓ Zap: Stabil",zapAll:"Zap: Alle",resetMarks:"↺ Markierungen zurücksetzen",hideFailedOn:"🙈 Fehlgeschlagene ausblenden: An",hideFailedOff:"Fehlgeschlagene ausblenden: Aus",theme:"🎨 Thema ",language:"🌍 Sprache ",auto:"Auto",tuning:"🦅 Einstellen…",liveRadio:"LIVE-RADIO",radio:"Radio",nowPlaying:"Läuft jetzt",tapHeadline:"Schlagzeile tippen zum Lesen ↗",music:"♪ Musik",musicOn:"♪ Musik an",listen:"🔊 Anhören",listenStop:"⏹ Anhören stoppen",listenAria:"Nachrichten anhören",stopListenAria:"Nachrichten-Anhören stoppen",sourceWord:"Quelle",channels:"Kanäle",saved:"gespeichert",recentWord:"zuletzt",shortcuts:"⌨️ Shortcuts: Pfeile · Enter Play · Kanal ↑/↓ Zap · 0–9 Kanalnummer · B letzter Kanal · F Favorit · S Suche · Leertaste Play/Pause · M Stumm · D Kino · G TV-Guide · T Nachrichten · Esc zurück"},
-fr:{tagline:"TV & RADIO GRATUITES DU MONDE ENTIER",support:"☕ Soutenir",liteOff:"⚡ Lite : Off",liteOn:"⚡ Lite : On",select:"Choisir une chaîne",selectBelow:"Choisir une chaîne ci-dessous",search:"Rechercher des chaînes…",surprise:"🎲 Surprends-moi",own:"📂 Utiliser ma playlist",ownHide:"📂 Masquer ma playlist",ownPh:"Coller votre lien M3U…",loadLink:"Charger mon lien",upload:"📂 Envoyer un fichier M3U",ownNote:"Votre fichier reste sur cet appareil — il n'est envoyé nulle part.",countries:"🌍 Pays",categories:"🗂️ Catégories",share:"📤 Partager la chaîne",more:"⋯ Plus",signal:"📶 Signal",guide:"📺 Guide",news:"📰 Actualités",fit:"🖼️ Ajuster",fill:"🖼️ Remplir",quality:"⚙️ Qualité : Auto",audio:"🔊 Audio",sleepOff:"🌙 Veille Off",cinemaOff:"🌙 Cinéma : Off",cinemaOn:"🌙 Cinéma : On",fullscreen:"⛶ Plein écran",pip:"Image dans l'image",cast:"📺 Diffuser",copyInfo:"📋 Copier les infos",install:"Installer",fav:"⭐ Mes favoris",recent:"🕐 Récemment regardé",noFav:"Aucune chaîne enregistrée — mettez une étoile pour la garder ici.",nothing:"Rien ici pour l'instant.",guideTitle:"📺 Guide TV",guideSub:"Maintenant & Ensuite · heure UK",close:"✕ Fermer",loadingGuide:"Chargement du guide…",worldNews:"Actualités du Monde",loadingNews:"Chargement des titres…",footer:"Eagle TV est un lecteur de flux publics gratuits. Les chaînes viennent des diffuseurs. Playlist mise à jour chaque jour. ",supportFooter:"🎄 Soutenir Eagle TV ☕",zapStable:"✓ Zap : Stable",zapAll:"Zap : Tout",resetMarks:"↺ Réinitialiser les marques",hideFailedOn:"🙈 Masquer les échecs : On",hideFailedOff:"Masquer les échecs : Off",theme:"🎨 Thème ",language:"🌍 Langue ",auto:"Auto",tuning:"🦅 Réglage…",liveRadio:"RADIO EN DIRECT",radio:"Radio",nowPlaying:"En cours",tapHeadline:"Toucher le titre pour lire ↗",music:"♪ Musique",musicOn:"♪ Musique on",listen:"🔊 Écouter",listenStop:"⏹ Arrêter l'écoute",listenAria:"Écouter le bulletin d'actualités",stopListenAria:"Arrêter l'écoute des actualités",sourceWord:"Source",channels:"chaînes",saved:"enregistrées",recentWord:"récentes",shortcuts:"⌨️ Raccourcis : Flèches · Entrée lecture · Chaîne ↑/↓ zap · 0–9 numéro · B dernière chaîne · F favori · S recherche · Espace lecture/pause · M muet · D Cinéma · G Guide TV · T Actualités · Échap retour"},
-es:{tagline:"TV Y RADIO GRATIS DE TODO EL MUNDO",support:"☕ Apoyar",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Selecciona un canal",selectBelow:"Selecciona un canal abajo",search:"Buscar canales…",surprise:"🎲 Sorpréndeme",own:"📂 Usa tu lista",ownHide:"📂 Ocultar tu lista",ownPh:"Pega tu enlace M3U…",loadLink:"Cargar mi enlace",upload:"📂 Subir archivo M3U",ownNote:"Tu archivo se queda en este dispositivo — no se sube a ningún sitio.",countries:"🌍 Países",categories:"🗂️ Categorías",share:"📤 Compartir canal",more:"⋯ Más",signal:"📶 Señal",guide:"📺 Guía",news:"📰 Noticias",fit:"🖼️ Ajustar",fill:"🖼️ Rellenar",quality:"⚙️ Calidad: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cine: Off",cinemaOn:"🌙 Cine: On",fullscreen:"⛶ Pantalla completa",pip:"Imagen en imagen",cast:"📺 Enviar a TV",copyInfo:"📋 Copiar info",install:"Instalar",fav:"⭐ Mis favoritos",recent:"🕐 Vistos recientemente",noFav:"Aún no hay canales guardados — marca uno con estrella para guardarlo aquí.",nothing:"Aún nada aquí.",guideTitle:"📺 Guía TV",guideSub:"Ahora y Después · hora UK",close:"✕ Cerrar",loadingGuide:"Cargando guía…",worldNews:"Noticias del Mundo",loadingNews:"Cargando titulares…",footer:"Eagle TV es un reproductor de streams públicos gratuitos. Los canales vienen de las emisoras. Lista actualizada a diario. ",supportFooter:"🎄 Apoyar Eagle TV ☕",zapStable:"✓ Zap: Estable",zapAll:"Zap: Todos",resetMarks:"↺ Restablecer marcas",hideFailedOn:"🙈 Ocultar fallidos: On",hideFailedOff:"Ocultar fallidos: Off",theme:"🎨 Tema ",language:"🌍 Idioma ",auto:"Auto",tuning:"🦅 Sintonizando…",liveRadio:"RADIO EN VIVO",radio:"Radio",nowPlaying:"Reproduciendo ahora",tapHeadline:"Toca el titular para leer ↗",music:"♪ Música",musicOn:"♪ Música on",listen:"🔊 Escuchar",listenStop:"⏹ Dejar de escuchar",listenAria:"Escuchar el boletín de noticias",stopListenAria:"Dejar de escuchar las noticias",sourceWord:"Fuente",channels:"canales",saved:"guardados",recentWord:"recientes",shortcuts:"⌨️ Atajos: Flechas · Enter reproducir · Canal ↑/↓ zap · 0–9 número · B último canal · F favorito · S buscar · Espacio reproducir/pausa · M silencio · D Cine · G Guía TV · T Noticias · Esc atrás"},
-tr:{tagline:"DÜNYANIN HER YERİNDEN ÜCRETSİZ TV & RADYO",support:"☕ Destekle",liteOff:"⚡ Lite: Kapalı",liteOn:"⚡ Lite: Açık",select:"Bir kanal seç",selectBelow:"Aşağıdan bir kanal seç",search:"Kanal ara…",surprise:"🎲 Beni şaşırt",own:"📂 Kendi listeni kullan",ownHide:"📂 Listeni gizle",ownPh:"M3U bağlantını yapıştır…",loadLink:"Bağlantımı yükle",upload:"📂 M3U dosyası yükle",ownNote:"Dosyan bu cihazda kalır — hiçbir yere yüklenmez.",countries:"🌍 Ülkeler",categories:"🗂️ Kategoriler",share:"📤 Kanalı paylaş",more:"⋯ Daha fazla",signal:"📶 Sinyal",guide:"📺 Rehber",news:"📰 Haberler",fit:"🖼️ Sığdır",fill:"🖼️ Doldur",quality:"⚙️ Kalite: Otomatik",audio:"🔊 Ses",sleepOff:"🌙 Uyku Kapalı",cinemaOff:"🌙 Sinema: Kapalı",cinemaOn:"🌙 Sinema: Açık",fullscreen:"⛶ Tam ekran",pip:"Resim içinde resim",cast:"📺 TV'ye gönder",copyInfo:"📋 Bilgiyi kopyala",install:"Yükle",fav:"⭐ Favorilerim",recent:"🕐 Son izlenenler",noFav:"Henüz kayıtlı kanal yok — burada tutmak için yıldızla.",nothing:"Henüz burada bir şey yok.",guideTitle:"📺 TV Rehberi",guideSub:"Şimdi & Sonra · UK saati",close:"✕ Kapat",loadingGuide:"Rehber yükleniyor…",worldNews:"Dünya Haberleri",loadingNews:"Manşetler yükleniyor…",footer:"Eagle TV ücretsiz kamu yayınları için bir oynatıcıdır. Kanallar yayıncılardan gelir. Liste her gün güncellenir. ",supportFooter:"🎄 Eagle TV'yi destekle ☕",zapStable:"✓ Zap: Kararlı",zapAll:"Zap: Tümü",resetMarks:"↺ İşaretleri sıfırla",hideFailedOn:"🙈 Başarısızları gizle: Açık",hideFailedOff:"Başarısızları gizle: Kapalı",theme:"🎨 Tema ",language:"🌍 Dil ",auto:"Otomatik",tuning:"🦅 Ayarlanıyor…",liveRadio:"CANLI RADYO",radio:"Radyo",nowPlaying:"Şimdi çalıyor",tapHeadline:"Okumak için manşete dokun ↗",music:"♪ Müzik",musicOn:"♪ Müzik açık",listen:"🔊 Dinle",listenStop:"⏹ Dinlemeyi durdur",listenAria:"Haber bültenini dinle",stopListenAria:"Haberleri dinlemeyi durdur",sourceWord:"Kaynak",channels:"kanal",saved:"kayıtlı",recentWord:"son",shortcuts:"⌨️ Kısayollar: Ok tuşları · Enter oynat · Kanal ↑/↓ zap · 0–9 kanal numarası · B son kanal · F favori · S ara · Boşluk oynat/duraklat · M sessiz · D Sinema · G TV Rehberi · T Haberler · Esc geri"}
+en:{tagline:"FREE TV & RADIO FROM AROUND THE WORLD",support:"☕ Support",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Select a channel",selectBelow:"Select a channel below",search:"Search channels…",surprise:"🎲 Surprise me",own:"📂 Use your own playlist",ownHide:"📂 Hide your playlist",ownPh:"Paste your own M3U link…",loadLink:"Load my link",upload:"📂 Upload M3U file",ownNote:"Your own playlist file stays on this device — it is not uploaded anywhere.",countries:"🌍 Countries",categories:"🗂️ Categories",share:"📤 Share this channel",more:"⋯ More",signal:"📶 Signal",guide:"📺 Guide",news:"📰 News",fit:"🖼️ Fit",fill:"🖼️ Fill",quality:"⚙️ Quality: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cinema: Off",cinemaOn:"🌙 Cinema: On",holidays:"🏖️ Holidays",holSub:"Public holidays by country",holSearch:"Search countries…",holPick:"Pick a country to see its public holidays.",holLoading:"Loading holidays…",holFail:"Could not load holidays — check your connection and try again.",holNone:"No upcoming public holidays found.",holToday:"Today",holTomorrow:"Tomorrow",holInDays:"in {n} days",pip:"Picture in picture",cast:"📺 Cast",copyInfo:"📋 Copy stream info",install:"Install",fav:"⭐ My favourites",recent:"🕐 Recently watched",noFav:"No saved channels yet — star any channel to keep it here.",nothing:"Nothing here yet.",guideTitle:"📺 TV Guide",guideSub:"Now & Next · UK time",close:"✕ Close",loadingGuide:"Loading guide…",worldNews:"World News",loadingNews:"Loading headlines…",footer:"Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. ",supportFooter:"🎄 Support Eagle TV ☕",zapStable:"✓ Zap: Stable",zapAll:"Zap: All",resetMarks:"↺ Reset channel marks",hideFailedOn:"🙈 Hide failed: On",hideFailedOff:"Hide failed: Off",theme:"🎨 Theme ",language:"🌍 Language ",auto:"Auto",tuning:"🦅 Tuning in…",liveRadio:"LIVE RADIO",radio:"Radio",nowPlaying:"Now playing",tapHeadline:"Tap headline to read ↗",music:"♪ Music",musicOn:"♪ Music on",listen:"🔊 Listen",listenStop:"⏹ Stop listening",listenAria:"Listen to the news bulletin",stopListenAria:"Stop listening to the news",sourceWord:"Source",channels:"channels",saved:"saved",recentWord:"recent",shortcuts:"⌨️ Shortcuts: Arrow keys move · Enter play · Channel ↑/↓ zap · 0–9 channel number · B last channel · F favourite · S search · Space play/pause · M mute · D Cinema · G TV guide · T News · Esc back"},
+sq:{tagline:"TV & RADIO FALAS NGA E GJITHË BOTA",support:"☕ Mbështet",liteOff:"⚡ Lite: Fikur",liteOn:"⚡ Lite: Ndezur",select:"Zgjidh një kanal",selectBelow:"Zgjidh një kanal më poshtë",search:"Kërko kanale…",surprise:"🎲 Më befaso",own:"📂 Përdor listën tënde",ownHide:"📂 Fshih listën tënde",ownPh:"Ngjit lidhjen tënde M3U…",loadLink:"Ngarko lidhjen time",upload:"📂 Ngarko skedar M3U",ownNote:"Skedari yt qëndron në këtë pajisje — nuk ngarkohet askund.",countries:"🌍 Shtetet",categories:"🗂️ Kategoritë",share:"📤 Ndaj këtë kanal",more:"⋯ Më shumë",signal:"📶 Sinjali",guide:"📺 Guida",news:"📰 Lajme",fit:"🖼️ Përshtat",fill:"🖼️ Mbush",quality:"⚙️ Cilësia: Auto",audio:"🔊 Audio",sleepOff:"🌙 Gjumi: Fikur",cinemaOff:"🌙 Kinema: Fikur",cinemaOn:"🌙 Kinema: Ndezur",holidays:"🏖️ Festat",holSub:"Festat zyrtare sipas shtetit",holSearch:"Kërko shtete…",holPick:"Zgjidh një shtet për të parë festat zyrtare.",holLoading:"Duke ngarkuar festat…",holFail:"Festet nuk u ngarkuan — kontrollo lidhjen dhe provo përsëri.",holNone:"Nuk u gjet asnjë festë e ardhshme.",holToday:"Sot",holTomorrow:"Nesër",holInDays:"pas {n} ditësh",pip:"Foto në foto",cast:"📺 Transmeto në TV",copyInfo:"📋 Kopjo info",install:"Instalo",fav:"⭐ Të preferuarat e mia",recent:"🕐 Të shikuara së fundi",noFav:"Ende pa kanale të ruajtura — yll çdo kanal për ta mbajtur këtu.",nothing:"Ende asgjë këtu.",guideTitle:"📺 Guida TV",guideSub:"Tani & Më pas · ora UK",close:"✕ Mbyll",loadingGuide:"Duke ngarkuar guidën…",worldNews:"Lajme nga Bota",loadingNews:"Duke ngarkuar titujt…",footer:"Eagle TV është luajtës për transmetime publike falas. Kanalet transmetohen nga vetë transmetuesit. Lista përditësohet çdo ditë. ",supportFooter:"🎄 Mbështet Eagle TV ☕",zapStable:"✓ Zap: Stabil",zapAll:"Zap: Të gjithë",resetMarks:"↺ Rivendos shenjat",hideFailedOn:"🙈 Fshih të dështuara: Ndezur",hideFailedOff:"Fshih të dështuara: Fikur",theme:"🎨 Tema ",language:"🌍 Gjuha ",auto:"Auto",tuning:"🦅 Duke u lidhur…",liveRadio:"RADIO LIVE",radio:"Radio",nowPlaying:"Duke luajtur tani",tapHeadline:"Prek titullin për të lexuar ↗",music:"♪ Muzikë",musicOn:"♪ Muzika ndezur",listen:"🔊 Dëgjo",listenStop:"⏹ Ndalo dëgjimin",listenAria:"Dëgjo buletinin e lajmeve",stopListenAria:"Ndalo dëgjimin e lajmeve",sourceWord:"Burimi",channels:"kanale",saved:"të ruajtura",recentWord:"të fundit",shortcuts:"⌨️ Shkurtore: Shigjetat lëvizin · Enter luaj · Kanali ↑/↓ zap · 0–9 numri i kanalit · B kanali i fundit · F i preferuar · S kërko · Space luaj/pauzë · M hesht · D Kinema · G Guida TV · T Lajme · Esc mbrapa"},
+it:{tagline:"TV & RADIO GRATIS DA TUTTO IL MONDO",support:"☕ Sostieni",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Seleziona un canale",selectBelow:"Seleziona un canale sotto",search:"Cerca canali…",surprise:"🎲 Sorprendimi",own:"📂 Usa la tua playlist",ownHide:"📂 Nascondi playlist",ownPh:"Incolla il tuo link M3U…",loadLink:"Carica il mio link",upload:"📂 Carica file M3U",ownNote:"Il tuo file resta su questo dispositivo — non viene caricato da nessuna parte.",countries:"🌍 Paesi",categories:"🗂️ Categorie",share:"📤 Condividi canale",more:"⋯ Altro",signal:"📶 Segnale",guide:"📺 Guida",news:"📰 Notizie",fit:"🖼️ Adatta",fill:"🖼️ Riempi",quality:"⚙️ Qualità: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cinema: Off",cinemaOn:"🌙 Cinema: On",holidays:"🏖️ Festività",holSub:"Festività pubbliche per Paese",holSearch:"Cerca Paesi…",holPick:"Scegli un Paese per vedere le festività.",holLoading:"Caricamento festività…",holFail:"Festività non caricate — controlla la connessione e riprova.",holNone:"Nessuna festività in arrivo.",holToday:"Oggi",holTomorrow:"Domani",holInDays:"tra {n} giorni",pip:"Picture in picture",cast:"📺 Trasmetti",copyInfo:"📋 Copia info",install:"Installa",fav:"⭐ I miei preferiti",recent:"🕐 Visti di recente",noFav:"Nessun canale salvato — metti la stella a un canale per tenerlo qui.",nothing:"Ancora niente qui.",guideTitle:"📺 Guida TV",guideSub:"Ora & Dopo · ora UK",close:"✕ Chiudi",loadingGuide:"Caricamento guida…",worldNews:"Notizie dal Mondo",loadingNews:"Caricamento titoli…",footer:"Eagle TV è un lettore per streaming pubblici gratuiti. I canali arrivano dalle emittenti. Playlist aggiornata ogni giorno. ",supportFooter:"🎄 Sostieni Eagle TV ☕",zapStable:"✓ Zap: Stabile",zapAll:"Zap: Tutti",resetMarks:"↺ Azzera segni",hideFailedOn:"🙈 Nascondi falliti: On",hideFailedOff:"Nascondi falliti: Off",theme:"🎨 Tema ",language:"🌍 Lingua ",auto:"Auto",tuning:"🦅 Sintonizzazione…",liveRadio:"RADIO LIVE",radio:"Radio",nowPlaying:"In riproduzione",tapHeadline:"Tocca il titolo per leggere ↗",music:"♪ Musica",musicOn:"♪ Musica on",listen:"🔊 Ascolta",listenStop:"⏹ Ferma ascolto",listenAria:"Ascolta il notiziario",stopListenAria:"Ferma l'ascolto delle notizie",sourceWord:"Fonte",channels:"canali",saved:"salvati",recentWord:"recenti",shortcuts:"⌨️ Scorciatoie: Frecce · Invio play · Canale ↑/↓ zap · 0–9 numero canale · B ultimo canale · F preferito · S cerca · Spazio play/pausa · M muto · D Cinema · G Guida TV · T Notizie · Esc indietro"},
+de:{tagline:"KOSTENLOSES TV & RADIO AUS ALLER WELT",support:"☕ Unterstützen",liteOff:"⚡ Lite: Aus",liteOn:"⚡ Lite: An",select:"Kanal auswählen",selectBelow:"Kanal unten auswählen",search:"Kanäle suchen…",surprise:"🎲 Überrasch mich",own:"📂 Eigene Playlist nutzen",ownHide:"📂 Playlist ausblenden",ownPh:"Eigenen M3U-Link einfügen…",loadLink:"Meinen Link laden",upload:"📂 M3U-Datei hochladen",ownNote:"Deine Playlist-Datei bleibt auf diesem Gerät — sie wird nirgends hochgeladen.",countries:"🌍 Länder",categories:"🗂️ Kategorien",share:"📤 Kanal teilen",more:"⋯ Mehr",signal:"📶 Signal",guide:"📺 Guide",news:"📰 Nachrichten",fit:"🖼️ Einpassen",fill:"🖼️ Füllen",quality:"⚙️ Qualität: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Aus",cinemaOff:"🌙 Kino: Aus",cinemaOn:"🌙 Kino: An",holidays:"🏖️ Feiertage",holSub:"Feiertage nach Land",holSearch:"Länder suchen…",holPick:"Wähle ein Land, um seine Feiertage zu sehen.",holLoading:"Feiertage werden geladen…",holFail:"Feiertage konnten nicht geladen werden — Verbindung prüfen und erneut versuchen.",holNone:"Keine kommenden Feiertage gefunden.",holToday:"Heute",holTomorrow:"Morgen",holInDays:"in {n} Tagen",pip:"Bild im Bild",cast:"📺 Übertragen",copyInfo:"📋 Info kopieren",install:"Installieren",fav:"⭐ Meine Favoriten",recent:"🕐 Zuletzt gesehen",noFav:"Noch keine gespeicherten Kanäle — Stern setzen, um ihn hier zu behalten.",nothing:"Noch nichts hier.",guideTitle:"📺 TV-Guide",guideSub:"Jetzt & Danach · UK-Zeit",close:"✕ Schließen",loadingGuide:"Guide wird geladen…",worldNews:"Weltnachrichten",loadingNews:"Schlagzeilen werden geladen…",footer:"Eagle TV ist ein Player für kostenlose öffentliche Streams. Kanäle kommen von den Sendern. Playlist täglich aktualisiert. ",supportFooter:"🎄 Eagle TV unterstützen ☕",zapStable:"✓ Zap: Stabil",zapAll:"Zap: Alle",resetMarks:"↺ Markierungen zurücksetzen",hideFailedOn:"🙈 Fehlgeschlagene ausblenden: An",hideFailedOff:"Fehlgeschlagene ausblenden: Aus",theme:"🎨 Thema ",language:"🌍 Sprache ",auto:"Auto",tuning:"🦅 Einstellen…",liveRadio:"LIVE-RADIO",radio:"Radio",nowPlaying:"Läuft jetzt",tapHeadline:"Schlagzeile tippen zum Lesen ↗",music:"♪ Musik",musicOn:"♪ Musik an",listen:"🔊 Anhören",listenStop:"⏹ Anhören stoppen",listenAria:"Nachrichten anhören",stopListenAria:"Nachrichten-Anhören stoppen",sourceWord:"Quelle",channels:"Kanäle",saved:"gespeichert",recentWord:"zuletzt",shortcuts:"⌨️ Shortcuts: Pfeile · Enter Play · Kanal ↑/↓ Zap · 0–9 Kanalnummer · B letzter Kanal · F Favorit · S Suche · Leertaste Play/Pause · M Stumm · D Kino · G TV-Guide · T Nachrichten · Esc zurück"},
+fr:{tagline:"TV & RADIO GRATUITES DU MONDE ENTIER",support:"☕ Soutenir",liteOff:"⚡ Lite : Off",liteOn:"⚡ Lite : On",select:"Choisir une chaîne",selectBelow:"Choisir une chaîne ci-dessous",search:"Rechercher des chaînes…",surprise:"🎲 Surprends-moi",own:"📂 Utiliser ma playlist",ownHide:"📂 Masquer ma playlist",ownPh:"Coller votre lien M3U…",loadLink:"Charger mon lien",upload:"📂 Envoyer un fichier M3U",ownNote:"Votre fichier reste sur cet appareil — il n'est envoyé nulle part.",countries:"🌍 Pays",categories:"🗂️ Catégories",share:"📤 Partager la chaîne",more:"⋯ Plus",signal:"📶 Signal",guide:"📺 Guide",news:"📰 Actualités",fit:"🖼️ Ajuster",fill:"🖼️ Remplir",quality:"⚙️ Qualité : Auto",audio:"🔊 Audio",sleepOff:"🌙 Veille Off",cinemaOff:"🌙 Cinéma : Off",cinemaOn:"🌙 Cinéma : On",holidays:"🏖️ Jours fériés",holSub:"Jours fériés par pays",holSearch:"Rechercher des pays…",holPick:"Choisissez un pays pour voir ses jours fériés.",holLoading:"Chargement des jours fériés…",holFail:"Impossible de charger — vérifiez votre connexion et réessayez.",holNone:"Aucun jour férié à venir.",holToday:"Aujourd'hui",holTomorrow:"Demain",holInDays:"dans {n} jours",pip:"Image dans l'image",cast:"📺 Diffuser",copyInfo:"📋 Copier les infos",install:"Installer",fav:"⭐ Mes favoris",recent:"🕐 Récemment regardé",noFav:"Aucune chaîne enregistrée — mettez une étoile pour la garder ici.",nothing:"Rien ici pour l'instant.",guideTitle:"📺 Guide TV",guideSub:"Maintenant & Ensuite · heure UK",close:"✕ Fermer",loadingGuide:"Chargement du guide…",worldNews:"Actualités du Monde",loadingNews:"Chargement des titres…",footer:"Eagle TV est un lecteur de flux publics gratuits. Les chaînes viennent des diffuseurs. Playlist mise à jour chaque jour. ",supportFooter:"🎄 Soutenir Eagle TV ☕",zapStable:"✓ Zap : Stable",zapAll:"Zap : Tout",resetMarks:"↺ Réinitialiser les marques",hideFailedOn:"🙈 Masquer les échecs : On",hideFailedOff:"Masquer les échecs : Off",theme:"🎨 Thème ",language:"🌍 Langue ",auto:"Auto",tuning:"🦅 Réglage…",liveRadio:"RADIO EN DIRECT",radio:"Radio",nowPlaying:"En cours",tapHeadline:"Toucher le titre pour lire ↗",music:"♪ Musique",musicOn:"♪ Musique on",listen:"🔊 Écouter",listenStop:"⏹ Arrêter l'écoute",listenAria:"Écouter le bulletin d'actualités",stopListenAria:"Arrêter l'écoute des actualités",sourceWord:"Source",channels:"chaînes",saved:"enregistrées",recentWord:"récentes",shortcuts:"⌨️ Raccourcis : Flèches · Entrée lecture · Chaîne ↑/↓ zap · 0–9 numéro · B dernière chaîne · F favori · S recherche · Espace lecture/pause · M muet · D Cinéma · G Guide TV · T Actualités · Échap retour"},
+es:{tagline:"TV Y RADIO GRATIS DE TODO EL MUNDO",support:"☕ Apoyar",liteOff:"⚡ Lite: Off",liteOn:"⚡ Lite: On",select:"Selecciona un canal",selectBelow:"Selecciona un canal abajo",search:"Buscar canales…",surprise:"🎲 Sorpréndeme",own:"📂 Usa tu lista",ownHide:"📂 Ocultar tu lista",ownPh:"Pega tu enlace M3U…",loadLink:"Cargar mi enlace",upload:"📂 Subir archivo M3U",ownNote:"Tu archivo se queda en este dispositivo — no se sube a ningún sitio.",countries:"🌍 Países",categories:"🗂️ Categorías",share:"📤 Compartir canal",more:"⋯ Más",signal:"📶 Señal",guide:"📺 Guía",news:"📰 Noticias",fit:"🖼️ Ajustar",fill:"🖼️ Rellenar",quality:"⚙️ Calidad: Auto",audio:"🔊 Audio",sleepOff:"🌙 Sleep Off",cinemaOff:"🌙 Cine: Off",cinemaOn:"🌙 Cine: On",holidays:"🏖️ Festivos",holSub:"Días festivos por país",holSearch:"Buscar países…",holPick:"Elige un país para ver sus festivos.",holLoading:"Cargando festivos…",holFail:"No se pudieron cargar — revisa tu conexión e inténtalo de nuevo.",holNone:"Sin festivos próximos.",holToday:"Hoy",holTomorrow:"Mañana",holInDays:"en {n} días",pip:"Imagen en imagen",cast:"📺 Enviar a TV",copyInfo:"📋 Copiar info",install:"Instalar",fav:"⭐ Mis favoritos",recent:"🕐 Vistos recientemente",noFav:"Aún no hay canales guardados — marca uno con estrella para guardarlo aquí.",nothing:"Aún nada aquí.",guideTitle:"📺 Guía TV",guideSub:"Ahora y Después · hora UK",close:"✕ Cerrar",loadingGuide:"Cargando guía…",worldNews:"Noticias del Mundo",loadingNews:"Cargando titulares…",footer:"Eagle TV es un reproductor de streams públicos gratuitos. Los canales vienen de las emisoras. Lista actualizada a diario. ",supportFooter:"🎄 Apoyar Eagle TV ☕",zapStable:"✓ Zap: Estable",zapAll:"Zap: Todos",resetMarks:"↺ Restablecer marcas",hideFailedOn:"🙈 Ocultar fallidos: On",hideFailedOff:"Ocultar fallidos: Off",theme:"🎨 Tema ",language:"🌍 Idioma ",auto:"Auto",tuning:"🦅 Sintonizando…",liveRadio:"RADIO EN VIVO",radio:"Radio",nowPlaying:"Reproduciendo ahora",tapHeadline:"Toca el titular para leer ↗",music:"♪ Música",musicOn:"♪ Música on",listen:"🔊 Escuchar",listenStop:"⏹ Dejar de escuchar",listenAria:"Escuchar el boletín de noticias",stopListenAria:"Dejar de escuchar las noticias",sourceWord:"Fuente",channels:"canales",saved:"guardados",recentWord:"recientes",shortcuts:"⌨️ Atajos: Flechas · Enter reproducir · Canal ↑/↓ zap · 0–9 número · B último canal · F favorito · S buscar · Espacio reproducir/pausa · M silencio · D Cine · G Guía TV · T Noticias · Esc atrás"},
+tr:{tagline:"DÜNYANIN HER YERİNDEN ÜCRETSİZ TV & RADYO",support:"☕ Destekle",liteOff:"⚡ Lite: Kapalı",liteOn:"⚡ Lite: Açık",select:"Bir kanal seç",selectBelow:"Aşağıdan bir kanal seç",search:"Kanal ara…",surprise:"🎲 Beni şaşırt",own:"📂 Kendi listeni kullan",ownHide:"📂 Listeni gizle",ownPh:"M3U bağlantını yapıştır…",loadLink:"Bağlantımı yükle",upload:"📂 M3U dosyası yükle",ownNote:"Dosyan bu cihazda kalır — hiçbir yere yüklenmez.",countries:"🌍 Ülkeler",categories:"🗂️ Kategoriler",share:"📤 Kanalı paylaş",more:"⋯ Daha fazla",signal:"📶 Sinyal",guide:"📺 Rehber",news:"📰 Haberler",fit:"🖼️ Sığdır",fill:"🖼️ Doldur",quality:"⚙️ Kalite: Otomatik",audio:"🔊 Ses",sleepOff:"🌙 Uyku Kapalı",cinemaOff:"🌙 Sinema: Kapalı",cinemaOn:"🌙 Sinema: Açık",holidays:"🏖️ Tatiller",holSub:"Ülkeye göre resmi tatiller",holSearch:"Ülke ara…",holPick:"Resmi tatilleri görmek için bir ülke seç.",holLoading:"Tatiller yükleniyor…",holFail:"Tatiller yüklenemedi — bağlantını kontrol edip tekrar dene.",holNone:"Yaklaşan resmi tatil bulunamadı.",holToday:"Bugün",holTomorrow:"Yarın",holInDays:"{n} gün sonra",pip:"Resim içinde resim",cast:"📺 TV'ye gönder",copyInfo:"📋 Bilgiyi kopyala",install:"Yükle",fav:"⭐ Favorilerim",recent:"🕐 Son izlenenler",noFav:"Henüz kayıtlı kanal yok — burada tutmak için yıldızla.",nothing:"Henüz burada bir şey yok.",guideTitle:"📺 TV Rehberi",guideSub:"Şimdi & Sonra · UK saati",close:"✕ Kapat",loadingGuide:"Rehber yükleniyor…",worldNews:"Dünya Haberleri",loadingNews:"Manşetler yükleniyor…",footer:"Eagle TV ücretsiz kamu yayınları için bir oynatıcıdır. Kanallar yayıncılardan gelir. Liste her gün güncellenir. ",supportFooter:"🎄 Eagle TV'yi destekle ☕",zapStable:"✓ Zap: Kararlı",zapAll:"Zap: Tümü",resetMarks:"↺ İşaretleri sıfırla",hideFailedOn:"🙈 Başarısızları gizle: Açık",hideFailedOff:"Başarısızları gizle: Kapalı",theme:"🎨 Tema ",language:"🌍 Dil ",auto:"Otomatik",tuning:"🦅 Ayarlanıyor…",liveRadio:"CANLI RADYO",radio:"Radyo",nowPlaying:"Şimdi çalıyor",tapHeadline:"Okumak için manşete dokun ↗",music:"♪ Müzik",musicOn:"♪ Müzik açık",listen:"🔊 Dinle",listenStop:"⏹ Dinlemeyi durdur",listenAria:"Haber bültenini dinle",stopListenAria:"Haberleri dinlemeyi durdur",sourceWord:"Kaynak",channels:"kanal",saved:"kayıtlı",recentWord:"son",shortcuts:"⌨️ Kısayollar: Ok tuşları · Enter oynat · Kanal ↑/↓ zap · 0–9 kanal numarası · B son kanal · F favori · S ara · Boşluk oynat/duraklat · M sessiz · D Sinema · G TV Rehberi · T Haberler · Esc geri"}
 };
 var LANGS=["en","sq","it","de","fr","es","tr"];
 function norm(x){x=String(x||"").toLowerCase().split("-")[0];return LANGS.indexOf(x)>=0?x:null;}
@@ -4606,7 +4767,7 @@ function applyStatic(){
  var as=byId("audioSel");if(as&&as.options[0]&&/Audio|Ses/.test(as.options[0].textContent))as.options[0].textContent=d.audio;
  var sl=byId("tvSleepBtn");if(sl&&/Off|Fikur|Aus|Kapalı/.test(sl.textContent))setText(sl,d.sleepOff);
  var cin=byId("cinemaBtn");if(cin)setText(cin,cin.getAttribute("aria-pressed")==="true"?d.cinemaOn:d.cinemaOff);
- setText(byId("fullscreenBtn"),d.fullscreen);setText(byId("pipBtn"),d.pip);setText(byId("castBtn"),d.cast);
+ setText(byId("holidaysBtn"),d.holidays);setText(byId("holTitle"),d.holidays);setText(byId("holSub"),d.holSub);setText(byId("holClose"),d.close);var hs=byId("holSearch");if(hs)hs.placeholder=d.holSearch;setText(byId("pipBtn"),d.pip);setText(byId("castBtn"),d.cast);
  setText(byId("diagBtn"),d.copyInfo);setText(byId("installBtn"),d.install);
  setText(byId("guideTitle"),d.guideTitle);setText(byId("guideSub"),d.guideSub);
  setText(byId("guideClose"),d.close);setText(byId("newsClose"),d.close);

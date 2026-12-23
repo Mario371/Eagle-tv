@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 🏖️ Holidays tab replaces the duplicate written Full Screen
+  button in the player controls (Full Screen stays on the video's
+  own controls): search/pick a country and see its upcoming public
+  holidays, country remembered on that device
+
 - 🔮 Horoscope sign pinning fixed: no sign pinned on a device no
   longer defaults to Aries — the standby 🔮 button opens a 12-sign
   picker, tapping a sign pins it on that device only and reads it,
