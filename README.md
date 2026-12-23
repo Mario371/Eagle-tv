@@ -4,9 +4,11 @@ Watch free public TV channels and listen to free radio stations from
 around the world. No subscription, no account, no ads — just free
 channels and radio, updated daily.
 
-**▶ Watch now:** https://mario371.github.io/Eagle-tv/
+**▶ Watch now:** https://eagle-tv.netlify.app/
 
-**📺 Weaker/older TVs (Lite):** https://mario371.github.io/Eagle-tv/lite.html
+**📺 Weaker/older TVs (Lite):** https://eagle-tv.netlify.app/lite.html
+
+**Backup link (GitHub Pages):** https://mario371.github.io/Eagle-tv/
 
 ## What you get
 

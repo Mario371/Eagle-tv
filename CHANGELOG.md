@@ -4,6 +4,9 @@
 
 First proper release of Eagle TV.
 
+- Main player: https://eagle-tv.netlify.app/ (Lite: https://eagle-tv.netlify.app/lite.html)
+- Backup player (GitHub Pages): https://mario371.github.io/Eagle-tv/
+
 - Free TV channels and radio stations from around the world in one web player,
   plus a Lite page for weaker smart TVs
 - 12,800+ entries, rebuilt daily at 05:00 UTC from public lists
