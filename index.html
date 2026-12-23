@@ -1435,6 +1435,10 @@ async function copyDiagnostic(){
 function ytFrameRemove(){const f=document.getElementById('ytFrame');if(f)f.remove();}
 function play(ch,el,opts){
   opts=opts||{};
+  /* TV/radio/YouTube are normal media: restore the playback
+     session so a presenter/music session (ambient/earpiece)
+     never silences or earpieces a channel. */
+  if(window.__eagleMediaAudio)window.__eagleMediaAudio();
   if(ch&&ch.youtube){
     teardownPlayer();cancelFallback();
     if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
@@ -4090,13 +4094,21 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      recreated with WebAudio — kick, snare, hats and shaker over warm
      bass and soft chords, so there is no audio file and no licence
      to worry about. Off by default; browsers require a tap first. */
-  /* iPhone loudspeaker / earpiece choice (Ed, 2026-12-23):
-     Loudspeaker (default) asks iOS for a playback audio session
-     so presenter MP3s and standby music come out of the
-     loudspeaker, not the earpiece, and ignore the silent switch.
-     Earpiece hands routing back to iOS ('auto') — a web page
-     cannot force the earpiece itself, iOS decides (it uses the
-     earpiece in call-like contexts, otherwise the speaker).
+  /* iPhone loudspeaker / earpiece + phone volume (Ed, 2026-12-23):
+     The old 'playback' session ignored the silent switch and
+     used the separate media volume, so the presenter kept
+     talking with the phone volume/silent fully down.
+     Loudspeaker (default) now uses 'ambient': iOS routes it to
+     the loudspeaker AND it obeys the silent switch and the
+     phone (ringer) volume, like other non-essential sound.
+     Earpiece uses 'play-and-record': iOS routes it to the
+     earpiece receiver and the side buttons set its (call)
+     volume — but iOS gives no earpiece category that also
+     obeys the silent switch, so earpiece ignores silent.
+     That trade-off is an iOS limit, not a page choice.
+     TV/radio channels restore 'playback' (see play()), and
+     stopping presenter/music/welcome restores it too, so a
+     channel underneath is never left silenced or earpieced.
      Choice is remembered on this device. Supported on newer
      iOS Safari; harmless where unsupported. */
   var SPEAKER_LABEL={en:['Loudspeaker','Earpiece'],sq:['Altoparlant','Dëgjuese'],
@@ -4106,9 +4118,19 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var r='';try{r=localStorage.getItem('eagleAudioRoute')||'';}catch(e){}
     return r==='earpiece'?'earpiece':'speaker';
   }
+  function setAudioSession(type){
+    try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(e){}
+  }
+  /* Presenter/music/welcome session for the chosen route. */
   window.__eaglePlaybackAudio=function(){
-    try{if(navigator.audioSession)
-      navigator.audioSession.type=(audioRoute()==='earpiece'?'auto':'playback');}catch(e){}
+    setAudioSession(audioRoute()==='earpiece'?'play-and-record':'ambient');
+  };
+  /* Normal media session for TV/radio/YouTube channels. */
+  window.__eagleMediaAudio=function(){setAudioSession('playback');};
+  /* Back to media once nothing presenter-like is sounding. */
+  window.__eagleRestoreMediaAudio=function(){
+    if(musicOn||window.__eagleVoiceOn||window.__eagleWelcomeOn)return;
+    setAudioSession('playback');
   };
   function syncSpeakerBtns(){
     var ear=audioRoute()==='earpiece';
@@ -4124,7 +4146,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function toggleSpeaker(){
     var next=audioRoute()==='earpiece'?'speaker':'earpiece';
     try{localStorage.setItem('eagleAudioRoute',next);}catch(e){}
-    window.__eaglePlaybackAudio();
+    if(musicOn||window.__eagleVoiceOn||window.__eagleWelcomeOn)
+      window.__eaglePlaybackAudio();
     syncSpeakerBtns();
   }
   if(speakerBtn)speakerBtn.addEventListener('click',function(e){
@@ -4260,6 +4283,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       }catch(e){}
       var nodes=musicNodes.slice();musicNodes=[];
       setTimeout(function(){nodes.forEach(function(o){try{o.stop();}catch(e){}});},520);
+      setTimeout(function(){window.__eagleRestoreMediaAudio();},600);
     }
   }
   window.__eagleStopStandbyMusic=stopMusic;
@@ -4615,7 +4639,7 @@ applyMusicGain(0.4);
   function start(m){
     if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
     stop(true);
-    mode=m;var myGen=++gen;
+    mode=m;window.__eagleVoiceOn=true;var myGen=++gen;
     try{synth.cancel();}catch(e){}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);
     sync();
@@ -4632,7 +4656,8 @@ applyMusicGain(0.4);
     if(synth){try{synth.cancel();}catch(e){}}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
     if((was==='standby'||(was==='horoscope'&&horoFrom==='standby'))&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
-    if(!keepMode)horoFrom=null;
+    if(!keepMode){horoFrom=null;window.__eagleVoiceOn=false;
+      if(window.__eagleRestoreMediaAudio)window.__eagleRestoreMediaAudio();}
     if(window.__eagleTeletext)window.__eagleTeletext.clearHighlight();
     sync();
   }
@@ -5178,7 +5203,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function applyStr(){var t=str();card.querySelector('.wcTitle').textContent=t.title;card.querySelector('.wcSub').textContent=t.sub;dismissBtn.textContent=t.got;if(!playing)previewBtn.textContent=t.preview;var r=document.getElementById('welcomeReplayBtn');if(r)r.textContent=t.replay;}
   function show(){applyStr();card.classList.add('show');}
   function stopAudio(){
-    gen++;playing=false;
+    gen++;playing=false;window.__eagleWelcomeOn=false;
+    if(window.__eagleRestoreMediaAudio)window.__eagleRestoreMediaAudio();
     if(audio){try{audio.pause();}catch(e){}audio=null;}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
     previewBtn.textContent=str().preview;
@@ -5217,7 +5243,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     linesBox.classList.add('show');
     var start=function(){
       renderLines();linesBox.classList.add('show');
-      playing=true;gen++;
+      playing=true;window.__eagleWelcomeOn=true;gen++;
       previewBtn.textContent=str().stop;
       previewBtn.setAttribute('aria-pressed','true');
       if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);

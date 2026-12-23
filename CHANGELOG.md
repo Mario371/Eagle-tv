@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Presenter/music follow the phone volume and silent
+  switch: Loudspeaker now uses the iOS `ambient` audio
+  session (loudspeaker route, obeys silent + phone volume)
+  instead of `playback`, which ignored silent and used the
+  separate media volume, so the presenter kept talking with
+  the phone turned right down. Earpiece uses
+  `play-and-record` (earpiece route, side buttons set its
+  volume; iOS has no earpiece mode that also obeys silent,
+  so earpiece ignores the silent switch). Picking a
+  TV/radio/YouTube channel, or stopping the
+  presenter/music/welcome, restores the normal media
+  session so channels are never left silenced or earpieced
+
 - 🎵 Standby music fixed level: no volume slider — the phone
   volume controls voice and music together, music sits behind
   the voice at about 65% of full level and ducks further
