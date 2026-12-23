@@ -224,6 +224,13 @@ BEIN_BLOCKED = re.compile(
     r"\bbeIN\b|\bbeIN(?=[A-Z0-9])|\bBEIN\b"
     r"|(?i:\bbe\s+in\s+(?:sports?|movies?|series|connect|drama|gourmet)\b)"
 )
+# Some premium-looking channels hide behind ordinary names but are served
+# from a /bein/ stream path (Ed, 2026-12-23: Cartoonito MENA, Food Network
+# EMEA, HGTV Arabia, National Geographic Middle East/Wild and Travel
+# Channel EMEA). Block that path too, with two free exceptions that happen
+# to be carried on the same CDN path: JeemTV and Baraem.
+BEIN_PATH_BLOCKED = re.compile(r"/bein(?:/|_|-|$)", re.I)
+BEIN_PATH_FREE_EXCEPTIONS = ("jeemtv", "jeem tv", "baraem")
 # Labels appear as [Geo-blocked], [Not 24/7;Geo-blocked], [geo blocked], etc.
 GEO_BLOCKED = re.compile(r"geo[\s_-]*blocked", re.I)
 # Explicit adult categories/content. This deliberately does not remove every
@@ -252,13 +259,23 @@ class Entry:
     verified: bool = False
 
 
-def is_blocked(name, group=""):
+def is_blocked(name, group="", urls=()):
     text = f"{group} {name}"
-    return bool(
+    if (
         BLOCKED.search(text)
         or BEIN_BLOCKED.search(text)
         or GEO_BLOCKED.search(text)
         or ADULT_BLOCKED.search(text)
+    ):
+        return True
+    normalised_name = re.sub(r"\s+", " ", (name or "").strip().lower())
+    if normalised_name.startswith(BEIN_PATH_FREE_EXCEPTIONS):
+        return False
+    if isinstance(urls, str):
+        urls = (urls,)
+    return any(
+        BEIN_PATH_BLOCKED.search(urllib.parse.urlparse(url or "").path)
+        for url in urls
     )
 
 
@@ -597,7 +614,7 @@ def accept_candidate(candidate, seen, my_blocked, stats):
     if url in seen:
         stats["duplicate"] += 1
         return None
-    if is_blocked(name, group) or any(b in name.lower() for b in my_blocked):
+    if is_blocked(name, group, url) or any(b in name.lower() for b in my_blocked):
         stats["blocked"] += 1
         return None
     seen.add(url)
@@ -649,7 +666,7 @@ def validate_entries(entries, previous_stats=None, absolute_floors=None):
         for backup in entry.backups:
             if not valid_stream_url(backup) or backup == entry.url:
                 invalid_urls += 1
-        if is_blocked(entry.name, entry.group):
+        if is_blocked(entry.name, entry.group, (entry.url,) + tuple(entry.backups)):
             leaks.append(f"{entry.group}: {entry.name}")
         source_match = SOURCE_VALUE_RE.search(entry.text or "")
         if (not source_match
