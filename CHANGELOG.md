@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 👋 Welcome Preview in every language: the full six-line
+  presenter script is now translated into Albanian, Italian,
+  German, French, Spanish and Turkish, pre-rendered by each
+  language's native presenter pair into its news shard, and
+  the card/buttons/text follow the UI/device language
+  (English fallback if a shard is missing)
+
 - 🐛 Fix empty YouTube Live panel: the panel now carries its
   own fallback list of all 17 channels and pre-renders on load,
   so it shows even if the main script fails before defining

@@ -5127,19 +5127,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script>
 /* 👋 Welcome greeting: shown once per device on the standby screen.
    Preview plays both presenters from pre-rendered neural MP3s in
-   shards/news.json (Sonia, then Ryan); the words appear as text
+   the UI language's news shard (native presenter pair; English
+   shards/news.json fallback); the words appear as text
    while they speak, and stay as the fallback if audio is missing.
    Dismissing remembers the choice; the footer button replays it. */
 (function(){
   var poster=document.getElementById('prePlayPoster'),v=document.getElementById('v');
   if(!poster)return;
-  var FALLBACK=[
-    {presenter:'female',text:"Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."},
-    {presenter:'male',text:"Browse by country, or switch to Categories to find news, sport, films, music, kids and more across every country. Radio is here too, by country, for music, sport and news wherever you are."},
-    {presenter:'female',text:"You will also find official YouTube Live channels from broadcasters, a TV guide showing what is on now and next, and our Teletext pages with world news, sport, business, technology, entertainment and your daily horoscope."},
-    {presenter:'male',text:"Tap Listen and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music while the news cycles on screen."},
-    {presenter:'female',text:"Watch your way: cast to your TV, use Cinema mode to dim everything around the picture, choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple and fast."},
-    {presenter:'male',text:"Eagle TV is free for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below, and happy watching!"},];
+  var WELCOME_STR={"en": {"title": "Welcome", "sub": "Free TV & radio from around the world. Listen to a quick preview of what we are about — our two presenters will tell you.", "preview": "▶ Preview what we're about", "stop": "⏹ Stop preview", "got": "Got it, thanks", "f": "♀ Presenter", "m": "♂ Presenter", "replay": "👋 Welcome preview"}, "sq": {"title": "Mirë se vini", "sub": "Televizion dhe radio falas nga e gjithë bota. Dëgjoni një prezantim të shkurtër se çfarë jemi — dy prezantuesit tanë do t'jua tregojnë.", "preview": "▶ Prezantimi: çfarë jemi", "stop": "⏹ Ndalo prezantimin", "got": "E kuptova, faleminderit", "f": "♀ Prezantuese", "m": "♂ Prezantues", "replay": "👋 Prezantimi i mirëseardhjes"}, "it": {"title": "Benvenuti", "sub": "TV e radio gratuite da tutto il mondo. Ascoltate una breve anteprima di chi siamo: ve la racconteranno i nostri due presentatori.", "preview": "▶ Anteprima: chi siamo", "stop": "⏹ Ferma l'anteprima", "got": "Ho capito, grazie", "f": "♀ Presentatrice", "m": "♂ Presentatore", "replay": "👋 Anteprima di benvenuto"}, "de": {"title": "Willkommen", "sub": "Kostenloses Fernsehen und Radio aus aller Welt. Hören Sie eine kurze Vorschau, wer wir sind — unsere beiden Moderatoren erzählen es Ihnen.", "preview": "▶ Vorschau: wer wir sind", "stop": "⏹ Vorschau stoppen", "got": "Verstanden, danke", "f": "♀ Moderatorin", "m": "♂ Moderator", "replay": "👋 Willkommensvorschau"}, "fr": {"title": "Bienvenue", "sub": "TV et radio gratuites du monde entier. Écoutez un aperçu rapide de qui nous sommes — nos deux présentateurs vont vous le raconter.", "preview": "▶ Aperçu : qui nous sommes", "stop": "⏹ Arrêter l'aperçu", "got": "Compris, merci", "f": "♀ Présentatrice", "m": "♂ Présentateur", "replay": "👋 Aperçu de bienvenue"}, "es": {"title": "Bienvenidos", "sub": "TV y radio gratuitas de todo el mundo. Escuchad una vista previa rápida de quiénes somos: os lo contarán nuestros dos presentadores.", "preview": "▶ Vista previa: quiénes somos", "stop": "⏹ Detener la vista previa", "got": "Entendido, gracias", "f": "♀ Presentadora", "m": "♂ Presentador", "replay": "👋 Vista previa de bienvenida"}, "tr": {"title": "Hoş geldiniz", "sub": "Dünyanın her yerinden ücretsiz TV ve radyo. Kim olduğumuza dair kısa bir önizleme dinleyin — iki sunucumuz size anlatacak.", "preview": "▶ Önizleme: biz kimiz", "stop": "⏹ Önizlemeyi durdur", "got": "Anladım, teşekkürler", "f": "♀ Sunucu", "m": "♂ Sunucu", "replay": "👋 Hoş geldiniz önizlemesi"}};
+  var FALLBACKS={"en": [{"presenter": "female", "text": "Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."}, {"presenter": "male", "text": "Browse by country, or switch to Categories to find news, sport, films, music, kids and more across every country. Radio is here too, by country, for music, sport and news wherever you are."}, {"presenter": "female", "text": "You will also find official YouTube Live channels from broadcasters, a TV guide showing what is on now and next, and our Teletext pages with world news, sport, business, technology, entertainment and your daily horoscope."}, {"presenter": "male", "text": "Tap Listen and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music while the news cycles on screen."}, {"presenter": "female", "text": "Watch your way: cast to your TV, use Cinema mode to dim everything around the picture, choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple and fast."}, {"presenter": "male", "text": "Eagle TV is free for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below, and happy watching!"}], "sq": [{"presenter": "female", "text": "Mirë se vini në Eagle TV! Është televizion dhe radio falas, nga e gjithë bota, të gjitha në një vend. Nuk ka regjistrim dhe asgjë për të paguar. Dhe çdo ditë, mijëra kanale dhe stacione radio kontrollohen dhe përditësohen, kështu që lista juaj është gjithmonë e freskët."}, {"presenter": "male", "text": "Mund të shfletoni sipas vendit. Ose kaloni te Kategoritë dhe gjeni lajme, sport, filma, muzikë, programe për fëmijë dhe më shumë, nga çdo vend. Edhe radio është këtu, sipas vendit, kështu që kudo që të jeni, ka muzikë, sport dhe lajme për të dëgjuar."}, {"presenter": "female", "text": "Do të gjeni edhe kanale zyrtare YouTube Live nga vetë transmetuesit. Ka një udhëzues televiziv që tregon çfarë po transmetohet tani dhe çfarë vjen më pas. Dhe faqet tona të Teletextit ju sjellin lajme nga bota, sport, ekonomi, teknologji, argëtim dhe madje horoskopin tuaj të përditshëm."}, {"presenter": "male", "text": "Shtypni Dëgjo dhe ne të dy do t'ju lexojmë titujt. Shënoni të preferuarat tuaja, vendosni vendet tuaja në krye dhe shijoni muzikën e qetë të sfondit, ndërsa lajmet rrotullohen në ekran."}, {"presenter": "female", "text": "Shikoni si të doni. Transmetoni në televizorin tuaj. Përdorni modalitetin Cinema për të errësuar gjithçka rreth figurës. Zgjidhni nga dymbëdhjetë tema, ose sillni listën tuaj. Dhe nëse televizori juaj është një model më i vjetër dhe më i dobët, faqja jonë Lite e mban atë të thjeshtë dhe të shpejtë."}, {"presenter": "male", "text": "Eagle TV është falas për të gjithë. Nëse ju pëlqen, butoni Mbështetje ndihmon ta mbajmë në punë, por vetëm nëse dëshironi. Zgjidhni një kanal më poshtë... dhe shikim të këndshëm!"}], "it": [{"presenter": "female", "text": "Benvenuti su Eagle TV! È TV e radio gratuite, da tutto il mondo, tutto in un unico posto. Non serve registrarsi e non c'è nulla da pagare. E ogni giorno migliaia di canali e stazioni radio vengono controllati e aggiornati, così la vostra lista è sempre fresca."}, {"presenter": "male", "text": "Potete sfogliare per paese. Oppure passate alle Categorie e trovate notizie, sport, film, musica, programmi per bambini e molto altro, da ogni paese. C'è anche la radio, per paese, così ovunque siate ci sono musica, sport e notizie da ascoltare."}, {"presenter": "female", "text": "Troverete anche canali ufficiali YouTube Live delle stesse emittenti. C'è una guida TV che mostra cosa c'è ora e cosa viene dopo. E le nostre pagine Teletext vi portano notizie dal mondo, sport, economia, tecnologia, spettacolo e persino il vostro oroscopo quotidiano."}, {"presenter": "male", "text": "Toccate Ascolta e noi due vi leggeremo i titoli. Segnate i vostri preferiti, fissate i vostri paesi in alto e godetevi la tranquilla musica di sottofondo, mentre le notizie scorrono sullo schermo."}, {"presenter": "female", "text": "Guardate come volete. Trasmettete sulla vostra TV. Usate la modalità Cinema per oscurare tutto intorno all'immagine. Scegliete tra dodici temi, o portate la vostra playlist. E se la vostra TV è un modello più vecchio e debole, la nostra pagina Lite la mantiene semplice e veloce."}, {"presenter": "male", "text": "Eagle TV è gratuita per tutti. Se vi piace, il pulsante Supporto aiuta a mantenerla attiva, ma solo se lo desiderate. Scegliete un canale qui sotto... e buona visione!"}], "de": [{"presenter": "female", "text": "Willkommen bei Eagle TV! Das ist kostenloses Fernsehen und Radio, aus aller Welt, alles an einem Ort. Keine Anmeldung, und nichts zu bezahlen. Und jeden Tag werden Tausende von Kanälen und Radiosendern geprüft und aktualisiert, damit Ihre Liste immer frisch ist."}, {"presenter": "male", "text": "Sie können nach Land stöbern. Oder wechseln Sie zu den Kategorien und finden Sie Nachrichten, Sport, Filme, Musik, Kinderprogramme und mehr, aus jedem Land. Auch Radio ist hier, nach Land, sodass es überall Musik, Sport und Nachrichten zum Hören gibt."}, {"presenter": "female", "text": "Sie finden auch offizielle YouTube-Live-Kanäle der Sender selbst. Es gibt eine Programmübersicht, die zeigt, was jetzt läuft und was als Nächstes kommt. Und unsere Teletext-Seiten bringen Ihnen Weltnachrichten, Sport, Wirtschaft, Technologie, Unterhaltung und sogar Ihr tägliches Horoskop."}, {"presenter": "male", "text": "Tippen Sie auf Anhören, und wir beide lesen Ihnen die Schlagzeilen vor. Markieren Sie Ihre Favoriten, heften Sie Ihre Länder oben an und genießen Sie die ruhige Hintergrundmusik, während die Nachrichten auf dem Bildschirm durchlaufen."}, {"presenter": "female", "text": "Schauen Sie, wie Sie möchten. Übertragen Sie auf Ihren Fernseher. Nutzen Sie den Cinema-Modus, um alles um das Bild herum abzudunkeln. Wählen Sie aus zwölf Designs, oder bringen Sie Ihre eigene Playlist mit. Und wenn Ihr Fernseher ein älteres, schwächeres Modell ist, hält unsere Lite-Seite alles einfach und schnell."}, {"presenter": "male", "text": "Eagle TV ist kostenlos für alle. Wenn es Ihnen gefällt, hilft der Support-Button, es am Laufen zu halten, aber nur wenn Sie möchten. Wählen Sie unten einen Kanal... und viel Spaß beim Schauen!"}], "fr": [{"presenter": "female", "text": "Bienvenue sur Eagle TV ! C'est la TV et la radio gratuites, du monde entier, tout au même endroit. Aucune inscription, et rien à payer. Et chaque jour, des milliers de chaînes et de stations de radio sont vérifiées et mises à jour, pour que votre liste reste toujours fraîche."}, {"presenter": "male", "text": "Vous pouvez parcourir par pays. Ou passez aux Catégories et trouvez actualités, sport, films, musique, programmes pour enfants et bien plus, de tous les pays. La radio est là aussi, par pays, alors où que vous soyez, il y a de la musique, du sport et des infos à écouter."}, {"presenter": "female", "text": "Vous trouverez aussi des chaînes officielles YouTube Live des diffuseurs eux-mêmes. Il y a un guide TV qui montre ce qui passe maintenant et ce qui vient ensuite. Et nos pages Télétexte vous apportent l'actualité mondiale, le sport, l'économie, la technologie, le divertissement et même votre horoscope du jour."}, {"presenter": "male", "text": "Touchez Écouter, et nous vous lirons les titres à deux. Marquez vos favoris, épinglez vos pays en haut et profitez de la douce musique de fond, pendant que les infos défilent à l'écran."}, {"presenter": "female", "text": "Regardez comme vous voulez. Diffusez sur votre téléviseur. Utilisez le mode Cinéma pour assombrir tout autour de l'image. Choisissez parmi douze thèmes, ou apportez votre propre playlist. Et si votre téléviseur est un modèle plus ancien et moins puissant, notre page Lite le garde simple et rapide."}, {"presenter": "male", "text": "Eagle TV est gratuit pour tout le monde. Si vous l'aimez, le bouton Soutien aide à le faire vivre, mais seulement si vous le souhaitez. Choisissez une chaîne ci-dessous... et bon visionnage !"}], "es": [{"presenter": "female", "text": "¡Bienvenidos a Eagle TV! Es TV y radio gratuitas, de todo el mundo, todo en un solo lugar. No hay registro y nada que pagar. Y cada día se comprueban y actualizan miles de canales y emisoras de radio, para que vuestra lista esté siempre fresca."}, {"presenter": "male", "text": "Podéis explorar por país. O cambiad a Categorías y encontrad noticias, deporte, películas, música, programas infantiles y mucho más, de todos los países. La radio también está aquí, por país, así que estéis donde estéis hay música, deporte y noticias para escuchar."}, {"presenter": "female", "text": "También encontraréis canales oficiales de YouTube Live de las propias emisoras. Hay una guía de TV que muestra qué hay ahora y qué viene después. Y nuestras páginas de Teletexto os traen noticias del mundo, deporte, economía, tecnología, entretenimiento e incluso vuestro horóscopo diario."}, {"presenter": "male", "text": "Tocad Escuchar y los dos os leeremos los titulares. Marcad vuestros favoritos, fijad vuestros países arriba y disfrutad de la tranquila música de fondo, mientras las noticias pasan por la pantalla."}, {"presenter": "female", "text": "Mirad como queráis. Transmitid a vuestro televisor. Usad el modo Cine para oscurecer todo alrededor de la imagen. Elegid entre doce temas, o traed vuestra propia lista. Y si vuestro televisor es un modelo más antiguo y débil, nuestra página Lite lo mantiene sencillo y rápido."}, {"presenter": "male", "text": "Eagle TV es gratis para todos. Si os gusta, el botón de Apoyo ayuda a mantenerlo en marcha, pero solo si lo deseáis. Elegid un canal abajo... ¡y feliz visionado!"}], "tr": [{"presenter": "female", "text": "Eagle TV'ye hoş geldiniz! Dünyanın her yerinden ücretsiz TV ve radyo, hepsi tek bir yerde. Kayıt yok ve ödenecek hiçbir şey yok. Ve her gün binlerce kanal ve radyo istasyonu kontrol edilip güncelleniyor, böylece listeniz her zaman taze kalıyor."}, {"presenter": "male", "text": "Ülkeye göre gezinebilirsiniz. Ya da Kategorilere geçip her ülkeden haber, spor, film, müzik, çocuk programları ve daha fazlasını bulabilirsiniz. Radyo da burada, ülkeye göre; nerede olursanız olun dinleyecek müzik, spor ve haber var."}, {"presenter": "female", "text": "Yayıncıların kendisinden resmi YouTube Live kanallarını da bulacaksınız. Şu anda ne olduğunu ve sırada ne olduğunu gösteren bir TV rehberi var. Teletext sayfalarımız ise size dünya haberleri, spor, ekonomi, teknoloji, eğlence ve hatta günlük burcunuzu getiriyor."}, {"presenter": "male", "text": "Dinle'ye dokunun, ikimiz size manşetleri okuyalım. Favorilerinizi işaretleyin, ülkelerinizi en üste sabitleyin ve haberler ekranda dönerken sakin arka plan müziğinin keyfini çıkarın."}, {"presenter": "female", "text": "Nasıl isterseniz öyle izleyin. Televizyonunuza aktarın. Görüntünün etrafındaki her şeyi karartmak için Sinema modunu kullanın. On iki temadan birini seçin ya da kendi listenizi getirin. Televizyonunuz daha eski ve zayıf bir modelse, Lite sayfamız her şeyi basit ve hızlı tutar."}, {"presenter": "male", "text": "Eagle TV herkes için ücretsiz. Beğenirseniz, Destek düğmesi onu ayakta tutmaya yardımcı olur, ama yalnızca isterseniz. Aşağıdan bir kanal seçin... ve iyi seyirler!"}]};
+  function uiLang(){try{return (window.__eagleUiLang&&window.__eagleUiLang())||'en';}catch(e){return 'en';}}
+  function str(){return WELCOME_STR[uiLang()]||WELCOME_STR.en;}
+  function fallback(){return FALLBACKS[uiLang()]||FALLBACKS.en;}
   var card=document.createElement('div');card.id='welcomeCard';
   card.setAttribute('role','dialog');card.setAttribute('aria-label','Welcome to Eagle TV');
   card.innerHTML='<div class="wcInner"><div class="wcHead">🦅 Eagle TV</div>'+
@@ -5151,31 +5150,32 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   poster.appendChild(card);
   var linesBox=card.querySelector('.wcLines'),previewBtn=card.querySelector('.wcPreview'),
       dismissBtn=card.querySelector('.wcDismiss');
-  var lines=null,audio=null,playing=false,gen=0;
+  var lines=null,linesLang=null,audio=null,playing=false,gen=0;
   function seen(){try{return localStorage.getItem('eagleWelcomeSeen')==='1';}catch(e){return false;}}
   function remember(){try{localStorage.setItem('eagleWelcomeSeen','1');}catch(e){}}
-  function show(){card.classList.add('show');}
+  function applyStr(){var t=str();card.querySelector('.wcTitle').textContent=t.title;card.querySelector('.wcSub').textContent=t.sub;dismissBtn.textContent=t.got;if(!playing)previewBtn.textContent=t.preview;var r=document.getElementById('welcomeReplayBtn');if(r)r.textContent=t.replay;}
+  function show(){applyStr();card.classList.add('show');}
   function stopAudio(){
     gen++;playing=false;
     if(audio){try{audio.pause();}catch(e){}audio=null;}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
-    previewBtn.textContent='▶ Preview what we\'re about';
+    previewBtn.textContent=str().preview;
     previewBtn.setAttribute('aria-pressed','false');
     Array.prototype.forEach.call(linesBox.children,function(el){el.classList.remove('on');});
   }
   function hide(rememberIt){stopAudio();card.classList.remove('show');if(rememberIt)remember();}
   function renderLines(){
     linesBox.innerHTML='';
-    (lines||FALLBACK).forEach(function(line){
+    (lines||fallback()).forEach(function(line){
       var p=document.createElement('p');p.className='wcLine';
-      var b=document.createElement('b');b.textContent=line.presenter==='male'?'♂ Presenter':'♀ Presenter';
+      var b=document.createElement('b');b.textContent=line.presenter==='male'?str().m:str().f;
       p.appendChild(b);p.appendChild(document.createTextNode(line.text||''));
       linesBox.appendChild(p);
     });
   }
   function playFrom(i,myGen){
     if(myGen!==gen)return;
-    var list=lines||FALLBACK;
+    var list=lines||fallback();
     if(i>=list.length){stopAudio();return;}
     Array.prototype.forEach.call(linesBox.children,function(el,k){el.classList.toggle('on',k===i);});
     var src=list[i].audio;
@@ -5196,17 +5196,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var start=function(){
       renderLines();linesBox.classList.add('show');
       playing=true;gen++;
-      previewBtn.textContent='⏹ Stop preview';
+      previewBtn.textContent=str().stop;
       previewBtn.setAttribute('aria-pressed','true');
       if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);
       playFrom(0,gen);
     };
-    if(lines){start();return;}
-    fetch('./shards/news.json',{cache:'no-cache'}).then(function(r){
-      if(!r.ok)throw new Error(r.status);return r.json();
-    }).then(function(j){
-      lines=(j&&j.welcome&&j.welcome.length)?j.welcome:FALLBACK;start();
-    }).catch(function(){lines=FALLBACK;start();});
+    applyStr();
+    var lang=uiLang();
+    if(lines&&linesLang===lang){start();return;}
+    var load=function(url){return fetch(url,{cache:'no-cache'}).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();});};
+    var native=(lang==='en')?Promise.resolve(null):
+      load('./shards/news-'+lang+'.json').catch(function(){return null;});
+    native.then(function(j){
+      if(j&&j.welcome&&j.welcome.length){lines=j.welcome;linesLang=lang;start();return null;}
+      return load('./shards/news.json').then(function(en){
+        lines=(en&&en.welcome&&en.welcome.length&&lang==='en')?en.welcome:fallback();
+        linesLang=lang;start();
+      });
+    }).catch(function(){lines=fallback();linesLang=lang;start();});
   }
   previewBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();preview();});
   dismissBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide(true);});
@@ -5221,7 +5229,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(foot){
     var replay=document.createElement('button');
     replay.type='button';replay.id='welcomeReplayBtn';
-    replay.textContent='👋 Welcome preview';
+    replay.textContent=str().replay;
     replay.title='Hear the Eagle TV welcome greeting from our two presenters';
     replay.addEventListener('click',function(){
       show();
