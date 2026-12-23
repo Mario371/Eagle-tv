@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 🎵 Standby music volume: default level raised, with a
+  − / slider / + volume control and percentage beside the
+  Music button, remembered on the device; music still ducks
+  under the presenter voices
+
 - 🐛 Fix standby footer overflow: the news card now grows the
   player area instead of spilling over the channel count, so
   Listen / Loudspeaker / Horoscope / Music wrap onto their own
