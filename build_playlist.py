@@ -1531,7 +1531,18 @@ NEWS_SOURCES = [
     (105, "DW", "https://rss.dw.com/rdf/rss-en-all"),
     (106, "Sky News", "https://feeds.skynews.com/feeds/rss/world.xml"),
 ]
-NEWS_MAX_BYTES = 90_000
+# Section pages: two public RSS sources each, merged and deduped.
+NEWS_SECTIONS = [
+    (108, "Sport", [("BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml"),
+                    ("Guardian Sport", "https://www.theguardian.com/sport/rss")]),
+    (109, "Business", [("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+                       ("Guardian Business", "https://www.theguardian.com/business/rss")]),
+    (110, "Technology", [("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+                         ("Guardian Technology", "https://www.theguardian.com/technology/rss")]),
+    (111, "Entertainment", [("BBC Entertainment", "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"),
+                            ("Guardian Culture", "https://www.theguardian.com/culture/rss")]),
+]
+NEWS_MAX_BYTES = 120_000
 HOROSCOPE_SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"]
 HOROSCOPE_DATES = {"Aries":"21 Mar–19 Apr","Taurus":"20 Apr–20 May","Gemini":"21 May–20 Jun","Cancer":"21 Jun–22 Jul","Leo":"23 Jul–22 Aug","Virgo":"23 Aug–22 Sep","Libra":"23 Sep–22 Oct","Scorpio":"23 Oct–21 Nov","Sagittarius":"22 Nov–21 Dec","Capricorn":"22 Dec–19 Jan","Aquarius":"20 Jan–18 Feb","Pisces":"19 Feb–20 Mar"}
 
@@ -1608,6 +1619,41 @@ def fetch_horoscope(fetcher=fetch_news_bytes):
     return signs
 
 
+
+def fetch_news_sections(news_fetcher=fetch_news_bytes):
+    """Sport/Business/Technology/Entertainment pages (108-111).
+
+    Each section merges two RSS sources, dedupes by title, newest
+    first, top 10. A failed source never sinks its section, and a
+    failed section is simply absent (caller keeps the previous page).
+    """
+    def load(spec):
+        page, title, sources = spec
+        items, seen = [], set()
+        for name, url in sources:
+            try:
+                for item in parse_news_feed(news_fetcher(url), name):
+                    key = item["title"].lower().strip()
+                    if key and key not in seen:
+                        seen.add(key); items.append(item)
+            except Exception as exc:
+                print(f"News {name}: failed ({exc})")
+        items.sort(key=lambda i: i.get("time") or "", reverse=True)
+        return page, title, items[:10]
+    pages = {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = {pool.submit(load, spec): spec for spec in NEWS_SECTIONS}
+        for fut, spec in futures.items():
+            try:
+                page, title, items = fut.result()
+                if items:
+                    pages[str(page)] = {"title": title, "items": items}
+                else:
+                    print(f"News {title}: no items")
+            except Exception as exc:
+                print(f"News {spec[1]}: failed ({exc})")
+    return pages
+
 def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     """Write shards/news.json. Never raises; keeps previous on failure."""
     out = Path(base_dir) / "shards" / "news.json"
@@ -1615,6 +1661,20 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
         page, name, url = spec
         return page, name, parse_news_feed(news_fetcher(url), name)
     pages, ok = {}, 0
+    previous = {}
+    if out.exists():
+        try:
+            previous = (json.loads(out.read_text(encoding="utf-8")).get("pages") or {})
+        except Exception:
+            previous = {}
+    try:
+        sections = fetch_news_sections(news_fetcher)
+    except Exception as exc:
+        print(f"News sections: failed ({exc})"); sections = {}
+    # A section that fails today keeps yesterday's page rather than vanishing.
+    for page, _title, _sources in NEWS_SECTIONS:
+        if str(page) not in sections and previous.get(str(page), {}).get("items"):
+            sections[str(page)] = previous[str(page)]
     try:
         horoscope = fetch_horoscope(news_fetcher)
     except Exception as exc:
@@ -1633,24 +1693,27 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     total = sum(len(v["items"]) for v in pages.values())
     if ok < 3 or total < 20:
         print(f"News: only {ok} sources/{total} items — keeping previous headlines")
-        if len(horoscope) >= 10 and out.exists():
+        if (len(horoscope) >= 10 or sections) and out.exists():
             try:
                 payload = json.loads(out.read_text(encoding="utf-8"))
-                payload.setdefault("pages", {})["107"] = {"title": "Horoscope", "signs": horoscope}
+                if len(horoscope) >= 10:
+                    payload.setdefault("pages", {})["107"] = {"title": "Horoscope", "signs": horoscope}
+                payload.setdefault("pages", {}).update(sections)
                 payload["pages"] = dict(sorted(payload["pages"].items()))
                 rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
                 if len(rendered.encode()) <= NEWS_MAX_BYTES:
                     _atomic_write_text(out, rendered)
-                    print(f"Horoscope: {len(horoscope)} signs -> shards/news.json P107")
-                    return {"ok": ok, "total": total, "kept_previous": False, "horoscope": len(horoscope)}
+                    print(f"News merge: horoscope {len(horoscope)} signs, sections {sorted(sections)} -> shards/news.json")
+                    return {"ok": ok, "total": total, "kept_previous": False, "horoscope": len(horoscope), "sections": sorted(sections)}
             except Exception as exc:
-                print(f"Horoscope merge: failed ({exc})")
+                print(f"News merge: failed ({exc})")
         return {"ok": ok, "total": total, "kept_previous": True}
     mixed = [item for v in pages.values() for item in v["items"]]
     mixed.sort(key=lambda i: i.get("time") or "", reverse=True)
     pages["101"] = {"title": "World News", "items": mixed[:10]}
     if len(horoscope) >= 10:
         pages["107"] = {"title": "Horoscope", "signs": horoscope}
+    pages.update(sections)
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -1659,8 +1722,10 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
         return {"ok": ok, "total": total, "kept_previous": True}
     out.parent.mkdir(parents=True, exist_ok=True)
     _atomic_write_text(out, rendered)
-    print(f"News: {ok} sources, {total} headlines, {len(rendered.encode())} bytes -> shards/news.json")
-    return {"ok": ok, "total": total, "kept_previous": False}
+    section_total = sum(len(v["items"]) for v in sections.values())
+    print(f"News: {ok} sources, {total} headlines + {section_total} section headlines "
+          f"({', '.join(sorted(sections))}), {len(rendered.encode())} bytes -> shards/news.json")
+    return {"ok": ok, "total": total, "kept_previous": False, "sections": sorted(sections)}
 
 
 def scheme_counts(entries):

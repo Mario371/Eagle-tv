@@ -11,6 +11,10 @@
   is in front and resumes on return. Optional ♪ Music toggle plays
   a quiet ambient loop generated in the browser (no audio file);
   off by default, stops when toggled off or a channel plays
+- Teletext sections: Sport (P108), Business (P109), Technology
+  (P110) and Entertainment (P111) from public RSS, updated daily;
+  standby cycle runs main news → Sport → Business → Technology →
+  Entertainment, with the section shown in the standby header
 
 - Radio fix: Albania/Kosovo/Italy/UK/Montenegro stations fetched per
   country, picked HTTPS-first using Radio Browser health fields,

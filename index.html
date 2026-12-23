@@ -3499,7 +3499,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       clock=document.getElementById('newsClock');
   if(!panel||!btn)return;
   var data=null,page='100',open=false,typed='',typedTimer=0;
-  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope'};
+  var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope','108':'Sport','109':'Business','110':'Technology','111':'Entertainment'};
   function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -3630,7 +3630,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var poster=document.getElementById('prePlayPoster'),v=document.getElementById('v');
   if(!poster||!v)return;
   var box=document.createElement('div');box.id='standbyNews';
-  box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span>P101 World News</span><span class="snClock"></span></div>'+
+  box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
     '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div>';
   poster.appendChild(box);
@@ -3638,7 +3638,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      musicBtn=box.querySelector('.snMusic');
+      musicBtn=box.querySelector('.snMusic'),sectionEl=box.querySelector('.snSection');
   var items=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -3651,6 +3651,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function render(){
     if(!items.length)return;
     var it=items[idx%items.length];
+    if(sectionEl)sectionEl.textContent='P'+(it._page||'101')+' '+(it._section||'World News');
     head.textContent=it.title||'';
     var link=safeLink(it.link);
     if(link){
@@ -3803,11 +3804,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       if(!r.ok)throw new Error(r.status);return r.json();
     }).then(function(j){
       var seen={},out=[];
-      ['101','102','103','104','105','106'].forEach(function(pg){
+      /* Standby order: main news first, then Sport, Business,
+         Technology and Entertainment, then the deeper main-source
+         pages. Deduped by headline throughout. */
+      ['101','108','109','110','111','102','103','104','105','106'].forEach(function(pg){
         var page=j&&j.pages&&j.pages[pg];
         ((page&&page.items)||[]).forEach(function(it){
           var key=String(it.title||'').toLowerCase().trim();
-          if(!key||seen[key])return;seen[key]=1;out.push(it);
+          if(!key||seen[key])return;seen[key]=1;
+          it._page=pg;it._section=(page&&page.title)||'World News';
+          out.push(it);
         });
       });
       items=out;
