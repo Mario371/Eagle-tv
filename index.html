@@ -3655,7 +3655,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(on)foot.scrollLeft=Math.max(0,on.offsetLeft-(foot.clientWidth-on.offsetWidth)/2);
   }
   function show(p,scrollReading){
-    if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isTeletext()&&!window.__eagleVoiceDriving)window.__eagleNewsVoice.stop();
+    if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isTeletext()||window.__eagleNewsVoice.isHoroscope())&&!window.__eagleVoiceDriving)window.__eagleNewsVoice.stop();
     page=labels[p]?p:'100';pageNo.textContent='P'+page;tick();renderFoot();
     if(!data){title.textContent='World News';msg.textContent='Loading headlines…';msg.style.display='block';content.innerHTML='';return;}
     msg.style.display='none';
@@ -3704,7 +3704,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     open=!!on;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');
     btn.setAttribute('aria-pressed',open?'true':'false');
     if(open){load();var f=foot.querySelector('button.on')||closeBtn;if(f)f.focus();}
-    else {if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isTeletext())window.__eagleNewsVoice.stop();btn.focus();}
+    else {if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isTeletext()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();btn.focus();}
   }
   var listenBtn=document.getElementById('newsListenBtn');
   if(listenBtn)listenBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleTeletext();});
@@ -3771,10 +3771,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snHeadline[href]:hover{text-decoration:underline;text-decoration-color:#E5B84B;text-underline-offset:4px}
 .snHeadline:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
 .snHint{color:#E5B84B;white-space:nowrap}
-.snMusic,.snListen{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
-.snMusic:hover,.snListen:hover{border-color:#E5B84B}
-.snMusic:focus-visible,.snListen:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
-.snMusic[aria-pressed="true"],.snListen[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
+.snMusic,.snListen,.snHoro{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
+.snMusic:hover,.snListen:hover,.snHoro:hover{border-color:#E5B84B}
+.snMusic:focus-visible,.snListen:focus-visible,.snHoro:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snMusic[aria-pressed="true"],.snListen[aria-pressed="true"],.snHoro[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
 .snSummary{margin:0;color:#cbd5e1;font-size:clamp(14px,1.8vw,17px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
@@ -3782,7 +3782,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snBar{flex:1;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
-@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:8px}.snMusic,.snListen{padding:4px 10px;font-size:12px}}
+@media(max-width:560px){#standbyNews{padding:13px 15px 11px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:8px}.snMusic,.snListen,.snHoro{padding:4px 10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
 <script>
@@ -3795,14 +3795,14 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news bulletin">🔊 Listen</button><button type="button" class="snHoro" aria-pressed="false" aria-label="Listen to your horoscope">🔮 Horoscope</button><button type="button" class="snMusic" aria-pressed="false" aria-label="Play quiet standby music">♪ Music</button></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),sectionEl=box.querySelector('.snSection');
-  var items=[],idx=0,timer=0,active=false,loaded=false;
+      musicBtn=box.querySelector('.snMusic'),listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),sectionEl=box.querySelector('.snSection');
+  var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -3969,8 +3969,18 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     e.preventDefault();e.stopPropagation();
     if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleStandby();
   });
+  if(horoBtn)horoBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
+  });
   window.__eagleStandbyNews={
     items:function(){return items;},
+    horoscope:function(){
+      if(!signs.length)return null;
+      var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+      var sel=signs.filter(function(x){return x.sign===saved;})[0]||signs[0];
+      return {title:sel.sign+' · '+sel.dates,summary:sel.text,audio:sel.audio};
+    },
     index:function(){return idx;},
     isActive:function(){return active;},
     showAt:function(i){if(!items.length)return;idx=((i%items.length)+items.length)%items.length;render();},
@@ -3998,7 +4008,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
        standby screen can make the empty <video> fire 'play' with no
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
-    active=false;clearInterval(timer);timer=0;stopMusic();if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isStandby())window.__eagleNewsVoice.stop();
+    active=false;clearInterval(timer);timer=0;stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
     poster.classList.remove('newsOn');poster.classList.add('hide');
     poster.setAttribute('aria-hidden','true');
     bar.classList.remove('run');
@@ -4021,7 +4031,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
           out.push(it);
         });
       });
-      items=out;
+      items=out;signs=(j&&j.pages&&j.pages['107']&&j.pages['107'].signs)||[];
       if(items.length)start();
     }).catch(function(){/* keep the plain poster */});
   }
@@ -4036,7 +4046,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snMusic,.snListen,.snHoro')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
@@ -4055,28 +4065,34 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
    MP3 (Sonia main, Ryan Sport/Technology) because device voices
    sounded robotic; the player plays that MP3 first and only falls
    back to the device's speechSynthesis voice when no MP3 exists.
-   Reads headline, summary and source, then moves to the next
+   Reads headline and summary (source stays on screen), then next
    headline on its own. Standby music ducks under the voice; any
    channel stops it. */
 (function(){
   var synth=window.speechSynthesis;
-  var LABELS={en:["🔊 Listen","⏹ Stop listening","Listen to the news bulletin","Stop listening to the news","Source","🎙️ News voices ","♀ Female presenter","♂ Male presenter","Auto"],
-    sq:["🔊 Dëgjo","⏹ Ndalo dëgjimin","Dëgjo buletinin e lajmeve","Ndalo dëgjimin e lajmeve","Burimi","🎙️ Zërat e lajmeve ","♀ Prezantuesja","♂ Prezantuesi","Auto"],
-    it:["🔊 Ascolta","⏹ Ferma ascolto","Ascolta il notiziario","Ferma l'ascolto delle notizie","Fonte","🎙️ Voci notizie ","♀ Presentatrice","♂ Presentatore","Auto"],
-    de:["🔊 Anhören","⏹ Anhören stoppen","Nachrichten anhören","Nachrichten-Anhören stoppen","Quelle","🎙️ Nachrichtenstimmen ","♀ Sprecherin","♂ Sprecher","Auto"],
-    fr:["🔊 Écouter","⏹ Arrêter l'écoute","Écouter le bulletin d'actualités","Arrêter l'écoute des actualités","Source","🎙️ Voix des actualités ","♀ Présentatrice","♂ Présentateur","Auto"],
-    es:["🔊 Escuchar","⏹ Dejar de escuchar","Escuchar el boletín de noticias","Dejar de escuchar las noticias","Fuente","🎙️ Voces de noticias ","♀ Presentadora","♂ Presentador","Auto"],
-    tr:["🔊 Dinle","⏹ Dinlemeyi durdur","Haber bültenini dinle","Haberleri dinlemeyi durdur","Kaynak","🎙️ Haber sesleri ","♀ Kadın sunucu","♂ Erkek sunucu","Otomatik"]};
+  var LABELS={en:["🔊 Listen","⏹ Stop listening","Listen to the news bulletin","Stop listening to the news","Source","🎙️ News voices ","♀ Female presenter","♂ Male presenter","Auto","🔮 Horoscope","⏹ Stop horoscope","Listen to your horoscope","Stop horoscope"],
+    sq:["🔊 Dëgjo","⏹ Ndalo dëgjimin","Dëgjo buletinin e lajmeve","Ndalo dëgjimin e lajmeve","Burimi","🎙️ Zërat e lajmeve ","♀ Prezantuesja","♂ Prezantuesi","Auto","🔮 Horoskopi","⏹ Ndalo horoskopin","Dëgjo horoskopin tënd","Ndalo horoskopin"],
+    it:["🔊 Ascolta","⏹ Ferma ascolto","Ascolta il notiziario","Ferma l'ascolto delle notizie","Fonte","🎙️ Voci notizie ","♀ Presentatrice","♂ Presentatore","Auto","🔮 Oroscopo","⏹ Ferma oroscopo","Ascolta il tuo oroscopo","Ferma oroscopo"],
+    de:["🔊 Anhören","⏹ Anhören stoppen","Nachrichten anhören","Nachrichten-Anhören stoppen","Quelle","🎙️ Nachrichtenstimmen ","♀ Sprecherin","♂ Sprecher","Auto","🔮 Horoskop","⏹ Horoskop stoppen","Dein Horoskop anhören","Horoskop stoppen"],
+    fr:["🔊 Écouter","⏹ Arrêter l'écoute","Écouter le bulletin d'actualités","Arrêter l'écoute des actualités","Source","🎙️ Voix des actualités ","♀ Présentatrice","♂ Présentateur","Auto","🔮 Horoscope","⏹ Arrêter l'horoscope","Écouter ton horoscope","Arrêter l'horoscope"],
+    es:["🔊 Escuchar","⏹ Dejar de escuchar","Escuchar el boletín de noticias","Dejar de escuchar las noticias","Fuente","🎙️ Voces de noticias ","♀ Presentadora","♂ Presentador","Auto","🔮 Horóscopo","⏹ Parar horóscopo","Escucha tu horóscopo","Parar horóscopo"],
+    tr:["🔊 Dinle","⏹ Dinlemeyi durdur","Haber bültenini dinle","Haberleri dinlemeyi durdur","Kaynak","🎙️ Haber sesleri ","♀ Kadın sunucu","♂ Erkek sunucu","Otomatik","🔮 Burç","⏹ Burcu durdur","Burcunu dinle","Burcu durdur"]};
   var TARGET={en:"en-GB",sq:"sq-AL",it:"it-IT",de:"de-DE",fr:"fr-FR",es:"es-ES",tr:"tr-TR"};
-  var mode=null,gen=0,gapTimer=0;
+  var mode=null,gen=0,gapTimer=0,horoFrom=null;
   function labels(){return LABELS[window.__eagleLang]||LABELS.en;}
   function sync(){
     var L=labels();
     Array.prototype.forEach.call(document.querySelectorAll('.eagleListenBtn'),function(b){
-      var mine=(mode==='standby'&&b.classList.contains('snListen'))||(mode==='teletext'&&b.id==='newsListenBtn');
+      var mine=(mode==='standby'&&b.classList.contains('snListen'))||(mode==='teletext'&&b.id==='newsListenBtn')||(mode==='horoscope'&&horoFrom==='teletext'&&b.id==='newsListenBtn');
       b.setAttribute('aria-pressed',mine?'true':'false');
       b.textContent=mine?L[1]:L[0];
       b.setAttribute('aria-label',mine?L[3]:L[2]);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.snHoro'),function(b){
+      var mine=(mode==='horoscope'&&horoFrom==='standby');
+      b.setAttribute('aria-pressed',mine?'true':'false');
+      b.textContent=mine?L[10]:L[9];
+      b.setAttribute('aria-label',mine?L[12]:L[11]);
     });
   }
   var FEMALE=/\bfemale\b|samantha|karen|moira|tessa|fiona|serena|kate|susan|hazel|sonia|libby|mia|aria|jenny|ana|zira|catherine|allison|ava|emma|joanna|salli|amy|nicole|alice|federica|elsa|isabella|anna|katja|amala|audrey|am\u00e9lie|amelie|virginie|denise|monica|paulina|elvira|yelda|emel|sevim/i;
@@ -4189,7 +4205,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       later(function(){sb.showAt(sb.index()+1);standbyStep(myGen);},650,myGen);
     });
   }
-  var PAGE_ORDER=['101','108','109','110','111','102','103','104','105','106','107'];
+  /* Horoscope (107) is read separately, never forced into the news bulletin. */
+  var PAGE_ORDER=['101','108','109','110','111','102','103','104','105','106'];
   function teletextStep(myGen,i){
     var tt=window.__eagleTeletext;if(!tt||!tt.isOpen())return stop();
     if(tt.page()==='100'){tt.showPage('101');i=0;}
@@ -4203,6 +4220,17 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     tt.highlight(i);
     speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},650,myGen);},tt.page());
   }
+  function horoscopeStep(myGen){
+    var it=null;
+    if(horoFrom==='teletext'){
+      var tt=window.__eagleTeletext;
+      if(tt&&tt.isOpen()&&tt.page()==='107'){var its=tt.items();it=its&&its[0];tt.highlight(0);}
+    }else if(window.__eagleStandbyNews){
+      var sb=window.__eagleStandbyNews;sb.pauseRotation();it=sb.horoscope();
+    }
+    if(!it)return stop();
+    speak(it,myGen,function(){stop();},'107');
+  }
   function start(m){
     stop(true);
     mode=m;var myGen=++gen;
@@ -4212,7 +4240,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(m==='standby'){
       var sb=window.__eagleStandbyNews;if(sb)sb.pauseRotation();
       standbyStep(myGen);
-    }else teletextStep(myGen,0);
+    }else if(m==='horoscope')horoscopeStep(myGen);
+    else teletextStep(myGen,0);
   }
   function stop(keepMode){
     gen++;clearTimeout(gapTimer);
@@ -4220,16 +4249,27 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     stopAudio();
     if(synth){try{synth.cancel();}catch(e){}}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
-    if(was==='standby'&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
+    if((was==='standby'||(was==='horoscope'&&horoFrom==='standby'))&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
+    if(!keepMode)horoFrom=null;
     if(window.__eagleTeletext)window.__eagleTeletext.clearHighlight();
     sync();
   }
   window.__eagleNewsVoice={
     toggleStandby:function(){if(mode==='standby')stop();else start('standby');},
-    toggleTeletext:function(){if(mode==='teletext')stop();else start('teletext');},
+    toggleTeletext:function(){
+      if(mode==='teletext'||mode==='horoscope'){stop();return;}
+      var tt=window.__eagleTeletext;
+      if(tt&&tt.page()==='107'){horoFrom='teletext';start('horoscope');}
+      else start('teletext');
+    },
+    toggleHoroscope:function(){
+      if(mode==='horoscope'){stop();return;}
+      horoFrom='standby';start('horoscope');
+    },
     stop:function(){stop();},
     isStandby:function(){return mode==='standby';},
-    isTeletext:function(){return mode==='teletext';}
+    isTeletext:function(){return mode==='teletext';},
+    isHoroscope:function(){return mode==='horoscope';}
   };
   if(!synth){
     /* No device voice: Listen still works from the pre-rendered

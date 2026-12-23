@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 🔮 Horoscope is read separately: a 🔮 Horoscope button on
+  the standby screen reads your remembered sign on its own, and
+  Listen on Teletext P107 reads the chosen sign only — it is no
+  longer forced into the end of the news bulletin
+
 - 🔊 Presenters no longer say "Source: ..." after every
   headline — the source stays shown on screen and in Teletext,
   the spoken bulletin is just headline and summary
