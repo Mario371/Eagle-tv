@@ -1769,6 +1769,128 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     return {"ok": ok, "total": total, "kept_previous": False, "sections": sorted(sections)}
 
 
+# 🎙️ Listen presenters: device speechSynthesis sounded robotic on
+# Ed's iPhone, so the daily build pre-renders each headline as a
+# neural MP3 (edge-tts, free, no key): Sonia reads the main
+# headlines, Ryan reads Sport/Technology — the same two-presenter
+# split as the player. Files live in shards/audio/, named by a hash
+# of voice+text so unchanged headlines are reused, and each news
+# item gains an "audio" path. The player plays the MP3 first and
+# only falls back to the device voice when no MP3 exists. Failure
+# here never breaks the playlist or the news shard.
+NEWS_VOICES = {"female": "en-GB-SoniaNeural", "male": "en-GB-RyanNeural"}
+
+def _presenter_for(page):
+    return "male" if str(page) in ("108", "110") else "female"
+
+def _speech_text(title, summary, source):
+    """Mirror the player's spoken text: title, summary, source."""
+    parts = []
+    if title:
+        parts.append(str(title).strip())
+    if summary:
+        sm = str(summary).strip()
+        if len(sm) > 260:
+            sm = re.sub(r"\s+\S*$", "", sm[:257]) + "…"
+        parts.append(sm)
+    if source:
+        parts.append("Source: " + str(source))
+    return ". ".join(parts).replace("..", ".")
+
+def render_news_audio(base_dir):
+    """Pre-render neural MP3s for every headline in shards/news.json.
+
+    Never raises. Items whose render fails simply get no "audio"
+    field and the player falls back to the device voice for them.
+    """
+    import asyncio
+    shard = Path(base_dir) / "shards" / "news.json"
+    audio_dir = Path(base_dir) / "shards" / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    if not shard.exists():
+        print("News audio: no news shard — skipping")
+        return {"rendered": 0, "reused": 0, "failed": 0}
+    try:
+        payload = json.loads(shard.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"News audio: shard unreadable ({exc}) — skipping")
+        return {"rendered": 0, "reused": 0, "failed": 0}
+    jobs = {}   # filename -> (voice, text)
+    targets = []  # (item dict, filename)
+    for page, pg in (payload.get("pages") or {}).items():
+        voice = NEWS_VOICES[_presenter_for(page)]
+        entries = []
+        for it in pg.get("items") or []:
+            entries.append((it, _speech_text(it.get("title"), it.get("summary"), it.get("source"))))
+        for sign in pg.get("signs") or []:
+            entries.append((sign, _speech_text(sign.get("sign"), sign.get("text"), "Daily horoscope")))
+        for item, text in entries:
+            if not text:
+                item.pop("audio", None)
+                continue
+            name = hashlib.sha1((voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
+            jobs.setdefault(name, (voice, text))
+            targets.append((item, name))
+    todo = {n: v for n, v in jobs.items()
+            if not (audio_dir / n).exists() or (audio_dir / n).stat().st_size < 1000}
+    rendered = failed = 0
+    if todo:
+        try:
+            import edge_tts
+        except Exception as exc:
+            print(f"News audio: edge-tts unavailable ({exc}) — device voice fallback")
+            todo = {}
+            failed = len(jobs)
+        if todo:
+            async def render_one(sem, name, voice, text):
+                async with sem:
+                    for attempt in range(2):
+                        tmp = audio_dir / ("." + name + ".tmp")
+                        try:
+                            comm = edge_tts.Communicate(text, voice, rate="-5%")
+                            await asyncio.wait_for(comm.save(str(tmp)), timeout=90)
+                            if tmp.stat().st_size < 1000:
+                                raise ValueError("audio too small")
+                            os.replace(tmp, audio_dir / name)
+                            return True
+                        except Exception as exc:
+                            try:
+                                tmp.unlink()
+                            except OSError:
+                                pass
+                            if attempt == 1:
+                                print(f"News audio {name}: failed ({exc})")
+                            else:
+                                await asyncio.sleep(2)
+                    return False
+            async def render_all():
+                sem = asyncio.Semaphore(5)
+                return await asyncio.gather(*[
+                    render_one(sem, n, v, t) for n, (v, t) in todo.items()])
+            results = asyncio.run(render_all())
+            rendered = sum(1 for r in results if r)
+            failed = len(results) - rendered
+    reused = len(jobs) - len(todo)
+    keep = set()
+    for item, name in targets:
+        if (audio_dir / name).exists() and (audio_dir / name).stat().st_size >= 1000:
+            item["audio"] = "shards/audio/" + name
+            keep.add(name)
+        else:
+            item.pop("audio", None)
+    for old in audio_dir.glob("*.mp3"):
+        if old.name not in keep:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+    rendered_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    _atomic_write_text(shard, rendered_json)
+    print(f"News audio: {rendered} rendered, {reused} reused, {failed} failed, "
+          f"{len(keep)} MP3s in shards/audio/")
+    return {"rendered": rendered, "reused": reused, "failed": failed}
+
+
 def scheme_counts(entries):
     """HTTPS hygiene audit counts (streams + logos).
 
@@ -1942,6 +2064,10 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         update_news(base_dir)
     except Exception as exc:
         print(f"News update failed ({exc}) — playlist already published", file=sys.stderr)
+    try:
+        render_news_audio(base_dir)
+    except Exception as exc:
+        print(f"News audio failed ({exc}) — device voice fallback", file=sys.stderr)
     print(format_sanity_summary(stats, schemes, epg_results))
     return stats
 

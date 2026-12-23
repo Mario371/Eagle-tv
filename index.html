@@ -3716,7 +3716,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       if(page==='107'){var pg=data.pages['107'];if(!pg||!pg.signs||!pg.signs.length)return[];
         var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
         var sel=pg.signs.filter(function(x){return x.sign===saved;})[0]||pg.signs[0];
-        return[{title:sel.sign+' · '+sel.dates,summary:sel.text,source:'Daily horoscope'}];}
+        return[{title:sel.sign+' · '+sel.dates,summary:sel.text,source:'Daily horoscope',audio:sel.audio}];}
       var pg2=data.pages[page];return (pg2&&pg2.items)||[];
     },
     showPage:function(p){window.__eagleVoiceDriving=true;try{show(p);}finally{window.__eagleVoiceDriving=false;}},
@@ -4051,10 +4051,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 
 <script>
 /* 🔊 Listen: spoken news bulletin for anyone who cannot read the
-   screen. Uses the device's own speechSynthesis voice — the best
-   natural/enhanced voice for the UI language — reads headline,
-   summary and source, then moves to the next headline on its own.
-   Standby music ducks under the voice; any channel stops it. */
+   screen. The daily build pre-renders each headline as a neural
+   MP3 (Sonia main, Ryan Sport/Technology) because device voices
+   sounded robotic; the player plays that MP3 first and only falls
+   back to the device's speechSynthesis voice when no MP3 exists.
+   Reads headline, summary and source, then moves to the next
+   headline on its own. Standby music ducks under the voice; any
+   channel stops it. */
 (function(){
   var synth=window.speechSynthesis;
   var LABELS={en:["🔊 Listen","⏹ Stop listening","Listen to the news bulletin","Stop listening to the news","Source","🎙️ News voices ","♀ Female presenter","♂ Male presenter","Auto"],
@@ -4139,7 +4142,32 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(it.source)parts.push(L[4]+': '+it.source);
     return parts.join('. ').replace(/\.\./g,'.');
   }
+  var audioEl=null;
+  function stopAudio(){
+    if(audioEl){try{audioEl.pause();audioEl.removeAttribute('src');audioEl.load();}catch(e){}audioEl=null;}
+  }
   function speak(it,myGen,done,page){
+    /* Pre-rendered neural presenter MP3 first; device voice only
+       as fallback (missing file, load error or blocked play). */
+    if(it&&it.audio){
+      var finished=false;
+      function finish(){if(finished)return;finished=true;stopAudio();if(myGen===gen&&mode)done();}
+      function fallback(){if(finished)return;finished=true;stopAudio();speakDevice(it,myGen,done,page);}
+      try{
+        stopAudio();
+        audioEl=new Audio('./'+it.audio);
+        audioEl.preload='auto';
+        audioEl.onended=finish;
+        audioEl.onerror=fallback;
+        var pr=audioEl.play();
+        if(pr&&pr.catch)pr.catch(fallback);
+        return;
+      }catch(e){fallback();return;}
+    }
+    speakDevice(it,myGen,done,page);
+  }
+  function speakDevice(it,myGen,done,page){
+    if(!synth){if(myGen===gen&&mode)done();return;}
     var u=new SpeechSynthesisUtterance(textFor(it));
     var p=voiceFor(page||it._page||'101'),voice=p.voice;
     if(voice){u.voice=voice;u.lang=voice.lang;}
@@ -4176,7 +4204,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     speak(items[i],myGen,function(){later(function(){teletextStep(myGen,i+1);},400,myGen);},tt.page());
   }
   function start(m){
-    if(!synth)return;
     stop(true);
     mode=m;var myGen=++gen;
     try{synth.cancel();}catch(e){}
@@ -4190,6 +4217,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function stop(keepMode){
     gen++;clearTimeout(gapTimer);
     var was=mode;if(!keepMode)mode=null;
+    stopAudio();
     if(synth){try{synth.cancel();}catch(e){}}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
     if(was==='standby'&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
@@ -4204,7 +4232,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     isTeletext:function(){return mode==='teletext';}
   };
   if(!synth){
-    Array.prototype.forEach.call(document.querySelectorAll('.eagleListenBtn'),function(b){b.style.display='none';});
+    /* No device voice: Listen still works from the pre-rendered
+       MP3s; only the fallback voice picker is skipped. */
+    var v0=document.getElementById('v');
+    if(v0){var onPlay0=function(){if((v0.currentSrc||v0.getAttribute('src'))&&mode)stop();};
+      v0.addEventListener('play',onPlay0);v0.addEventListener('playing',onPlay0);}
+    if(window.__eagleStopStandbyMusic){
+      var origStop0=window.__eagleStopStandbyMusic;
+      window.__eagleStopStandbyMusic=function(){if(mode)stop();origStop0();};
+    }
+    sync();
     return;
   }
   /* 🎙️ Voice picker: every voice on this device, for each
@@ -4269,8 +4306,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     window.__eagleStopStandbyMusic=function(){if(mode)stop();origStop();};
   }
   document.addEventListener('visibilitychange',function(){
-    if(!synth||!mode)return;
-    try{if(document.hidden)synth.pause();else synth.resume();}catch(e){}
+    if(!mode)return;
+    if(audioEl){try{if(document.hidden)audioEl.pause();else audioEl.play();}catch(e){}}
+    if(synth){try{if(document.hidden)synth.pause();else synth.resume();}catch(e){}}
   });
   sync();
 })();
