@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- Fix: Countries/Categories toggle froze after auto language —
+  the language observer now translates only newly added nodes
+  instead of the whole page on every clock tick/render, and the
+  active browse button is highlighted gold
+
 - Hide failed: daily proven-dead hiding extended to Italy, UK and
   Montenegro TV (50% kept guard per group; HTTP/uncertain kept), plus
   a persisted Hide failed toggle in the main player footer that hides

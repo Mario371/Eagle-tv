@@ -1602,8 +1602,9 @@ function browseSync(){
   const a=document.getElementById('browseCountries'),b=document.getElementById('browseCategories');
   if(a)a.setAttribute('aria-pressed',browseMode==="countries"?'true':'false');
   if(b)b.setAttribute('aria-pressed',browseMode==="categories"?'true':'false');
-  if(a)a.style.fontWeight=browseMode==="countries"?'800':'400';
-  if(b)b.style.fontWeight=browseMode==="categories"?'800':'400';
+  [[a,"countries"],[b,"categories"]].forEach(([el,m])=>{if(!el)return;const on=browseMode===m;
+    el.style.fontWeight=on?'800':'400';el.style.background=on?'#E5B84B':'';
+    el.style.color=on?'#0B0F19':'';el.style.borderColor=on?'#E5B84B':'';});
 }
 (function(){
   const a=document.getElementById('browseCountries'),b=document.getElementById('browseCategories');
@@ -4040,10 +4041,10 @@ function applyStatic(){
  var hf=byId("hideFailedBtn");if(hf)setText(hf,hf.getAttribute("aria-pressed")==="true"?d.hideFailedOn:d.hideFailedOff);
  var foot=document.querySelector("footer");
  if(foot){
-   if(foot.firstChild&&foot.firstChild.nodeType===3)foot.firstChild.textContent=d.footer;
+   if(foot.firstChild&&foot.firstChild.nodeType===3&&foot.firstChild.textContent!==d.footer)foot.firstChild.textContent=d.footer;
    var fs=foot.querySelector('a[href*="buymeacoffee"]');setText(fs,d.supportFooter);
-   var sc=foot.querySelector("div:last-child");if(sc&&/Shortcuts|Shkurtore|Scorciatoie|Raccourcis|Atajos|Kısayollar/.test(sc.textContent))sc.textContent=d.shortcuts;
-   var tp=byId("themePicker");if(tp&&tp.firstChild)tp.firstChild.textContent=d.theme;
+   var sc=foot.querySelector("div:last-child");if(sc&&sc.textContent!==d.shortcuts&&/Shortcuts|Shkurtore|Scorciatoie|Raccourcis|Atajos|Kısayollar/.test(sc.textContent))sc.textContent=d.shortcuts;
+   var tp=byId("themePicker");if(tp&&tp.firstChild&&tp.firstChild.textContent!==d.theme)tp.firstChild.textContent=d.theme;
  }
  translateDynamic(document.body);
 }
@@ -4055,7 +4056,7 @@ function phraseMap(){
  return m;
 }
 function translateDynamic(root){
- if(!root||lang==="en"&&state.choice==="en")return;
+ if(!root||lang==="en")return;
  var m=phraseMap();
  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
    var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
@@ -4090,12 +4091,19 @@ function buildPicker(){
 }
 function init(){
  buildPicker();applyStatic();
- var pending=false;
- var obs=new MutationObserver(function(){
-   if(pending)return;pending=true;
-   setTimeout(function(){pending=false;obs.disconnect();applyStatic();obs.observe(document.body,{childList:true,subtree:true,characterData:true});},120);
+ /* Only translate newly added nodes. A full-page re-translate on every
+    mutation (clock tick, standby cycle, channel render) froze taps,
+    including the Countries/Categories toggle. */
+ var pending=[],timer=0;
+ var obs=new MutationObserver(function(records){
+   if(lang==="en")return;
+   records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)pending.push(n);});});
+   if(!pending.length||timer)return;
+   timer=setTimeout(function(){timer=0;var nodes=pending;pending=[];obs.disconnect();
+     nodes.forEach(function(n){if(n.isConnected)translateDynamic(n);});
+     obs.observe(document.body,{childList:true,subtree:true});},200);
  });
- obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+ obs.observe(document.body,{childList:true,subtree:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
