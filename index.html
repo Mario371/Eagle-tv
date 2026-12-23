@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eagle TV — Free TV Channels & Radio From Around the World</title>
 <meta name="description" content="Eagle TV: watch free public TV channels and listen to free radio stations from around the world — Albanian, Kosovo, Italy, UK, Montenegro and 180+ countries. No subscription, no account. Playlist updates daily.">
 <meta name="keywords" content="free TV, free IPTV playlist, M3U playlist, Albanian TV, Kosovo TV, Italian TV, UK TV, Montenegro TV, free radio stations, Eagle TV">
@@ -3361,12 +3361,22 @@ function liteSet(on){
 
 
 <style>
-.snowflake{position:fixed;top:-10px;color:#fff;pointer-events:none;z-index:1;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.8)}
+/* Snow sits behind ALL content: flakes only show in the page background,
+   never across buttons, cards or text, and never catch taps. */
+.snowflake{position:fixed;top:-10px;color:#fff;pointer-events:none;z-index:0;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.45)}
+body>*:not(.snowflake):not(script):not(style){position:relative;z-index:1}
+#miniNow{z-index:900}#guidePanel{z-index:1200}#dvdSaver{z-index:950}
+/* Safe areas: keep header/footer clear of notch, home bar and in-app
+   browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
+header{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-left:calc(20px + env(safe-area-inset-left,0px));padding-right:calc(20px + env(safe-area-inset-right,0px))}
+@media(max-width:560px){header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+#shareToast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 <script>
 // Temporary Christmas snow — remove after Christmas
-(function(){if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<60;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=.35+Math.random()*.65;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
+(function(){if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<36;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*10)+'px';f.style.opacity=.18+Math.random()*.38;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}})();
 </script>
 <script>
 (function(){
