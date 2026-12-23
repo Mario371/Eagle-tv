@@ -572,7 +572,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in picture</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="fullscreenBtn" type="button">⛶ Full Screen</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -1854,6 +1854,32 @@ document.getElementById('pipBtn').onclick=async()=>{
     else playerMsg.textContent="Picture in Picture is not available in this browser — Full Screen still works.";
   }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser — Full Screen still works.";}
 };
+// 📺 Cast to TV: AirPlay picker on Apple devices, Remote Playback
+// (Chromecast etc.) elsewhere. The button only appears when the
+// browser reports a real target — never a fake button.
+(function(){
+  const btn=document.getElementById('castBtn');if(!btn)return;
+  let airplay=false,remote=false;
+  const sync=()=>{btn.hidden=!(airplay||remote);};
+  if(window.WebKitPlaybackTargetAvailabilityEvent&&v.webkitShowPlaybackTargetPicker){
+    v.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{airplay=e.availability==='available';sync();});
+  }
+  if(v.remote&&typeof v.remote.watchAvailability==='function'&&typeof v.remote.prompt==='function'){
+    v.remote.watchAvailability(a=>{remote=!!a;sync();}).catch(()=>{remote=false;sync();});
+  }
+  btn.onclick=async()=>{
+    playerMsg.textContent="";
+    if(!v.src&&!hls){playerMsg.textContent="Pick a channel first, then tap Cast.";return;}
+    try{
+      if(airplay&&v.webkitShowPlaybackTargetPicker)v.webkitShowPlaybackTargetPicker();
+      else if(remote)await v.remote.prompt();
+      else playerMsg.textContent="No TV found to cast to — check it is on the same Wi-Fi.";
+    }catch(e){
+      if(e&&e.name==='NotFoundError')playerMsg.textContent="No TV found to cast to — check it is on the same Wi-Fi.";
+      else if(!(e&&e.name==='AbortError'))playerMsg.textContent="Cast could not start here — Full Screen still works.";
+    }
+  };
+})();
 // ⌨️ Spatial arrow-key / TV-remote navigation: Left/Right move across
 // TV list -> player tools -> radio list by on-screen position, Up/Down
 // move to the nearest control above/below. Typing fields and <select>

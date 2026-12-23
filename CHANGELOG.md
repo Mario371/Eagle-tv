@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- Cast button in the player controls: AirPlay picker on Apple
+  devices and Remote Playback (Chromecast etc.) where the browser
+  supports it; it only appears when a real TV target is available
+
 - Standby music is now Ed's chosen drums groove: kick, snare, hats
   and shaker over warm bass and soft chords, recreated in the
   browser (no audio file), quiet, off by default, and it stops when
