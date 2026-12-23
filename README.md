@@ -85,4 +85,4 @@ Edits apply on the next daily rebuild.
 ## Support
 
 Eagle TV is free. If it helps you, you can support it here:
-https://buymeacoffee.com/chummystau2
+https://buymeacoffee.com/eagletv
