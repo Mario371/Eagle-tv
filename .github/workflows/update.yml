@@ -17,6 +17,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add eagle-tv.m3u epg/al.json epg/at.json epg/be.json epg/bg.json epg/ca.json epg/ch.json epg/de.json epg/es.json epg/fr.json epg/gb.json epg/gr.json epg/hr.json epg/hu.json epg/it.json epg/me.json epg/nl.json epg/pl.json epg/pt.json epg/ro.json epg/rs.json epg/se.json epg/tr.json epg/us.json epg/xk.json
+          git add eagle-tv.m3u epg/al.json epg/at.json epg/be.json epg/bg.json epg/ca.json epg/ch.json epg/de.json epg/es.json epg/fr.json epg/gb.json epg/gr.json epg/hr.json epg/hu.json epg/it.json epg/me.json epg/nl.json epg/pl.json epg/pt.json epg/ro.json epg/rs.json epg/se.json epg/tr.json epg/us.json epg/xk.json shards/news.json
           git diff --cached --quiet || git commit -m "Update playlist"
           git push
