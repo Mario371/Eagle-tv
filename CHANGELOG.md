@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- 📶 Signal button removed from the player controls (Ed
+  doesn't use it) — the live signal pill is still there on the
+  **I** keyboard shortcut for anyone who wants it
+
 - 🌍 Multilingual news: headlines on screen and the two
   presenters now follow the device/UI language — Albanian,
   Italian, German, French, Spanish and Turkish each get native

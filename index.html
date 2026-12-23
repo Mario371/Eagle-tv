@@ -174,7 +174,7 @@ details.topSec{border-color:#3a4a86}
 #signalPill.show{display:inline-flex}
 #signalDot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#f5b301;box-shadow:0 0 8px currentColor;color:#f5b301}
 #signalDot.green{background:#2ecc71;color:#2ecc71}#signalDot.amber{background:#f5b301;color:#f5b301}#signalDot.red{background:#ff3b30;color:#ff3b30}
-#signalBtn[aria-pressed="true"],#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"],#holidaysBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"],#holidaysBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 /* 📺 Guide grid slide-over */
 #guidePanel{position:fixed;top:0;right:0;bottom:0;z-index:1200;width:min(920px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
 #guidePanel.open{transform:none}
@@ -622,7 +622,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="signalBtn" type="button" aria-pressed="false" title="Live signal info: resolution, bitrate and buffer (I)">📶 Signal</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">🏖️ Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">🏖️ Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -3179,7 +3179,7 @@ function numJumpDigitRefresh(){
 // __NUMJUMP_END__
 
 
-// 📶 Live Signal pill (I / Signal button): actual playing resolution,
+// 📶 Live Signal pill (I key only — button removed at Ed's request): actual playing resolution,
 // frame rate when the browser/HLS level exposes it, bitrate and buffer
 // ahead. Sits in the utility area under the player — never over the
 // picture. Native HLS (iPhone Safari) has no level bitrate, so that
@@ -3211,8 +3211,7 @@ function signalFps(level){
 }
 function signalUpdate(){
   const pill=document.getElementById('signalPill'),dot=document.getElementById('signalDot'),
-        text=document.getElementById('signalText'),btn=document.getElementById('signalBtn');
-  if(btn){btn.setAttribute('aria-pressed',signalOn?'true':'false');btn.textContent=signalOn?'📶 Signal: On':'📶 Signal';}
+        text=document.getElementById('signalText');
   if(!pill||!dot||!text)return;
   pill.classList.toggle('show',signalOn);
   if(!signalOn)return;
@@ -3248,7 +3247,7 @@ function signalSet(on){
 }
 ['waiting','stalled'].forEach(ev=>v.addEventListener(ev,()=>{signalStalledAt=Date.now();if(signalOn)signalUpdate();}));
 ['playing','canplay'].forEach(ev=>v.addEventListener(ev,()=>{signalStalledAt=0;if(signalOn)signalUpdate();}));
-(function(){const b=document.getElementById('signalBtn');if(b)b.onclick=()=>signalSet(!signalOn);signalSet(signalOn);})();
+signalSet(signalOn);
 
 // 📺 Guide grid (G / Guide button): slide-over Now & Next timeline for
 // the current country, using the same daily EPG files as the Now/Next
@@ -4932,7 +4931,7 @@ function applyStatic(){
  var own=byId("own");if(own)own.placeholder=d.ownPh;
  setText(byId("loadOwn"),d.loadLink);setText(byId("ownFileLabel"),d.upload);setText(byId("ownStatus"),d.ownNote);
  setText(byId("browseCountries"),d.countries);setText(byId("browseCategories"),d.categories);
- setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);setText(byId("signalBtn"),d.signal);
+ setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);
  setText(byId("guideBtn"),d.guide);setText(byId("newsBtn"),d.news);
  Array.prototype.forEach.call(document.querySelectorAll(".eagleListenBtn"),function(b){
    var on=b.getAttribute("aria-pressed")==="true";
