@@ -4451,5 +4451,126 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+
+<style>
+/* 👋 Welcome greeting: first-visit card over the standby screen */
+#welcomeCard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:5;background:rgba(5,8,15,.55)}
+#welcomeCard.show{display:flex}
+.wcInner{width:min(640px,94%);max-height:94%;overflow:auto;box-sizing:border-box;text-align:left;background:rgba(11,15,25,.96);border:1px solid #232E47;border-left:4px solid #E5B84B;border-radius:12px;padding:18px 20px 16px;color:#F1F5F9;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.wcHead{color:#E5B84B;font-weight:900;letter-spacing:.06em;font-size:15px;text-transform:uppercase}
+.wcTitle{font-size:clamp(24px,4vw,36px);font-weight:900;line-height:1.15;margin:8px 0 6px}
+.wcSub{margin:0;color:#cbd5e1;font-size:15px;line-height:1.5}
+.wcLines{display:none;margin-top:12px}
+.wcLines.show{display:block}
+.wcLine{margin:0 0 10px;padding:10px 12px;border:1px solid #232E47;border-radius:10px;color:#94A3B8;font-size:14px;line-height:1.55}
+.wcLine b{display:block;color:#E5B84B;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.wcLine.on{color:#F1F5F9;border-color:#E5B84B}
+.wcFoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.wcBtn{background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.wcBtn:hover{border-color:#E5B84B}
+.wcBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.wcBtn.primary{background:linear-gradient(180deg,#f6d365,#d4a017);border-color:#d4a017;color:#0B0F19}
+</style>
+<script>
+/* 👋 Welcome greeting: shown once per device on the standby screen.
+   Preview plays both presenters from pre-rendered neural MP3s in
+   shards/news.json (Sonia, then Ryan); the words appear as text
+   while they speak, and stay as the fallback if audio is missing.
+   Dismissing remembers the choice; the footer button replays it. */
+(function(){
+  var poster=document.getElementById('prePlayPoster'),v=document.getElementById('v');
+  if(!poster)return;
+  var FALLBACK=[
+    {presenter:'female',text:"Welcome to Eagle TV. Free TV and radio from around the world, all in one place, with no sign-up and nothing to pay. Our channels and radio stations are checked and updated every single day, so the list you see is always fresh."},
+    {presenter:'male',text:"Getting started is easy. Pick a country or a category below, tap a channel, and you are watching. Star your favourites to keep them close, and tap Listen on the news to hear our presenters read the headlines. Eagle TV is free for everyone. If you enjoy it, the Support button helps keep it going. Happy watching!"}];
+  var card=document.createElement('div');card.id='welcomeCard';
+  card.setAttribute('role','dialog');card.setAttribute('aria-label','Welcome to Eagle TV');
+  card.innerHTML='<div class="wcInner"><div class="wcHead">🦅 Eagle TV</div>'+
+    '<div class="wcTitle">Welcome</div>'+
+    '<p class="wcSub">Free TV &amp; radio from around the world. Listen to a quick preview of what we are about — our two presenters will tell you.</p>'+
+    '<div class="wcLines" aria-live="polite"></div>'+
+    '<div class="wcFoot"><button type="button" class="wcBtn primary wcPreview" aria-pressed="false">▶ Preview what we\'re about</button>'+
+    '<button type="button" class="wcBtn wcDismiss">Got it, thanks</button></div></div>';
+  poster.appendChild(card);
+  var linesBox=card.querySelector('.wcLines'),previewBtn=card.querySelector('.wcPreview'),
+      dismissBtn=card.querySelector('.wcDismiss');
+  var lines=null,audio=null,playing=false,gen=0;
+  function seen(){try{return localStorage.getItem('eagleWelcomeSeen')==='1';}catch(e){return false;}}
+  function remember(){try{localStorage.setItem('eagleWelcomeSeen','1');}catch(e){}}
+  function show(){card.classList.add('show');}
+  function stopAudio(){
+    gen++;playing=false;
+    if(audio){try{audio.pause();}catch(e){}audio=null;}
+    if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
+    previewBtn.textContent='▶ Preview what we\'re about';
+    previewBtn.setAttribute('aria-pressed','false');
+    Array.prototype.forEach.call(linesBox.children,function(el){el.classList.remove('on');});
+  }
+  function hide(rememberIt){stopAudio();card.classList.remove('show');if(rememberIt)remember();}
+  function renderLines(){
+    linesBox.innerHTML='';
+    (lines||FALLBACK).forEach(function(line){
+      var p=document.createElement('p');p.className='wcLine';
+      var b=document.createElement('b');b.textContent=line.presenter==='male'?'♂ Presenter':'♀ Presenter';
+      p.appendChild(b);p.appendChild(document.createTextNode(line.text||''));
+      linesBox.appendChild(p);
+    });
+  }
+  function playFrom(i,myGen){
+    if(myGen!==gen)return;
+    var list=lines||FALLBACK;
+    if(i>=list.length){stopAudio();return;}
+    Array.prototype.forEach.call(linesBox.children,function(el,k){el.classList.toggle('on',k===i);});
+    var src=list[i].audio;
+    if(!src){playFrom(i+1,myGen);return;}
+    audio=new Audio(src);
+    audio.onended=function(){playFrom(i+1,myGen);};
+    audio.onerror=function(){playFrom(i+1,myGen);};
+    var pr=audio.play();
+    if(pr&&pr.catch)pr.catch(function(){playFrom(i+1,myGen);});
+  }
+  function preview(){
+    if(playing){stopAudio();return;}
+    linesBox.classList.add('show');
+    var start=function(){
+      renderLines();linesBox.classList.add('show');
+      playing=true;gen++;
+      previewBtn.textContent='⏹ Stop preview';
+      previewBtn.setAttribute('aria-pressed','true');
+      if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);
+      playFrom(0,gen);
+    };
+    if(lines){start();return;}
+    fetch('./shards/news.json',{cache:'no-cache'}).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();
+    }).then(function(j){
+      lines=(j&&j.welcome&&j.welcome.length)?j.welcome:FALLBACK;start();
+    }).catch(function(){lines=FALLBACK;start();});
+  }
+  previewBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();preview();});
+  dismissBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide(true);});
+  card.addEventListener('click',function(e){e.stopPropagation();});
+  if(v){var onPlay=function(){if(v.currentSrc||v.getAttribute('src'))hide(true);};
+    v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&card.classList.contains('show'))hide(true);
+  });
+  /* Footer replay, for anyone who dismissed it or wants it again. */
+  var foot=document.querySelector('footer');
+  if(foot){
+    var replay=document.createElement('button');
+    replay.type='button';replay.id='welcomeReplayBtn';
+    replay.textContent='👋 Welcome preview';
+    replay.title='Hear the Eagle TV welcome greeting from our two presenters';
+    replay.addEventListener('click',function(){
+      show();
+      try{poster.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+      preview();
+    });
+    foot.appendChild(replay);
+  }
+  if(!seen())show();
+})();
+</script>
 </body>
 </html>

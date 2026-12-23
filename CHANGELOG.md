@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 👋 Welcome greeting: first-time visitors get a Welcome card on
+  the standby screen with a ▶ Preview what we're about button —
+  both presenters introduce Eagle TV (free TV & radio from around
+  the world, daily updates, how to start, optional Support) from
+  pre-rendered neural MP3s with the words shown as text; dismissing
+  remembers the choice and a footer 👋 Welcome preview button
+  replays it any time
+
 - 🔊 Listen spoken news: standby news and Teletext can read the
   bulletin aloud with two proper newsreader presenters — the
   daily build pre-renders every headline as a neural MP3 (female

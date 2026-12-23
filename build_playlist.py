@@ -1780,6 +1780,15 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
 # here never breaks the playlist or the news shard.
 NEWS_VOICES = {"female": "en-GB-SoniaNeural", "male": "en-GB-RyanNeural"}
 
+# 👋 Welcome greeting: both presenters introduce Eagle TV on a
+# visitor's first visit. Pre-rendered like the headlines so every
+# device hears the same proper voices; text ships in the shard as
+# the fallback transcript.
+WELCOME_LINES = [
+    {"presenter": "female", "text": "Welcome to Eagle TV. Free TV and radio from around the world, all in one place, with no sign-up and nothing to pay. Our channels and radio stations are checked and updated every single day, so the list you see is always fresh."},
+    {"presenter": "male", "text": "Getting started is easy. Pick a country or a category below, tap a channel, and you are watching. Star your favourites to keep them close, and tap Listen on the news to hear our presenters read the headlines. Eagle TV is free for everyone. If you enjoy it, the Support button helps keep it going. Happy watching!"},
+]
+
 def _presenter_for(page):
     return "male" if str(page) in ("108", "110") else "female"
 
@@ -1831,6 +1840,12 @@ def render_news_audio(base_dir):
             name = hashlib.sha1((voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
             jobs.setdefault(name, (voice, text))
             targets.append((item, name))
+    payload["welcome"] = [dict(line) for line in WELCOME_LINES]
+    for line in payload["welcome"]:
+        voice = NEWS_VOICES[line["presenter"]]
+        name = hashlib.sha1((voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
+        jobs.setdefault(name, (voice, line["text"]))
+        targets.append((line, name))
     todo = {n: v for n, v in jobs.items()
             if not (audio_dir / n).exists() or (audio_dir / n).stat().st_size < 1000}
     rendered = failed = 0
