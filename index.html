@@ -553,6 +553,21 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </style>
 <style>
 /* 🧹 Declutter: More sheet on narrow screens, BYO playlist drawer, plain LIVE */
+#skipLink{position:absolute;left:12px;top:-60px;z-index:1400;padding:10px 14px;border-radius:999px;background:#f5c542;color:#111827;font-weight:900;text-decoration:none}
+#skipLink:focus{top:12px}
+header, #liteBanner, #playerWrap, #now, #epgNow, #signalPill, #connectionStatus, #continueBar, #shareToast, #playerTools, #installHint, #browseToggle, #topSections, #list, footer{max-width:1440px;margin-left:auto;margin-right:auto}
+header{width:calc(100% - 40px)}
+#liteBanner{width:calc(100% - 40px)}
+#playerWrap{width:calc(100% - 40px);margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+#playerWrap video{border-radius:15px}
+#now,#epgNow,#signalPill,#connectionStatus,#continueBar,#shareToast,#playerTools{width:calc(100% - 40px)}
+#now{padding-top:12px;padding-bottom:8px}
+.controls{position:sticky;bottom:0;z-index:115;max-width:1440px;margin:0 auto;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);background:rgba(11,16,32,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#browseToggle{width:calc(100% - 40px);padding-top:10px}
+#topSections,#list{width:calc(100% - 40px)}
+#welcomeCard{position:absolute!important;inset:auto 18px 18px auto!important;width:min(430px,calc(100vw - 36px));z-index:1250!important;padding:0!important;align-items:stretch!important;background:transparent!important}
+#welcomeCard.show{display:block}
+#welcomeCard .wcInner{width:100%;max-height:min(520px,calc(100vh - 36px));border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.58)}
 #moreBtn{display:none}
 #liveBtn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default}
 #liveBtn .liveDot{color:#e33}
@@ -561,6 +576,15 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 #ownDrawer.open{display:flex}
 #ownDrawer #own{flex:1 1 260px;min-width:0}
 @media(max-width:720px){
+  header,#liteBanner,#playerWrap,#now,#epgNow,#signalPill,#connectionStatus,#continueBar,#shareToast,#playerTools,#installHint,#browseToggle,#topSections,#list{width:calc(100% - 24px)}
+  header{width:calc(100% - 24px)}
+  #liteBanner{width:calc(100% - 24px)}
+  #playerWrap{width:calc(100% - 24px);border-radius:12px;margin-top:4px}
+  .controls{position:static;padding:10px 12px}
+  #browseToggle{width:calc(100% - 24px);margin-top:4px}
+  #topSections,#list{width:calc(100% - 24px)}
+  #welcomeCard{inset:auto 12px 12px!important;width:calc(100vw - 24px)}
+  #welcomeCard .wcInner{max-height:55vh}
   #moreBtn{display:inline-block}
   #playerTools{justify-content:flex-start}
   #playerTools:not(.more-open) .util{display:none!important}
@@ -572,6 +596,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </style>
 </head>
 <body>
+<a id="skipLink" href="#browseToggle">Skip to channels</a>
 <header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
 <div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
