@@ -570,9 +570,22 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   #playerTools.more-open #moreBtn{background:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 }
 </style>
+<style>
+/* ⚙️ Settings: the footer becomes a panel opened from the header button. */
+#settingsBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px;font-size:18px;cursor:pointer;line-height:1}
+#settingsBtn[aria-expanded="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+footer#siteFooter{display:none}
+footer#siteFooter.settings-open{display:block;opacity:1!important;filter:none!important;margin:0 14px 18px;padding:16px 18px;border:1px solid var(--controlBorder,#334);border-radius:16px;background:var(--surface2,rgba(255,255,255,.04));font-size:14px;line-height:2.2}
+footer#siteFooter.settings-open>*{vertical-align:middle}
+@media(max-width:720px){footer#siteFooter .shortcutsHint{display:none}}
+</style>
+<style>
+#settingsBtn{gap:8px;padding:10px 16px;font-size:15px;font-weight:700;white-space:nowrap}
+@media(max-width:640px){header .headerActions{flex-wrap:wrap;justify-content:flex-end}}
+</style>
 </head>
 <body>
-<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
+<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="siteFooter" aria-label="Settings" title="Settings: language, theme, voices and channel options"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Settings</span></button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
 <div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
 /* ⚡ Show the true Lite state immediately, before the main script loads. */
@@ -690,7 +703,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   <div id="ytHead"><div style="flex:1;min-width:0"><div id="ytTitle">▶ YouTube Live</div><div id="ytSub">Official broadcaster live streams</div></div><button id="ytClose" type="button" aria-label="Close YouTube Live">✕ Close</button></div>
   <div id="ytBody"><p id="ytNote">Some channels are live only for shows — YouTube shows what is on.</p><div id="ytList"></div></div>
 </aside>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="color:#f6d365">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
+<footer id="siteFooter">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="color:#f6d365">🎄 Support Eagle TV ☕</a><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div class="shortcutsHint" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -5330,6 +5343,21 @@ listEl.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){
   if(open&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen(false);btn.focus();}
 },true);
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('settingsBtn'),f=document.getElementById('siteFooter');
+  if(!b||!f)return;
+  function set(open){
+    f.classList.toggle('settings-open',!!open);
+    b.setAttribute('aria-expanded',open?'true':'false');
+    if(open){try{f.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
+  }
+  b.addEventListener('click',function(){set(!f.classList.contains('settings-open'));});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&f.classList.contains('settings-open')){set(false);b.focus();}
+  });
 })();
 </script>
 </body>
