@@ -1004,7 +1004,7 @@ function makeCard(c,number){
 function topSection(title,items,emptyText,q,withBackup,countLabel){
   const shown=q?items.filter(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q)):items;
   if(q&&!shown.length)return null;
-  const det=document.createElement('details');det.className='country topSec';det.open=true;
+  const det=document.createElement('details');det.className='country topSec';det.open=false;
   const sum=document.createElement('summary');
   sum.innerHTML="<span></span><span class='count'></span>";
   sum.children[0].textContent=title;
@@ -1779,7 +1779,6 @@ function render(){
       if(!liteMode)det.open=true;
       else if(liteSearchBudget>0){det.open=true;liteSearchBudget-=Math.min(matches.length,LITE_CARD_CAP);}
     }
-    else if(browseMode==="categories"?g.endsWith(" News"):(!countryMemoryRestored&&g===defaultOpenGroup(gs,restoreGroup)))det.open=true;
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
@@ -1849,7 +1848,6 @@ function renderFallback(){
     const items=groups.get(g);
     const det=document.createElement('details');det.className='country';
     const fbRestore=(!(location.hash||'').includes('channel=')&&lastGroup&&groups.has(lastGroup))?lastGroup:null;
-    if(g===defaultOpenGroup(names,fbRestore))det.open=true;
     const sum=document.createElement('summary');sum.textContent=g+" — "+items.length.toLocaleString("en-GB")+" channels";det.appendChild(sum);
     const grid=document.createElement('div');grid.className='grid';
     items.slice(0,400).forEach((c,i)=>{
