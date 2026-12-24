@@ -557,6 +557,14 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 #skipLink:focus{top:12px}
 header, #liteBanner, #playerWrap, #now, #epgNow, #signalPill, #connectionStatus, #continueBar, #shareToast, #playerTools, #installHint, #browseToggle, #topSections, #list, footer{max-width:1440px;margin-left:auto;margin-right:auto}
 header{width:calc(100% - 40px)}
+header{position:relative;border-bottom:1px solid var(--border);padding-bottom:14px}
+header .brand{flex:0 0 auto}
+.siteNav{display:flex;align-items:center;gap:3px;margin-left:auto}
+.siteNav a,.siteNav button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:750;text-decoration:none;white-space:nowrap;cursor:pointer}
+.siteNav a:hover,.siteNav button:hover{background:var(--surface2);border-color:var(--border);color:var(--accent)}
+.siteNav a:focus-visible,.siteNav button:focus-visible,#siteMenuBtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#siteMenuBtn{display:none;min-width:44px;min-height:44px;border-radius:12px;font-size:20px}
+.headerActions{margin-left:0}
 #liteBanner{width:calc(100% - 40px)}
 #playerWrap{width:calc(100% - 40px);margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.22)}
 #playerWrap video{border-radius:15px}
@@ -565,9 +573,25 @@ header{width:calc(100% - 40px)}
 .controls{position:sticky;bottom:0;z-index:115;max-width:1440px;margin:0 auto;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);background:rgba(11,16,32,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #browseToggle{width:calc(100% - 40px);padding-top:10px}
 #topSections,#list{width:calc(100% - 40px)}
-#welcomeCard{position:absolute!important;inset:auto 18px 18px auto!important;width:min(430px,calc(100vw - 36px));z-index:1250!important;padding:0!important;align-items:stretch!important;background:transparent!important}
+#welcomeCard{position:absolute!important;inset:auto 14px 12px auto!important;width:min(330px,calc(100vw - 40px));z-index:1250!important;padding:0!important;align-items:stretch!important;background:transparent!important}
 #welcomeCard.show{display:block}
-#welcomeCard .wcInner{width:100%;max-height:min(520px,calc(100vh - 36px));border-radius:16px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.58)}
+#welcomeCard .wcInner{width:100%;max-height:min(400px,calc(100vh - 24px));border-radius:16px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.58)}
+#welcomeCard .wcHead{font-size:12px}
+#welcomeCard .wcTitle{font-size:26px;margin:4px 0}
+#welcomeCard .wcSub{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+#welcomeCard .wcFoot{gap:6px;margin-top:8px}
+#welcomeCard .wcBtn{padding:8px 10px;font-size:13px}
+.eagleAbout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center;width:calc(100% - 40px);max-width:1440px;margin:48px auto 32px;padding:clamp(22px,4vw,56px);border:1px solid var(--border);border-radius:24px;background:linear-gradient(120deg,var(--surface),var(--bg));box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.eagleAboutCopy{max-width:620px}
+.eagleEyebrow{margin:0 0 10px;color:var(--accent);font-size:12px;font-weight:900;letter-spacing:.16em}
+.eagleAbout h2{margin:0 0 12px;color:var(--text);font:900 clamp(26px,4vw,46px)/1.1 var(--displayFont);letter-spacing:-.02em}
+.eagleAboutCopy>p:not(.eagleEyebrow){max-width:56ch;color:var(--text);opacity:.78;font-size:16px;line-height:1.7}
+.eagleAboutCopy>a{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:11px 16px;border-radius:999px;background:var(--accent);color:var(--accentText);font-weight:900;text-decoration:none}
+.eagleAboutPoints{display:grid;gap:10px}
+.eagleAboutPoints>div{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.eagleAboutPoints>div>span{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface2);font-size:20px}
+.eagleAboutPoints strong{font-size:15px}
+.eagleAboutPoints small{margin-top:2px;color:var(--text);opacity:.7;font-size:13px;line-height:1.4}
 #mobilePlayerActions{display:none}
 #channelFilters{display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:1440px;margin:6px auto 8px;padding:2px 20px;scrollbar-width:none}
 #channelFilters::-webkit-scrollbar{display:none}
@@ -583,8 +607,16 @@ header{width:calc(100% - 40px)}
 #ownDrawer.open{display:flex}
 #ownDrawer #own{flex:1 1 260px;min-width:0}
 @media(max-width:720px){
+  html,body{overflow-x:hidden}
   header,#liteBanner,#playerWrap,#now,#epgNow,#signalPill,#connectionStatus,#continueBar,#shareToast,#playerTools,#installHint,#browseToggle,#topSections,#list{width:calc(100% - 24px)}
   header{width:calc(100% - 24px)}
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:0;padding-bottom:8px}
+  header .brand{grid-column:1;flex:1 1 auto}
+  #siteMenuBtn{display:inline-flex;grid-column:2;grid-row:1;align-items:center;justify-content:center}
+  #siteNav{display:none;grid-column:1/-1;grid-row:2;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;width:100%;margin:0;padding:8px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+  #siteNav.open{display:flex}
+  #siteNav a,#siteNav button{flex:1 1 auto}
+  .headerActions{grid-column:1/-1;grid-row:3;margin:0;width:100%}
   #liteBanner{width:calc(100% - 24px)}
   #playerWrap{width:calc(100% - 24px);border-radius:12px;margin-top:4px}
   .controls{position:static;padding:10px 12px}
@@ -612,6 +644,8 @@ header{width:calc(100% - 40px)}
   #welcomeCard .wcSub{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   #welcomeCard .wcFoot{gap:6px;margin-top:8px}
   #welcomeCard .wcBtn{padding:7px 10px;font-size:12px}
+  .eagleAbout{grid-template-columns:1fr;gap:18px;width:calc(100% - 24px);margin:30px auto 20px;padding:20px;border-radius:18px}
+  .eagleAbout h2{font-size:30px}
   #moreBtn{display:inline-block}
   #playerTools{justify-content:flex-start}
   #playerTools:not(.more-open) .util{display:none!important}
@@ -635,7 +669,18 @@ header{width:calc(100% - 40px)}
 </head>
 <body>
 <a id="skipLink" href="#channelFilters">Skip to channels</a>
-<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
+<header>
+  <div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div>
+  <button id="siteMenuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open site menu">☰</button>
+  <nav id="siteNav" class="siteNav" aria-label="Main navigation">
+    <a id="navWatch" href="#playerWrap">Watch</a>
+    <a id="navBrowse" href="#channelFilters">Browse channels</a>
+    <button id="navGuideBtn" type="button">📺 Guide</button>
+    <button id="navNewsBtn" type="button">📰 News</button>
+    <a id="navAbout" href="#aboutEagle">About</a>
+  </nav>
+  <div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div>
+</header>
 <div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
 /* ⚡ Show the true Lite state immediately, before the main script loads. */
@@ -736,6 +781,24 @@ header{width:calc(100% - 40px)}
 <script>
 (function(){
   function click(id){var el=document.getElementById(id);if(el)el.click();}
+  var menuBtn=document.getElementById('siteMenuBtn'),nav=document.getElementById('siteNav');
+  function menuSet(open){
+    if(!menuBtn||!nav)return;
+    nav.classList.toggle('open',!!open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+    menuBtn.setAttribute('aria-label',open?(menuBtn.dataset.menuCloseLabel||'Close site menu'):(menuBtn.dataset.menuOpenLabel||'Open site menu'));
+    menuBtn.textContent=open?'✕':'☰';
+  }
+  if(menuBtn)menuBtn.addEventListener('click',function(){menuSet(!nav.classList.contains('open'));});
+  if(nav){
+    nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){menuSet(false);});});
+    [['navGuideBtn','guideBtn'],['navNewsBtn','newsBtn']].forEach(function(pair){
+      var btn=document.getElementById(pair[0]);if(btn)btn.addEventListener('click',function(){click(pair[1]);menuSet(false);});
+    });
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&nav&&nav.classList.contains('open')){menuSet(false);menuBtn.focus();}
+  });
   var prev=document.getElementById('mobilePrev'),next=document.getElementById('mobileNext');
   if(prev)prev.addEventListener('click',function(){if(typeof window.mediaZap==='function')window.mediaZap(-1);});
   if(next)next.addEventListener('click',function(){if(typeof window.mediaZap==='function')window.mediaZap(1);});
@@ -782,6 +845,19 @@ header{width:calc(100% - 40px)}
 </div>
 <div id="topSections"></div>
 <div id="list"></div>
+<section id="aboutEagle" class="eagleAbout" aria-labelledby="aboutEagleTitle">
+  <div class="eagleAboutCopy">
+    <p class="eagleEyebrow">ABOUT EAGLE TV</p>
+    <h2 id="aboutEagleTitle">Public TV and radio, from around the world.</h2>
+    <p>Browse by country or category, then watch or listen to streams provided by broadcasters. No account or subscription is needed.</p>
+    <a href="#channelFilters">Explore channels <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="eagleAboutPoints" aria-label="Eagle TV highlights">
+    <div><span aria-hidden="true">🌍</span><strong>Worldwide</strong><small>Channels and radio from many countries</small></div>
+    <div><span aria-hidden="true">🆓</span><strong>Free to browse</strong><small>No account or subscription required</small></div>
+    <div><span aria-hidden="true">🔄</span><strong>Updated daily</strong><small>Refresh the list for the latest streams</small></div>
+  </div>
+</section>
 <div id="dvdSaver" aria-hidden="true"><div id="dvdLogo"><img id="dvdLogoImg" alt=""><span>Eagle TV</span></div></div>
 <div id="miniNow" aria-label="Now playing">
   <button id="miniNowMain" type="button" aria-label="Back to player">
@@ -5237,6 +5313,18 @@ function applyStatic(){
  var own=byId("own");if(own)own.placeholder=d.ownPh;
  setText(byId("loadOwn"),d.loadLink);setText(byId("ownFileLabel"),d.upload);setText(byId("ownStatus"),d.ownNote);
  setText(byId("browseCountries"),d.countries);setText(byId("browseCategories"),d.categories);
+ var navCopy={
+  en:{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"},
+  sq:{watch:"Shiko",browse:"Shfleto kanalet",about:"Rreth nesh",menu:"Hap menunë",close:"Mbyll menunë"},
+  it:{watch:"Guarda",browse:"Sfoglia i canali",about:"Chi siamo",menu:"Apri il menu",close:"Chiudi il menu"},
+  de:{watch:"Ansehen",browse:"Kanäle entdecken",about:"Über uns",menu:"Menü öffnen",close:"Menü schließen"},
+  fr:{watch:"Regarder",browse:"Parcourir les chaînes",about:"À propos",menu:"Ouvrir le menu",close:"Fermer le menu"},
+  es:{watch:"Ver",browse:"Explorar canales",about:"Acerca de",menu:"Abrir menú",close:"Cerrar menú"},
+  tr:{watch:"İzle",browse:"Kanallara göz at",about:"Hakkında",menu:"Menüyü aç",close:"Menüyü kapat"}
+ }[lang]||{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"};
+ setText(byId("navWatch"),navCopy.watch);setText(byId("navBrowse"),navCopy.browse);setText(byId("navAbout"),navCopy.about);
+ setText(byId("navGuideBtn"),d.guide);setText(byId("navNewsBtn"),d.news);
+ var menuBtn=byId("siteMenuBtn");if(menuBtn){menuBtn.dataset.menuOpenLabel=navCopy.menu;menuBtn.dataset.menuCloseLabel=navCopy.close;menuBtn.setAttribute("aria-label",menuBtn.getAttribute("aria-expanded")==="true"?navCopy.close:navCopy.menu);}
  setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);
  setText(byId("guideBtn"),d.guide);setText(byId("newsBtn"),d.news);
  Array.prototype.forEach.call(document.querySelectorAll(".eagleListenBtn"),function(b){
