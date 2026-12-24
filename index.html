@@ -605,8 +605,13 @@ header{width:calc(100% - 40px)}
   #channelFilters button{flex:0 0 auto;min-height:48px;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid #3a4a86;font-size:17px;font-weight:800}
   #channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
   #channelSummary{width:calc(100% - 24px);margin:0 auto 14px;padding:0;color:var(--textMuted,#aeb8cc);font-size:16px;font-weight:700}
-  #welcomeCard{inset:auto 12px 12px!important;width:calc(100vw - 24px)}
-  #welcomeCard .wcInner{max-height:55vh}
+  #welcomeCard{inset:auto 8px 8px!important;width:min(300px,calc(100vw - 32px))}
+  #welcomeCard .wcInner{max-height:45vh;padding:12px}
+  #welcomeCard .wcHead{font-size:12px}
+  #welcomeCard .wcTitle{font-size:24px;margin:4px 0}
+  #welcomeCard .wcSub{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #welcomeCard .wcFoot{gap:6px;margin-top:8px}
+  #welcomeCard .wcBtn{padding:7px 10px;font-size:12px}
   #moreBtn{display:inline-block}
   #playerTools{justify-content:flex-start}
   #playerTools:not(.more-open) .util{display:none!important}
