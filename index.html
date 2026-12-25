@@ -657,6 +657,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
     <button id="loadOwn">Load my link</button>
     <label id="ownFileLabel" class="uploadBtn" for="ownFile" tabindex="0">📂 Upload M3U file</label>
     <input id="ownFile" type="file" accept=".m3u,.m3u8,.txt">
+    <button id="backToEagleBtn" type="button" hidden>🦅 Back to Eagle TV channels</button>
     <span id="ownStatus" aria-live="polite">Your own playlist file stays on this device — it is not uploaded anywhere.</span>
   </div>
 </div>
@@ -1972,6 +1973,16 @@ function radioThemeOf(c){
   return "more";
 }
 function render(){
+  try{renderInner();}
+  catch(e){
+    /* A browser quirk in one browse mode (older LG Chromium and
+       Categories, 2026-12-25) must not trap the list: fall back
+       to Countries, then to the plain list. Channels stay. */
+    try{browseMode="countries";browseSync();renderInner();}
+    catch(_){try{renderFallback();}catch(__){}}
+  }
+}
+function renderInner(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   if(preserveOpenGroups===null)
     preserveOpenGroups=new Set([...document.querySelectorAll('#list details.country[data-group][open]')].map(d=>d.dataset.group));
@@ -2115,6 +2126,10 @@ function renderFallback(){
 function loadText(text,label){
   const parsed=parse(text||"",label?'user':'unknown');
   if(!parsed.length)return 0;
+  /* A truncated Eagle playlist fetch must never replace the full
+     list with a handful of channels: reject it so the next source
+     is tried and any channels already showing stay. */
+  if(!label&&parsed.length<1000)return 0;
   channels=label?parsed:parsed.concat(YOUTUBE_LIVE);
   try{resolveSavedTvg();}catch(e){}
   try{
@@ -2125,7 +2140,14 @@ function loadText(text,label){
   }
   now.textContent=channels.length.toLocaleString("en-GB")+" channels";
   try{resolveSharedLink();}catch(e){}
-  if(label)document.getElementById('ownStatus').textContent=label+": "+channels.length.toLocaleString("en-GB")+" channels loaded.";
+  if(label){
+    document.getElementById('ownStatus').textContent=label+": "+channels.length.toLocaleString("en-GB")+" channels loaded.";
+    const back=document.getElementById('backToEagleBtn');if(back)back.hidden=false;
+    const drawer=document.getElementById('ownDrawer');
+    if(drawer){drawer.hidden=false;drawer.classList.add('open');}
+  }else{
+    const back=document.getElementById('backToEagleBtn');if(back)back.hidden=true;
+  }
   return channels.length;
 }
 let loadGeneration=0;
@@ -2153,7 +2175,7 @@ async function load(url){
   try{
     const text=await fetchPlaylistText(url);
     if(gen!==loadGeneration)return;
-    if(!loadText(text))throw new Error("no channels");
+    if(!loadText(text,"Your playlist"))throw new Error("no channels");
   }catch(e){
     if(gen===loadGeneration)now.textContent="Could not load that link. Check it and try again.";
   }
@@ -2213,6 +2235,11 @@ document.getElementById('loadOwn').onclick=()=>{
   const u=document.getElementById('own').value.trim();
   if(u)load(u);
 };
+(function(){const b=document.getElementById('backToEagleBtn');
+  if(b)b.onclick=()=>{b.hidden=true;
+    const q=document.getElementById('q');if(q)q.value="";
+    const cb=document.getElementById('clearSearchBtn');if(cb)cb.hidden=true;
+    loadDefault();};})();
 document.getElementById('ownFileLabel').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('ownFile').click();}};
 document.getElementById('ownFile').onchange=async e=>{
   const file=e.target.files&&e.target.files[0];e.target.value="";

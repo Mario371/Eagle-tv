@@ -13,7 +13,11 @@
   Countries/Categories clears the search and brings all channels
   back. Recently watched only shows in the Favourites tab again
   once search is clear. Radio-theme matching also no longer uses
-  a regex feature older TV browsers lack
+  a regex feature older TV browsers lack, a render error in one
+  browse mode now falls back to Countries/plain list instead of
+  leaving a stale one-channel list, a truncated playlist fetch
+  can never replace the full list, and loading your own playlist
+  shows a 🦅 Back to Eagle TV channels recovery button
 
 - 📺 Fullscreen picture centring on TVs: on Ed's LG the wide-screen
   sidebar padding leaked into fullscreen, shifting the picture
