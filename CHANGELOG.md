@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🎄 Wider top festive banner (Ed, build 173): the small
+  centred banner looked silly, so it now stretches near
+  full width on phones (same side margins as Home/Support,
+  same compact 42px height) with slightly larger title,
+  greeting, tagline and tree. Desktop/Cinema banner is
+  proportionally wider too (up to 720px, same 64px
+  height); New Year art stays the same size as Christmas.
+  Safe-area top fix, banner dates, Home/Support,
+  Listen + Mute, zoom lock, Santa, Eagle Info, tabs,
+  favourites, own playlist TV only, radio, removals,
+  Preview deleted, Podcasts and Quiz unchanged, Sudoku
+  stays gone. Diagnostics shows build 173. Main player
+  only, Lite untouched.
+
 - 🎄 Top festive banner safe area (Ed, build 172): in the
   home-screen app the banner was clipped behind the iPhone
   status bar (it showed fine in the browser). Festive header
