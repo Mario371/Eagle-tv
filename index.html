@@ -5686,7 +5686,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script>
 /* 🗂️ TV / Radio / Favourites / YouTube Live tabs (Ed, 2026-12-25:
    the All tab duplicated TV, so YouTube Live takes its place):
-   one section at a time to declutter, TV first by default.
+   one section at a time to declutter. No tab starts pressed
+   (Ed, build 174): standby shows first, pressing a tab opens it.
    Filters the already-rendered sections only — playlist,
    categories, pins and playback are untouched. Searching shows
    matches across every tab so nothing is hidden from a search;
@@ -5704,14 +5705,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     tr:['TV','Radyo','Twitch','YouTube Live']};
   var MODES=['tv','radio','twitch','youtube'];
   var mode='tv';
-  var tabOpen=true; /* Ed: pressing the active tab again hides its list; pressing again shows it */
+  /* Ed (build 174): fresh load starts with no tab pressed and no
+     list open — standby/Home first. Pressing a tab opens it;
+     pressing the same tab again hides it (existing toggle).
+     A shared #channel= deep link still opens its tab, as before. */
+  var tabOpen=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
+  try{
+    var deep=new URLSearchParams((location.hash||'').replace(/^#/,''));
+    if(deep.get('channel')){
+      tabOpen=true;
+      mode=((deep.get('group')||'').indexOf('📻')>=0)?'radio':'tv';
+    }
+  }catch(e){}
   var style=document.createElement('style');
   style.textContent=
     '#eagleTabs{display:flex;gap:8px;margin:6px 20px 2px;flex-wrap:wrap}'+
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
-    '#eagleTabs button.tabClosed{background:transparent;border:2px solid #E5B84B;color:var(--text,#fff);font-weight:800}'+
     'body.eagleTabClosed .controls,body.eagleTabClosed #installHint,body.eagleTabClosed #browseToggle,body.eagleTabClosed #podPanel,body.eagleTabClosed #topSections,body.eagleTabClosed #list,body.eagleTabClosed #ytSearchBox,body.eagleTabClosed #ytResults,body.eagleTabClosed #twSearchBox,body.eagleTabClosed #twResults,body.eagleTabClosed #cinemaRail{display:none!important}'+
     'body.eagleCinemaLayout.eagleTabClosed{padding-right:0}'+
     /* Ed's photo: YouTube/Twitch are search-only, so the main
@@ -6178,10 +6189,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         b.innerHTML='<span class="twLogo" aria-hidden="true">T</span><span>Twitch</span>';
       }else b.textContent=labels[i];
       b.setAttribute('aria-label',labels[i]);
-      b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
-      b.setAttribute('aria-selected',b.dataset.tab===mode?'true':'false');
-      b.setAttribute('aria-expanded',(b.dataset.tab===mode&&tabOpen)?'true':'false');
-      b.classList.toggle('tabClosed',b.dataset.tab===mode&&!tabOpen);
+      /* Only an open tab is pressed/gold. Closed = unpressed,
+         including the fresh-load state where nothing is open. */
+      var isOpen=(b.dataset.tab===mode&&tabOpen);
+      b.setAttribute('aria-pressed',isOpen?'true':'false');
+      b.setAttribute('aria-selected',isOpen?'true':'false');
+      b.setAttribute('aria-expanded',isOpen?'true':'false');
     });
     var str=YT_STR[lang()]||YT_STR.en;
     var inp=document.getElementById('ytSearchInput');
@@ -7723,7 +7736,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 173'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 174'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],

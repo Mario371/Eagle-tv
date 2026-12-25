@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ No tab pressed at start (Ed, build 174): fresh load
+  now starts on the standby/Home screen with TV, Radio,
+  Twitch and YouTube all closed and unpressed — no list
+  open. Pressing a tab opens it; pressing the same tab
+  again hides it, and a closed tab no longer keeps a gold
+  outline. A shared #channel= deep link still opens its
+  TV/Radio tab as before. Full-width festive banner and
+  safe area, Listen + Mute, zoom lock, Santa, Eagle Info,
+  Settings/More below tabs, favourites inside tabs, own
+  playlist TV only, radio, removals, Preview deleted,
+  Podcasts and Quiz unchanged, Sudoku stays gone.
+  Diagnostics shows build 174. Main player only, Lite
+  untouched.
+
 - 🎄 Wider top festive banner (Ed, build 173): the small
   centred banner looked silly, so it now stretches near
   full width on phones (same side margins as Home/Support,
