@@ -4,21 +4,12 @@ Watch free public TV channels and listen to free radio stations from
 around the world. No subscription, no account, no ads — just free
 channels and radio, updated daily.
 
-**▶ Watch now:** https://eagle-tv.netlify.app/
+**▶ Watch now:** https://eagle-tv.pages.dev/
 
-**📺 Weaker/older TVs (Lite):** https://eagle-tv.netlify.app/lite.html
+**📺 Weaker/older TVs (Lite):** https://eagle-tv.pages.dev/lite.html
 
-**Backup link (GitHub Pages):** https://mario371.github.io/Eagle-tv/
-
-## Website files
-
-- `index.html` contains the page structure.
-- `styles.css` contains the page styles.
-- `bootstrap.js` applies the saved theme and TV settings before the page loads.
-- `app.js` contains the player and channel features.
-- `assets/` contains images used by the player.
-
-Keep these files together when deploying or sharing the full website.
+**Backup links:** https://eagle-tv.netlify.app/ ·
+https://mario371.github.io/Eagle-tv/ (GitHub Pages)
 
 ## What you get
 

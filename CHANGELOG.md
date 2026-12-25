@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- ☁️ Main link moved to Cloudflare Pages:
+  https://eagle-tv.pages.dev/ (Lite:
+  https://eagle-tv.pages.dev/lite.html) — free, with much
+  bigger limits than Netlify, whose credits paused deploys.
+  Netlify (https://eagle-tv.netlify.app/) and GitHub Pages
+  (https://mario371.github.io/Eagle-tv/) stay as backups.
+  Same Eagle TV, same daily updates, nothing else changed
+
 - 📺 Tap-to-zap arrows: the big square Ch-/Ch+ buttons inside
   the playing picture are now small, slim premium ‹ › arrows
   at the sides, like a normal TV; tap behaviour and auto-hide

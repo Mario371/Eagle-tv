@@ -1632,7 +1632,7 @@ def parse_news_feed(xml_bytes, source, limit=8):
     return items
 
 def fetch_news_bytes(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "EagleTV/1.0 (+https://eagle-tv.netlify.app)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "EagleTV/1.0 (+https://eagle-tv.pages.dev)"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.read(2_000_000)
 
