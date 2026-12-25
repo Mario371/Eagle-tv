@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 📰 News button fixed (Ed, build 179): pressing News
+  lit the button gold but the Teletext panel never
+  appeared. The snow-behind-content rule
+  (`body>*:not(.snowflake):not(#eagleSanta)…`) out-specified
+  the panel's own `#newsPanel` rule, turning the fixed
+  slide-over into relative in-flow content at the very
+  bottom of the page. Fixed overlays and panels are now
+  excluded from that rule, so News/Teletext (pages
+  100–112, T shortcut, Close/Escape/Back) opens over
+  the page again — and the Guide panel, Eagle Info
+  ticker, back-to-top and mini bar are properly fixed
+  again too. Standby headlines were never broken.
+  Removals (Sleep, Holidays, Quiz, Fit/Fill,
+  Diagnostics, Sudoku) stay gone; no tab pressed at
+  start, full-width festive banner, Listen + Mute,
+  zoom lock, Santa, Eagle Info, tabs, favourites,
+  own playlist TV only, radio, Preview deleted,
+  Podcasts and playlist unchanged. Main player only,
+  Lite untouched.
+
 - 🗑️ Sleep and Holidays removed (Ed, build 178): the
   Sleep timer is gone from the main player — the
   "Sleep Off" button in More, the radio player's 🌙

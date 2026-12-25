@@ -3956,8 +3956,13 @@ function liteSet(on){
 /* Snow sits behind ALL content: flakes only show in the page background,
    never across buttons, cards or text, and never catch taps. */
 .snowflake{position:fixed;top:-10px;color:#fff;pointer-events:none;z-index:0;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.45)}
-body>*:not(.snowflake):not(#eagleSanta):not(script):not(style){position:relative;z-index:1}
-#miniNow{z-index:900}#guidePanel{z-index:1200}#dvdSaver{z-index:950}
+/* Fixed overlays/panels must be excluded: this selector out-specifies
+   a plain #id rule, so without the exclusions it turned the News and
+   Guide panels (and ticker/back-to-top/mini bar) position:relative
+   in normal flow at the page bottom — News lit gold but no panel
+   appeared on screen (Ed, build 179). */
+body>*:not(.snowflake):not(#eagleSanta):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#podMini):not(script):not(style){position:relative;z-index:1}
+#miniNow{z-index:900}#guidePanel{position:fixed;z-index:1200}#newsPanel{position:fixed;z-index:1250;visibility:hidden;pointer-events:none}#newsPanel.open{visibility:visible;pointer-events:auto}#dvdSaver{z-index:950}
 /* Safe areas: keep header/footer clear of notch, home bar and in-app
    browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
 header{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-left:calc(20px + env(safe-area-inset-left,0px));padding-right:calc(20px + env(safe-area-inset-right,0px))}
