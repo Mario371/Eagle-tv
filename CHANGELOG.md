@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🗑️ Quiz removed (Ed, build 177): the Quiz button in
+  More is gone completely — button, panel, questions and
+  labels in all 7 languages, timer/score code and its
+  Back/Escape panel entry. Saved best score (and the old
+  Sudoku key) cleared on load. More opens clean with no
+  dead button. No tab pressed at start, full-width
+  festive banner and safe area, Listen + Mute, zoom
+  lock, Santa greeting banner, Eagle Info, tabs above
+  Settings/More, favourites inside tabs, own playlist
+  TV only, radio, removals, Preview deleted and
+  Podcasts unchanged; Sudoku and Diagnostics stay gone.
+  Main player only, Lite untouched.
+
 - 🗑️ Diagnostics removed (Ed, build 176): the Settings
   Diagnostics button still was not working on his phone,
   so it is gone completely — button, panel, Run checks,
