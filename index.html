@@ -129,6 +129,9 @@ footer{padding:20px;opacity:.65;font-size:13px}
 #resetMarksMsg{margin-left:8px}
 #topSections{padding:6px 20px 0}
 details.topSec{border-color:#3a4a86}
+details.myFolder>div{padding:2px 12px 12px}
+details.myFolder details.topSec{margin:0 0 10px}
+details.myFolder details.topSec:last-child{margin-bottom:0}
 .ch{position:relative}.chName{padding-right:38px}
 .favBtn{position:absolute;top:4px;right:4px;background:transparent;border:none;font-size:22px;line-height:1;padding:7px;cursor:pointer;color:#ffd54a}
 .favBtn.on{text-shadow:0 0 8px rgba(255,213,74,.8)}
@@ -638,7 +641,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   </div>
 </div>
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
-<div id="browseToggle" role="group" aria-label="Browse by" style="display:flex;gap:8px;margin:14px 4px 4px">
+<div id="browseToggle" role="group" aria-label="Browse by" style="display:flex;gap:8px;margin:14px 20px 4px">
   <button id="browseCountries" type="button" aria-pressed="true">🌍 Countries</button>
   <button id="browseCategories" type="button" aria-pressed="false">🗂️ Categories</button>
 </div>
@@ -1025,10 +1028,25 @@ function renderTop(){
   const q=(document.getElementById('q').value||"").toLowerCase().trim();
   const openTop=[...wrap.querySelectorAll('details.topSec[open]')].map(d=>d.dataset.title);
   wrap.innerHTML="";
-  const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true,null,openTop[0]==="⭐ My favourites");
-  if(fav)wrap.appendChild(fav);
-  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent",openTop[0]==="🕐 Recently watched");
-  if(rec)wrap.appendChild(rec);
+  const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true,null,openTop.includes("⭐ My favourites"));
+  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent",openTop.includes("🕐 Recently watched"));
+  if(fav||rec){
+    // One tidy folder by Countries/Categories holding both sections.
+    const folder=document.createElement('details');
+    folder.className='country topSec myFolder';
+    folder.dataset.title="⭐ Favourites & recently watched";
+    if(openTop.length)folder.open=true;
+    const sum=document.createElement('summary');
+    sum.innerHTML="<span></span><span class='count'></span>";
+    sum.children[0].textContent=folder.dataset.title;
+    sum.children[1].textContent=(fav?fav._matchItems.length:0)+" saved · "+(rec?rec._matchItems.length:0)+" recent";
+    folder.appendChild(sum);
+    const body=document.createElement('div');
+    if(fav)body.appendChild(fav);
+    if(rec)body.appendChild(rec);
+    folder.appendChild(body);
+    wrap.appendChild(folder);
+  }
   markPlayingByKey();
 }
 // 🌍 Country flags
@@ -5408,7 +5426,7 @@ document.addEventListener('keydown',function(e){
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
   style.textContent=
-    '#eagleTabs{display:flex;gap:8px;margin:16px 4px 4px;flex-wrap:wrap}'+
+    '#eagleTabs{display:flex;gap:8px;margin:10px 20px 2px;flex-wrap:wrap}'+
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}';
@@ -5421,7 +5439,9 @@ document.addEventListener('keydown',function(e){
     b.addEventListener('click',function(){setMode(m);});
     bar.appendChild(b);
   });
-  browse.parentNode.insertBefore(bar,browse);
+  var tools=document.getElementById('playerTools');
+  if(tools&&tools.parentNode)tools.parentNode.insertBefore(bar,tools.nextSibling);
+  else browse.parentNode.insertBefore(bar,browse);
   function lang(){
     try{var l=localStorage.getItem('eagleTvLang');
       if(l&&LABELS[l])return l;}catch(e){}
@@ -5450,11 +5470,23 @@ document.addEventListener('keydown',function(e){
       var isFav=h.indexOf('⭐')>=0;
       var show=mode==='all'||(mode==='fav'&&isFav);
       sec.style.display=show?'':'none';
+      Array.prototype.forEach.call(sec.querySelectorAll('details.topSec'),function(inner){
+        var ih=inner.querySelector('summary')?String(inner.querySelector('summary').textContent||''):'';
+        inner.style.display=(mode==='fav'&&ih.indexOf('🕐')>=0)?'none':'';
+      });
     });
     browse.style.display=(mode==='fav')?'none':'';
   }
   function setMode(m){
     mode=m;
+    if(m==='fav'){
+      var folder=top.querySelector('details.myFolder');
+      if(folder){folder.open=true;
+        Array.prototype.forEach.call(folder.querySelectorAll('details.topSec'),function(inner){
+          var ih=inner.querySelector('summary')?String(inner.querySelector('summary').textContent||''):'';
+          inner.open=ih.indexOf('⭐')>=0;
+        });}
+    }
     try{localStorage.setItem('eagleTvTab',m);}catch(e){}
     apply();
   }
@@ -5475,7 +5507,7 @@ document.addEventListener('keydown',function(e){
     setTimeout(function(){
       if(!det||!det.open)return;
       document.querySelectorAll('#list details.country,#topSections details.country')
-        .forEach(function(d){if(d!==det)d.open=false;});
+        .forEach(function(d){if(d!==det&&!d.contains(det)&&!det.contains(d))d.open=false;});
     },0);
   });
   apply();

@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ Layout: All / TV / Radio / Favourites tabs moved up
+  under the player tools, near the screen instead of low
+  down the page. Favourites and Recently watched now live
+  together in one folder by Countries/Categories (the
+  Favourites tab opens it straight to your favourites)
+
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is
   10 shuffled questions a round (geography incl. capitals,
