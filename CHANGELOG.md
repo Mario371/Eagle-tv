@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🩺 Diagnostics button fix (Ed, build 175): the Settings
+  Diagnostics button had stopped responding on his phone.
+  It was appended at the very bottom of Settings, under
+  About/Shortcuts near the fixed Eagle Info ticker, with
+  only a direct tap listener. It now sits at the top of
+  Settings, stays there if Settings children are rebuilt
+  or moved, and taps are handled by a capture-phase
+  delegated listener that beats outside-click closers.
+  The panel is explicitly pointer-active when open and
+  inert when closed. Open/close/toggle, Run checks, safe
+  fixes, Copy/Share report and Send to GitHub all tested
+  with a simulated tap. No tab pressed at start, banner,
+  Listen + Mute, zoom lock, Santa, Eagle Info, tabs,
+  favourites inside tabs, own playlist TV only, radio,
+  removals, Preview deleted, Podcasts and Quiz unchanged,
+  Sudoku stays gone. Diagnostics shows build 175. Main
+  player only, Lite untouched.
+
 - 🗂️ No tab pressed at start (Ed, build 174): fresh load
   now starts on the standby/Home screen with TV, Radio,
   Twitch and YouTube all closed and unpressed — no list
