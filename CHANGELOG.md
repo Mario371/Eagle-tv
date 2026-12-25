@@ -15,7 +15,9 @@
   (too much writing), and the logo row and count line are
   tidier and more compact. No duplicate Favourites folder in
   the list: Favourites and Recently watched live together
-  inside the Favourites tab only, both open when you press it
+  inside the Favourites tab only, both open when you press it.
+  The YouTube tab shows the YouTube play logo + Live instead
+  of writing YouTube Live (full name kept for screen readers)
 
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is

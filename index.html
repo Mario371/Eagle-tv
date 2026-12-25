@@ -5384,7 +5384,10 @@ document.addEventListener('keydown',function(e){
     '#eagleTabs{display:flex;gap:8px;margin:6px 20px 2px;flex-wrap:wrap}'+
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
-    '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}';
+    '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
+    '#eagleTabs button[data-tab="youtube"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
+    '.ytLogo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:21px;border-radius:6px;background:#FF0000;flex:0 0 auto}'+
+    '.ytLogo::after{content:"";width:0;height:0;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}';
   document.head.appendChild(style);
   var bar=document.createElement('div');
   bar.id='eagleTabs';bar.setAttribute('role','tablist');
@@ -5415,7 +5418,10 @@ document.addEventListener('keydown',function(e){
   function syncLabels(){
     var labels=LABELS[lang()];
     Array.prototype.forEach.call(bar.children,function(b,i){
-      b.textContent=labels[i];
+      if(b.dataset.tab==='youtube'){
+        b.innerHTML='<span class="ytLogo" aria-hidden="true"></span><span>Live</span>';
+      }else b.textContent=labels[i];
+      b.setAttribute('aria-label',labels[i]);
       b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
       b.setAttribute('aria-selected',b.dataset.tab===mode?'true':'false');
     });
@@ -5538,12 +5544,14 @@ document.addEventListener('keydown',function(e){
    ['📺 TV',function(){tab('tv');}],
    ['📻 Radio',function(){tab('radio');}],
    ['⭐ Favourites',function(){tab('fav');}],
-   ['▶ YouTube Live',function(){tab('youtube');}],
+   ['▶ Live',function(){tab('youtube');}],
    ['📺 Guide',function(){press('guideBtn');}],
    ['🔍 Search',function(){var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}]
   ].forEach(function(item){
-    var b=document.createElement('button');b.type='button';b.textContent=item[0];
+    var b=document.createElement('button');b.type='button';
+    if(item[0]==='▶ Live'){b.innerHTML='<span class="ytLogo" aria-hidden="true"></span> Live';b.setAttribute('aria-label','YouTube Live');b.style.display='flex';b.style.alignItems='center';b.style.gap='8px';}
+    else b.textContent=item[0];
     b.addEventListener('click',item[1]);side.appendChild(b);
   });
   document.body.appendChild(side);
