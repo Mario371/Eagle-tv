@@ -1725,6 +1725,45 @@ function browseSync(){
   browseSync();
 })();
 const CATEGORY_ICONS={general:"📺",news:"📰",sports:"⚽",movies:"🎬",series:"🍿",kids:"🧸",music:"🎵",entertainment:"🎭",documentary:"🌍",education:"🎓",comedy:"😂",lifestyle:"🏡",cooking:"🍳",travel:"✈️",business:"💼",weather:"🌦️",science:"🔬",culture:"🎨",family:"👨‍👩‍👧",animation:"✏️",classic:"📼",religious:"🕊️",legislative:"🏛️",shop:"🛍️",auto:"🚗",outdoor:"🏕️",public:"📡",relax:"🌿"};
+/* 📻 Radio themes (Ed, 2026-12-25): in the Radio tab, Categories
+   groups the stations we already have by theme/mood instead of
+   country — Chill & Ambient, Jazz & Blues and so on. The builder
+   tags each station eagle-category="<theme>" from Radio Browser
+   tags; until a playlist carries tags, the station name decides.
+   Only HTTPS stations join a theme (plain HTTP is blocked by the
+   browser here — no Mantra-style dead ends); ✓ Verified first. */
+const RADIO_THEMES=[
+ ["chill","🌿",{en:"Chill & Ambient",sq:"Qetësi & Ambient",it:"Chill & Ambient",de:"Chill & Ambient",fr:"Chill & Ambiance",es:"Chill & Ambiente",tr:"Sakin & Ambiyans"},["chillout","chill","ambient","lounge","relax","meditation","mantra","yoga","sleep","spa","downtempo","lofi","lo-fi","easy listening","new age"]],
+ ["jazz","🎷",{en:"Jazz & Blues",sq:"Xhaz & Blues",it:"Jazz & Blues",de:"Jazz & Blues",fr:"Jazz & Blues",es:"Jazz & Blues",tr:"Caz & Blues"},["jazz","blues","swing","bossa"]],
+ ["classical","🎻",{en:"Classical",sq:"Klasike",it:"Classica",de:"Klassik",fr:"Classique",es:"Clásica",tr:"Klasik"},["classical","opera","baroque","symphony"]],
+ ["sport","⚽",{en:"Sport",sq:"Sport",it:"Sport",de:"Sport",fr:"Sport",es:"Deporte",tr:"Spor"},["sport","football","soccer"]],
+ ["news-talk","📰",{en:"News & Talk",sq:"Lajme & Biseda",it:"News & Talk",de:"Nachrichten & Talk",fr:"Infos & Débat",es:"Noticias & Charla",tr:"Haber & Sohbet"},["news","talk","speech","information","public radio","politics"]],
+ ["dance","💃",{en:"Dance & Electronic",sq:"Kërcim & Elektronike",it:"Dance & Elettronica",de:"Dance & Electronic",fr:"Dance & Électro",es:"Dance & Electrónica",tr:"Dans & Elektronik"},["dance","electronic","house","techno","trance","edm","disco","club","electro","dubstep"]],
+ ["hiphop","🎧",{en:"Hip-Hop & R&B",sq:"Hip-Hop & R&B",it:"Hip-Hop & R&B",de:"Hip-Hop & R&B",fr:"Hip-Hop & R&B",es:"Hip-Hop & R&B",tr:"Hip-Hop & R&B"},["hip hop","hip-hop","rap","rnb","r&b","soul","funk","urban"]],
+ ["rock","🎸",{en:"Rock",sq:"Rock",it:"Rock",de:"Rock",fr:"Rock",es:"Rock",tr:"Rock"},["rock","metal","punk","alternative","indie"]],
+ ["oldies","📼",{en:"Oldies & Classics",sq:"Të vjetra & Klasike",it:"Oldies & Classici",de:"Oldies & Klassiker",fr:"Oldies & Classiques",es:"Oldies & Clásicos",tr:"Eskiler & Klasikler"},["oldies","retro","classic hits","golden","evergreen","schlager","1960s","1970s","1980s","1990s"]],
+ ["folk-world","🌍",{en:"Folk & World",sq:"Folk & Botërore",it:"Folk & World",de:"Folk & Welt",fr:"Folk & Monde",es:"Folk & Mundo",tr:"Folk & Dünya"},["folk","world","country","latin","salsa","reggae","ethnic","traditional","bollywood","celtic","flamenco"]],
+ ["kids","🧸",{en:"Kids & Family",sq:"Fëmijë & Familje",it:"Bambini & Famiglia",de:"Kinder & Familie",fr:"Enfants & Famille",es:"Niños & Familia",tr:"Çocuk & Aile"},["kids","children","family","baby"]],
+ ["faith","🕊️",{en:"Faith",sq:"Besim",it:"Fede",de:"Glaube",fr:"Foi",es:"Fe",tr:"İnanç"},["religious","gospel","christian","islam","quran","church","spiritual","worship"]],
+ ["pop","🎤",{en:"Pop & Hits",sq:"Pop & Hite",it:"Pop & Hit",de:"Pop & Hits",fr:"Pop & Hits",es:"Pop & Éxitos",tr:"Pop & Hitler"},["pop","hits","top 40","chart","adult contemporary","variety","entertainment"]],
+ ["more","📻",{en:"More radio",sq:"Më shumë radio",it:"Altra radio",de:"Mehr Radio",fr:"Plus de radio",es:"Más radio",tr:"Daha fazla radyo"},[]]
+];
+function radioThemeLabel(key){
+  const t=RADIO_THEMES.find(x=>x[0]===key)||RADIO_THEMES[RADIO_THEMES.length-1];
+  let lang="en";try{lang=(window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||"en";}catch(e){}
+  return t[1]+" "+(t[2][lang]||t[2].en);
+}
+function radioThemeOf(c){
+  const cats=(c.category||"").split("|").filter(Boolean);
+  for(const t of RADIO_THEMES)if(cats.includes(t[0]))return t[0];
+  const hay=" "+(c.name||"").toLowerCase().replace(/[^a-z0-9&+ -]+/g," ")+" ";
+  for(const t of RADIO_THEMES){
+    for(const w of t[3]){
+      if(new RegExp("(?<![a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9])").test(hay))return t[0];
+    }
+  }
+  return "more";
+}
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   if(preserveOpenGroups===null)
@@ -1751,12 +1790,26 @@ function render(){
       });
     });
   }
+  const radioCatMap=new Map();
+  if(browseMode==="categories"){
+    channels.forEach(c=>{
+      if(!isRadio(c.grp||""))return;
+      if(!/^https:\/\//i.test(c.url||""))return;
+      const label=radioThemeLabel(radioThemeOf(c));
+      if(!radioCatMap.has(label))radioCatMap.set(label,[]);
+      radioCatMap.get(label).push(c);
+    });
+    radioCatMap.forEach(items=>items.sort((a,b)=>(isVerified(b)?1:0)-(isVerified(a)?1:0)));
+  }
   const tvGroups=browseMode==="categories"
     ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
     : orderWithPins(orderedGroups().filter(g=>!isRadio(g)&&g!=="▶ YouTube Live"));
-  [["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))],
+  const radioGroups=browseMode==="categories"
+    ? RADIO_THEMES.map(t=>radioThemeLabel(t[0])).filter(l=>radioCatMap.has(l))
+    : orderWithPins(orderedGroups().filter(isRadio));
+  [["📺 TV Channels",tvGroups],["📻 Radio Stations",radioGroups],
    ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]]].forEach(([title,gs])=>{
-    const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
+    const visible=gs.filter(g=>{const ig=catMap.get(g)||radioCatMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
     const h=document.createElement('div');h.textContent=title;
@@ -1764,7 +1817,7 @@ function render(){
     col.appendChild(h);list.appendChild(col);
     const colAppend=el=>col.appendChild(el);
     visible.forEach(g=>{
-    const inGroup=catMap.get(g)||byGroup.get(g)||[];
+    const inGroup=catMap.get(g)||radioCatMap.get(g)||byGroup.get(g)||[];
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     const numberOf=new Map(inGroup.map((c,i)=>[c,i+1]));
     if(q&&!matches.length)return;
@@ -1776,7 +1829,8 @@ function render(){
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
     const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g);
-    sum.children[1].textContent=formatCount(matches,"channels");det._matchItems=matches;det._countEl=sum.children[1];det._countLabel="channels";
+    const countLabel=radioCatMap.has(g)?"stations":"channels";
+    sum.children[1].textContent=formatCount(matches,countLabel);det._matchItems=matches;det._countEl=sum.children[1];det._countLabel=countLabel;
     const pin=document.createElement('button');pin.type='button';pin.className='pinBtn'+(isPinned(g)?' on':'');pin.dataset.group=g;
     pin.textContent='📌';pin.setAttribute('aria-pressed',isPinned(g)?'true':'false');
     pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));

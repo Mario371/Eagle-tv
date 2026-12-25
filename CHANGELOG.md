@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Radio themes: in the Radio tab, Categories now groups the
+  stations we already have by theme/mood — Chill & Ambient,
+  Jazz & Blues, Classical, Sport, News & Talk, Dance &
+  Electronic, Hip-Hop & R&B, Rock, Oldies & Classics, Folk &
+  World, Kids & Family, Faith, Pop & Hits and More radio —
+  in every language, ✓ Verified stations first. No new
+  stations added: the builder tags each station from Radio
+  Browser's own tags on the daily update, and only HTTPS
+  stations join a theme, so nothing plain-HTTP (which the
+  browser would block) is offered. Countries view unchanged
+
 - 🗂️ Layout: TV / Radio / Favourites / YouTube Live tabs sit
   directly under Settings/More, near the screen — before the
   channel logo row, the channel count and search, so nothing

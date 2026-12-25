@@ -572,7 +572,7 @@ def _backup_attr(backups):
     return f' eagle-backup="{encoded}"' if encoded else ""
 
 
-def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=(), verified=False):
+def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=(), verified=False, category=""):
     group = _clean_group(group)
     name = _collapse_space(name)
     if block:
@@ -614,11 +614,13 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
         lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
         lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
         lines[0] = VERIFIED_ATTR_RE.sub("", lines[0])
+        lines[0] = re.sub(r'\s*eagle-category="[^"]*"', "", lines[0])
         lines[0] = re.sub(
             r"^(#EXTINF:-?\d+(?:\.\d+)?)",
             lambda m: m.group(1) + _backup_attr(backups)
             + _source_attrs(source, backup_sources)
-            + _verified_attr(verified),
+            + _verified_attr(verified)
+            + (f' eagle-category="{category}"' if category else ""),
             lines[0],
             count=1,
         )
@@ -626,7 +628,8 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
     fallback = _fallback_tvg_id(group, name, url)
     return (
         f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)}'
-        f'{_source_attrs(source, backup_sources)}{_verified_attr(verified)} '
+        f'{_source_attrs(source, backup_sources)}{_verified_attr(verified)}'
+        f'{" eagle-category=\"" + category + "\"" if category else ""} '
         f'group-title="{group}",{name}\n{url}'
     )
 
@@ -658,7 +661,9 @@ def accept_candidate(candidate, seen, my_blocked, stats):
     source = _clean_source(candidate.get("source"))
     return Entry(group, name, url,
                  _entry_text(group, name, url, candidate.get("block"),
-                             source=source),
+                             source=source,
+                             category=_collapse_space(
+                                 candidate.get("category")).lower()),
                  source=source)
 
 
@@ -880,6 +885,56 @@ def _radio_sort_key(station):
         -(station.get("clickcount") or 0),
         -checked,
     )
+
+
+# Radio themes (Ed, 2026-12-25): group the stations we already have
+# by theme/mood — no new stations, and never a plain-HTTP stream the
+# browser would block. Radio Browser tags decide the theme; the
+# station name is the fallback. Stored as eagle-category="<key>",
+# which ordinary IPTV apps ignore; the player turns keys into
+# localised theme names (Chill & Ambient, Jazz & Blues, ...).
+RADIO_THEMES = [
+    ("chill", ("chillout", "chill", "ambient", "lounge", "relax",
+               "meditation", "mantra", "yoga", "sleep", "spa",
+               "downtempo", "lofi", "lo-fi", "easy listening",
+               "new age")),
+    ("jazz", ("jazz", "blues", "swing", "bossa")),
+    ("classical", ("classical", "opera", "baroque", "symphony")),
+    ("sport", ("sport", "football", "soccer")),
+    ("news-talk", ("news", "talk", "speech", "information",
+                   "public radio", "politics")),
+    ("dance", ("dance", "electronic", "house", "techno", "trance",
+               "edm", "disco", "club", "electro", "drum and bass",
+               "dubstep")),
+    ("hiphop", ("hip hop", "hip-hop", "rap", "rnb", "r&b", "soul",
+                "funk", "urban")),
+    ("rock", ("rock", "metal", "punk", "alternative", "indie")),
+    ("oldies", ("oldies", "retro", "classic hits", "golden",
+                "evergreen", "schlager", "1960s", "1970s", "1980s",
+                "1990s", "60s", "70s", "80s", "90s")),
+    ("folk-world", ("folk", "world", "country", "latin", "salsa",
+                    "reggae", "ethnic", "traditional", "bollywood",
+                    "celtic", "flamenco")),
+    ("kids", ("kids", "children", "family", "baby")),
+    ("faith", ("religious", "gospel", "christian", "islam", "quran",
+               "church", "spiritual", "worship")),
+    ("pop", ("pop", "hits", "top 40", "chart", "adult contemporary",
+             "hot ac", "variety", "entertainment")),
+]
+
+
+def _radio_theme(station):
+    """Theme key for a Radio Browser station, or "" if unknown."""
+    hay = " " + re.sub(
+        r"[^a-z0-9&+ -]+", " ",
+        f"{station.get('tags') or ''} {station.get('name') or ''}".lower(),
+    ) + " "
+    for key, words in RADIO_THEMES:
+        for word in words:
+            if re.search(r"(?<![a-z0-9])" + re.escape(word) +
+                         r"(?![a-z0-9])", hay):
+                return key
+    return ""
 
 
 def load_my_blocked(base_dir):
@@ -1172,6 +1227,8 @@ def apply_categories(entries, source_fetcher=fetch_text):
             by_tvg.setdefault(m.group(1).strip().lower().split("@")[0], set()).add(cat)
     tagged = 0
     for e in entries:
+        if e.group.startswith(RADIO_PREFIX):
+            continue  # radio keeps its theme tag
         cats = set(by_url.get(e.url, ()))
         for b in e.backups:
             cats |= by_url.get(b, set())
@@ -1245,7 +1302,8 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
                 continue
             entry = accept_candidate(
                 {"group": f"{RADIO_PREFIX}{country}", "name": f"📻 {name}",
-                 "url": stream, "source": "radio-browser"},
+                 "url": stream, "source": "radio-browser",
+                 "category": _radio_theme(station)},
                 seen,
                 my_blocked,
                 stats,
