@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- ⚙️ Settings button by More: language, theme, zap mode,
+  hide-failed, reset marks and Welcome preview now open in a
+  panel under the player — no scrolling to the footer (the
+  sidebar Settings opens it too). Plus a floating ↑ button
+  that follows the scroll and returns to the top
+
 - ✨ Premium utility buttons: More/Less, YouTube Live, Guide,
   News, Fit/Fill, Sleep, Cinema, Holidays, Picture in picture
   and Cast are now gold-icon glass pills instead of emoji
