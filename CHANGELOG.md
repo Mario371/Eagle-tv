@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🎄 Festive banner resized to about half (Ed: too big, same
+  design smaller): banner height, title, tree, greeting, tagline
+  and padding roughly halved on Cinema, phone and mid widths
+  (centred, max 760px wide on larger screens, still readable),
+  and the Cinema player height restored by the space saved.
+  Seasonal dates, seven-language greeting and everything else
+  unchanged; main player only, Lite untouched.
+
 - 🎄 Festive banner (Ed's idea, rebuilt to match his approved
   picture): wide premium navy banner with big gold 3D-style
   Eagle TV letters under thick white snow caps, a detailed
