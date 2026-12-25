@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 History/logo strip below the tabs removed (Ed's phone
+  photo: the row of recent channel cards under Twitch was
+  pushing everything down): the channel-logo row under
+  TV/Radio/Favourites/YouTube Live/Twitch is gone on phone
+  and wide/Cinema layouts, with no empty gap left.
+  Favourites and Recently watched stay inside the
+  Favourites tab, B last channel and history recording are
+  unchanged. Diagnostics shows build 148. Main player
+  only, Lite untouched.
+
 - 🎙️ Podcasts inside Radio (Ed approved; not a new main tab):
   a Podcasts button next to Countries/Categories in the Radio
   tab, closed until pressed. Search free podcasts by name or
