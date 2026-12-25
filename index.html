@@ -6999,5 +6999,133 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   window.__eagleCinemaLayout=function(){return applied;};
 })();
 </script>
+
+<script>
+/* 🛡️ Self-healing button watchdog (Ed, build 180): invisible.
+   Periodically and on every tap it checks the key buttons and
+   panels are present, tappable and correctly layered, and quietly
+   repairs styles/classes if something has broken them (the snow
+   rule hiding the News panel was exactly this kind of fault).
+   If a tap on a key button changes nothing, a delegated fallback
+   performs the toggle itself — once, never double-toggling.
+   Script errors trigger the same safe repair. No diagnostics UI,
+   no personal data, nothing is sent anywhere, no reload loop. */
+(function(){
+  if(window.__eagleWatchdog)return;
+  window.__eagleWatchdog=true;
+  function $(id){return document.getElementById(id);}
+  function all(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));}
+  function fixPanel(id,z){
+    var el=$(id);if(!el)return;
+    var open=el.classList.contains('open');
+    el.style.setProperty('position','fixed','important');
+    el.style.setProperty('z-index',String(z),'important');
+    el.style.setProperty('visibility',open?'visible':'hidden','important');
+    el.style.setProperty('pointer-events',open?'auto':'none','important');
+    if(open)el.style.setProperty('transform','none','important');
+    else el.style.removeProperty('transform');
+    el.setAttribute('aria-hidden',open?'false':'true');
+    if(el.hasAttribute('inert'))el.removeAttribute('inert');
+  }
+  function repair(){
+    try{
+      /* Decorations must never block a tap. */
+      all('.snowflake,#eagleSanta,#eagleTicker').forEach(function(el){
+        el.style.setProperty('pointer-events','none','important');
+      });
+      var ticker=$('eagleTicker');
+      if(ticker&&!document.body.classList.contains('eagleFs')){
+        ticker.style.setProperty('position','fixed','important');
+        ticker.style.setProperty('bottom','0','important');
+      }
+      fixPanel('newsPanel',1250);
+      fixPanel('guidePanel',1200);
+      /* Settings panel must match its button. */
+      var sBtn=$('settingsBtn'),sPanel=$('settingsPanel');
+      if(sBtn&&sPanel){
+        var want=sBtn.getAttribute('aria-expanded')==='true';
+        if(sPanel.hidden===want)sPanel.hidden=!want;
+        if(want)sPanel.style.setProperty('pointer-events','auto','important');
+      }
+      /* Key buttons: tappable, not disabled/inert by accident.
+         Display is left alone — More/Cinema legitimately hide
+         some of these. */
+      var keys=all('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,#guideBtn,.snListen,.snMute');
+      keys.forEach(function(b){
+        b.style.setProperty('pointer-events','auto','important');
+        if(b.disabled)b.disabled=false;
+        if(b.hasAttribute('inert'))b.removeAttribute('inert');
+        if(b.style.visibility==='hidden')b.style.removeProperty('visibility');
+      });
+      if(document.body.style.pointerEvents==='none')document.body.style.removeProperty('pointer-events');
+    }catch(e){}
+  }
+  function snapshot(btn){
+    var parts=[];
+    all('#eagleTabs button[data-tab]').forEach(function(b){
+      parts.push(b.getAttribute('data-tab')+':'+b.getAttribute('aria-pressed')+'/'+b.getAttribute('aria-expanded'));
+    });
+    ['settingsBtn','moreBtn','newsBtn','guideBtn'].forEach(function(id){
+      var b=$(id);parts.push(id+':'+(b?b.getAttribute('aria-expanded')+'/'+b.getAttribute('aria-pressed'):'-'));
+    });
+    ['newsPanel','guidePanel'].forEach(function(id){
+      var el=$(id);parts.push(id+':'+(el&&el.classList.contains('open')?'open':'shut'));
+    });
+    var tools=$('playerTools');parts.push('more:'+(tools&&tools.classList.contains('more-open')?'open':'shut'));
+    var sp=$('settingsPanel');parts.push('settings:'+(sp&&!sp.hidden?'open':'shut'));
+    if(btn)parts.push('btn:'+btn.getAttribute('aria-pressed')+'/'+btn.getAttribute('aria-expanded')+'/'+btn.textContent);
+    return parts.join('|');
+  }
+  function fallback(btn){
+    var id=btn.id;
+    if(id==='newsBtn'||id==='guideBtn'){
+      var panel=$(id==='newsBtn'?'newsPanel':'guidePanel');
+      if(panel){
+        var open=!panel.classList.contains('open');
+        panel.classList.toggle('open',open);
+        btn.setAttribute('aria-pressed',open?'true':'false');
+        repair();return;
+      }
+    }
+    if(id==='settingsBtn'){
+      var sp=$('settingsPanel');
+      if(sp){var o=sp.hidden;sp.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false');repair();return;}
+    }
+    if(id==='moreBtn'){
+      var tools=$('playerTools');
+      if(tools){
+        var mo=!tools.classList.contains('more-open');
+        tools.classList.toggle('more-open',mo);
+        btn.setAttribute('aria-expanded',mo?'true':'false');
+        btn.textContent=mo?'Less':'More';repair();return;
+      }
+    }
+    /* Tabs / Listen / Mute / Home: one guarded retry click. */
+    var now=Date.now();
+    if(btn.__eagleWatchdogRetry&&now-btn.__eagleWatchdogRetry<2000)return;
+    btn.__eagleWatchdogRetry=now;
+    try{btn.click();}catch(e){}
+    setTimeout(repair,50);
+  }
+  document.addEventListener('click',function(e){
+    repair();
+    var t=e.target;
+    if(!t||!t.closest||e.__eagleWatchdogSeen)return;
+    var btn=t.closest('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,#guideBtn,.snListen,.snMute');
+    if(!btn)return;
+    var before=snapshot(btn);
+    setTimeout(function(){
+      repair();
+      if(snapshot(btn)===before)fallback(btn);
+    },400);
+  },true);
+  window.addEventListener('error',function(){setTimeout(repair,50);},true);
+  window.addEventListener('unhandledrejection',function(){setTimeout(repair,50);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)repair();});
+  setInterval(function(){if(!document.hidden)repair();},4000);
+  repair();setTimeout(repair,600);setTimeout(repair,2000);
+  window.__eagleWatchdogRepair=repair;
+})();
+</script>
 </body>
 </html>

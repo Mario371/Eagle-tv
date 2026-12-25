@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🛡️ Self-healing button watchdog (Ed, build 180): an
+  invisible watchdog now checks the key buttons (TV,
+  Radio, Twitch, YouTube, Settings, More, News, Guide,
+  Listen, Mute, Home) and panels every few seconds and
+  on every tap, and quietly repairs broken styles or
+  classes — panels forced fixed/visible/tappable when
+  open, snow/Santa/ticker never blocking taps, buttons
+  never left disabled. If a tap changes nothing, a
+  delegated fallback performs the toggle once, never
+  double-toggling. Script errors trigger the same safe
+  repair. No diagnostics UI, no personal data, nothing
+  sent anywhere, no reload loop. Removals stay gone;
+  no tab pressed at start, banner, Listen + Mute, zoom
+  lock, Santa, Eagle Info, tabs, favourites, own
+  playlist TV only, radio, Preview deleted, Podcasts
+  and playlist unchanged. Main player only, Lite
+  untouched.
+
 - 📰 News button fixed (Ed, build 179): pressing News
   lit the button gold but the Teletext panel never
   appeared. The snow-behind-content rule
