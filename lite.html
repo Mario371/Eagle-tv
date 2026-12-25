@@ -20,32 +20,32 @@
 <link rel="canonical" href="https://eagle-tv.pages.dev/lite.html">
 <style>
 html,body{margin:0;padding:0;background:#0b1020;color:#ffffff;font-family:Arial,Helvetica,sans-serif}
-body{padding:12px 16px;max-width:1100px;margin:0 auto}
-h1{margin:0;color:#f5c542;font-size:34px;line-height:1.1}
-.sub{margin:3px 0 10px;font-size:15px;font-weight:bold;letter-spacing:1px;color:#c9d4ee}
-#status{background:#16213d;border:2px solid #f5c542;border-radius:8px;padding:10px 12px;font-size:19px;margin:10px 0;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.playerWrap{position:relative;width:100%;max-width:1100px;margin:0 auto;padding-top:56.25%;background:#000000;border:2px solid #33415e;box-sizing:border-box;overflow:hidden;will-change:auto;transform:none;-webkit-transform:none;animation:none;transition:none}
-.playerWrap:fullscreen{width:100%;height:100%;max-width:none;padding-top:0;border:0}
-.playerWrap:-webkit-full-screen{width:100%;height:100%;max-width:none;padding-top:0;border:0}
+body{padding:14px 16px 28px;max-width:1100px;margin:0 auto;background:linear-gradient(180deg,#101a33 0,#0b1020 340px)}
+h1{margin:0;color:#f5c542;font-size:34px;line-height:1.1;letter-spacing:.5px}
+.sub{margin:4px 0 12px;font-size:14px;font-weight:bold;letter-spacing:2px;color:#c9d4ee}
+#status{background:rgba(22,33,61,.72);border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:9px 16px;font-size:18px;margin:10px 0;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playerWrap{position:relative;width:100%;max-width:1100px;margin:0 auto;padding-top:56.25%;background:#000000;border:1px solid rgba(245,197,66,.45);border-radius:14px;box-sizing:border-box;overflow:hidden;will-change:auto;transform:none;-webkit-transform:none;animation:none;transition:none}
+.playerWrap:fullscreen{width:100%;height:100%;max-width:none;padding-top:0;border:0;border-radius:0}
+.playerWrap:-webkit-full-screen{width:100%;height:100%;max-width:none;padding-top:0;border:0;border-radius:0}
 .playerWrap:fullscreen video,.playerWrap:-webkit-full-screen video{object-fit:contain}
 video{position:absolute;top:0;left:0;display:block;width:100%;height:100%;background:#000000;object-fit:contain;will-change:auto;transform:none;-webkit-transform:none;animation:none;transition:none}
 video::-webkit-media-controls{display:none !important}
 video::-webkit-media-controls-enclosure{display:none !important}
-#now{font-size:24px;font-weight:bold;margin:12px 0 4px;color:#f5c542;min-height:29px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.controls{margin:14px 0}
-.pictureControls{margin:6px 0 14px}
-#picInfo{display:inline-block;font-size:19px;font-weight:bold;color:#c9d4ee;margin:6px 0 6px 4px;vertical-align:middle}
-label{display:block;font-size:20px;font-weight:bold;margin:14px 0 6px}
-select,input{font-size:22px;padding:12px;width:100%;max-width:760px;background:#ffffff;color:#000000;border:3px solid #f5c542;border-radius:6px}
-button{font-size:21px;font-weight:bold;padding:13px 18px;margin:6px 6px 6px 0;background:#1b2a4d;color:#ffffff;border:2px solid #8ea3cc;border-radius:8px;cursor:pointer}
-button:focus,select:focus,input:focus{outline:4px solid #f5c542;outline-offset:2px}
-button.channel{display:block;width:100%;max-width:1100px;text-align:left;margin:7px 0;background:#141f3a}
-button.channel small{display:block;font-size:16px;font-weight:normal;color:#c9d4ee;margin-top:3px}
-button.playing{background:#f5c542;color:#000000;border-color:#ffffff}
-button.playing small{color:#222222}
-#moreBtn{display:none;background:#f5c542;color:#000000}
-a{color:#f5c542;font-size:19px}
-.footer{margin-top:24px;font-size:17px;color:#c9d4ee;line-height:1.5}
+#now{font-size:24px;font-weight:bold;margin:14px 2px 4px;color:#f5c542;min-height:29px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{margin:10px 0}
+label{display:block;font-size:18px;font-weight:bold;margin:18px 0 6px;color:#c9d4ee}
+select,input{font-size:21px;padding:12px 14px;width:100%;max-width:760px;background:rgba(22,33,61,.85);color:#ffffff;border:1px solid rgba(245,197,66,.6);border-radius:12px;box-sizing:border-box}
+button{font-size:20px;font-weight:bold;padding:12px 18px;margin:5px 6px 5px 0;background:linear-gradient(180deg,rgba(43,60,102,.92),rgba(22,33,61,.92));color:#ffffff;border:1px solid rgba(245,197,66,.55);border-radius:999px;cursor:pointer}
+button:focus,select:focus,input:focus{outline:3px solid #f5c542;outline-offset:2px}
+#playBtn{background:linear-gradient(180deg,#ffd968,#e8ae2e);color:#141414;border-color:#ffe9a8;min-width:132px}
+button.channel{display:block;width:100%;max-width:1100px;text-align:left;margin:7px 0;background:linear-gradient(180deg,rgba(30,44,79,.9),rgba(18,28,54,.9));border-radius:14px;padding:13px 16px}
+button.channel small{display:block;font-size:15px;font-weight:normal;color:#aebddd;margin-top:3px}
+button.playing{background:linear-gradient(180deg,#ffd968,#e8ae2e);color:#141414;border-color:#ffffff}
+button.playing small{color:#333333}
+#moreBtn{display:none;background:linear-gradient(180deg,#ffd968,#e8ae2e);color:#141414}
+#listInfo{font-size:16px;color:#aebddd;margin:12px 2px 4px}
+a{color:#f5c542;font-size:18px}
+.footer{margin-top:26px;font-size:16px;color:#aebddd;line-height:1.55}
 </style>
 </head>
 <body>
@@ -57,27 +57,18 @@ a{color:#f5c542;font-size:19px}
 <div id="status">Loading channels…</div>
 
 <div class="controls">
-  <button id="prevBtn" type="button">◀ Previous</button>
+  <button id="prevBtn" type="button">‹ Previous</button>
   <button id="playBtn" type="button">▶ Play</button>
-  <button id="nextBtn" type="button">Next ▶</button>
-  <button id="fullBtn" type="button">⛶ Full screen</button>
+  <button id="nextBtn" type="button">Next ›</button>
+  <button id="fullBtn" type="button">Full screen</button>
 </div>
 
 <div class="controls">
   <button id="favBtn" type="button">☆ Favourite</button>
-  <button id="surpriseBtn" type="button">🎲 Surprise</button>
+  <button id="surpriseBtn" type="button">Surprise</button>
   <button id="lastBtn" type="button">↩ Last channel</button>
-  <button id="sleepBtn" type="button">🌙 Sleep: Off</button>
-</div>
-
-<div class="pictureControls">
-  <button id="softBtn" type="button">🖼 Soft picture</button>
-  <button id="normalPicBtn" type="button">Normal picture</button>
-  <button id="contrastDownBtn" type="button">Contrast −</button>
-  <button id="contrastUpBtn" type="button">Contrast +</button>
-  <button id="brightDownBtn" type="button">Brightness −</button>
-  <button id="brightUpBtn" type="button">Brightness +</button>
-  <span id="picInfo">Contrast 100% · Brightness 100%</span>
+  <button id="sleepBtn" type="button">Sleep: Off</button>
+  <button id="softBtn" type="button">Soft picture</button>
 </div>
 
 <label for="groupSel">Country / group</label>
@@ -85,20 +76,14 @@ a{color:#f5c542;font-size:19px}
 
 <label for="searchBox">Search channels</label>
 <input id="searchBox" type="text" autocomplete="off" placeholder="Type a channel name">
-<div>
-  <button id="searchBtn" type="button">Search</button>
-  <button id="clearBtn" type="button">Clear search</button>
-</div>
 
 <div id="listInfo"></div>
 <div id="list"></div>
 <button id="moreBtn" type="button">Show more</button>
 
 <div class="footer">
-  Remote: arrow keys move, Enter plays. Channel Up/Down or Page Up/Down changes channel.<br>
-  Contrast too strong? Press Soft picture, or use Contrast − / Brightness −. Your picture choice is remembered on this TV.<br>
-  If a channel stops, Lite reconnects to it automatically a few times before asking you to try the next one.<br>
-  Star a favourite, press Surprise for a random channel, Last channel to jump back, or Sleep for a 15/30/60 minute timer.<br>
+  Remote: arrow keys move, Enter plays. Channel Up/Down changes channel.<br>
+  Soft picture eases strong contrast — press again for normal. Your choice is remembered.<br>
   <a href="index.html?lite=0&amp;full=1">Open the full Eagle TV player</a>
 </div>
 
@@ -169,8 +154,10 @@ function applyPicture(save) {
     try { player.style.filter = f; } catch (e) {}
     try { player.style.webkitFilter = f; } catch (e2) {}
   }
-  setText(el("picInfo"), "Contrast " + Math.round(picContrast * 100) +
-    "% \u00b7 Brightness " + Math.round(picBrightness * 100) + "%");
+  var softBtn = el("softBtn");
+  if (softBtn) {
+    setText(softBtn, picContrast < 1 ? "Normal picture" : "Soft picture");
+  }
   if (save) {
     try {
       if (window.localStorage) {
@@ -197,6 +184,7 @@ function loadPicture() {
   applyPicture(false);
 }
 function setSoftPicture() {
+  if (picContrast < 1) { setNormalPicture(); return; }
   picContrast = 0.85;
   picBrightness = 0.95;
   picSaturation = 0.9;
@@ -209,11 +197,6 @@ function setNormalPicture() {
   picSaturation = 1;
   applyPicture(true);
   setStatus("Normal picture: contrast 100%, brightness 100%.");
-}
-function adjustPicture(which, step) {
-  if (which === "contrast") { picContrast += step; }
-  else { picBrightness += step; }
-  applyPicture(true);
 }
 function setStatus(text) {
   if (text === lastStatusText) { return; }
@@ -640,7 +623,7 @@ function surpriseChannel() {
     pick = channels[Math.floor(Math.random() * channels.length)];
     if (!currentChannel || favKey(pick) !== favKey(currentChannel)) { break; }
   }
-  setStatus("🎲 Surprise: " + pick.name);
+  setStatus("Surprise: " + pick.name);
   playObjectInGroup(pick);
 }
 function goLastChannel() {
@@ -702,12 +685,12 @@ function noteProgress(player) {
 function updateSleepButton() {
   var label;
   if (!sleepMinutes || !sleepEndsAt) {
-    label = "🌙 Sleep: Off";
+    label = "Sleep: Off";
   } else {
     var left = Math.max(0, Math.ceil((sleepEndsAt - nowMs()) / 1000));
     var mins = Math.floor(left / 60);
     var secs = left % 60;
-    label = "🌙 Sleep: " + mins + ":" + (secs < 10 ? "0" : "") + secs;
+    label = "Sleep: " + mins + ":" + (secs < 10 ? "0" : "") + secs;
   }
   if (label === lastSleepLabel) { return; }
   lastSleepLabel = label;
@@ -723,7 +706,7 @@ function cycleSleep() {
     sleepEndsAt = nowMs() + sleepMinutes * 60000;
     try { sleepBaseVolume = typeof player.volume === "number" ? player.volume : 1; } catch (e) { sleepBaseVolume = 1; }
     if (!(sleepBaseVolume > 0)) { sleepBaseVolume = 1; }
-    setStatus("🌙 Sleep timer: pausing in " + sleepMinutes + " minutes, with a gentle fade at the end.");
+    setStatus("Sleep timer: pausing in " + sleepMinutes + " minutes, with a gentle fade at the end.");
   } else {
     sleepEndsAt = 0;
     try { player.volume = sleepBaseVolume; } catch (e2) {}
@@ -745,7 +728,7 @@ function sleepTick() {
     loadingChannel = false;
     try { player.pause(); } catch (e) {}
     try { player.volume = sleepBaseVolume; } catch (e2) {}
-    setStatus("🌙 Sleep timer finished — paused. Good night.");
+    setStatus("Sleep timer finished — paused. Good night.");
     updatePlayButton();
     updateSleepButton();
     return;
@@ -938,11 +921,6 @@ function loadPlaylist(url, isFallback) {
 }
 
 el("softBtn").onclick = setSoftPicture;
-el("normalPicBtn").onclick = setNormalPicture;
-el("contrastDownBtn").onclick = function () { adjustPicture("contrast", -0.05); };
-el("contrastUpBtn").onclick = function () { adjustPicture("contrast", 0.05); };
-el("brightDownBtn").onclick = function () { adjustPicture("brightness", -0.05); };
-el("brightUpBtn").onclick = function () { adjustPicture("brightness", 0.05); };
 try { if (window.localStorage) { window.localStorage.removeItem("eagleTvLiteDim"); } } catch (eDim) {}
 loadPicture();
 loadFavourites();
@@ -952,11 +930,7 @@ el("groupSel").onchange = function () {
   el("searchBox").value = "";
   showGroup();
 };
-el("searchBtn").onclick = doSearch;
-el("clearBtn").onclick = function () {
-  el("searchBox").value = "";
-  showGroup();
-};
+el("searchBox").onchange = doSearch;
 el("searchBox").onkeyup = function () {
   if (searchTimer) { clearTimeout(searchTimer); }
   searchTimer = setTimeout(doSearch, 400);

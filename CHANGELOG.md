@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- ✨ Eagle TV Lite premium but light: gold-glass pill buttons and
+  channel cards, decluttered — Normal picture, Contrast/Brightness
+  steppers and Search/Clear buttons removed (Soft picture now
+  toggles soft/normal, search runs as you type). Favourites,
+  Surprise, Last channel, Sleep and Soft picture kept; still
+  plain ES5 with no effects, fast on weaker TVs
+
 - 🏠 Home button by Settings: stops the channel, radio or
   YouTube Live and returns straight to the first news standby
   screen (Listen and standby music there) — no leaving the app
