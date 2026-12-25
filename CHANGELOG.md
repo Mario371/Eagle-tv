@@ -7,10 +7,10 @@
   logo row, the channel count and search, so nothing pushes
   them low down the page. The Continue watching banner is
   gone (too much writing), and the logo row and count line
-  are tidier and more compact. Favourites and Recently
-  watched live together in one folder by
-  Countries/Categories (the Favourites tab opens it straight
-  to your favourites)
+  are tidier and more compact. No duplicate Favourites
+  folder in the list: Favourites and Recently watched live
+  together inside the Favourites tab only, both open when
+  you press it
 
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is

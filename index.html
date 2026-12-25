@@ -123,9 +123,6 @@ footer{padding:20px;opacity:.65;font-size:13px}
 #resetMarksMsg{margin-left:8px}
 #topSections{padding:6px 20px 0}
 details.topSec{border-color:#3a4a86}
-details.myFolder>div{padding:2px 12px 12px}
-details.myFolder details.topSec{margin:0 0 10px}
-details.myFolder details.topSec:last-child{margin-bottom:0}
 .ch{position:relative}.chName{padding-right:38px}
 .favBtn{position:absolute;top:4px;right:4px;background:transparent;border:none;font-size:22px;line-height:1;padding:7px;cursor:pointer;color:#ffd54a}
 .favBtn.on{text-shadow:0 0 8px rgba(255,213,74,.8)}
@@ -998,23 +995,10 @@ function renderTop(){
   wrap.innerHTML="";
   const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true,null,openTop.includes("⭐ My favourites"));
   const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent",openTop.includes("🕐 Recently watched"));
-  if(fav||rec){
-    // One tidy folder by Countries/Categories holding both sections.
-    const folder=document.createElement('details');
-    folder.className='country topSec myFolder';
-    folder.dataset.title="⭐ Favourites & recently watched";
-    if(openTop.length)folder.open=true;
-    const sum=document.createElement('summary');
-    sum.innerHTML="<span></span><span class='count'></span>";
-    sum.children[0].textContent=folder.dataset.title;
-    sum.children[1].textContent=(fav?fav._matchItems.length:0)+" saved · "+(rec?rec._matchItems.length:0)+" recent";
-    folder.appendChild(sum);
-    const body=document.createElement('div');
-    if(fav)body.appendChild(fav);
-    if(rec)body.appendChild(rec);
-    folder.appendChild(body);
-    wrap.appendChild(folder);
-  }
+  // No duplicate folder in the list: these two sections live only
+  // inside the Favourites tab (the tabs script shows/hides them).
+  if(fav)wrap.appendChild(fav);
+  if(rec)wrap.appendChild(rec);
   markPlayingByKey();
 }
 // 🌍 Country flags
@@ -1746,8 +1730,9 @@ function render(){
   if(preserveOpenGroups===null)
     preserveOpenGroups=new Set([...document.querySelectorAll('#list details.country[data-group][open]')].map(d=>d.dataset.group));
   renderTop();
-  // One open group at a time across favourites/recent + countries.
-  let openedOne=!!document.querySelector('#topSections details.topSec[open]');
+  // One country group open at a time (favourites/recent live in
+  // their own tab now, so they don't block a country opening).
+  let openedOne=false;
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
   const byGroup=channelsByGroup();
@@ -5388,6 +5373,7 @@ document.addEventListener('keydown',function(e){
     tr:['Tümü','TV','Radyo','Favoriler']};
   var MODES=['all','tv','radio','fav'];
   var mode='all';
+  var favOpened=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
   style.textContent=
@@ -5439,28 +5425,20 @@ document.addEventListener('keydown',function(e){
       var show=mode==='all'||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio);
       col.style.display=show?'':'none';
     });
+    /* Favourites + Recently watched live only in the Favourites
+       tab, together — no duplicate folder in the All list. */
     Array.prototype.forEach.call(top.children,function(sec){
-      var h=sec.querySelector('summary')?String(sec.querySelector('summary').textContent||''):'';
-      var isFav=h.indexOf('⭐')>=0;
-      var show=mode==='all'||(mode==='fav'&&isFav);
-      sec.style.display=show?'':'none';
-      Array.prototype.forEach.call(sec.querySelectorAll('details.topSec'),function(inner){
-        var ih=inner.querySelector('summary')?String(inner.querySelector('summary').textContent||''):'';
-        inner.style.display=(mode==='fav'&&ih.indexOf('🕐')>=0)?'none':'';
-      });
+      sec.style.display=(mode==='fav')?'':'none';
     });
+    if(mode==='fav'&&!favOpened&&top.children.length){
+      favOpened=true;
+      Array.prototype.forEach.call(top.children,function(sec){sec.open=true;});
+    }
     browse.style.display=(mode==='fav')?'none':'';
   }
   function setMode(m){
     mode=m;
-    if(m==='fav'){
-      var folder=top.querySelector('details.myFolder');
-      if(folder){folder.open=true;
-        Array.prototype.forEach.call(folder.querySelectorAll('details.topSec'),function(inner){
-          var ih=inner.querySelector('summary')?String(inner.querySelector('summary').textContent||''):'';
-          inner.open=ih.indexOf('⭐')>=0;
-        });}
-    }
+    if(m!=='fav')favOpened=false;
     try{localStorage.setItem('eagleTvTab',m);}catch(e){}
     apply();
   }
@@ -5469,18 +5447,18 @@ document.addEventListener('keydown',function(e){
   obs.observe(top,{childList:true});
   var q=document.getElementById('q');
   if(q)q.addEventListener('input',function(){
-    if(q.value.trim()&&mode!=='all')setMode('all');
+    if(q.value.trim()&&mode!=='all'&&mode!=='fav')setMode('all');
   });
   var langSel=document.getElementById('langSel');
   if(langSel)langSel.addEventListener('change',function(){setTimeout(syncLabels,50);});
   /* One open group at a time when the user taps a summary. */
   document.addEventListener('click',function(e){
-    var sum=e.target&&e.target.closest?e.target.closest('#list summary,#topSections summary'):null;
+    var sum=e.target&&e.target.closest?e.target.closest('#list summary'):null;
     if(!sum)return;
     var det=sum.parentElement;
     setTimeout(function(){
       if(!det||!det.open)return;
-      document.querySelectorAll('#list details.country,#topSections details.country')
+      document.querySelectorAll('#list details.country')
         .forEach(function(d){if(d!==det&&!d.contains(det)&&!det.contains(d))d.open=false;});
     },0);
   });
