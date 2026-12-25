@@ -622,8 +622,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
    No panel open = untouched: search-clear, cinema, country groups and
    number-jump keep their existing Escape behaviour. */
 (function(){
-  var PANELS=[['diagPanel','diagClose'],['newsPanel','newsClose'],['quizPanel','quizClose'],
-    ['sudokuPanel','sudokuClose'],['holPanel','holClose'],['guidePanel','guideClose']];
+  var PANELS=[['diagPanel','diagClose'],['newsPanel','newsClose'],['quizPanel','quizClose'],['holPanel','holClose'],['guidePanel','guideClose']];
   document.addEventListener('keydown',function(e){
     var k=e.key||'';
     var back=(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='Back'||
@@ -725,7 +724,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="quizBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Quiz: geography, history and general knowledge">Quiz</button><button class="util" id="sudokuBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Sudoku: a fresh puzzle every game">Sudoku</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="quizBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Quiz: geography, history and general knowledge">Quiz</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="clearSearchBtn" type="button" hidden>✕ Clear search</button>
@@ -6687,19 +6686,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <style>
-/* 🎮 Quiz + Sudoku (Ed, 2026-12-25): entertainment in the More row,
+/* 🎮 Quiz (Ed, 2026-12-25): entertainment in the More row,
    premium gold-glass slide-over panels like Holidays. Playback keeps
    running underneath — panels never stop a channel or radio. */
-#playerTools #quizBtn,#playerTools #sudokuBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease;cursor:pointer}
-#playerTools #quizBtn:hover,#playerTools #sudokuBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 6px 18px rgba(0,0,0,.34)}
-#playerTools #quizBtn:focus-visible,#playerTools #sudokuBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
-#playerTools #quizBtn::before,#playerTools #sudokuBtn::before{content:"";flex:0 0 auto;width:16px;height:16px;background:#E5B84B;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+#playerTools #quizBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease;cursor:pointer}
+#playerTools #quizBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 6px 18px rgba(0,0,0,.34)}
+#playerTools #quizBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+#playerTools #quizBtn::before{content:"";flex:0 0 auto;width:16px;height:16px;background:#E5B84B;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 #playerTools #quizBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M9.5%209.2A2.6%202.6%200%200%201%2012%207.6c1.5%200%202.6%201%202.6%202.3%200%201.8-2.4%202-2.4%203.6%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2717.2%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M9.5%209.2A2.6%202.6%200%200%201%2012%207.6c1.5%200%202.6%201%202.6%202.3%200%201.8-2.4%202-2.4%203.6%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2717.2%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E")}
-#playerTools #sudokuBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Crect%20x%3D%273.5%27%20y%3D%273.5%27%20width%3D%2717%27%20height%3D%2717%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M9.2%203.5v17M14.8%203.5v17M3.5%209.2h17M3.5%2014.8h17%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Crect%20x%3D%273.5%27%20y%3D%273.5%27%20width%3D%2717%27%20height%3D%2717%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M9.2%203.5v17M14.8%203.5v17M3.5%209.2h17M3.5%2014.8h17%27%2F%3E%3C%2Fsvg%3E")}
-#playerTools #quizBtn[aria-pressed="true"],#playerTools #sudokuBtn[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(229,184,75,.35)}
-#playerTools #quizBtn[aria-pressed="true"]::before,#playerTools #sudokuBtn[aria-pressed="true"]::before{background:#121a3a}
-#quizPanel,#sudokuPanel{position:fixed;top:0;right:0;bottom:0;z-index:1240;width:min(560px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
-#quizPanel.open,#sudokuPanel.open{transform:none}
+#playerTools #quizBtn[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(229,184,75,.35)}
+#playerTools #quizBtn[aria-pressed="true"]::before{background:#121a3a}
+#quizPanel{position:fixed;top:0;right:0;bottom:0;z-index:1240;width:min(560px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+#quizPanel.open{transform:none}
 .gameHead{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--border,#24305a)}
 .gameTitle{flex:1;min-width:0;font-size:20px;font-weight:900;color:var(--accent,#f5c542);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gameSub{font-size:13px;opacity:.8;font-weight:700}
@@ -6708,7 +6706,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .gameChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .gameChips button{border-radius:999px;padding:9px 15px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:var(--text,#fff);border:1px solid rgba(229,184,75,.4);font:inherit;font-weight:900}
 .gameChips button.on{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a}
-.gameChips button:focus-visible,.gameClose:focus-visible,.quizAns:focus-visible,.quizMain:focus-visible,.sudCell:focus-visible,.sudPad button:focus-visible,.sudAct:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.gameChips button:focus-visible,.gameClose:focus-visible,.quizAns:focus-visible,.quizMain:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
 .quizMeta{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;opacity:.9;margin-bottom:8px}
 .quizBar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:18px}
 .quizBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E5B84B,#f3d27a);border-radius:999px;transition:width .25s ease}
@@ -6728,35 +6726,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .quizEnd{text-align:center;padding:18px 4px}
 .quizEnd .big{font-size:52px;font-weight:900;color:#E5B84B;line-height:1.1}
 .quizEnd p{font-size:17px;font-weight:700;line-height:1.5}
-.sudGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:0;width:min(100%,460px);margin:0 auto 16px;border:2.5px solid #E5B84B;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04)}
-.sudCell{aspect-ratio:1;border:0;border-right:1px solid rgba(229,184,75,.22);border-bottom:1px solid rgba(229,184,75,.22);background:transparent;color:var(--text,#fff);font:inherit;font-size:clamp(17px,5.4vw,24px);font-weight:700;cursor:pointer;padding:0;display:grid;place-items:center}
-.sudCell:nth-child(3n){border-right:2px solid rgba(229,184,75,.65)}
-.sudCell:nth-child(9n){border-right:0}
-.sudCell.br{border-bottom:2px solid rgba(229,184,75,.65)}
-.sudCell.given{color:#E5B84B;font-weight:900;background:rgba(229,184,75,.08);cursor:default}
-.sudCell.sel{background:rgba(229,184,75,.32)}
-.sudCell.same{background:rgba(229,184,75,.16)}
-.sudCell.bad{color:#ff6b6b}
-.sudCell.good{color:#2ecc71}
-.sudPad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,460px);margin:0 auto 12px}
-.sudPad button{padding:13px 0;border-radius:12px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font:inherit;font-size:19px;font-weight:900;cursor:pointer}
-.sudPad button:hover{border-color:rgba(229,184,75,.85)}
-.sudActs{display:flex;flex-wrap:wrap;gap:8px;width:min(100%,460px);margin:0 auto}
-.sudAct{flex:1;padding:12px 10px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:rgba(255,255,255,.05);color:var(--text,#fff);font:inherit;font-weight:900;cursor:pointer}
-.sudAct.primary{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a}
-.sudMsg{min-height:24px;text-align:center;font-size:16px;font-weight:800;margin:0 0 12px}
-@media(prefers-reduced-motion:reduce){#quizPanel,#sudokuPanel,.quizBar i,.quizTimerBar i,#playerTools #quizBtn,#playerTools #sudokuBtn{transition:none}}
+@media(prefers-reduced-motion:reduce){#quizPanel,.quizBar i,.quizTimerBar i,#playerTools #quizBtn{transition:none}}
 </style>
 <aside id="quizPanel" role="dialog" aria-labelledby="quizTitle" aria-hidden="true">
   <div class="gameHead"><div style="flex:1;min-width:0"><div class="gameTitle" id="quizTitle">Quiz</div><div class="gameSub" id="quizSub">Geography · History · General — fresh questions every round</div></div><button class="gameClose" id="quizClose" type="button">✕ Close</button></div>
   <div class="gameBody" id="quizBody"></div>
 </aside>
-<aside id="sudokuPanel" role="dialog" aria-labelledby="sudokuTitle" aria-hidden="true">
-  <div class="gameHead"><div style="flex:1;min-width:0"><div class="gameTitle" id="sudokuTitle">Sudoku</div><div class="gameSub" id="sudokuSub">A fresh puzzle every game — one right answer</div></div><button class="gameClose" id="sudokuClose" type="button">✕ Close</button></div>
-  <div class="gameBody" id="sudokuBody"></div>
-</aside>
 <script>
-/* 🎮 Quiz + Sudoku: self-contained, no network, playback untouched. */
+/* 🎮 Quiz: self-contained, no network, playback untouched. */
 (function(){
 "use strict";
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -7391,98 +7368,47 @@ function buildBank(lang){
 var BANK=buildBank("en");
 var bankCache={en:BANK};
 function bankFor(lang){if(!bankCache[lang])bankCache[lang]=buildBank(lang);return bankCache[lang];}
-/* ---- Sudoku: generate a full grid, dig holes keeping one solution ---- */
-function sudokuFull(){
-  var g=new Array(81).fill(0);
-  function ok(i,n){var r=(i/9)|0,c=i%9;
-    for(var k=0;k<9;k++){if(g[r*9+k]===n||g[k*9+c]===n)return false;}
-    var br=r-r%3,bc=c-c%3;
-    for(var a=0;a<3;a++)for(var b=0;b<3;b++)if(g[(br+a)*9+bc+b]===n)return false;
-    return true;}
-  function fill(i){
-    if(i===81)return true;
-    var nums=shuffle([1,2,3,4,5,6,7,8,9]);
-    for(var t=0;t<9;t++){var n=nums[t];if(ok(i,n)){g[i]=n;if(fill(i+1))return true;g[i]=0;}}
-    return false;}
-  fill(0);return g;
-}
-function sudokuCount(grid,cap){
-  var g=grid.slice(),count=0;
-  function candidates(i){
-    var used={},r=(i/9)|0,c=i%9,k,a,b;
-    for(k=0;k<9;k++){used[g[r*9+k]]=1;used[g[k*9+c]]=1;}
-    var br=r-r%3,bc=c-c%3;
-    for(a=0;a<3;a++)for(b=0;b<3;b++)used[g[(br+a)*9+bc+b]]=1;
-    var out=[];for(k=1;k<=9;k++)if(!used[k])out.push(k);
-    return out;}
-  function solve(){
-    if(count>=cap)return;
-    var best=-1,bestC=null;
-    for(var i=0;i<81;i++)if(!g[i]){
-      var c=candidates(i);
-      if(!c.length)return;
-      if(!bestC||c.length<bestC.length){best=i;bestC=c;if(c.length===1)break;}
-    }
-    if(best===-1){count++;return;}
-    for(var t=0;t<bestC.length;t++){g[best]=bestC[t];solve();g[best]=0;if(count>=cap)return;}
-  }
-  solve();return count;
-}
-function makeSudoku(difficulty){
-  var remove=difficulty==="hard"?54:(difficulty==="medium"?46:36);
-  var solution=sudokuFull(),puzzle=solution.slice(),order=shuffle(Array.from({length:81},function(_,i){return i;})),removed=0;
-  for(var t=0;t<order.length&&removed<remove;t++){
-    var i=order[t],keep=puzzle[i];puzzle[i]=0;
-    if(sudokuCount(puzzle,2)!==1)puzzle[i]=keep;else removed++;
-  }
-  return{puzzle:puzzle,solution:solution,clues:81-removed};
-}
-window.__eagleGames={bank:BANK,bankFor:bankFor,makeSudoku:makeSudoku,sudokuCount:sudokuCount,shuffle:shuffle};
+window.__eagleGames={bank:BANK,bankFor:bankFor,shuffle:shuffle};
 /* ---- UI ---- */
-var quizBtn=document.getElementById("quizBtn"),sudBtn=document.getElementById("sudokuBtn");
-if(!quizBtn||!sudBtn)return;
+var quizBtn=document.getElementById("quizBtn");
+if(!quizBtn)return;
 var L={
-en:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geography · History · General — fresh questions every round",sudSub:"A fresh puzzle every game — one right answer",close:"✕ Close",all:"All",geo:"Geography",hist:"History",gen:"General",start:"Start quiz",question:"Question",of:"of",score:"Score",next:"Next question",seeScore:"See my score",again:"Play again",correct:"✓ Correct!",wrong:"✗ Not quite — the answer was",best:"Best score",wellDone:"Well done!",keepGoing:"Good try — fresh questions next round!",easy:"Easy",medium:"Medium",hard:"Hard",newGame:"New game",check:"Check",erase:"Erase",hint:"Hint",solved:"🎉 Solved — well done!",checkOk:"All filled cells are right so far ✓",checkBad:"marked red",empty:"Nothing filled in yet — tap a square, then a number.",left:"squares left",seconds:"seconds left",timeUp:"⏰ Time's up — the answer was",row:"Row",col:"column"},
-sq:{quiz:"Kuiz",sudoku:"Sudoku",quizSub:"Gjeografi · Histori · Të përgjithshme — pyetje të reja çdo herë",sudSub:"Një lojë e re çdo herë — vetëm një përgjigje e saktë",close:"✕ Mbyll",all:"Të gjitha",geo:"Gjeografi",hist:"Histori",gen:"Të përgjithshme",start:"Fillo kuizin",question:"Pyetja",of:"nga",score:"Pikët",next:"Pyetja tjetër",seeScore:"Shiko pikët",again:"Luaj përsëri",correct:"✓ Saktë!",wrong:"✗ Jo tamam — përgjigjja ishte",best:"Pikët më të mira",wellDone:"Bravo!",keepGoing:"Provo përsëri — pyetje të reja!",easy:"Lehtë",medium:"Mesatare",hard:"Vështirë",newGame:"Lojë e re",check:"Kontrollo",erase:"Fshi",hint:"Ndihmë",solved:"🎉 E zgjidhur — bravo!",checkOk:"Të gjitha qelizat e mbushura janë saktë ✓",checkBad:"shënuar me të kuqe",empty:"Asgjë e mbushur ende — prek një katror, pastaj një numër.",left:"katrorë mbetur",seconds:"sekonda mbetur",timeUp:"⏰ Koha mbaroi — përgjigjja ishte",row:"Rreshti",col:"kolona"},
-it:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografia · Storia · Generale — domande nuove ogni volta",sudSub:"Un nuovo puzzle ogni partita — una sola soluzione",close:"✕ Chiudi",all:"Tutto",geo:"Geografia",hist:"Storia",gen:"Generale",start:"Inizia il quiz",question:"Domanda",of:"di",score:"Punti",next:"Prossima domanda",seeScore:"Vedi il punteggio",again:"Gioca ancora",correct:"✓ Esatto!",wrong:"✗ Non proprio — la risposta era",best:"Punteggio migliore",wellDone:"Ben fatto!",keepGoing:"Buon tentativo — nuove domande!",easy:"Facile",medium:"Medio",hard:"Difficile",newGame:"Nuova partita",check:"Controlla",erase:"Cancella",hint:"Aiuto",solved:"🎉 Risolto — ben fatto!",checkOk:"Tutte le caselle riempite sono giuste ✓",checkBad:"segnate in rosso",empty:"Ancora niente — tocca una casella, poi un numero.",left:"caselle rimaste",seconds:"secondi rimasti",timeUp:"⏰ Tempo scaduto — la risposta era",row:"Riga",col:"colonna"},
-de:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografie · Geschichte · Allgemein — neue Fragen jede Runde",sudSub:"Jedes Spiel ein neues Rätsel — eine richtige Lösung",close:"✕ Schließen",all:"Alle",geo:"Geografie",hist:"Geschichte",gen:"Allgemein",start:"Quiz starten",question:"Frage",of:"von",score:"Punkte",next:"Nächste Frage",seeScore:"Ergebnis ansehen",again:"Nochmal spielen",correct:"✓ Richtig!",wrong:"✗ Nicht ganz — die Antwort war",best:"Bestleistung",wellDone:"Gut gemacht!",keepGoing:"Guter Versuch — neue Fragen!",easy:"Leicht",medium:"Mittel",hard:"Schwer",newGame:"Neues Spiel",check:"Prüfen",erase:"Löschen",hint:"Tipp",solved:"🎉 Gelöst — gut gemacht!",checkOk:"Alle ausgefüllten Felder sind richtig ✓",checkBad:"rot markiert",empty:"Noch nichts ausgefüllt — Feld antippen, dann Zahl.",left:"Felder übrig",seconds:"Sekunden übrig",timeUp:"⏰ Zeit um — die Antwort war",row:"Zeile",col:"Spalte"},
-fr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Géographie · Histoire · Général — nouvelles questions à chaque fois",sudSub:"Une nouvelle grille à chaque partie — une seule solution",close:"✕ Fermer",all:"Tout",geo:"Géographie",hist:"Histoire",gen:"Général",start:"Commencer le quiz",question:"Question",of:"sur",score:"Score",next:"Question suivante",seeScore:"Voir mon score",again:"Rejouer",correct:"✓ Correct !",wrong:"✗ Pas tout à fait — la réponse était",best:"Meilleur score",wellDone:"Bravo !",keepGoing:"Bon essai — nouvelles questions !",easy:"Facile",medium:"Moyen",hard:"Difficile",newGame:"Nouvelle partie",check:"Vérifier",erase:"Effacer",hint:"Indice",solved:"🎉 Résolu — bravo !",checkOk:"Toutes les cases remplies sont justes ✓",checkBad:"marquées en rouge",empty:"Rien de rempli — touchez une case, puis un chiffre.",left:"cases restantes",seconds:"secondes restantes",timeUp:"⏰ Temps écoulé — la réponse était",row:"Ligne",col:"colonne"},
-es:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografía · Historia · General — preguntas nuevas cada vez",sudSub:"Un puzle nuevo cada partida — una sola solución",close:"✕ Cerrar",all:"Todo",geo:"Geografía",hist:"Historia",gen:"General",start:"Empezar el quiz",question:"Pregunta",of:"de",score:"Puntos",next:"Siguiente pregunta",seeScore:"Ver mi puntuación",again:"Jugar otra vez",correct:"✓ ¡Correcto!",wrong:"✗ No del todo — la respuesta era",best:"Mejor puntuación",wellDone:"¡Bien hecho!",keepGoing:"Buen intento — ¡preguntas nuevas!",easy:"Fácil",medium:"Medio",hard:"Difícil",newGame:"Partida nueva",check:"Comprobar",erase:"Borrar",hint:"Pista",solved:"🎉 Resuelto — ¡bien hecho!",checkOk:"Todas las casillas rellenadas están bien ✓",checkBad:"marcadas en rojo",empty:"Nada rellenado aún — toca una casilla y un número.",left:"casillas restantes",seconds:"segundos restantes",timeUp:"⏰ Se acabó el tiempo — la respuesta era",row:"Fila",col:"columna"},
-tr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Coğrafya · Tarih · Genel — her seferinde yeni sorular",sudSub:"Her oyunda yeni bulmaca — tek doğru çözüm",close:"✕ Kapat",all:"Tümü",geo:"Coğrafya",hist:"Tarih",gen:"Genel",start:"Quize başla",question:"Soru",of:"/",score:"Puan",next:"Sonraki soru",seeScore:"Puanımı gör",again:"Tekrar oyna",correct:"✓ Doğru!",wrong:"✗ Tam değil — cevap şuydu",best:"En iyi puan",wellDone:"Aferin!",keepGoing:"İyi deneme — yeni sorular!",easy:"Kolay",medium:"Orta",hard:"Zor",newGame:"Yeni oyun",check:"Kontrol et",erase:"Sil",hint:"İpucu",solved:"🎉 Çözüldü — aferin!",checkOk:"Doldurulan tüm kareler doğru ✓",checkBad:"kırmızı işaretlendi",empty:"Henüz bir şey doldurulmadı — bir kareye, sonra sayıya dokun.",left:"kare kaldı",seconds:"saniye kaldı",timeUp:"⏰ Süre doldu — cevap şuydu",row:"Satır",col:"sütun"}};
+en:{quiz:"Quiz",quizSub:"Geography · History · General — fresh questions every round",close:"✕ Close",all:"All",geo:"Geography",hist:"History",gen:"General",start:"Start quiz",question:"Question",of:"of",score:"Score",next:"Next question",seeScore:"See my score",again:"Play again",correct:"✓ Correct!",wrong:"✗ Not quite — the answer was",best:"Best score",wellDone:"Well done!",keepGoing:"Good try — fresh questions next round!",seconds:"seconds left",timeUp:"⏰ Time's up — the answer was"},
+sq:{quiz:"Kuiz",quizSub:"Gjeografi · Histori · Të përgjithshme — pyetje të reja çdo herë",close:"✕ Mbyll",all:"Të gjitha",geo:"Gjeografi",hist:"Histori",gen:"Të përgjithshme",start:"Fillo kuizin",question:"Pyetja",of:"nga",score:"Pikët",next:"Pyetja tjetër",seeScore:"Shiko pikët",again:"Luaj përsëri",correct:"✓ Saktë!",wrong:"✗ Jo tamam — përgjigjja ishte",best:"Pikët më të mira",wellDone:"Bravo!",keepGoing:"Provo përsëri — pyetje të reja!",seconds:"sekonda mbetur",timeUp:"⏰ Koha mbaroi — përgjigjja ishte"},
+it:{quiz:"Quiz",quizSub:"Geografia · Storia · Generale — domande nuove ogni volta",close:"✕ Chiudi",all:"Tutto",geo:"Geografia",hist:"Storia",gen:"Generale",start:"Inizia il quiz",question:"Domanda",of:"di",score:"Punti",next:"Prossima domanda",seeScore:"Vedi il punteggio",again:"Gioca ancora",correct:"✓ Esatto!",wrong:"✗ Non proprio — la risposta era",best:"Punteggio migliore",wellDone:"Ben fatto!",keepGoing:"Buon tentativo — nuove domande!",seconds:"secondi rimasti",timeUp:"⏰ Tempo scaduto — la risposta era"},
+de:{quiz:"Quiz",quizSub:"Geografie · Geschichte · Allgemein — neue Fragen jede Runde",close:"✕ Schließen",all:"Alle",geo:"Geografie",hist:"Geschichte",gen:"Allgemein",start:"Quiz starten",question:"Frage",of:"von",score:"Punkte",next:"Nächste Frage",seeScore:"Ergebnis ansehen",again:"Nochmal spielen",correct:"✓ Richtig!",wrong:"✗ Nicht ganz — die Antwort war",best:"Bestleistung",wellDone:"Gut gemacht!",keepGoing:"Guter Versuch — neue Fragen!",seconds:"Sekunden übrig",timeUp:"⏰ Zeit um — die Antwort war"},
+fr:{quiz:"Quiz",quizSub:"Géographie · Histoire · Général — nouvelles questions à chaque fois",close:"✕ Fermer",all:"Tout",geo:"Géographie",hist:"Histoire",gen:"Général",start:"Commencer le quiz",question:"Question",of:"sur",score:"Score",next:"Question suivante",seeScore:"Voir mon score",again:"Rejouer",correct:"✓ Correct !",wrong:"✗ Pas tout à fait — la réponse était",best:"Meilleur score",wellDone:"Bravo !",keepGoing:"Bon essai — nouvelles questions !",seconds:"secondes restantes",timeUp:"⏰ Temps écoulé — la réponse était"},
+es:{quiz:"Quiz",quizSub:"Geografía · Historia · General — preguntas nuevas cada vez",close:"✕ Cerrar",all:"Todo",geo:"Geografía",hist:"Historia",gen:"General",start:"Empezar el quiz",question:"Pregunta",of:"de",score:"Puntos",next:"Siguiente pregunta",seeScore:"Ver mi puntuación",again:"Jugar otra vez",correct:"✓ ¡Correcto!",wrong:"✗ No del todo — la respuesta era",best:"Mejor puntuación",wellDone:"¡Bien hecho!",keepGoing:"Buen intento — ¡preguntas nuevas!",seconds:"segundos restantes",timeUp:"⏰ Se acabó el tiempo — la respuesta era"},
+tr:{quiz:"Quiz",quizSub:"Coğrafya · Tarih · Genel — her seferinde yeni sorular",close:"✕ Kapat",all:"Tümü",geo:"Coğrafya",hist:"Tarih",gen:"Genel",start:"Quize başla",question:"Soru",of:"/",score:"Puan",next:"Sonraki soru",seeScore:"Puanımı gör",again:"Tekrar oyna",correct:"✓ Doğru!",wrong:"✗ Tam değil — cevap şuydu",best:"En iyi puan",wellDone:"Aferin!",keepGoing:"İyi deneme — yeni sorular!",seconds:"saniye kaldı",timeUp:"⏰ Süre doldu — cevap şuydu"}};
 function t(){return L[window.__eagleLang]||L.en;}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-var quizPanel=document.getElementById("quizPanel"),sudPanel=document.getElementById("sudokuPanel");
+var quizPanel=document.getElementById("quizPanel");
 function setPanel(panel,btn,open){
   panel.classList.toggle("open",open);
   panel.setAttribute("aria-hidden",open?"false":"true");
   btn.setAttribute("aria-pressed",open?"true":"false");
 }
-function toggle(which){
+function toggle(){
   stopQuizTimer();
-  var qOpen=quizPanel.classList.contains("open"),sOpen=sudPanel.classList.contains("open");
-  if(which==="quiz"){setPanel(quizPanel,quizBtn,!qOpen);if(!qOpen){setPanel(sudPanel,sudBtn,false);quizHome();}}
-  else{setPanel(sudPanel,sudBtn,!sOpen);if(!sOpen){setPanel(quizPanel,quizBtn,false);sudRender();}}
+  var qOpen=quizPanel.classList.contains("open");
+  setPanel(quizPanel,quizBtn,!qOpen);
+  if(!qOpen)quizHome();
 }
-quizBtn.addEventListener("click",function(){toggle("quiz");});
-sudBtn.addEventListener("click",function(){toggle("sudoku");});
+quizBtn.addEventListener("click",toggle);
 document.getElementById("quizClose").addEventListener("click",function(){stopQuizTimer();setPanel(quizPanel,quizBtn,false);quizBtn.focus();});
-document.getElementById("sudokuClose").addEventListener("click",function(){setPanel(sudPanel,sudBtn,false);sudBtn.focus();});
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   if(quizPanel.classList.contains("open")){stopQuizTimer();setPanel(quizPanel,quizBtn,false);quizBtn.focus();}
-  else if(sudPanel.classList.contains("open")){setPanel(sudPanel,sudBtn,false);sudBtn.focus();}
 });
 function labels(){
   var d=t();
-  quizBtn.textContent=d.quiz;sudBtn.textContent=d.sudoku;quizBtn.title=d.quizSub;sudBtn.title=d.sudSub;
+  quizBtn.textContent=d.quiz;quizBtn.title=d.quizSub;
   document.getElementById("quizTitle").textContent=d.quiz;
-  document.getElementById("sudokuTitle").textContent=d.sudoku;
   document.getElementById("quizSub").textContent=d.quizSub;
-  document.getElementById("sudokuSub").textContent=d.sudSub;
   document.getElementById("quizClose").textContent=d.close;
-  document.getElementById("sudokuClose").textContent=d.close;
 }
-labels();document.addEventListener("eagle-lang-change",function(){labels();if(quizPanel.classList.contains("open")){if(quizState.round)quizShow(true);else quizHome();}if(sudPanel.classList.contains("open"))sudRender();});
+try{localStorage.removeItem("eagleSudoku");}catch(e){}
+labels();document.addEventListener("eagle-lang-change",function(){labels();if(quizPanel.classList.contains("open")){if(quizState.round)quizShow(true);else quizHome();}});
 /* ---- Quiz ---- */
 var quizBody=document.getElementById("quizBody");
 var quizState={cat:"All",round:null,idx:0,score:0,answered:false,order:null,picked:null,timedOut:false,timer:null,deadline:0,remainMs:0};
@@ -7608,115 +7534,6 @@ function quizEnd(){
   box.appendChild(again);
   quizBody.appendChild(box);
 }
-/* ---- Sudoku ---- */
-var sudBody=document.getElementById("sudokuBody");
-var sud={difficulty:"easy",puzzle:null,solution:null,grid:null,given:null,sel:-1,checked:false,msg:""};
-function sudSave(){
-  try{localStorage.setItem("eagleSudoku",JSON.stringify({difficulty:sud.difficulty,puzzle:sud.puzzle,solution:sud.solution,grid:sud.grid}));}catch(e){}
-}
-function sudLoad(){
-  try{
-    var s=JSON.parse(localStorage.getItem("eagleSudoku")||"null");
-    if(s&&s.puzzle&&s.puzzle.length===81&&s.solution&&s.grid){
-      sud.difficulty=s.difficulty||"easy";sud.puzzle=s.puzzle;sud.solution=s.solution;sud.grid=s.grid;
-      sud.given=s.puzzle.map(function(v){return v!==0;});
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-function sudNew(difficulty){
-  sud.difficulty=difficulty||sud.difficulty;
-  var made=makeSudoku(sud.difficulty);
-  sud.puzzle=made.puzzle;sud.solution=made.solution;sud.grid=made.puzzle.slice();
-  sud.given=made.puzzle.map(function(v){return v!==0;});
-  sud.sel=-1;sud.checked=false;sud.msg="";
-  sudSave();sudRender();
-}
-function sudRender(){
-  if(!sud.puzzle&&!sudLoad()){sudNew("easy");return;}
-  var d=t();sudBody.innerHTML="";
-  var chips=el("div","gameChips");
-  [["easy",d.easy],["medium",d.medium],["hard",d.hard]].forEach(function(pair){
-    var b=el("button",sud.difficulty===pair[0]?"on":"",pair[1]);b.type="button";
-    b.addEventListener("click",function(){sudNew(pair[0]);});
-    chips.appendChild(b);
-  });
-  sudBody.appendChild(chips);
-  var left=sud.grid.filter(function(v){return !v;}).length;
-  var msg=el("div","sudMsg",sud.msg||(left?left+" "+d.left:d.solved));
-  msg.setAttribute("aria-live","polite");
-  sudBody.appendChild(msg);
-  var grid=el("div","sudGrid");grid.setAttribute("role","grid");grid.setAttribute("aria-label","Sudoku");
-  var selVal=sud.sel>=0?sud.grid[sud.sel]:0;
-  sud.grid.forEach(function(v,i){
-    var cls="sudCell"+(sud.given[i]?" given":"")+(((i/9)|0)%3===2&&((i/9)|0)!==8?" br":"");
-    if(i===sud.sel)cls+=" sel";
-    else if(selVal&&v===selVal)cls+=" same";
-    if(sud.checked&&!sud.given[i]&&v)cls+=(v===sud.solution[i]?" good":" bad");
-    var c=el("button",cls,v?String(v):"");c.type="button";
-    c.setAttribute("aria-label",d.row+" "+(((i/9)|0)+1)+", "+d.col+" "+(i%9+1)+(v?", "+v:""));
-    c.addEventListener("click",function(){sud.sel=i;sudRender();});
-    grid.appendChild(c);
-  });
-  sudBody.appendChild(grid);
-  var pad=el("div","sudPad");
-  [1,2,3,4,5,6,7,8,9].forEach(function(n){
-    var b=el("button","",String(n));b.type="button";
-    b.addEventListener("click",function(){sudPut(n);});
-    pad.appendChild(b);
-  });
-  var erase=el("button","","⌫");erase.type="button";erase.setAttribute("aria-label",d.erase);erase.title=d.erase;
-  erase.addEventListener("click",function(){sudPut(0);});
-  pad.appendChild(erase);
-  sudBody.appendChild(pad);
-  var acts=el("div","sudActs");
-  var check=el("button","sudAct primary",d.check);check.type="button";
-  check.addEventListener("click",sudCheck);
-  var hint=el("button","sudAct",d.hint);hint.type="button";
-  hint.addEventListener("click",sudHint);
-  var fresh=el("button","sudAct",d.newGame);fresh.type="button";
-  fresh.addEventListener("click",function(){sudNew(sud.difficulty);});
-  acts.appendChild(check);acts.appendChild(hint);acts.appendChild(fresh);
-  sudBody.appendChild(acts);
-}
-function sudPut(n){
-  if(sud.sel<0||sud.given[sud.sel])return;
-  sud.grid[sud.sel]=n;sud.checked=false;sud.msg="";
-  if(sud.grid.every(function(v,i){return v===sud.solution[i];}))sud.msg=t().solved;
-  sudSave();sudRender();
-}
-function sudCheck(){
-  var d=t(),filled=0,wrong=0;
-  sud.grid.forEach(function(v,i){if(v&&!sud.given[i]){filled++;if(v!==sud.solution[i])wrong++;}});
-  sud.checked=true;
-  sud.msg=!filled?d.empty:(wrong?wrong+" ✗ — "+d.checkBad:d.checkOk);
-  if(sud.grid.every(function(v,i){return v===sud.solution[i];}))sud.msg=d.solved;
-  sudRender();
-}
-function sudHint(){
-  var empty=[];
-  sud.grid.forEach(function(v,i){if(!v||(!sud.given[i]&&v!==sud.solution[i]))empty.push(i);});
-  if(!empty.length)return;
-  var i=(sud.sel>=0&&empty.indexOf(sud.sel)>=0)?sud.sel:empty[Math.floor(Math.random()*empty.length)];
-  sud.sel=i;sud.grid[i]=sud.solution[i];sud.checked=false;sud.msg="";
-  if(sud.grid.every(function(v,j){return v===sud.solution[j];}))sud.msg=t().solved;
-  sudSave();sudRender();
-}
-document.addEventListener("keydown",function(e){
-  if(!sudPanel.classList.contains("open")||sud.sel<0)return;
-  if(/^[1-9]$/.test(e.key)){sudPut(+e.key);}
-  else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0"){e.preventDefault();sudPut(0);}
-  else if(e.key.indexOf("Arrow")===0){
-    e.preventDefault();
-    var r=(sud.sel/9)|0,c=sud.sel%9;
-    if(e.key==="ArrowLeft")c=Math.max(0,c-1);
-    if(e.key==="ArrowRight")c=Math.min(8,c+1);
-    if(e.key==="ArrowUp")r=Math.max(0,r-1);
-    if(e.key==="ArrowDown")r=Math.min(8,r+1);
-    sud.sel=r*9+c;sudRender();
-  }
-});
 })();
 </script>
 <script>
@@ -7737,7 +7554,7 @@ document.addEventListener("keydown",function(e){
 </script>
 <style>
 /* 🩺 Diagnostics / Report a problem (Ed, 2026-12-25): lives inside
-   Settings, slide-over like Quiz/Sudoku. Closed until pressed.
+   Settings, slide-over like Quiz. Closed until pressed.
    Checks + safe fixes + a report the person chooses to copy, share
    or send to GitHub themselves — nothing is sent automatically. */
 #settingsPanel #diagOpenBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.55);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);cursor:pointer}

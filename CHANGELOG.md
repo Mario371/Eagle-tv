@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🧩 Sudoku removed (Ed does not understand the game): More
+  button, panel, generator/UI code, styles and labels in all
+  seven languages gone; Back-panel list updated; any saved
+  Sudoku game key is cleaned on load, other settings untouched.
+  Quiz stays fully, with its countdown and seven languages.
+  Welcome preview never mentioned Sudoku, so presenter audio
+  is unchanged. Main player only, Lite untouched.
+
 - 🎬 Cinema layout for wide screens (Ed approved Option 1 after
   seeing mockups): strong TVs/computers (1280px+, landscape) get
   a slim left menu, huge central 16:9 player and a right rail
@@ -16,7 +24,7 @@
   weather/horoscope tuck under the left menu on very wide
   screens, still lazy-loaded. Fullscreen, Back, ticker, standby
   news/presenters, radio, guide, Teletext, Holidays, Quiz,
-  Sudoku, Diagnostics and daily updates preserved. Main player
+  Diagnostics and daily updates preserved. Main player
   only, Lite untouched.
 
 - 🩺 Diagnostics / Report a problem inside Settings (Ed approved):
