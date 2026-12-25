@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Santa now trails a greeting banner (Ed): a pretty
+  red-and-gold ribbon waves gently behind the sleigh,
+  attached by ropes, saying Merry Christmas & Happy
+  Holidays in the chosen language (all 7, reusing the
+  festive greetings), switching to Happy New Year with
+  the year from 1 to 4 January. The words are
+  counter-flipped while Santa turns round off-screen, so
+  they read correctly flying both ways and never appear
+  mirrored. Santa himself stays the same size; the whole
+  thing is still behind everything above Eagle Info,
+  never over the picture, buttons or text, and never
+  catches taps. Same season, 1 December to 4 January
+  inclusive, reduced-motion and Lite never get it,
+  pauses when hidden or fullscreen. Eagle Info, tabs,
+  favourites, own playlist TV only, radio clarity,
+  removals, Preview deleted, Podcasts, festive header,
+  snow and Quiz unchanged, Sudoku stays gone.
+  Diagnostics shows build 163. Main player only, Lite
+  untouched.
+
 - 🎅 Gemini Santa drawing adapted (Ed brought Gemini's
   code to check): only the SVG drawing was borrowed — gold
   Santa with white beard and sack in a red sleigh, pulled
