@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🎄 Festive header (Ed's idea): little white snow caps on the
+  Eagle TV title, a small Christmas tree and a "Merry Christmas
+  & Happy Holidays" greeting at the top, in all seven UI
+  languages following the device/Settings language. Shows
+  automatically 1 December–2 January inclusive (local date),
+  then hides itself from 3 January; the background snow keeps
+  its own 1 Dec–6 Jan rule behind all content. Phone Broadcast
+  shows it in the header; wide Cinema shows it in the left menu
+  instead (header brand is hidden there), so it never appears
+  twice and Home/Support stay uncrowded. Static, no animation,
+  nothing over the playing picture, no extra button. Cinema/
+  Broadcast/Lite, Twitch search-only, Quiz, Diagnostics and
+  daily updates preserved; main player only, Lite untouched.
+
 - 🟣 Popular Twitch list removed entirely (Ed's photo showed it
   twice on the phone Twitch tab, and he does not want it at
   all): the curated popular group is gone from the Twitch tab,
