@@ -1,1 +1,346 @@
-PLACEHOLDER_INDEX
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eagle TV</title>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body>
+  <header class="tv-topbar">
+    <div class="tv-brand">
+      <strong>EAGLE TV</strong>
+      <span id="statusText">Ready</span>
+    </div>
+    <div class="tv-meta">
+      <time id="clockText">--:--</time>
+      <span id="channelCount">0 channels</span>
+      <button type="button" class="tv-btn" id="liteToggle" aria-pressed="false">Lite</button>
+    </div>
+  </header>
+
+  <main class="tv-shell" id="tvShell" data-layout="remote">
+    <aside class="tv-dock" aria-label="Remote Controls">
+      <div class="ch-rocker" role="group" aria-label="Channel Rocker">
+        <button type="button" class="tv-btn" id="chPrevBtn">Ch-</button>
+        <button type="button" class="tv-btn" id="chNextBtn">Ch+</button>
+      </div>
+      <button type="button" class="tv-btn tv-btn--primary" id="surpriseBtn">Surprise me</button>
+      <button type="button" class="tv-btn" id="playlistBtn">My playlist</button>
+      <button type="button" class="tv-btn" id="osdToggleBtn" aria-expanded="false">More controls</button>
+      <button type="button" class="tv-btn tv-btn--stop" id="stopBtn">Stop</button>
+
+      <div class="tv-osd-strip" id="osdStrip" hidden>
+        <button type="button" class="tv-btn" id="pipBtn" aria-pressed="false">PiP</button>
+        <button type="button" class="tv-btn" id="fillBtn" aria-pressed="false">Fill</button>
+        <button type="button" class="tv-btn" id="cinemaBtn" aria-pressed="false">Cinema</button>
+        <button type="button" class="tv-btn" id="shareBtn">Share</button>
+        <button type="button" class="tv-btn" id="fullscreenBtn">Fullscreen</button>
+        <select id="layoutSelect" aria-label="Layout mode">
+          <option value="remote">Split-View Remote</option>
+          <option value="broadcast">Classic Broadcast</option>
+          <option value="cinema">Cinema Dark</option>
+          <option value="dashboard">News Dashboard</option>
+        </select>
+      </div>
+    </aside>
+
+    <section class="tv-stage" aria-label="Playback and Channels">
+      <div class="tv-player-wrap" id="playerWrap">
+        <video id="videoPlayer" controls playsinline></video>
+        <div id="jumpOsd" aria-live="polite"></div>
+      </div>
+
+      <div class="tv-toolbar">
+        <input id="searchInput" type="search" placeholder="Search channels or countries..." autocomplete="off">
+        <div id="filterChips" role="group" aria-label="Channel filters">
+          <button type="button" class="tv-btn is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tv-btn" data-filter="tv" aria-pressed="false">TV</button>
+          <button type="button" class="tv-btn" data-filter="radio" aria-pressed="false">Radio</button>
+          <button type="button" class="tv-btn" data-filter="fav" aria-pressed="false">Favourites</button>
+        </div>
+      </div>
+
+      <div class="tv-wall" id="channelGrid" tabindex="0" aria-label="Channels"></div>
+
+      <div class="tv-ticker" aria-label="Status Ticker">
+        <span class="tv-badge">LIVE</span>
+        <div class="tv-ticker__track" id="tickerTrack">Eagle TV ready · Use arrow keys or CH rocker to zap ·</div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="radioFooter" aria-label="Radio and Sleep Timer">
+    <span id="nowPlaying">Nothing playing</span>
+    <select id="sleepSelect" aria-label="Sleep timer">
+      <option value="0">Sleep: Off</option>
+      <option value="15">15 min</option>
+      <option value="30">30 min</option>
+      <option value="60">60 min</option>
+    </select>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE_FAVS = "eagle_tv_favs_v1";
+      const STORAGE_PLAYLIST = "eagle_tv_playlist_url_v1";
+      const STORAGE_LITE = "eagle_tv_lite_v1";
+      const STORAGE_LAYOUT = "eagle_tv_layout_v1";
+
+      const els = {
+        shell: document.getElementById("tvShell"),
+        video: document.getElementById("videoPlayer"),
+        playerWrap: document.getElementById("playerWrap"),
+        grid: document.getElementById("channelGrid"),
+        search: document.getElementById("searchInput"),
+        status: document.getElementById("statusText"),
+        count: document.getElementById("channelCount"),
+        nowPlaying: document.getElementById("nowPlaying"),
+        clock: document.getElementById("clockText"),
+        jumpOsd: document.getElementById("jumpOsd"),
+        osdStrip: document.getElementById("osdStrip"),
+        osdToggle: document.getElementById("osdToggleBtn"),
+        layoutSelect: document.getElementById("layoutSelect"),
+        liteToggle: document.getElementById("liteToggle"),
+        pipBtn: document.getElementById("pipBtn"),
+        fillBtn: document.getElementById("fillBtn"),
+        cinemaBtn: document.getElementById("cinemaBtn"),
+        sleepSelect: document.getElementById("sleepSelect")
+      };
+
+      let hls = null;
+      let channels = [];
+      let filtered = [];
+      let currentIndex = -1;
+      let activeFilter = "all";
+      let jumpBuffer = "";
+      let jumpTimer = null;
+      let sleepTimer = null;
+      let favs = new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]"));
+
+      const tickClock = () => {
+        const now = new Date();
+        els.clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      };
+      tickClock();
+      setInterval(tickClock, 30000);
+
+      const setPressed = (btn, state) => {
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", String(state));
+        btn.classList.toggle("is-active", state);
+      };
+
+      const applyLite = (enabled) => {
+        document.body.classList.toggle("lite-mode", enabled);
+        setPressed(els.liteToggle, enabled);
+        localStorage.setItem(STORAGE_LITE, enabled ? "1" : "0");
+      };
+
+      const applyLayout = (layout) => {
+        els.shell.dataset.layout = layout;
+        if (els.layoutSelect) els.layoutSelect.value = layout;
+        localStorage.setItem(STORAGE_LAYOUT, layout);
+      };
+
+      applyLite(localStorage.getItem(STORAGE_LITE) === "1");
+      applyLayout(localStorage.getItem(STORAGE_LAYOUT) || "remote");
+
+      const parseM3U = (text) => {
+        const lines = text.split(/\r?\n/);
+        const items = [];
+        let pending = null;
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) continue;
+          if (line.startsWith("#EXTINF:")) {
+            const name = line.split(",").slice(1).join(",").trim() || "Channel";
+            const isRadio = /radio/i.test(line);
+            const countryMatch = line.match(/tvg-country="([^"]*)"/i);
+            pending = {
+              name,
+              type: isRadio ? "radio" : "tv",
+              country: countryMatch ? countryMatch[1] : ""
+            };
+          } else if (!line.startsWith("#") && pending) {
+            items.push({ ...pending, url: line });
+            pending = null;
+          }
+        }
+        return items;
+      };
+
+      const loadPlaylist = async (url) => {
+        if (!url) return;
+        els.status.textContent = "Loading playlist...";
+        try {
+          const res = await fetch(url);
+          const text = await res.text();
+          channels = text.trim().startsWith("[") ? JSON.parse(text) : parseM3U(text);
+          localStorage.setItem(STORAGE_PLAYLIST, url);
+          els.count.textContent = `${channels.length} channels`;
+          els.status.textContent = "Playlist loaded";
+          applyFilters();
+        } catch {
+          els.status.textContent = "Playlist load failed";
+        }
+      };
+
+      const renderChannels = () => {
+        const frag = document.createDocumentFragment();
+        const slice = filtered.slice(0, 240);
+        slice.forEach((ch, idx) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "tv-card";
+          const num = String(idx + 1).padStart(3, "0");
+          const isFav = favs.has(ch.url);
+          card.innerHTML = `
+            <div><span class="tv-badge">${num}</span> ${ch.type === "radio" ? '<span class="tv-badge tv-badge--hd">RADIO</span>' : ""}</div>
+            <div>${ch.name}</div>
+            <div>${ch.country || ""} ${isFav ? "★" : ""}</div>
+          `;
+          card.addEventListener("click", () => playChannel(idx));
+          frag.appendChild(card);
+        });
+        els.grid.replaceChildren(frag);
+      };
+
+      const applyFilters = () => {
+        const q = els.search.value.trim().toLowerCase();
+        filtered = channels.filter((ch) => {
+          if (activeFilter === "tv" && ch.type === "radio") return false;
+          if (activeFilter === "radio" && ch.type !== "radio") return false;
+          if (activeFilter === "fav" && !favs.has(ch.url)) return false;
+          if (!q) return true;
+          return `${ch.name} ${ch.country || ""}`.toLowerCase().includes(q);
+        });
+        renderChannels();
+      };
+
+      const stopPlayback = () => {
+        if (hls) {
+          hls.destroy();
+          hls = null;
+        }
+        els.video.pause();
+        els.video.removeAttribute("src");
+        els.video.load();
+        els.nowPlaying.textContent = "Stopped";
+      };
+
+      const playChannel = (idx) => {
+        if (!filtered.length) return;
+        currentIndex = (idx + filtered.length) % filtered.length;
+        const ch = filtered[currentIndex];
+        stopPlayback();
+
+        if (ch.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+          hls = new Hls({ enableWorker: !document.body.classList.contains("lite-mode") });
+          hls.loadSource(ch.url);
+          hls.attachMedia(els.video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => els.video.play().catch(() => {}));
+        } else {
+          els.video.src = ch.url;
+          els.video.play().catch(() => {});
+        }
+        els.nowPlaying.textContent = `${String(currentIndex + 1).padStart(3, "0")} · ${ch.name}`;
+      };
+
+      document.getElementById("chPrevBtn").addEventListener("click", () => playChannel(currentIndex - 1));
+      document.getElementById("chNextBtn").addEventListener("click", () => playChannel(currentIndex + 1));
+      document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+      document.getElementById("surpriseBtn").addEventListener("click", () => {
+        if (filtered.length) playChannel(Math.floor(Math.random() * filtered.length));
+      });
+      document.getElementById("playlistBtn").addEventListener("click", () => {
+        const current = localStorage.getItem(STORAGE_PLAYLIST) || "./channels.json";
+        const next = prompt("Playlist URL (.json or .m3u8):", current);
+        if (next) loadPlaylist(next.trim());
+      });
+
+      els.osdToggle.addEventListener("click", () => {
+        const open = els.osdStrip.hidden;
+        els.osdStrip.hidden = !open;
+        els.osdToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      els.liteToggle.addEventListener("click", () => applyLite(!document.body.classList.contains("lite-mode")));
+      els.layoutSelect.addEventListener("change", (e) => applyLayout(e.target.value));
+
+      els.fillBtn.addEventListener("click", () => {
+        const on = !els.video.classList.toggle("is-fill");
+        setPressed(els.fillBtn, on);
+      });
+      els.cinemaBtn.addEventListener("click", () => {
+        const on = !document.body.classList.toggle("is-cinema");
+        setPressed(els.cinemaBtn, on);
+      });
+      els.fullscreenBtn = document.getElementById("fullscreenBtn");
+      els.fullscreenBtn.addEventListener("click", () => {
+        const target = els.playerWrap;
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        else target.requestFullscreen?.().catch(() => {});
+      });
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        const ch = filtered[currentIndex];
+        const payload = { title: "Eagle TV", text: ch ? ch.name : "Eagle TV", url: location.href };
+        if (navigator.share) navigator.share(payload).catch(() => {});
+        else navigator.clipboard?.writeText(location.href).catch(() => {});
+      });
+
+      if (!document.pictureInPictureEnabled) {
+        els.pipBtn.disabled = true;
+        els.pipBtn.title = "PiP not supported on this device";
+      } else {
+        els.pipBtn.addEventListener("click", async () => {
+          try {
+            if (document.pictureInPictureElement) await document.exitPictureInPicture();
+            else await els.video.requestPictureInPicture();
+            setPressed(els.pipBtn, Boolean(document.pictureInPictureElement));
+          } catch {
+            els.status.textContent = "PiP unavailable for this stream";
+          }
+        });
+      }
+
+      els.sleepSelect.addEventListener("change", () => {
+        clearTimeout(sleepTimer);
+        const mins = Number(els.sleepSelect.value || 0);
+        if (mins > 0) {
+          sleepTimer = setTimeout(stopPlayback, mins * 60 * 1000);
+          els.status.textContent = `Sleep timer: ${mins}m`;
+        }
+      });
+
+      document.querySelectorAll("#filterChips [data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll("#filterChips [data-filter]").forEach((b) => setPressed(b, b === btn));
+          applyFilters();
+        });
+      });
+
+      els.search.addEventListener("input", applyFilters);
+
+      window.addEventListener("keydown", (e) => {
+        if (/^[0-9]$/.test(e.key) && document.activeElement !== els.search) {
+          jumpBuffer += e.key;
+          els.jumpOsd.textContent = `CH ${jumpBuffer}`;
+          clearTimeout(jumpTimer);
+          jumpTimer = setTimeout(() => {
+            const target = Number(jumpBuffer) - 1;
+            jumpBuffer = "";
+            els.jumpOsd.textContent = "";
+            if (target >= 0 && target < filtered.length) playChannel(target);
+          }, 900);
+        }
+      });
+
+      const savedUrl = localStorage.getItem(STORAGE_PLAYLIST);
+      if (savedUrl) loadPlaylist(savedUrl);
+    })();
+  </script>
+</body>
+</html>
