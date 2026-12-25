@@ -5335,8 +5335,9 @@ document.addEventListener('keydown',function(e){
 })();
 </script>
 <script>
-/* 📺 Tap-to-zap overlay: tap the playing picture and Ch-/Ch+ appear
-   inside it briefly (no permanent extra buttons), then auto-hide.
+/* 📺 Tap-to-zap overlay: tap the playing picture and slim ‹ ›
+   arrows appear inside it briefly (no permanent extra buttons),
+   then auto-hide.
    Uses the same stable-aware mediaZap() as Channel Up/Down and the
    lock-screen buttons. Native video controls (bottom strip) and the
    radio footer keep working untouched; standby poster taps are ignored.
@@ -5350,16 +5351,17 @@ document.addEventListener('keydown',function(e){
   style.textContent=
     '#zapOverlay{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}'+
     '#zapOverlay.show{opacity:1;visibility:visible}'+
-    '#zapOverlay button{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);min-width:68px;min-height:64px;padding:10px 14px;border-radius:16px;border:2px solid #f5c542;background:rgba(5,8,20,.82);color:#fff;font:700 20px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}'+
+    '#zapOverlay button{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);width:36px;height:76px;padding:0 0 5px;border-radius:999px;border:1px solid rgba(245,197,66,.85);background:linear-gradient(180deg,rgba(20,27,45,.72),rgba(5,8,20,.72));color:#f5c542;font:300 44px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent}'+
     '#zapOverlay button:active{background:#f5c542;color:#141b2d}'+
     '#zapOverlay button:focus-visible{outline:2px solid #f5c542;outline-offset:3px}'+
-    '#zapPrev{left:12px}#zapNext{right:12px}'+
+    '#zapPrev{left:8px}#zapNext{right:8px}'+
+    '@media (max-width:560px){#zapOverlay button{width:32px;height:64px;font-size:38px}#zapPrev{left:6px}#zapNext{right:6px}}'+
     '@media (prefers-reduced-motion:reduce){#zapOverlay{transition:none}}';
   document.head.appendChild(style);
   var ov=document.createElement('div');
   ov.id='zapOverlay';ov.setAttribute('aria-hidden','true');
-  ov.innerHTML='<button type="button" id="zapPrev" aria-label="Previous channel">Ch-</button>'+
-               '<button type="button" id="zapNext" aria-label="Next channel">Ch+</button>';
+  ov.innerHTML='<button type="button" id="zapPrev" aria-label="Previous channel">‹</button>'+
+               '<button type="button" id="zapNext" aria-label="Next channel">›</button>';
   wrap.appendChild(ov);
   var timer=null;
   function isPlaying(){

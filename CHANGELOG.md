@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Tap-to-zap arrows: the big square Ch-/Ch+ buttons inside
+  the playing picture are now small, slim premium ‹ › arrows
+  at the sides, like a normal TV; tap behaviour and auto-hide
+  are unchanged
+
 - 🦅 Eagle stage layout: left sidebar (CH rocker, Surprise,
   Favourites, TV, Radio, Guide, Search, Settings) on wide
   screens, weather + horoscope side panels on very wide
