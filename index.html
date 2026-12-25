@@ -96,7 +96,7 @@ h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-
 #eagleClock:focus-visible{outline:3px solid #dbe7ff;outline-offset:2px}
 @media(max-width:640px){header{align-items:flex-start}.brand{flex:1 1 100%}.headerActions{margin-left:0;width:100%;justify-content:space-between;gap:10px;flex-wrap:nowrap}#eagleClock{font-size:1rem;padding:10px 14px;min-width:104px;flex:0 0 auto}.headerActions a{flex:0 1 auto;text-align:center}}
 #playerWrap{background:#000;position:relative}video{position:relative;z-index:2;width:100%;max-height:56vh;background:#000;display:block}
-#now{padding:10px 20px;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:900;color:#f5c542}
+#now{padding:6px 20px 2px;font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:900;color:#f5c542}
 .controls{padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap}
 button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
 button.active{background:#c8102e;border-color:#c8102e}
@@ -109,12 +109,6 @@ details.country.pinned{border-color:#8a6d1f}
 .pinBtn{background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:15px;line-height:1;cursor:pointer;opacity:.75;flex:0 0 auto}
 .pinBtn:hover{opacity:1;background:rgba(255,255,255,.07)}
 .pinBtn.on{opacity:1;border-color:#f5c542;background:rgba(245,197,66,.14)}
-#continueBar{display:none;padding:2px 20px 10px;align-items:center;gap:8px;flex-wrap:wrap}
-#continueBar.show{display:flex}
-#continueBtn{border-color:#334;color:#e8ecfa;font-weight:700;cursor:pointer;text-align:left}
-#continueBtn:hover{border-color:#f5c542}
-#continueDismiss{background:transparent;border-color:transparent;opacity:.7;cursor:pointer;padding:10px}
-#continueDismiss:hover{opacity:1}
 details.country summary::-webkit-details-marker{display:none}
 details.country summary:after{content:"▾";font-size:22px;opacity:.8}
 details.country[open] summary:after{content:"▴"}
@@ -415,7 +409,7 @@ body.eagleCinema header,body.eagleCinema .controls,body.eagleCinema #installHint
 header,.controls,#installHint,#topSections,#list,footer{transition:opacity .35s ease,filter .35s ease}
 body.eagleCinema header:focus-within,body.eagleCinema .controls:focus-within,body.eagleCinema #installHint:focus-within,body.eagleCinema #topSections:focus-within,body.eagleCinema #list:focus-within,body.eagleCinema footer:focus-within{opacity:1;filter:none}
 @media(hover:hover){body.eagleCinema header:hover,body.eagleCinema .controls:hover,body.eagleCinema #installHint:hover,body.eagleCinema #topSections:hover,body.eagleCinema #list:hover,body.eagleCinema footer:hover{opacity:1;filter:none}}
-body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus,body.eagleCinema #continueBar{opacity:1!important;filter:none!important}
+body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #miniNow,body.eagleCinema #now,body.eagleCinema #epgNow,body.eagleCinema #connectionStatus{opacity:1!important;filter:none!important}
 #cinemaBtn{border-color:#f5c542;color:#f5c542;font-weight:700}
 #tvSleepBtn{border-color:#8a94b8;color:#e8ecfa;font-weight:700;white-space:nowrap}
 #tvSleepBtn.on{background:#f5c542;border-color:#f5c542;color:#121a3a}
@@ -460,8 +454,6 @@ button,input{border-color:var(--controlBorder);background:var(--surface2);color:
 details.country{background:var(--surface);border-color:var(--border)}
 details.country.pinned{border-color:var(--accent)}
 .pinBtn.on{border-color:var(--accent);background:var(--surface2)}
-#continueBtn{border-color:var(--controlBorder);color:var(--text)}
-#continueBtn:hover{border-color:var(--accent)}
 .ch{background:var(--card);border-color:var(--border)}
 .ch:hover{background:var(--cardHover)}
 details.topSec{border-color:var(--borderStrong)}
@@ -624,7 +616,6 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="epgNow" aria-live="polite"></div>
 <div id="signalPill" role="status" aria-label="Live signal information"><span id="signalDot" class="amber" aria-hidden="true"></span><span id="signalText">Signal…</span></div>
 <div id="connectionStatus" role="status" aria-live="polite"></div>
-<div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="youtubeBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Official YouTube Live channels">YouTube Live</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="quizBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Quiz: geography, history and general knowledge">Quiz</button><button class="util" id="sudokuBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Sudoku: a fresh puzzle every game">Sudoku</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
@@ -857,7 +848,7 @@ let preserveOpenGroups=null;
 // visit — groups still start closed and only open when pressed
 // Pinned countries sit on top in pin order, a
 // shared-channel link wins and does not overwrite the memory, and the
-// page never auto-scrolls past the player/continue bar.
+// page never auto-scrolls past the player.
 const LS_LAST_GROUP="eagleTvLastCountry";
 let lastGroup="";try{lastGroup=localStorage.getItem(LS_LAST_GROUP)||"";}catch(e){}
 let countryMemoryRestored=false;
@@ -915,29 +906,6 @@ function togglePin(g){
   const btn=[...document.querySelectorAll('.pinBtn')].find(b=>b.dataset.group===g);
   if(btn)btn.focus();
 }
-// ▶️ Continue watching: quiet prompt on fresh load only, never autoplay
-let continueDismissed=false;
-function continueSync(){
-  const bar=document.getElementById('continueBar');if(!bar)return;
-  const item=recent&&recent[0];
-  const hasDeepLink=!!(location.hash&&location.hash.includes('channel='));
-  if(continueDismissed||currentItem||hasDeepLink||!item){bar.classList.remove('show');return;}
-  const btn=document.getElementById('continueBtn');
-  const isRadioItem=(item.grp||'').startsWith('📻')||String(item.name||'').startsWith('📻');
-  btn.textContent='▶ Continue '+(isRadioItem?'listening':'watching')+': '+String(item.name||'').replace(/^📻\s*/,'')+'?';
-  btn.title='Tap to play '+(item.name||'');
-  bar.classList.add('show');
-}
-(function(){
-  const btn=document.getElementById('continueBtn'),dismiss=document.getElementById('continueDismiss');
-  if(btn)btn.onclick=()=>{
-    const saved=recent&&recent[0];if(!saved)return;
-    continueDismissed=true;continueSync();
-    const fresh=channels.find(c=>keyOf(c)===keyOf(saved))||channels.find(c=>c.url===saved.url&&c.name===saved.name);
-    play(fresh||saved);
-  };
-  if(dismiss)dismiss.onclick=()=>{continueDismissed=true;continueSync();};
-})();
 let favBackupMsg="",favPasteOpen=false;
 const keyOf=c=>c.url+"|"+c.name;
 const isFav=c=>favourites.some(f=>keyOf(f)===keyOf(c));
@@ -1114,7 +1082,6 @@ document.getElementById('surprise').onclick=()=>{
 })();
 
 renderTop();
-continueSync();
 
 // 📺 EPG Now/Next + guide grid (guide files built daily, fetched lazily per country)
 const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb","Montenegro":"me","Germany":"de","France":"fr","Spain":"es","Portugal":"pt","Netherlands":"nl","Poland":"pl","Turkiye":"tr","United States":"us","Romania":"ro","Serbia":"rs","Greece":"gr","Bulgaria":"bg","Croatia":"hr","Hungary":"hu","Sweden":"se","Belgium":"be","Austria":"at","Switzerland":"ch","Canada":"ca"};
@@ -1514,8 +1481,7 @@ function play(ch,el,opts){
   currentCodecInfo='';
   ch.activeUrl=opts.streamUrl||(opts.reconnect?streamUrlOf(ch):ch.url);
   currentTriedStreams=new Set(opts.triedStreams||[ch.activeUrl]);
-  continueDismissed=true;continueSync();
-  if(!opts.fallback&&!opts.reconnect&&typeof idleWake==='function')idleWake();
+    if(!opts.fallback&&!opts.reconnect&&typeof idleWake==='function')idleWake();
   const playIsRadio=(ch.grp||"").startsWith("📻")||ch.name.startsWith("📻");
   // Sleep timer is shared TV/radio: switching channel/type keeps it running.
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
@@ -2348,8 +2314,7 @@ function resolveSharedLink(){
 }
 window.addEventListener('hashchange',()=>{
   pendingShare=parseSharedHash();sharedResolvedId='';
-  continueSync();
-  resolveSharedLink();
+    resolveSharedLink();
 });
 shareSync();
 const diagBtn=document.getElementById('diagBtn');if(diagBtn)diagBtn.onclick=copyDiagnostic;
@@ -5426,7 +5391,7 @@ document.addEventListener('keydown',function(e){
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
   style.textContent=
-    '#eagleTabs{display:flex;gap:8px;margin:10px 20px 2px;flex-wrap:wrap}'+
+    '#eagleTabs{display:flex;gap:8px;margin:6px 20px 2px;flex-wrap:wrap}'+
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}';
@@ -5442,6 +5407,15 @@ document.addEventListener('keydown',function(e){
   var tools=document.getElementById('playerTools');
   if(tools&&tools.parentNode)tools.parentNode.insertBefore(bar,tools.nextSibling);
   else browse.parentNode.insertBefore(bar,browse);
+  /* Ed's photo (?new=117): logo cards + channel count pushed the
+     tabs too low. Tabs now sit directly under Settings/More, before
+     the logo row, the count/now line and search. Move the count/now
+     line (and its guide/signal/status lines) below the tabs; the
+     logo row is inserted after the tabs by the stage script. */
+  ['shareToast','connectionStatus','signalPill','epgNow','now'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&bar.parentNode)bar.parentNode.insertBefore(el,bar.nextSibling);
+  });
   function lang(){
     try{var l=localStorage.getItem('eagleTvLang');
       if(l&&LABELS[l])return l;}catch(e){}
@@ -5533,9 +5507,10 @@ document.addEventListener('keydown',function(e){
     '@keyframes eagleTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}'+
     '@media (prefers-reduced-motion:reduce){#eagleTicker .tickTrack{animation:none}}'+
     'body{padding-bottom:52px}#miniNow{bottom:calc(46px + env(safe-area-inset-bottom,0px))}'+
-    '#eagleLogoRow{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 4px;scrollbar-width:thin}'+
-    '#eagleLogoRow button{flex:0 0 auto;width:104px;min-height:64px;border-radius:14px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);cursor:pointer;padding:8px;font:600 12px system-ui}'+
-    '#eagleLogoRow img{max-width:72px;max-height:36px;display:block;margin:0 auto 5px;object-fit:contain}'+
+    '#eagleLogoRow{display:flex;gap:8px;overflow-x:auto;margin:8px 20px 0;padding:2px 0 4px;scrollbar-width:thin}'+
+    '#eagleLogoRow button{flex:0 0 auto;width:86px;min-height:54px;border-radius:14px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);cursor:pointer;padding:6px;font:600 11px system-ui;overflow:hidden}'+
+    '#eagleLogoRow img{max-width:64px;max-height:28px;display:block;margin:0 auto 4px;object-fit:contain}'+
+    '#eagleLogoRow button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
     '#eagleLogoRow button:focus-visible,#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
     '@media (min-width:1100px){'+
       'body{padding-left:212px}'+
@@ -5658,7 +5633,10 @@ document.addEventListener('keydown',function(e){
 
   /* Channel logo row under the player, from rendered cards. */
   var row=document.createElement('div');row.id='eagleLogoRow';row.setAttribute('aria-label','Channels');
-  playerWrap.parentNode.insertBefore(row,playerWrap.nextSibling);
+  /* Below the All/TV/Radio/Favourites tabs (Ed's photo: the logo
+     cards must not push the tabs away from the screen). */
+  var tabsEl=document.getElementById('eagleTabs')||document.getElementById('playerTools')||playerWrap;
+  tabsEl.parentNode.insertBefore(row,tabsEl.nextSibling);
   function fillLogos(){
     if(row.children.length)return;
     var cards=document.querySelectorAll('#list .ch img, #topSections .ch img');

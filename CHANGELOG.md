@@ -2,11 +2,15 @@
 
 ## Unreleased — feature freeze
 
-- 🗂️ Layout: All / TV / Radio / Favourites tabs moved up
-  under the player tools, near the screen instead of low
-  down the page. Favourites and Recently watched now live
-  together in one folder by Countries/Categories (the
-  Favourites tab opens it straight to your favourites)
+- 🗂️ Layout: All / TV / Radio / Favourites tabs sit directly
+  under Settings/More, near the screen — before the channel
+  logo row, the channel count and search, so nothing pushes
+  them low down the page. The Continue watching banner is
+  gone (too much writing), and the logo row and count line
+  are tidier and more compact. Favourites and Recently
+  watched live together in one folder by
+  Countries/Categories (the Favourites tab opens it straight
+  to your favourites)
 
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is
