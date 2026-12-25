@@ -5406,5 +5406,99 @@ document.addEventListener('keydown',function(e){
   });
 })();
 </script>
+<script>
+/* 🗂️ All / TV / Radio / Favourites tabs: one section at a time to
+   declutter. Filters the already-rendered sections only — playlist,
+   search, categories, pins and playback are untouched. Searching
+   switches back to All so nothing is hidden from a search. Opening
+   one country/group closes the others (not many open at once). */
+(function(){
+  var list=document.getElementById('list');
+  var top=document.getElementById('topSections');
+  var browse=document.getElementById('browseToggle');
+  if(!list||!top||!browse)return;
+  var LABELS={
+    en:['All','TV','Radio','Favourites'],sq:['Të gjitha','TV','Radio','Të preferuarat'],
+    it:['Tutti','TV','Radio','Preferiti'],de:['Alle','TV','Radio','Favoriten'],
+    fr:['Tout','TV','Radio','Favoris'],es:['Todo','TV','Radio','Favoritos'],
+    tr:['Tümü','TV','Radyo','Favoriler']};
+  var MODES=['all','tv','radio','fav'];
+  var mode='all';
+  try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
+  var style=document.createElement('style');
+  style.textContent=
+    '#eagleTabs{display:flex;gap:8px;margin:16px 4px 4px;flex-wrap:wrap}'+
+    '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
+    '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
+    '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}';
+  document.head.appendChild(style);
+  var bar=document.createElement('div');
+  bar.id='eagleTabs';bar.setAttribute('role','tablist');
+  MODES.forEach(function(m,i){
+    var b=document.createElement('button');
+    b.type='button';b.dataset.tab=m;b.setAttribute('role','tab');
+    b.addEventListener('click',function(){setMode(m);});
+    bar.appendChild(b);
+  });
+  browse.parentNode.insertBefore(bar,browse);
+  function lang(){
+    try{var l=localStorage.getItem('eagleTvLang');
+      if(l&&LABELS[l])return l;}catch(e){}
+    var n=(navigator.language||'en').slice(0,2).toLowerCase();
+    return LABELS[n]?n:'en';
+  }
+  function syncLabels(){
+    var labels=LABELS[lang()];
+    Array.prototype.forEach.call(bar.children,function(b,i){
+      b.textContent=labels[i];
+      b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
+      b.setAttribute('aria-selected',b.dataset.tab===mode?'true':'false');
+    });
+  }
+  function headText(el){return el&&el.firstChild?String(el.firstChild.textContent||''):'';}
+  function apply(){
+    syncLabels();
+    Array.prototype.forEach.call(list.children,function(col){
+      var h=headText(col);
+      var isRadio=h.indexOf('📻')>=0,isTv=h.indexOf('📺')>=0;
+      var show=mode==='all'||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio);
+      col.style.display=show?'':'none';
+    });
+    Array.prototype.forEach.call(top.children,function(sec){
+      var h=sec.querySelector('summary')?String(sec.querySelector('summary').textContent||''):'';
+      var isFav=h.indexOf('⭐')>=0;
+      var show=mode==='all'||(mode==='fav'&&isFav);
+      sec.style.display=show?'':'none';
+    });
+    browse.style.display=(mode==='fav')?'none':'';
+  }
+  function setMode(m){
+    mode=m;
+    try{localStorage.setItem('eagleTvTab',m);}catch(e){}
+    apply();
+  }
+  var obs=new MutationObserver(function(){apply();});
+  obs.observe(list,{childList:true});
+  obs.observe(top,{childList:true});
+  var q=document.getElementById('q');
+  if(q)q.addEventListener('input',function(){
+    if(q.value.trim()&&mode!=='all')setMode('all');
+  });
+  var langSel=document.getElementById('langSel');
+  if(langSel)langSel.addEventListener('change',function(){setTimeout(syncLabels,50);});
+  /* One open group at a time when the user taps a summary. */
+  document.addEventListener('click',function(e){
+    var sum=e.target&&e.target.closest?e.target.closest('#list summary,#topSections summary'):null;
+    if(!sum)return;
+    var det=sum.parentElement;
+    setTimeout(function(){
+      if(!det||!det.open)return;
+      document.querySelectorAll('#list details.country,#topSections details.country')
+        .forEach(function(d){if(d!==det)d.open=false;});
+    },0);
+  });
+  apply();
+})();
+</script>
 </body>
 </html>

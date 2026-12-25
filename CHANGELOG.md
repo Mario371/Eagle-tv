@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ All / TV / Radio / Favourites tabs above the list: one
+  section at a time (TV shows TV countries, Radio shows radio
+  countries, Favourites shows saved channels), remembered per
+  device; searching switches back to All, and opening one
+  country/group closes the others so the page stays tidy
+
 - 📺 Tap-to-zap: tapping the playing picture briefly shows
   Ch-/Ch+ inside it (auto-hides after 3 seconds, no permanent
   extra buttons); tapping them changes channel with the same
