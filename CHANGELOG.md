@@ -19,8 +19,12 @@
   device only, plus lock-screen controls and a mini bar when
   the panel is closed. Labels in all seven languages; Back
   closes the panel; Cinema rail and phone both work.
-  Diagnostics shows build 147. Main player only, Lite
-  untouched.
+  Search and episode feeds are fetched live every time
+  (no-store, cache-busted), newest episodes first, with a
+  Refresh button on each show; favourite shows store only
+  the show/feed identity, so new episodes appear by
+  themselves. Diagnostics shows build 147. Main player
+  only, Lite untouched.
 
 - 🎄🎆 Festive banner artwork bug fixed (Ed's phone photo:
   giant 2026 fireworks filling the Christmas banner): the

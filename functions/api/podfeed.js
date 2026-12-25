@@ -14,7 +14,7 @@ function json(body, status) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, s-maxage=900, max-age=180'
+      'Cache-Control': 'no-store'
     }
   });
 }
@@ -54,7 +54,8 @@ async function fetchFeed(startUrl) {
           'Accept': 'application/rss+xml, application/xml, text/xml, */*',
           'User-Agent': 'EagleTV/1.0 (podcast player; +https://eagle-tv.pages.dev/)'
         },
-        signal: ctrl.signal
+        signal: ctrl.signal,
+        cf: { cacheTtl: 0, cacheEverything: false }
       });
     } finally {
       clearTimeout(timer);
@@ -178,6 +179,8 @@ function parseFeed(xml) {
       artwork: /^https:\/\//i.test(artwork) ? artwork : ''
     });
   }
+  /* Newest first, always: feeds are not all ordered the same. */
+  episodes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return { show: show, episodes: episodes };
 }
 export async function onRequestGet(context) {

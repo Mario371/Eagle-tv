@@ -11,7 +11,7 @@ function json(body, status) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, s-maxage=600, max-age=120'
+      'Cache-Control': 'no-store'
     }
   });
 }
@@ -24,9 +24,9 @@ async function search(term, country) {
   const timer = setTimeout(() => ctrl.abort(), 10000);
   try {
     const res = await fetch(target, {
-      headers: { 'Accept': 'application/json' },
+      headers: { 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; EagleTV/1.0; +https://eagle-tv.pages.dev/)', 'Accept-Language': 'en-GB,en;q=0.9' },
       signal: ctrl.signal,
-      cf: { cacheTtl: 600, cacheEverything: false }
+      cf: { cacheTtl: 0, cacheEverything: false }
     });
     if (!res.ok) throw new Error('itunes http ' + res.status);
     const data = await res.json();
