@@ -2,15 +2,20 @@
 
 ## Unreleased — feature freeze
 
-- 🗂️ Layout: All / TV / Radio / Favourites tabs sit directly
-  under Settings/More, near the screen — before the channel
-  logo row, the channel count and search, so nothing pushes
-  them low down the page. The Continue watching banner is
-  gone (too much writing), and the logo row and count line
-  are tidier and more compact. No duplicate Favourites
-  folder in the list: Favourites and Recently watched live
-  together inside the Favourites tab only, both open when
-  you press it
+- 🗂️ Layout: TV / Radio / Favourites / YouTube Live tabs sit
+  directly under Settings/More, near the screen — before the
+  channel logo row, the channel count and search, so nothing
+  pushes them low down the page. The All tab is gone (it
+  duplicated TV): YouTube Live takes its place as its own tab
+  with the official broadcaster live streams, TV is the
+  default tab, and the duplicate YouTube Live button in More
+  is removed. Searching looks across TV, Radio, Favourites
+  and YouTube Live from any tab; clearing the search returns
+  to the chosen tab. The Continue watching banner is gone
+  (too much writing), and the logo row and count line are
+  tidier and more compact. No duplicate Favourites folder in
+  the list: Favourites and Recently watched live together
+  inside the Favourites tab only, both open when you press it
 
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is

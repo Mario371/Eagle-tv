@@ -615,7 +615,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="connectionStatus" role="status" aria-live="polite"></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="youtubeBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Official YouTube Live channels">YouTube Live</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="quizBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Quiz: geography, history and general knowledge">Quiz</button><button class="util" id="sudokuBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Sudoku: a fresh puzzle every game">Sudoku</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="quizBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Quiz: geography, history and general knowledge">Quiz</button><button class="util" id="sudokuBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Sudoku: a fresh puzzle every game">Sudoku</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -1742,7 +1742,7 @@ function render(){
   const catMap=new Map();
   if(browseMode==="categories"){
     channels.forEach(c=>{
-      if(isRadio(c.grp||""))return;
+      if(isRadio(c.grp||"")||c.youtube||(c.grp||"")==="▶ YouTube Live")return;
       const cats=(c.category||"").split("|").filter(Boolean);
       (cats.length?cats:["general"]).forEach(cat=>{
         const label=(CATEGORY_ICONS[cat]||"📺")+" "+cat.charAt(0).toUpperCase()+cat.slice(1);
@@ -1753,8 +1753,9 @@ function render(){
   }
   const tvGroups=browseMode==="categories"
     ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
-    : orderWithPins(orderedGroups().filter(g=>!isRadio(g)));
-  [["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
+    : orderWithPins(orderedGroups().filter(g=>!isRadio(g)&&g!=="▶ YouTube Live"));
+  [["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))],
+   ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
@@ -1774,13 +1775,13 @@ function render(){
     if(!openedOne&&preserveOpenGroups&&preserveOpenGroups.has(g)){det.open=true;openedOne=true;}
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
-    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+g;
+    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g);
     sum.children[1].textContent=formatCount(matches,"channels");det._matchItems=matches;det._countEl=sum.children[1];det._countLabel="channels";
     const pin=document.createElement('button');pin.type='button';pin.className='pinBtn'+(isPinned(g)?' on':'');pin.dataset.group=g;
     pin.textContent='📌';pin.setAttribute('aria-pressed',isPinned(g)?'true':'false');
     pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));
     pin.title=isPinned(g)?'Pinned — tap to unpin':'Pin to top';
-    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};if(browseMode==='categories')pin.style.display='none';
+    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};if(browseMode==='categories'||g==="▶ YouTube Live")pin.style.display='none';
     pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
     sum.appendChild(pin);
     det.appendChild(sum);
@@ -5356,23 +5357,26 @@ document.addEventListener('keydown',function(e){
 })();
 </script>
 <script>
-/* 🗂️ All / TV / Radio / Favourites tabs: one section at a time to
-   declutter. Filters the already-rendered sections only — playlist,
-   search, categories, pins and playback are untouched. Searching
-   switches back to All so nothing is hidden from a search. Opening
-   one country/group closes the others (not many open at once). */
+/* 🗂️ TV / Radio / Favourites / YouTube Live tabs (Ed, 2026-12-25:
+   the All tab duplicated TV, so YouTube Live takes its place):
+   one section at a time to declutter, TV first by default.
+   Filters the already-rendered sections only — playlist,
+   categories, pins and playback are untouched. Searching shows
+   matches across every tab so nothing is hidden from a search;
+   clearing the search returns to the chosen tab. Opening one
+   country/group closes the others (not many open at once). */
 (function(){
   var list=document.getElementById('list');
   var top=document.getElementById('topSections');
   var browse=document.getElementById('browseToggle');
   if(!list||!top||!browse)return;
   var LABELS={
-    en:['All','TV','Radio','Favourites'],sq:['Të gjitha','TV','Radio','Të preferuarat'],
-    it:['Tutti','TV','Radio','Preferiti'],de:['Alle','TV','Radio','Favoriten'],
-    fr:['Tout','TV','Radio','Favoris'],es:['Todo','TV','Radio','Favoritos'],
-    tr:['Tümü','TV','Radyo','Favoriler']};
-  var MODES=['all','tv','radio','fav'];
-  var mode='all';
+    en:['TV','Radio','Favourites','YouTube Live'],sq:['TV','Radio','Të preferuarat','YouTube Live'],
+    it:['TV','Radio','Preferiti','YouTube Live'],de:['TV','Radio','Favoriten','YouTube Live'],
+    fr:['TV','Radio','Favoris','YouTube Live'],es:['TV','Radio','Favoritos','YouTube Live'],
+    tr:['TV','Radyo','Favoriler','YouTube Live']};
+  var MODES=['tv','radio','fav','youtube'];
+  var mode='tv';
   var favOpened=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
@@ -5417,24 +5421,35 @@ document.addEventListener('keydown',function(e){
     });
   }
   function headText(el){return el&&el.firstChild?String(el.firstChild.textContent||''):'';}
+  function searching(){
+    var q=document.getElementById('q');
+    return !!(q&&q.value.trim());
+  }
   function apply(){
     syncLabels();
+    var seek=searching();
     Array.prototype.forEach.call(list.children,function(col){
       var h=headText(col);
-      var isRadio=h.indexOf('📻')>=0,isTv=h.indexOf('📺')>=0;
-      var show=mode==='all'||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio);
+      var isRadio=h.indexOf('📻')>=0,isTv=h.indexOf('📺')>=0,
+          isYt=h.indexOf('▶')>=0||h.indexOf('YouTube')>=0;
+      /* Searching looks across TV, Radio and YouTube Live (and
+         Favourites below) whatever tab is chosen. */
+      var show=seek||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio)||
+               (mode==='youtube'&&isYt);
       col.style.display=show?'':'none';
     });
     /* Favourites + Recently watched live only in the Favourites
-       tab, together — no duplicate folder in the All list. */
+       tab, together — no duplicate folder in the list. Search
+       still finds them from any tab. */
     Array.prototype.forEach.call(top.children,function(sec){
-      sec.style.display=(mode==='fav')?'':'none';
+      sec.style.display=(seek||mode==='fav')?'':'none';
+      if(seek)sec.open=true;
     });
     if(mode==='fav'&&!favOpened&&top.children.length){
       favOpened=true;
       Array.prototype.forEach.call(top.children,function(sec){sec.open=true;});
     }
-    browse.style.display=(mode==='fav')?'none':'';
+    browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'))?'none':'';
   }
   function setMode(m){
     mode=m;
@@ -5446,9 +5461,7 @@ document.addEventListener('keydown',function(e){
   obs.observe(list,{childList:true});
   obs.observe(top,{childList:true});
   var q=document.getElementById('q');
-  if(q)q.addEventListener('input',function(){
-    if(q.value.trim()&&mode!=='all'&&mode!=='fav')setMode('all');
-  });
+  if(q)q.addEventListener('input',function(){apply();});
   var langSel=document.getElementById('langSel');
   if(langSel)langSel.addEventListener('change',function(){setTimeout(syncLabels,50);});
   /* One open group at a time when the user taps a summary. */
@@ -5522,9 +5535,10 @@ document.addEventListener('keydown',function(e){
     '<div class="rockMid">CHANNEL</div>'+
     '<button type="button" id="sideChDown" aria-label="Channel down">Ch −</button></div>';
   [['🎲 Surprise me',function(){press('surprise');}],
-   ['⭐ Favourites',function(){tab('fav');}],
    ['📺 TV',function(){tab('tv');}],
    ['📻 Radio',function(){tab('radio');}],
+   ['⭐ Favourites',function(){tab('fav');}],
+   ['▶ YouTube Live',function(){tab('youtube');}],
    ['📺 Guide',function(){press('guideBtn');}],
    ['🔍 Search',function(){var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}]
@@ -5611,7 +5625,7 @@ document.addEventListener('keydown',function(e){
 
   /* Channel logo row under the player, from rendered cards. */
   var row=document.createElement('div');row.id='eagleLogoRow';row.setAttribute('aria-label','Channels');
-  /* Below the All/TV/Radio/Favourites tabs (Ed's photo: the logo
+  /* Below the TV/Radio/Favourites/YouTube Live tabs (Ed's photo: the logo
      cards must not push the tabs away from the screen). */
   var tabsEl=document.getElementById('eagleTabs')||document.getElementById('playerTools')||playerWrap;
   tabsEl.parentNode.insertBefore(row,tabsEl.nextSibling);
