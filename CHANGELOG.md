@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Tap-to-zap: tapping the playing picture briefly shows
+  Ch-/Ch+ inside it (auto-hides after 3 seconds, no permanent
+  extra buttons); tapping them changes channel with the same
+  stable-aware zap as Channel Up/Down. Native video controls
+  and the radio footer are untouched
+
 - 🦅 Restored the full Eagle TV player (the 23 Dec version)
   after an experimental replacement left the main page with
   no channels; playlist and Lite were untouched

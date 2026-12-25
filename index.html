@@ -5334,5 +5334,77 @@ document.addEventListener('keydown',function(e){
 },true);
 })();
 </script>
+<script>
+/* 📺 Tap-to-zap overlay: tap the playing picture and Ch-/Ch+ appear
+   inside it briefly (no permanent extra buttons), then auto-hide.
+   Uses the same stable-aware mediaZap() as Channel Up/Down and the
+   lock-screen buttons. Native video controls (bottom strip) and the
+   radio footer keep working untouched; standby poster taps are ignored.
+   Note: taps inside a YouTube iframe and native fullscreen are handled
+   by YouTube/the browser, so the overlay shows for TV/radio playback. */
+(function(){
+  var wrap=document.getElementById('playerWrap');
+  var v=document.getElementById('v');
+  if(!wrap||!v)return;
+  var style=document.createElement('style');
+  style.textContent=
+    '#zapOverlay{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}'+
+    '#zapOverlay.show{opacity:1;visibility:visible}'+
+    '#zapOverlay button{pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);min-width:68px;min-height:64px;padding:10px 14px;border-radius:16px;border:2px solid #f5c542;background:rgba(5,8,20,.82);color:#fff;font:700 20px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}'+
+    '#zapOverlay button:active{background:#f5c542;color:#141b2d}'+
+    '#zapOverlay button:focus-visible{outline:2px solid #f5c542;outline-offset:3px}'+
+    '#zapPrev{left:12px}#zapNext{right:12px}'+
+    '@media (prefers-reduced-motion:reduce){#zapOverlay{transition:none}}';
+  document.head.appendChild(style);
+  var ov=document.createElement('div');
+  ov.id='zapOverlay';ov.setAttribute('aria-hidden','true');
+  ov.innerHTML='<button type="button" id="zapPrev" aria-label="Previous channel">Ch-</button>'+
+               '<button type="button" id="zapNext" aria-label="Next channel">Ch+</button>';
+  wrap.appendChild(ov);
+  var timer=null;
+  function isPlaying(){
+    var poster=document.getElementById('prePlayPoster');
+    if(poster&&!poster.classList.contains('hide'))return false;
+    if(document.getElementById('ytFrame'))return true;
+    return !!((v.currentSrc||v.src)&&!v.ended);
+  }
+  function hide(){
+    ov.classList.remove('show');ov.setAttribute('aria-hidden','true');
+    if(timer){clearTimeout(timer);timer=null;}
+  }
+  function show(){
+    if(!isPlaying())return;
+    ov.classList.add('show');ov.setAttribute('aria-hidden','false');
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(hide,3000);
+  }
+  function zap(dir){
+    if(typeof mediaZap==='function')mediaZap(dir);
+    show();
+  }
+  ov.querySelector('#zapPrev').addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();zap(-1);
+  });
+  ov.querySelector('#zapNext').addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();zap(1);
+  });
+  wrap.addEventListener('click',function(e){
+    if(!isPlaying())return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#zapOverlay,button,a,input,select,textarea,[id^="rf"]'))return;
+    /* Leave the native controls strip at the bottom of the video alone. */
+    if(t===v){
+      var r=wrap.getBoundingClientRect();
+      if(e.clientY>r.bottom-56)return;
+    }
+    e.preventDefault();
+    if(ov.classList.contains('show'))hide();else show();
+  },true);
+  ['ended','emptied'].forEach(function(ev){v.addEventListener(ev,hide);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')hide();
+  });
+})();
+</script>
 </body>
 </html>
