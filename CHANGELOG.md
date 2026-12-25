@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🔍 Search trap fix (Ed's LG): playing a channel puts its link
+  in the address bar, and reloading that link filled the search
+  box with the channel name — filtering every other channel away
+  (one channel left, in Countries and Categories alike) with no
+  obvious way back on a TV remote. Links and reloads now never
+  fill or restore search, a gold ✕ Clear search button appears
+  beside the search box whenever it has text (every language),
+  and pressing Home, a TV/Radio/Favourites/YouTube tab or
+  Countries/Categories clears the search and brings all channels
+  back. Recently watched only shows in the Favourites tab again
+  once search is clear. Radio-theme matching also no longer uses
+  a regex feature older TV browsers lack
+
 - 📺 Fullscreen picture centring on TVs: on Ed's LG the wide-screen
   sidebar padding leaked into fullscreen, shifting the picture
   right, cropping the right side and leaving a thin coloured line
