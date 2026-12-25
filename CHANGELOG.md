@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🎄🎆 Festive/New Year banner shrunk again (Ed: still too
+  big): banner height, title, tree/year art, greeting, tagline
+  and padding cut by roughly another 40% on Cinema, phone and
+  mid widths, with the saved height given back to the Cinema
+  player. Christmas and New Year banners are exactly the same
+  size at every width — only the tree versus year/fireworks
+  art and the greeting text differ. Dates, midnight switch,
+  seven languages and everything else unchanged; main player
+  only, Lite untouched.
+
 - 🎆 New Year banner switch (Ed's idea): the half-size festive
   banner stays Merry Christmas & Happy Holidays with the tree
   through 31 December, then at midnight 1 January it switches —

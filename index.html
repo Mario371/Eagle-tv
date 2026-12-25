@@ -90,7 +90,7 @@ header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap
 h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:900;font-size:42px;line-height:1.05;color:#f5c542;letter-spacing:.01em;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .sub{margin-top:5px;color:#fff;font-weight:700;font-size:12px;letter-spacing:.16em;line-height:1.5}
 /* 🎄 Festive banner (1 Dec–2 Jan; New Year art 1–2 Jan): premium navy banner like
-   Ed's approved picture at about half size (Ed: too big) — gold 3D-style Eagle TV letters with
+   Ed's approved picture, shrunk again (Ed: still too big) — gold 3D-style Eagle TV letters with
    thick snow caps, detailed decorated tree on the right, elegant
    script greeting, tagline below, snowflakes + snow ground.
    Static (no animation), never over the picture. In Cinema it sits
@@ -99,36 +99,34 @@ h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-
    festive so the title never appears twice. */
 .festiveArt{display:none}
 .festiveGreeting{display:none}
-body.eagleFestive header{display:block;padding:8px 20px 6px}
+body.eagleFestive header{display:block;padding:5px 16px 4px}
 body.eagleFestive .brand{flex:none;width:100%}
-body.eagleFestive .festiveBanner{position:relative;overflow:hidden;max-width:760px;margin:0 auto;border-radius:14px;border:1px solid rgba(245,197,66,.35);background:radial-gradient(ellipse 70% 90% at 30% 0%,#1b2a5e 0%,#0d1533 55%,#070d24 100%);box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);padding:7px 92px 14px 20px;min-height:116px}
-body.eagleFestive .festiveBanner:before{content:"❄        ❄           ❄      ❄          ❄";position:absolute;top:4px;left:16px;right:88px;color:rgba(170,200,255,.28);font-size:13px;letter-spacing:17px;white-space:nowrap;overflow:hidden;pointer-events:none}
-body.eagleFestive .festiveBanner:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-17px;height:32px;background:radial-gradient(ellipse 55% 100% at 22% 100%,rgba(255,255,255,.95),rgba(210,228,255,.55) 55%,transparent 72%),radial-gradient(ellipse 60% 100% at 78% 100%,rgba(255,255,255,.9),rgba(210,228,255,.45) 55%,transparent 72%);pointer-events:none}
+body.eagleFestive .festiveBanner{position:relative;overflow:hidden;max-width:440px;margin:0 auto;border-radius:11px;border:1px solid rgba(245,197,66,.35);background:radial-gradient(ellipse 70% 90% at 30% 0%,#1b2a5e 0%,#0d1533 55%,#070d24 100%);box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);padding:4px 54px 7px 14px;min-height:76px}
+body.eagleFestive .festiveBanner:before{content:"❄        ❄           ❄      ❄          ❄";position:absolute;top:3px;left:12px;right:50px;color:rgba(170,200,255,.28);font-size:8px;letter-spacing:9px;white-space:nowrap;overflow:hidden;pointer-events:none}
+body.eagleFestive .festiveBanner:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-10px;height:18px;background:radial-gradient(ellipse 55% 100% at 22% 100%,rgba(255,255,255,.95),rgba(210,228,255,.55) 55%,transparent 72%),radial-gradient(ellipse 60% 100% at 78% 100%,rgba(255,255,255,.9),rgba(210,228,255,.45) 55%,transparent 72%);pointer-events:none}
 body.eagleFestive .festiveBanner h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.eagleFestive .festiveArt{display:block;position:relative;z-index:2}
-body.eagleFestive .festiveTitleArt{width:min(290px,100%);height:auto}
-body.eagleFestive .festiveTreeArt{position:absolute;right:14px;bottom:2px;width:71px;height:auto;z-index:2;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+body.eagleFestive .festiveTitleArt{width:min(150px,100%);height:auto}
+body.eagleFestive .festiveTreeArt{position:absolute;right:9px;bottom:1px;width:40px;height:auto;z-index:2;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .festiveYearArt{display:none}
-body.eagleFestive.eagleNewYear .festiveBanner{padding-right:192px}
 body.eagleFestive.eagleNewYear .festiveTreeArt{display:none}
-body.eagleFestive.eagleNewYear .festiveYearArt{display:block;position:absolute;right:8px;top:2px;width:168px;height:auto;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
-body.eagleFestive header .festiveGreeting{display:block;position:relative;z-index:2;margin-top:0;color:#f7e3a1;font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:clamp(16px,1.6vw,20px);line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-body.eagleFestive .festiveBanner .sub{position:relative;z-index:2;margin-top:3px;color:#fff;font-size:10px;letter-spacing:.22em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
-body.eagleFestive .headerActions{margin:6px 0 0 auto;justify-content:flex-end}
+body.eagleFestive.eagleNewYear .festiveYearArt{display:block;position:absolute;right:5px;top:3px;width:94px;height:auto;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+body.eagleFestive header .festiveGreeting{display:block;position:relative;z-index:2;margin-top:0;color:#f7e3a1;font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:14px;line-height:1.15;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+body.eagleFestive .festiveBanner .sub{position:relative;z-index:2;margin-top:2px;color:#fff;font-size:8px;line-height:1.25;letter-spacing:.18em;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+body.eagleFestive .headerActions{margin:4px 0 0 auto;justify-content:flex-end}
 body.eagleFestive #eagleSide .brandTitle,body.eagleFestive #eagleSide .festiveGreeting,body.eagleFestive #eagleSide .sideSub{display:none!important}
 html[data-lite="1"] .festiveArt,html[data-lite="1"] .festiveGreeting{display:none!important}
 html[data-lite="1"] body.eagleFestive .festiveBanner{background:none;border:0;box-shadow:none;padding:0;min-height:0}
 html[data-lite="1"] body.eagleFestive .festiveBanner h1{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 @media(max-width:760px){
- body.eagleFestive header{padding:8px 12px 5px}
- body.eagleFestive .festiveBanner{padding:6px 56px 14px 12px;min-height:88px;border-radius:12px}
- body.eagleFestive .festiveTitleArt{width:min(150px,100%)}
- body.eagleFestive .festiveBanner:before{font-size:10px;letter-spacing:10px;left:10px;right:52px}
- body.eagleFestive .festiveTreeArt{right:6px;width:46px}
- body.eagleFestive.eagleNewYear .festiveBanner{padding-right:98px}
- body.eagleFestive.eagleNewYear .festiveYearArt{right:4px;top:4px;width:88px}
- body.eagleFestive header .festiveGreeting{font-size:16px}
- body.eagleFestive .festiveBanner .sub{font-size:8.5px;letter-spacing:.14em}
+ body.eagleFestive header{padding:5px 10px 3px}
+ body.eagleFestive .festiveBanner{padding:3px 34px 6px 10px;min-height:56px;border-radius:10px}
+ body.eagleFestive .festiveTitleArt{width:min(85px,100%)}
+ body.eagleFestive .festiveBanner:before{font-size:7px;letter-spacing:6px;left:8px;right:32px}
+ body.eagleFestive .festiveTreeArt{right:5px;width:27px}
+ body.eagleFestive.eagleNewYear .festiveYearArt{right:3px;top:6px;width:50px}
+ body.eagleFestive header .festiveGreeting{font-size:12px}
+ body.eagleFestive .festiveBanner .sub{font-size:7.5px;letter-spacing:.1em;margin-top:1px}
  body.eagleFestive .headerActions{width:100%;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){.festiveArt,.festiveYearArt,.festiveGreeting{animation:none!important;transition:none!important}}
@@ -7979,7 +7977,7 @@ function quizEnd(){
       'body.eagleCinemaLayout header .brand{display:none}'+
       'body.eagleFestive.eagleCinemaLayout header{display:block;padding:10px 0 4px}'+
       'body.eagleFestive.eagleCinemaLayout header .brand{display:block}'+
-      'body.eagleFestive.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 350px)}'+
+      'body.eagleFestive.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 295px)}'+
       'body.eagleCinemaLayout #eagleTabs,body.eagleCinemaLayout #eagleLogoRow{display:none!important}'+
       'body.eagleCinemaLayout #playerWrap{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
       'body.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 252px)}'+
