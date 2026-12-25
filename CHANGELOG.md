@@ -2,6 +2,27 @@
 
 ## Unreleased — feature freeze
 
+- ℹ️ Bottom ticker is Eagle Info now (Ed): the label reads
+  EAGLE INFO instead of EAGLE NEWS, and the scrolling text
+  no longer shows news headlines. It rotates short messages
+  about Eagle TV itself in the UI language (all 7): free TV
+  and radio from around the world, no account, no ads from
+  Eagle TV, TV/Radio/Twitch/YouTube in one place, YouTube
+  and Twitch search inside, favourites inside each tab,
+  podcasts in Radio, Listen news presenters, press the same
+  tab again to hide/show, own playlist in TV, Lite for
+  weaker TVs, the Support button, and some channels may not
+  play in every country. Same smooth ticker size, speed,
+  loop and bottom position. Standby headlines, Listen
+  presenters and Teletext stay news as before; the
+  horoscope shard still loads for the wide rail. Tabs above
+  Settings/More, favourites inside each tab, own playlist
+  TV only, radio play/pause clarity, Surprise me, channel
+  count and Live only removed, Preview deleted, Podcasts,
+  festive banner and Quiz unchanged, Sudoku stays gone.
+  Diagnostics shows build 159. Main player only, Lite
+  untouched.
+
 - 🔀 Tabs moved above Settings/More (Ed): the TV, Radio,
   Twitch and YouTube Live tab row now sits directly under
   the player/standby on phones, with Settings and More in

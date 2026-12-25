@@ -6440,8 +6440,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* Lazy rail (ChatGPT-review sensible bit): weather + horoscope are
      wide-screen extras, so nothing is fetched for them until the rail
      is actually visible (>=1400px) and the browser is idle. Phones and
-     normal TVs never pay for them. Ticker/standby news are untouched:
-     the news shard still loads for the ticker as before, the horoscope
+     normal TVs never pay for them. Standby news is untouched:
+     the news shard still loads for the horoscope as before, the horoscope
      card just waits for the rail. */
   var railLoaded=false,horoReady=false,horoSign=undefined;
   function railVisible(){
@@ -6470,7 +6470,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   window.addEventListener('resize',loadRail);
   loadRail();
 
-  /* News shard: ticker + horoscope (language shard, English fallback). */
+  /* News shard: horoscope for the wide rail (language shard, English
+     fallback). The bottom ticker is Eagle Info now (Ed, ?new=159):
+     short messages about Eagle TV itself, not headlines. Standby
+     headlines, Listen presenters and Teletext stay news as before. */
   function lang(){
     try{var l=localStorage.getItem('eagleTvLang');if(l)return l;}catch(e){}
     return (navigator.language||'en').slice(0,2).toLowerCase();
@@ -6482,7 +6485,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return first.catch(function(){return fetch('shards/news.json').then(function(r){return r.json();});});
   }
   var ticker=document.createElement('div');ticker.id='eagleTicker';ticker.setAttribute('aria-hidden','true');
-  ticker.innerHTML='<span class="tickLabel">EAGLE NEWS</span><div class="tickViewport"><div class="tickTrack"><span class="tickCopy"></span><span class="tickCopy" aria-hidden="true"></span></div></div>';
+  ticker.innerHTML='<span class="tickLabel">EAGLE INFO</span><div class="tickViewport"><div class="tickTrack"><span class="tickCopy"></span><span class="tickCopy" aria-hidden="true"></span></div></div>';
   document.body.appendChild(ticker);
   /* Smooth ticker: the old version animated one huge duplicated text
      node for a fixed 90s, so iOS had to repaint a very wide strip and
@@ -6563,26 +6566,39 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
     if(tickText)tickStart(tickPhase());
   }).catch(function(){});
-  function loadTickerNews(){
+  /* Eagle Info messages: what Eagle TV is and how it works, in the
+     UI language. Same smooth loop, size and speed as the old news
+     ticker; only the words changed. */
+  var TICK_INFO={
+    en:['Free TV & radio from around the world','No account needed','No ads from Eagle TV','TV, Radio, Twitch and YouTube in one place','Search YouTube and Twitch inside Eagle TV','Favourites live inside TV, Radio, Twitch and YouTube','Podcasts are inside Radio','Press Listen for news presenters','Press the same tab again to hide or show its list','Use your own playlist in TV','Lite is for weaker TVs','Support Eagle TV with the Support button','Some channels may not play in every country'],
+    sq:['TV & radio falas nga e gjithë bota','Nuk nevojitet llogari','Pa reklama nga Eagle TV','TV, Radio, Twitch dhe YouTube në një vend','Kërko YouTube dhe Twitch brenda Eagle TV','Të preferuarat janë brenda TV, Radio, Twitch dhe YouTube','Podcast-et janë brenda Radio','Shtyp Dëgjo për prezantuesit e lajmeve','Shtyp të njëjtën skedë përsëri për ta fshehur ose treguar listën','Përdor listën tënde në TV','Lite është për televizorë më të dobët','Mbështet Eagle TV me butonin Support','Disa kanale mund të mos luajnë në çdo vend'],
+    it:['TV e radio gratis da tutto il mondo','Nessun account necessario','Nessuna pubblicità da Eagle TV','TV, Radio, Twitch e YouTube in un unico posto','Cerca YouTube e Twitch dentro Eagle TV','I preferiti sono dentro TV, Radio, Twitch e YouTube','I podcast sono dentro Radio','Premi Ascolta per i presentatori delle notizie','Premi di nuovo la stessa scheda per nascondere o mostrare la lista','Usa la tua playlist in TV','Lite è per le TV più deboli','Sostieni Eagle TV con il pulsante Support','Alcuni canali potrebbero non funzionare in ogni Paese'],
+    de:['Kostenloses TV & Radio aus aller Welt','Kein Konto nötig','Keine Werbung von Eagle TV','TV, Radio, Twitch und YouTube an einem Ort','YouTube und Twitch in Eagle TV suchen','Favoriten sind in TV, Radio, Twitch und YouTube','Podcasts sind im Radio','Auf Anhören drücken für Nachrichtensprecher','Gleichen Tab erneut drücken, um die Liste zu verstecken oder zu zeigen','Eigene Playlist im TV nutzen','Lite ist für schwächere TVs','Eagle TV mit dem Support-Knopf unterstützen','Manche Sender laufen nicht in jedem Land'],
+    fr:['TV et radio gratuites du monde entier','Aucun compte nécessaire','Aucune publicité d’Eagle TV','TV, Radio, Twitch et YouTube au même endroit','Recherchez YouTube et Twitch dans Eagle TV','Les favoris sont dans TV, Radio, Twitch et YouTube','Les podcasts sont dans Radio','Appuyez sur Écouter pour les présentateurs d’actualités','Appuyez à nouveau sur le même onglet pour masquer ou afficher sa liste','Utilisez votre propre playlist dans TV','Lite est pour les TV plus faibles','Soutenez Eagle TV avec le bouton Support','Certaines chaînes peuvent ne pas fonctionner dans tous les pays'],
+    es:['TV y radio gratis de todo el mundo','No necesitas cuenta','Sin anuncios de Eagle TV','TV, Radio, Twitch y YouTube en un solo lugar','Busca YouTube y Twitch dentro de Eagle TV','Los favoritos están dentro de TV, Radio, Twitch y YouTube','Los podcasts están dentro de Radio','Pulsa Escuchar para los presentadores de noticias','Pulsa la misma pestaña otra vez para ocultar o mostrar su lista','Usa tu propia lista en TV','Lite es para televisores más débiles','Apoya Eagle TV con el botón Support','Algunos canales pueden no funcionar en todos los países'],
+    tr:['Dünyanın her yerinden ücretsiz TV ve radyo','Hesap gerekmez','Eagle TV’den reklam yok','TV, Radyo, Twitch ve YouTube tek yerde','YouTube ve Twitch’i Eagle TV içinde arayın','Favoriler TV, Radyo, Twitch ve YouTube içinde','Podcast’ler Radyo içinde','Haber sunucuları için Dinle’ye basın','Listeyi gizlemek veya göstermek için aynı sekmeye tekrar basın','Kendi listenizi TV’de kullanın','Lite daha zayıf TV’ler içindir','Support düğmesiyle Eagle TV’yi destekleyin','Bazı kanallar her ülkede çalışmayabilir']
+  };
+  function tickInfoText(){
+    var l=window.__eagleLang||lang();
+    return (TICK_INFO[l]||TICK_INFO.en).join('  \u2022  ');
+  }
+  function loadTickerInfo(){setTicker(tickInfoText());}
+  function loadHoroShard(){
     return shard().then(function(d){
-      var items=((d.pages||{})['101']||{}).items||[];
-      var text=items.map(function(i){return i.title;}).filter(Boolean).join('  \u2022  ');
-      if(text)setTicker(text);
       var signs=((d.pages||{})['107']||{}).signs||[];
       var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
       horoSign=signs.filter(function(x){return x.sign===pinned;})[0]||signs[0]||null;
       fillHoro();
-    }).catch(function(){
-      if(!tickText)setTicker('Eagle TV \u2014 free TV and radio from around the world');
-    });
+    }).catch(function(){});
   }
-  loadTickerNews();
-  /* News shards refresh every 3 hours; check half-hourly and swap the
-     headlines in place, preserving scroll phase instead of freezing
-     or jumping back to the start. */
-  setInterval(function(){if(!document.hidden)loadTickerNews();},30*60*1000);
+  loadTickerInfo();
+  loadHoroShard();
+  /* Horoscope shard refreshes every 3 hours; check half-hourly.
+     The Eagle Info text itself is fixed and needs no refresh. */
+  setInterval(function(){if(!document.hidden)loadHoroShard();},30*60*1000);
+  document.addEventListener('eagle-lang-change',function(){loadTickerInfo();loadHoroShard();});
   var tickLangSel=document.getElementById('langSel');
-  if(tickLangSel)tickLangSel.addEventListener('change',function(){setTimeout(loadTickerNews,80);});
+  if(tickLangSel)tickLangSel.addEventListener('change',function(){setTimeout(function(){loadTickerInfo();loadHoroShard();},80);});
 
 })();
 </script>
@@ -7718,7 +7734,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 158'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 159'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
