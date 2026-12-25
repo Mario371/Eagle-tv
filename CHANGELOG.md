@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🦅 Eagle stage layout: left sidebar (CH rocker, Surprise,
+  Favourites, TV, Radio, Guide, Search, Settings) on wide
+  screens, weather + horoscope side panels on very wide
+  screens (weather city from device timezone, tap to change —
+  no GPS/IP location), a news ticker along the bottom and a
+  channel-logo row under the player. Everything existing is
+  preserved; sidebar buttons press the real controls
+
 - 🗂️ All / TV / Radio / Favourites tabs above the list: one
   section at a time (TV shows TV countries, Radio shows radio
   countries, Favourites shows saved channels), remembered per

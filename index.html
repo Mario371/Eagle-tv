@@ -5500,5 +5500,172 @@ document.addEventListener('keydown',function(e){
   apply();
 })();
 </script>
+<script>
+/* 🦅 Eagle stage layout (own branding): left sidebar with CH rocker +
+   Surprise/Favourites/Radio/Guide/Search/Settings, big player stage,
+   weather + horoscope side panels, news ticker at the bottom and a
+   channel-logo row under the player. Additive only: every existing
+   control/feature stays; sidebar buttons press the real controls.
+   No GPS/IP location — weather city comes from the device timezone
+   (tap the panel to change city, remembered on device). */
+(function(){
+  var playerWrap=document.getElementById('playerWrap');
+  if(!playerWrap)return;
+  var style=document.createElement('style');
+  style.textContent=
+    '#eagleSide{display:none}#eagleRail{display:none}'+
+    '#eagleTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(5,8,20,.94);border-top:2px solid #E5B84B;color:#fff;overflow:hidden;height:38px;display:flex;align-items:center}'+
+    '#eagleTicker .tickLabel{background:#C8333A;color:#fff;font:800 13px system-ui;padding:4px 10px;margin:0 10px;border-radius:6px;flex:0 0 auto;letter-spacing:.06em}'+
+    '#eagleTicker .tickTrack{white-space:nowrap;font:600 15px system-ui;animation:eagleTick 90s linear infinite}'+
+    '@keyframes eagleTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}'+
+    '@media (prefers-reduced-motion:reduce){#eagleTicker .tickTrack{animation:none}}'+
+    'body{padding-bottom:52px}#miniNow{bottom:calc(46px + env(safe-area-inset-bottom,0px))}'+
+    '#eagleLogoRow{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 4px;scrollbar-width:thin}'+
+    '#eagleLogoRow button{flex:0 0 auto;width:104px;min-height:64px;border-radius:14px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);cursor:pointer;padding:8px;font:600 12px system-ui}'+
+    '#eagleLogoRow img{max-width:72px;max-height:36px;display:block;margin:0 auto 5px;object-fit:contain}'+
+    '#eagleLogoRow button:focus-visible,#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
+    '@media (min-width:1100px){'+
+      'body{padding-left:212px}'+
+      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:38px;width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleSide .sideBrand{font:800 26px Georgia,serif;color:#E5B84B;margin:2px 4px 0}'+
+      '#eagleSide .sideSub{font:600 10px system-ui;letter-spacing:.14em;color:#94A3B8;margin:0 4px 14px}'+
+      '#eagleSide button{text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid #232E47;background:rgba(20,27,45,.85);color:#F1F5F9;font:700 15px system-ui;cursor:pointer}'+
+      '#eagleSide button:hover{border-color:#E5B84B}'+
+      '#eagleSide .rocker{display:flex;flex-direction:column;gap:0;border:2px solid #E5B84B;border-radius:16px;overflow:hidden;margin-bottom:8px}'+
+      '#eagleSide .rocker button{border:0;border-radius:0;text-align:center;font-size:19px;min-height:52px;background:#141B2D}'+
+      '#eagleSide .rocker button:active{background:#E5B84B;color:#0B0F19}'+
+      '#eagleSide .rocker .rockMid{text-align:center;font:800 11px system-ui;letter-spacing:.2em;color:#94A3B8;padding:3px;background:#0B0F19}'+
+    '}'+
+    '@media (min-width:1400px){'+
+      'body{padding-right:276px}'+
+      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:38px;width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:14px;color:#F1F5F9;font:14px/1.5 system-ui}'+
+      '#eagleRail h3{margin:0 0 8px;font:800 13px system-ui;letter-spacing:.14em;color:#E5B84B}'+
+      '#eagleRail .wxTemp{font:800 40px system-ui}'+
+      '#eagleRail button{margin-top:10px;padding:8px 12px;border-radius:999px;border:1px solid #E5B84B;background:transparent;color:#E5B84B;font:700 13px system-ui;cursor:pointer}'+
+    '}';
+  document.head.appendChild(style);
+
+  function press(id){var el=document.getElementById(id);if(el)el.click();}
+  function tab(m){var b=document.querySelector('#eagleTabs button[data-tab="'+m+'"]');if(b)b.click();
+    var t=document.getElementById('eagleTabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}
+
+  var side=document.createElement('nav');side.id='eagleSide';side.setAttribute('aria-label','Eagle TV');
+  side.innerHTML='<div class="sideBrand">🦅 Eagle TV</div><div class="sideSub">FREE TV &amp; RADIO</div>'+
+    '<div class="rocker"><button type="button" id="sideChUp" aria-label="Channel up">Ch +</button>'+
+    '<div class="rockMid">CHANNEL</div>'+
+    '<button type="button" id="sideChDown" aria-label="Channel down">Ch −</button></div>';
+  [['🎲 Surprise me',function(){press('surprise');}],
+   ['⭐ Favourites',function(){tab('fav');}],
+   ['📺 TV',function(){tab('tv');}],
+   ['📻 Radio',function(){tab('radio');}],
+   ['📺 Guide',function(){press('guideBtn');}],
+   ['🔍 Search',function(){var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
+   ['⚙️ Settings',function(){var f=document.querySelector('footer');if(f)f.scrollIntoView({behavior:'smooth'});}]
+  ].forEach(function(item){
+    var b=document.createElement('button');b.type='button';b.textContent=item[0];
+    b.addEventListener('click',item[1]);side.appendChild(b);
+  });
+  document.body.appendChild(side);
+  side.querySelector('#sideChUp').addEventListener('click',function(){if(typeof mediaZap==='function')mediaZap(1);});
+  side.querySelector('#sideChDown').addEventListener('click',function(){if(typeof mediaZap==='function')mediaZap(-1);});
+
+  var rail=document.createElement('aside');rail.id='eagleRail';
+  rail.innerHTML='<div class="railCard" id="railWeather"><h3>WEATHER</h3><div class="wxBody">Loading…</div>'+
+    '<button type="button" id="wxCity">Change city</button></div>'+
+    '<div class="railCard" id="railHoro"><h3>HOROSCOPE</h3><div class="horoBody">Loading…</div>'+
+    '<button type="button" id="horoOpen">Open Teletext</button></div>';
+  document.body.appendChild(rail);
+  rail.querySelector('#horoOpen').addEventListener('click',function(){press('newsBtn');});
+
+  /* Weather: timezone city by default, no GPS/IP. Open-Meteo, no key. */
+  var TZ_CITY={'Europe/London':['London',51.5,-0.12],'Europe/Dublin':['Dublin',53.35,-6.26],
+    'Europe/Tirane':['Tirana',41.33,19.82],'Europe/Podgorica':['Podgorica',42.44,19.26],
+    'Europe/Rome':['Rome',41.9,12.5],'Europe/Berlin':['Berlin',52.52,13.4],
+    'Europe/Paris':['Paris',48.85,2.35],'Europe/Madrid':['Madrid',40.42,-3.7],
+    'Europe/Istanbul':['Istanbul',41.01,28.98],'America/New_York':['New York',40.71,-74.01]};
+  function wxPlace(){
+    try{var saved=JSON.parse(localStorage.getItem('eagleWxPlace')||'null');
+      if(saved&&saved.length===3)return saved;}catch(e){}
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    return TZ_CITY[tz]||['London',51.5,-0.12];
+  }
+  function wxLoad(){
+    var p=wxPlace(),body=rail.querySelector('.wxBody');
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[1]+'&longitude='+p[2]+
+      '&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto')
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var c=d.current||{};
+        body.innerHTML='<div class="wxTemp">'+Math.round(c.temperature_2m)+'°C</div>'+
+          '<div>'+p[0]+' · wind '+Math.round(c.wind_speed_10m)+' km/h</div>';
+      })
+      .catch(function(){body.textContent=p[0]+' weather unavailable right now.';});
+  }
+  rail.querySelector('#wxCity').addEventListener('click',function(){
+    var name=prompt('Weather city name:');if(!name)return;
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(name))
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var r=d.results&&d.results[0];if(!r)return;
+        try{localStorage.setItem('eagleWxPlace',JSON.stringify([r.name,r.latitude,r.longitude]));}catch(e){}
+        wxLoad();
+      }).catch(function(){});
+  });
+  wxLoad();
+
+  /* News shard: ticker + horoscope (language shard, English fallback). */
+  function lang(){
+    try{var l=localStorage.getItem('eagleTvLang');if(l)return l;}catch(e){}
+    return (navigator.language||'en').slice(0,2).toLowerCase();
+  }
+  function shard(){
+    var l=lang();
+    var first=(l&&l!=='en')?fetch('shards/news-'+l+'.json').then(function(r){if(!r.ok)throw 0;return r.json();})
+      :Promise.reject(0);
+    return first.catch(function(){return fetch('shards/news.json').then(function(r){return r.json();});});
+  }
+  var ticker=document.createElement('div');ticker.id='eagleTicker';ticker.setAttribute('aria-hidden','true');
+  ticker.innerHTML='<span class="tickLabel">EAGLE NEWS</span><div class="tickTrack"></div>';
+  document.body.appendChild(ticker);
+  shard().then(function(d){
+    var items=((d.pages||{})['101']||{}).items||[];
+    var text=items.map(function(i){return i.title;}).filter(Boolean).join('  •  ');
+    if(text)ticker.querySelector('.tickTrack').textContent=text+'  •  '+text+'  •  ';
+    var signs=((d.pages||{})['107']||{}).signs||[];
+    var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+    var sign=signs.filter(function(x){return x.sign===pinned;})[0]||signs[0];
+    var hb=rail.querySelector('.horoBody');
+    if(sign)hb.innerHTML='<strong>'+sign.sign+'</strong> <span style="color:#94A3B8">'+(sign.dates||'')+'</span><div>'+
+      String(sign.text||'').slice(0,220)+'…</div>';
+    else hb.textContent='Horoscope unavailable right now.';
+  }).catch(function(){
+    ticker.querySelector('.tickTrack').textContent='Eagle TV — free TV and radio from around the world';
+  });
+
+  /* Channel logo row under the player, from rendered cards. */
+  var row=document.createElement('div');row.id='eagleLogoRow';row.setAttribute('aria-label','Channels');
+  playerWrap.parentNode.insertBefore(row,playerWrap.nextSibling);
+  function fillLogos(){
+    if(row.children.length)return;
+    var cards=document.querySelectorAll('#list .ch img, #topSections .ch img');
+    var seen={},added=0;
+    cards.forEach(function(img){
+      if(added>=24||!img.src||seen[img.src])return;
+      var card=img.closest('.ch');if(!card)return;
+      seen[img.src]=1;added++;
+      var b=document.createElement('button');b.type='button';
+      var im=document.createElement('img');im.src=img.src;im.alt='';im.loading='lazy';
+      var label=document.createElement('span');
+      label.textContent=(card.textContent||'').trim().slice(0,28);
+      b.appendChild(im);b.appendChild(label);
+      b.addEventListener('click',function(){card.click();window.scrollTo({top:0,behavior:'smooth'});});
+      row.appendChild(b);
+    });
+  }
+  var tries=0;
+  var iv=setInterval(function(){fillLogos();if(row.children.length||++tries>20)clearInterval(iv);},1000);
+})();
+</script>
 </body>
 </html>
