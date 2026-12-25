@@ -845,7 +845,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
     <div id="holList"></div>
   </div>
 </aside>
-<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads.<button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
+<footer><span id="settingsAboutText">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads.</span><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option></select></label><div id="settingsShortcutsText" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -5138,6 +5138,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       voiceLabel=document.createElement('label');voiceLabel.id='voicePicker';voiceLabel.style.marginLeft='8px';
       voiceLabel.appendChild(document.createTextNode(L[5]));
       ['female','male'].forEach(function(g){
+        var glab=document.createElement('span');glab.className='voiceGenderLabel';
+        glab.setAttribute('data-gender',g);glab.textContent=g==='female'?L[6]:L[7];
+        voiceLabel.appendChild(glab);
         var sel=document.createElement('select');
         sel.id=g==='female'?'voiceFemaleSel':'voiceMaleSel';
         sel.setAttribute('aria-label',g==='female'?L[6]:L[7]);
@@ -5158,6 +5161,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       foot.appendChild(voiceLabel);
     }
     voiceLabel.firstChild.textContent=L[5];
+    voiceLabel.querySelectorAll('.voiceGenderLabel').forEach(function(el){
+      el.textContent=el.getAttribute('data-gender')==='female'?L[6]:L[7];
+    });
     var target=(TARGET[window.__eagleLang]||'en-GB').toLowerCase(),prefix=target.split('-')[0];
     var vs=allVoices().slice().sort(function(a,b){
       function rank(v){var vl=String(v.lang||'').replace('_','-').toLowerCase();
@@ -5181,6 +5187,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   }
   buildVoicePicker();
   if(synth.addEventListener)synth.addEventListener('voiceschanged',buildVoicePicker);
+  document.addEventListener('eagle-lang-change',buildVoicePicker);
   var v=document.getElementById('v');
   if(v){var onPlay=function(){if((v.currentSrc||v.getAttribute('src'))&&mode)stop();};
     v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
@@ -5517,12 +5524,11 @@ setText(byId("holidaysBtn"),d.holidays);setText(byId("holTitle"),d.holidays);set
  var zap=byId("zapModeBtn");if(zap)setText(zap,zap.getAttribute("aria-pressed")==="true"?d.zapStable:d.zapAll);
  setText(byId("resetMarksBtn"),d.resetMarks);
  var hf=byId("hideFailedBtn");if(hf)setText(hf,hf.getAttribute("aria-pressed")==="true"?d.hideFailedOn:d.hideFailedOff);
- var foot=document.querySelector("footer");
- if(foot){
-   if(foot.firstChild&&foot.firstChild.nodeType===3&&foot.firstChild.textContent!==d.footer+(d.adsNote||''))foot.firstChild.textContent=d.footer+(d.adsNote||'');
-   var sc=foot.querySelector("div:last-child");if(sc&&sc.textContent!==d.shortcuts&&/Shortcuts|Shkurtore|Scorciatoie|Raccourcis|Atajos|Kısayollar/.test(sc.textContent))sc.textContent=d.shortcuts;
-   var tp=byId("themePicker");if(tp&&tp.firstChild&&tp.firstChild.textContent!==d.theme)tp.firstChild.textContent=d.theme;
- }
+ var about=byId("settingsAboutText");
+ if(about&&about.textContent!==d.footer+(d.adsNote||''))about.textContent=d.footer+(d.adsNote||'');
+ var sc=byId("settingsShortcutsText");
+ if(sc&&sc.textContent!==d.shortcuts)sc.textContent=d.shortcuts;
+ var tp=byId("themePicker");if(tp&&tp.firstChild&&tp.firstChild.textContent!==d.theme)tp.firstChild.textContent=d.theme;
  translateDynamic(document.body);
 }
 function phraseMap(){
@@ -6685,6 +6691,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #settingsBtn[aria-expanded="true"]::before{background:#121a3a}
 #settingsPanel{margin:2px 20px 10px;padding:14px 16px;border-radius:16px;border:1px solid rgba(229,184,75,.4);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 #settingsPanel[hidden]{display:none}
+footer{display:none!important}
+#settingsPanel #voicePicker{display:inline-flex;flex-wrap:wrap;align-items:center;gap:7px;margin-left:0!important}
+#settingsPanel .voiceGenderLabel{font-size:13px;font-weight:800;opacity:.9}
+#settingsPanel .settingsInfo{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px;line-height:1.55;font-weight:650}
+#settingsPanel .settingsInfo h3{margin:0 0 6px;font-size:15px;color:#E5B84B}
+#settingsPanel #settingsAboutText,#settingsPanel #settingsShortcutsText{display:block;margin:0!important;opacity:.88;font-size:14px}
 .headerActions #homeBtn{min-height:44px;padding:10px 16px}
 #playerTools #liteBtn{min-height:38px;padding:8px 14px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff)}
 #playerTools #liteBtn[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a}
@@ -6705,8 +6717,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var panel=document.createElement('div');panel.id='settingsPanel';panel.hidden=true;
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Settings');
   tools.parentNode.insertBefore(panel,tools.nextSibling);
-  function move(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);}
-  function gather(){['langPicker','themePicker','zapModeBtn','hideFailedBtn','resetMarksBtn','resetMarksMsg','welcomeReplayBtn'].forEach(move);}
+  var INFO={
+    en:['ℹ️ About Eagle TV','⌨️ Shortcuts & help'],
+    sq:['ℹ️ Rreth Eagle TV','⌨️ Shkurtoret & ndihma'],
+    it:['ℹ️ Informazioni su Eagle TV','⌨️ Scorciatoie e aiuto'],
+    de:['ℹ️ Über Eagle TV','⌨️ Shortcuts & Hilfe'],
+    fr:['ℹ️ À propos d’Eagle TV','⌨️ Raccourcis et aide'],
+    es:['ℹ️ Acerca de Eagle TV','⌨️ Atajos y ayuda'],
+    tr:['ℹ️ Eagle TV hakkında','⌨️ Kısayollar ve yardım']
+  };
+  function infoSection(id){
+    var sec=document.createElement('section');sec.className='settingsInfo';sec.id=id;
+    var h=document.createElement('h3');sec.appendChild(h);panel.appendChild(sec);return sec;
+  }
+  var aboutSection=infoSection('settingsAboutSection');
+  var shortcutsSection=infoSection('settingsShortcutsSection');
+  function infoLabels(){
+    var words=INFO[window.__eagleLang]||INFO.en;
+    aboutSection.querySelector('h3').textContent=words[0];
+    shortcutsSection.querySelector('h3').textContent=words[1];
+  }
+  function move(id){
+    var el=document.getElementById(id);if(!el)return;
+    var target=id==='settingsAboutText'?aboutSection:
+      id==='settingsShortcutsText'?shortcutsSection:panel;
+    if(el.parentNode!==target)target.appendChild(el);
+  }
+  function gather(){
+    ['langPicker','themePicker','voicePicker','zapModeBtn','hideFailedBtn','resetMarksBtn','resetMarksMsg','welcomeReplayBtn','settingsAboutText','settingsShortcutsText'].forEach(move);
+    panel.appendChild(aboutSection);panel.appendChild(shortcutsSection);
+  }
+  infoLabels();document.addEventListener('eagle-lang-change',infoLabels);
   gather();var tries=0;var iv=setInterval(function(){gather();if(++tries>10)clearInterval(iv);},500);
   var WORDS={en:'Settings',sq:'Cilësimet',it:'Impostazioni',de:'Einstellungen',fr:'Réglages',es:'Ajustes',tr:'Ayarlar'};
   function label(){btn.textContent=WORDS[window.__eagleLang]||WORDS.en;}
@@ -7767,7 +7808,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 151'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 152'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],

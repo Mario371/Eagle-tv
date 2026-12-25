@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- ⚙️ Footer clutter hidden inside Settings (Ed's phone
+  photo: the long description, Shortcuts paragraph and
+  News voices selectors were still showing at the bottom
+  even though Settings exists): the footer no longer
+  appears in the page flow on phone or Cinema, with no
+  empty gap. The real News voices control moved into
+  Settings, now clearly labelled ♀ Female presenter and
+  ♂ Male presenter before each Auto selector, with saved
+  choices preserved. About Eagle TV and Shortcuts & help
+  are tidy full-width sections at the bottom of Settings,
+  headings in all 7 languages, and their text still
+  follows the chosen language. No duplicate controls;
+  language, theme, zap, hide-failed, reset, welcome and
+  Diagnostics stay in Settings, and Back/Escape still
+  closes the panel. Diagnostics shows build 152. Main
+  player only, Lite untouched.
+
 - ▶️ YouTube Official broadcaster live streams list removed
   (Ed's phone photo: the 17 channels are mostly dead, he
   would rather search himself): the YouTube Live tab is now
