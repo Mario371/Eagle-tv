@@ -5736,6 +5736,10 @@ document.addEventListener('keydown',function(e){
 .quizMeta{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;opacity:.9;margin-bottom:8px}
 .quizBar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:18px}
 .quizBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E5B84B,#f3d27a);border-radius:999px;transition:width .25s ease}
+.quizTimer{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;font-weight:900}
+.quizTimerBar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.quizTimerBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#E5B84B);border-radius:999px}
+.quizTimer.low{color:#ff6b6b}.quizTimer.low .quizTimerBar i{background:linear-gradient(90deg,#e05252,#ff8a5c)}
 .quizQ{font-size:22px;line-height:1.35;font-weight:900;margin:0 0 18px}
 .quizCat{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#121a3a;background:#E5B84B;border-radius:999px;padding:3px 10px;margin-bottom:10px}
 .quizAns{display:block;width:100%;box-sizing:border-box;text-align:left;padding:15px 16px;margin:0 0 10px;border-radius:14px;border:1px solid rgba(229,184,75,.4);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:var(--text,#fff);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
@@ -5765,7 +5769,7 @@ document.addEventListener('keydown',function(e){
 .sudAct{flex:1;padding:12px 10px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:rgba(255,255,255,.05);color:var(--text,#fff);font:inherit;font-weight:900;cursor:pointer}
 .sudAct.primary{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a}
 .sudMsg{min-height:24px;text-align:center;font-size:16px;font-weight:800;margin:0 0 12px}
-@media(prefers-reduced-motion:reduce){#quizPanel,#sudokuPanel,.quizBar i,#playerTools #quizBtn,#playerTools #sudokuBtn{transition:none}}
+@media(prefers-reduced-motion:reduce){#quizPanel,#sudokuPanel,.quizBar i,.quizTimerBar i,#playerTools #quizBtn,#playerTools #sudokuBtn{transition:none}}
 </style>
 <aside id="quizPanel" role="dialog" aria-labelledby="quizTitle" aria-hidden="true">
   <div class="gameHead"><div style="flex:1;min-width:0"><div class="gameTitle" id="quizTitle">Quiz</div><div class="gameSub" id="quizSub">Geography · History · General — fresh questions every round</div></div><button class="gameClose" id="quizClose" type="button">✕ Close</button></div>
@@ -5894,12 +5898,523 @@ var GEN=["What is the chemical symbol for gold?|Au|Ag|Gd|Go",
 "Who painted The Starry Night?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
 "In computing, how many bits are in one byte?|Eight|Four|Ten|Sixteen",
 "Which organ pumps blood around the body?|The heart|The liver|The kidney|The lung"];
+var GEO_SQ=["Cili lumë konsiderohet përgjithësisht më i gjati në botë?|Lumi Nil|Lumi Amazonë|Danubi|Jangce", "Cila është shkretëtira e nxehtë më e madhe në botë?|Sahara|Gobi|Kalahari|Moxhave", "Mali Everest ndodhet në cilin vargmal?|Himalajet|Andet|Alpet|Malet Shkëmbore", "Cili është oqeani më i madh në Tokë?|Oqeani Paqësor|Oqeani Atlantik|Oqeani Indian|Oqeani Arktik", "Cili është kontinenti më i vogël nga sipërfaqja?|Australia|Evropa|Afrika|Amerika e Jugut", "Danubi derdhet në cilin det?|Deti i Zi|Deti Mesdhe|Deti Kaspik|Deti Balltik", "Ngushtica e Gjibraltarit ndan Spanjën nga cili shtet?|Maroku|Algjeria|Portugalia|Tunizia", "Mali Kilimanxharo ndodhet në cilin shtet?|Tanzania|Kenia|Etiopia|Uganda", "Barriera e Madhe Koralore ndodhet pranë bregut të cilit shtet?|Australia|Brazili|Afrika e Jugut|Japonia", "Pjesa më e madhe e pyllit tropikal të Amazonës ndodhet në cilin shtet?|Brazili|Peruja|Kolumbia|Venezuela", "Cili është liqeni më i thellë në botë?|Liqeni Bajkal|Liqeni Viktoria|Liqeni Superior|Deti Kaspik", "Cili është ishulli më i madh në botë?|Groenlanda|Borneo|Madagaskari|Guinea e Re", "Cili është vargmali më i gjatë në tokë?|Andet|Himalajet|Alpet|Atlasi", "Ujëvara Viktoria ndodhet në cilin lumë?|Zambezi|Nili|Kongo|Nigeri", "Kanioni i Madh ndodhet në cilin shtet amerikan?|Arizona|Nevada|Juta|Kolorado", "Cila shkretëtirë në Kili është ndër vendet më të thata në Tokë?|Atakama|Sahara|Gobi|Namibi", "Hendeku Mariana, hendeku më i thellë oqeanik, ndodhet në cilin oqean?|Oqeani Paqësor|Oqeani Atlantik|Oqeani Indian|Oqeani Arktik", "Kanali i Suezit ndodhet në cilin shtet?|Egjipti|Panamaja|Turqia|Greqia", "Kanali i Panamasë lidh Atlantikun me cilin oqean?|Oqeani Paqësor|Oqeani Indian|Oqeani Arktik|Oqeani Jugor", "Mali Fuxhi është mali më i lartë i cilit shtet?|Japonia|Koreja e Jugut|Kina|Vietnami", "Cila është maja më e lartë e Alpeve?|Mont Blan|Matterhorni|Monte Rosa|Eigeri", "Cili lumë rrjedh nëpër Londër?|Tamizi|Severni|Trenti|Mersi", "Cili lumë rrjedh nëpër Paris?|Sena|Luara|Rona|Garona", "Cili lumë rrjedh nëpër Romë?|Tiberi|Po|Arno|Adixhe", "Meridiani Kryesor (gjatësia gjeografike 0°) kalon nëpër cilin qytet?|Londra|Parisi|Madridi|Lisbona", "Sa kontinente ka në modelin e zakonshëm me shtatë kontinente?|Shtatë|Pesë|Gjashtë|Tetë", "Cili shtet ka popullsinë më të madhe në botë?|India|Kina|Shtetet e Bashkuara|Indonezia", "Cili është shteti më i madh në botë nga sipërfaqja?|Rusia|Kanadaja|Kina|Shtetet e Bashkuara", "Cili është shteti më i vogël në botë?|Qyteti i Vatikanit|Monako|Malta|Andorra", "Liqeni i Ohrit ndahet mes Shqipërisë dhe cilit shtet tjetër?|Maqedonia e Veriut|Mali i Zi|Kosova|Greqia", "Cili det ndodhet mes Italisë dhe Shqipërisë?|Deti Adriatik|Deti Egje|Deti Jon|Deti Tiren", "Cili është lumi më i gjatë në Evropë?|Vollga|Danubi|Rini|Dnjepri"];
+var GEO_IT=["Quale fiume è generalmente considerato il più lungo del mondo?|Il Nilo|Il Rio delle Amazzoni|Il Danubio|Lo Yangtze", "Qual è il più grande deserto caldo del mondo?|Il Sahara|Il Gobi|Il Kalahari|Il Mojave", "Il Monte Everest si trova in quale catena montuosa?|L'Himalaya|Le Ande|Le Alpi|Le Montagne Rocciose", "Qual è l'oceano più grande della Terra?|L'Oceano Pacifico|L'Oceano Atlantico|L'Oceano Indiano|L'Oceano Artico", "Qual è il continente più piccolo per superficie?|L'Australia|L'Europa|L'Africa|L'America del Sud", "Il Danubio sfocia in quale mare?|Il Mar Nero|Il Mar Mediterraneo|Il Mar Caspio|Il Mar Baltico", "Lo Stretto di Gibilterra separa la Spagna da quale paese?|Il Marocco|L'Algeria|Il Portogallo|La Tunisia", "Il Kilimangiaro si trova in quale paese?|La Tanzania|Il Kenya|L'Etiopia|L'Uganda", "La Grande Barriera Corallina si trova al largo di quale paese?|L'Australia|Il Brasile|Il Sudafrica|Il Giappone", "La maggior parte della foresta amazzonica si trova in quale paese?|Il Brasile|Il Perù|La Colombia|Il Venezuela", "Qual è il lago più profondo del mondo?|Il Lago Bajkal|Il Lago Vittoria|Il Lago Superiore|Il Mar Caspio", "Qual è l'isola più grande del mondo?|La Groenlandia|Il Borneo|Il Madagascar|La Nuova Guinea", "Qual è la catena montuosa più lunga sulla terraferma?|Le Ande|L'Himalaya|Le Alpi|L'Atlante", "Le Cascate Vittoria si trovano su quale fiume?|Lo Zambesi|Il Nilo|Il Congo|Il Niger", "Il Grand Canyon si trova in quale stato degli Stati Uniti?|L'Arizona|Il Nevada|Lo Utah|Il Colorado", "Quale deserto in Cile è tra i luoghi più aridi della Terra?|L'Atacama|Il Sahara|Il Gobi|Il Namib", "La Fossa delle Marianne, la fossa oceanica più profonda, si trova in quale oceano?|L'Oceano Pacifico|L'Oceano Atlantico|L'Oceano Indiano|L'Oceano Artico", "Il Canale di Suez si trova in quale paese?|L'Egitto|Panama|La Turchia|La Grecia", "Il Canale di Panama collega l'Atlantico con quale oceano?|L'Oceano Pacifico|L'Oceano Indiano|L'Oceano Artico|L'Oceano Meridionale", "Il Monte Fuji è la montagna più alta di quale paese?|Il Giappone|La Corea del Sud|La Cina|Il Vietnam", "Qual è la vetta più alta delle Alpi?|Il Monte Bianco|Il Cervino|Il Monte Rosa|L'Eiger", "Quale fiume attraversa Londra?|Il Tamigi|Il Severn|Il Trent|Il Mersey", "Quale fiume attraversa Parigi?|La Senna|La Loira|Il Rodano|La Garonna", "Quale fiume attraversa Roma?|Il Tevere|Il Po|L'Arno|L'Adige", "Il Meridiano Primo (0° di longitudine) passa per quale città?|Londra|Parigi|Madrid|Lisbona", "Quanti continenti ci sono nel consueto modello a sette continenti?|Sette|Cinque|Sei|Otto", "Quale paese ha la popolazione più numerosa del mondo?|L'India|La Cina|Gli Stati Uniti|L'Indonesia", "Qual è il paese più grande del mondo per superficie?|La Russia|Il Canada|La Cina|Gli Stati Uniti", "Qual è il paese più piccolo del mondo?|La Città del Vaticano|Monaco|Malta|Andorra", "Il Lago di Ocrida è condiviso tra l'Albania e quale altro paese?|La Macedonia del Nord|Il Montenegro|Il Kosovo|La Grecia", "Quale mare si trova tra l'Italia e l'Albania?|Il Mare Adriatico|Il Mare Egeo|Il Mare Ionio|Il Mare Tirreno", "Qual è il fiume più lungo d'Europa?|Il Volga|Il Danubio|Il Reno|Il Dnepr"];
+var GEO_DE=["Welcher Fluss gilt allgemein als der längste der Welt?|Der Nil|Der Amazonas|Die Donau|Der Jangtse", "Was ist die größte heiße Wüste der Welt?|Die Sahara|Die Gobi|Die Kalahari|Die Mojave", "Der Mount Everest liegt in welchem Gebirge?|Der Himalaya|Die Anden|Die Alpen|Die Rocky Mountains", "Welcher ist der größte Ozean der Erde?|Der Pazifische Ozean|Der Atlantische Ozean|Der Indische Ozean|Der Arktische Ozean", "Welcher ist der kleinste Kontinent nach Landfläche?|Australien|Europa|Afrika|Südamerika", "Die Donau mündet in welches Meer?|Das Schwarze Meer|Das Mittelmeer|Das Kaspische Meer|Die Ostsee", "Die Straße von Gibraltar trennt Spanien von welchem Land?|Marokko|Algerien|Portugal|Tunesien", "Der Kilimandscharo liegt in welchem Land?|Tansania|Kenia|Äthiopien|Uganda", "Das Great Barrier Reef liegt vor der Küste welchen Landes?|Australien|Brasilien|Südafrika|Japan", "Der größte Teil des Amazonas-Regenwaldes liegt in welchem Land?|Brasilien|Peru|Kolumbien|Venezuela", "Welcher ist der tiefste See der Welt?|Der Baikalsee|Der Victoriasee|Der Obere See|Das Kaspische Meer", "Welche ist die größte Insel der Welt?|Grönland|Borneo|Madagaskar|Neuguinea", "Welches ist das längste Gebirge an Land?|Die Anden|Der Himalaya|Die Alpen|Der Atlas", "Die Victoriafälle liegen an welchem Fluss?|Der Sambesi|Der Nil|Der Kongo|Der Niger", "Der Grand Canyon liegt in welchem US-Bundesstaat?|Arizona|Nevada|Utah|Colorado", "Welche Wüste in Chile gehört zu den trockensten Orten der Erde?|Die Atacama|Die Sahara|Die Gobi|Die Namib", "Der Marianengraben, der tiefste Ozeangraben, liegt in welchem Ozean?|Der Pazifische Ozean|Der Atlantische Ozean|Der Indische Ozean|Der Arktische Ozean", "Der Suezkanal liegt in welchem Land?|Ägypten|Panama|Türkei|Griechenland", "Der Panamakanal verbindet den Atlantik mit welchem Ozean?|Der Pazifische Ozean|Der Indische Ozean|Der Arktische Ozean|Der Südliche Ozean", "Der Fuji ist der höchste Berg welchen Landes?|Japan|Südkorea|China|Vietnam", "Welcher ist der höchste Gipfel der Alpen?|Der Mont Blanc|Das Matterhorn|Monte Rosa|Der Eiger", "Welcher Fluss fließt durch London?|Die Themse|Der Severn|Der Trent|Der Mersey", "Welcher Fluss fließt durch Paris?|Die Seine|Die Loire|Die Rhône|Die Garonne", "Welcher Fluss fließt durch Rom?|Der Tiber|Der Po|Der Arno|Die Etsch", "Der Nullmeridian (0° Länge) verläuft durch welche Stadt?|London|Paris|Madrid|Lissabon", "Wie viele Kontinente gibt es im üblichen Sieben-Kontinente-Modell?|Sieben|Fünf|Sechs|Acht", "Welches Land hat die größte Bevölkerung der Welt?|Indien|China|Die Vereinigten Staaten|Indonesien", "Welches ist das flächenmäßig größte Land der Welt?|Russland|Kanada|China|Die Vereinigten Staaten", "Welches ist das kleinste Land der Welt?|Die Vatikanstadt|Monaco|Malta|Andorra", "Der Ohridsee wird von Albanien und welchem anderen Land geteilt?|Nordmazedonien|Montenegro|Kosovo|Griechenland", "Welches Meer liegt zwischen Italien und Albanien?|Die Adria|Die Ägäis|Das Ionische Meer|Das Tyrrhenische Meer", "Welcher ist der längste Fluss Europas?|Die Wolga|Die Donau|Der Rhein|Der Dnepr"];
+var GEO_FR=["Quel fleuve est généralement considéré comme le plus long du monde ?|Le Nil|L'Amazone|Le Danube|Le Yangtsé", "Quel est le plus grand désert chaud du monde ?|Le Sahara|Le désert de Gobi|Le Kalahari|Le désert de Mojave", "Le mont Everest se trouve dans quelle chaîne de montagnes ?|L'Himalaya|Les Andes|Les Alpes|Les Rocheuses", "Quel est le plus grand océan de la Terre ?|L'océan Pacifique|L'océan Atlantique|L'océan Indien|L'océan Arctique", "Quel est le plus petit continent en superficie ?|L'Australie|L'Europe|L'Afrique|L'Amérique du Sud", "Le Danube se jette dans quelle mer ?|La mer Noire|La mer Méditerranée|La mer Caspienne|La mer Baltique", "Le détroit de Gibraltar sépare l'Espagne de quel pays ?|Le Maroc|L'Algérie|Le Portugal|La Tunisie", "Le Kilimandjaro se trouve dans quel pays ?|La Tanzanie|Le Kenya|L'Éthiopie|L'Ouganda", "La Grande Barrière de corail se trouve au large de quel pays ?|L'Australie|Le Brésil|L'Afrique du Sud|Le Japon", "La majeure partie de la forêt amazonienne se trouve dans quel pays ?|Le Brésil|Le Pérou|La Colombie|Le Venezuela", "Quel est le lac le plus profond du monde ?|Le lac Baïkal|Le lac Victoria|Le lac Supérieur|La mer Caspienne", "Quelle est la plus grande île du monde ?|Le Groenland|Bornéo|Madagascar|La Nouvelle-Guinée", "Quelle est la plus longue chaîne de montagnes sur terre ?|Les Andes|L'Himalaya|Les Alpes|L'Atlas", "Les chutes Victoria se trouvent sur quel fleuve ?|Le Zambèze|Le Nil|Le Congo|Le Niger", "Le Grand Canyon se trouve dans quel État américain ?|L'Arizona|Le Nevada|L'Utah|Le Colorado", "Quel désert du Chili compte parmi les endroits les plus secs de la Terre ?|L'Atacama|Le Sahara|Le désert de Gobi|Le Namib", "La fosse des Mariannes, la plus profonde fosse océanique, se trouve dans quel océan ?|L'océan Pacifique|L'océan Atlantique|L'océan Indien|L'océan Arctique", "Le canal de Suez se trouve dans quel pays ?|L'Égypte|Panama|La Turquie|La Grèce", "Le canal de Panama relie l'Atlantique à quel océan ?|L'océan Pacifique|L'océan Indien|L'océan Arctique|L'océan Austral", "Le mont Fuji est la plus haute montagne de quel pays ?|Le Japon|La Corée du Sud|La Chine|Le Viêt Nam", "Quel est le plus haut sommet des Alpes ?|Le Mont Blanc|Le Cervin|Le Mont Rose|L'Eiger", "Quel fleuve traverse Londres ?|La Tamise|La Severn|La Trent|La Mersey", "Quel fleuve traverse Paris ?|La Seine|La Loire|Le Rhône|La Garonne", "Quel fleuve traverse Rome ?|Le Tibre|Le Pô|L'Arno|L'Adige", "Le méridien d'origine (0° de longitude) passe par quelle ville ?|Londres|Paris|Madrid|Lisbonne", "Combien de continents compte le modèle habituel à sept continents ?|Sept|Cinq|Six|Huit", "Quel pays compte la plus grande population du monde ?|L'Inde|La Chine|Les États-Unis|L'Indonésie", "Quel est le plus grand pays du monde en superficie ?|La Russie|Le Canada|La Chine|Les États-Unis", "Quel est le plus petit pays du monde ?|La Cité du Vatican|Monaco|Malte|Andorre", "Le lac d'Ohrid est partagé entre l'Albanie et quel autre pays ?|La Macédoine du Nord|Le Monténégro|Le Kosovo|La Grèce", "Quelle mer se trouve entre l'Italie et l'Albanie ?|La mer Adriatique|La mer Égée|La mer Ionienne|La mer Tyrrhénienne", "Quel est le plus long fleuve d'Europe ?|La Volga|Le Danube|Le Rhin|Le Dniepr"];
+var GEO_ES=["¿Qué río se considera generalmente el más largo del mundo?|El Nilo|El Amazonas|El Danubio|El Yangtsé", "¿Cuál es el desierto cálido más grande del mundo?|El Sahara|El Gobi|El Kalahari|El Mojave", "¿En qué cordillera se encuentra el monte Everest?|El Himalaya|Los Andes|Los Alpes|Las Montañas Rocosas", "¿Cuál es el océano más grande de la Tierra?|El océano Pacífico|El océano Atlántico|El océano Índico|El océano Ártico", "¿Cuál es el continente más pequeño por superficie?|Australia|Europa|África|América del Sur", "¿En qué mar desemboca el Danubio?|El mar Negro|El mar Mediterráneo|El mar Caspio|El mar Báltico", "¿De qué país separa a España el estrecho de Gibraltar?|Marruecos|Argelia|Portugal|Túnez", "¿En qué país está el Kilimanjaro?|Tanzania|Kenia|Etiopía|Uganda", "¿Frente a la costa de qué país está la Gran Barrera de Coral?|Australia|Brasil|Sudáfrica|Japón", "¿En qué país está la mayor parte de la selva amazónica?|Brasil|Perú|Colombia|Venezuela", "¿Cuál es el lago más profundo del mundo?|El lago Baikal|El lago Victoria|El lago Superior|El mar Caspio", "¿Cuál es la isla más grande del mundo?|Groenlandia|Borneo|Madagascar|Nueva Guinea", "¿Cuál es la cordillera más larga en tierra firme?|Los Andes|El Himalaya|Los Alpes|El Atlas", "¿En qué río están las cataratas Victoria?|El Zambeze|El Nilo|El Congo|El Níger", "¿En qué estado de Estados Unidos está el Gran Cañón?|Arizona|Nevada|Utah|Colorado", "¿Qué desierto de Chile está entre los lugares más secos de la Tierra?|El Atacama|El Sahara|El Gobi|El Namib", "La fosa de las Marianas, la fosa oceánica más profunda, ¿en qué océano está?|El océano Pacífico|El océano Atlántico|El océano Índico|El océano Ártico", "¿En qué país está el canal de Suez?|Egipto|Panamá|Turquía|Grecia", "¿Con qué océano conecta el canal de Panamá el Atlántico?|El océano Pacífico|El océano Índico|El océano Ártico|El océano Antártico", "¿De qué país es el monte Fuji la montaña más alta?|Japón|Corea del Sur|China|Vietnam", "¿Cuál es el pico más alto de los Alpes?|El Mont Blanc|El Cervino|El Monte Rosa|El Eiger", "¿Qué río pasa por Londres?|El Támesis|El Severn|El Trent|El Mersey", "¿Qué río pasa por París?|El Sena|El Loira|El Ródano|El Garona", "¿Qué río pasa por Roma?|El Tíber|El Po|El Arno|El Adigio", "¿Por qué ciudad pasa el meridiano principal (0° de longitud)?|Londres|París|Madrid|Lisboa", "¿Cuántos continentes hay en el modelo habitual de siete continentes?|Siete|Cinco|Seis|Ocho", "¿Qué país tiene la mayor población del mundo?|India|China|Estados Unidos|Indonesia", "¿Cuál es el país más grande del mundo por superficie?|Rusia|Canadá|China|Estados Unidos", "¿Cuál es el país más pequeño del mundo?|Ciudad del Vaticano|Mónaco|Malta|Andorra", "¿Qué otro país comparte el lago Ohrid con Albania?|Macedonia del Norte|Montenegro|Kosovo|Grecia", "¿Qué mar hay entre Italia y Albania?|El mar Adriático|El mar Egeo|El mar Jónico|El mar Tirreno", "¿Cuál es el río más largo de Europa?|El Volga|El Danubio|El Rin|El Dniéper"];
+var GEO_TR=["Dünyanın genellikle en uzun nehri olarak kabul edilen nehir hangisidir?|Nil|Amazon|Tuna|Yangtze", "Dünyanın en büyük sıcak çölü hangisidir?|Sahra|Gobi|Kalahari|Mojave", "Everest Dağı hangi dağ silsilesindedir?|Himalayalar|And Dağları|Alpler|Kayalık Dağlar", "Dünya'nın en büyük okyanusu hangisidir?|Büyük Okyanus|Atlas Okyanusu|Hint Okyanusu|Arktik Okyanusu", "Yüzölçümüne göre en küçük kıta hangisidir?|Avustralya|Avrupa|Afrika|Güney Amerika", "Tuna Nehri hangi denize dökülür?|Karadeniz|Akdeniz|Hazar Denizi|Baltık Denizi", "Cebelitarık Boğazı İspanya'yı hangi ülkeden ayırır?|Fas|Cezayir|Portekiz|Tunus", "Kilimanjaro Dağı hangi ülkededir?|Tanzanya|Kenya|Etiyopya|Uganda", "Büyük Set Resifi hangi ülkenin kıyısı açıklarındadır?|Avustralya|Brezilya|Güney Afrika|Japonya", "Amazon yağmur ormanlarının çoğu hangi ülkededir?|Brezilya|Peru|Kolombiya|Venezuela", "Dünyanın en derin gölü hangisidir?|Baykal Gölü|Victoria Gölü|Superior Gölü|Hazar Denizi", "Dünyanın en büyük adası hangisidir?|Grönland|Borneo|Madagaskar|Yeni Gine", "Karadaki en uzun dağ silsilesi hangisidir?|And Dağları|Himalayalar|Alpler|Atlas Dağları", "Victoria Şelaleleri hangi nehir üzerindedir?|Zambezi|Nil|Kongo|Nijer", "Büyük Kanyon hangi ABD eyaletindedir?|Arizona|Nevada|Utah|Colorado", "Şili'deki hangi çöl Dünya'nın en kurak yerleri arasındadır?|Atacama|Sahra|Gobi|Namib", "En derin okyanus çukuru olan Mariana Çukuru hangi okyanustadır?|Büyük Okyanus|Atlas Okyanusu|Hint Okyanusu|Arktik Okyanusu", "Süveyş Kanalı hangi ülkededir?|Mısır|Panama|Türkiye|Yunanistan", "Panama Kanalı Atlas Okyanusu'nu hangi okyanusa bağlar?|Büyük Okyanus|Hint Okyanusu|Arktik Okyanusu|Güney Okyanusu", "Fuji Dağı hangi ülkenin en yüksek dağıdır?|Japonya|Güney Kore|Çin|Vietnam", "Alpler'in en yüksek zirvesi hangisidir?|Mont Blanc|Matterhorn|Monte Rosa|Eiger", "Londra'dan hangi nehir geçer?|Thames|Severn|Trent|Mersey", "Paris'ten hangi nehir geçer?|Sen|Loire|Rhône|Garonne", "Roma'dan hangi nehir geçer?|Tiber|Po|Arno|Adige", "Başlangıç Meridyeni (0° boylam) hangi şehirden geçer?|Londra|Paris|Madrid|Lizbon", "Olağan yedi kıta modelinde kaç kıta vardır?|Yedi|Beş|Altı|Sekiz", "Dünyanın en büyük nüfusuna sahip ülke hangisidir?|Hindistan|Çin|Amerika Birleşik Devletleri|Endonezya", "Yüzölçümüne göre dünyanın en büyük ülkesi hangisidir?|Rusya|Kanada|Çin|Amerika Birleşik Devletleri", "Dünyanın en küçük ülkesi hangisidir?|Vatikan|Monako|Malta|Andorra", "Ohri Gölü Arnavutluk ile başka hangi ülke tarafından paylaşılır?|Kuzey Makedonya|Karadağ|Kosova|Yunanistan", "İtalya ile Arnavutluk arasında hangi deniz bulunur?|Adriyatik Denizi|Ege Denizi|İyon Denizi|Tiren Denizi", "Avrupa'nın en uzun nehri hangisidir?|Volga|Tuna|Ren|Dinyeper"];
+var HIST_SQ=["Në cilin vit përfundoi Lufta e Dytë Botërore?|1945|1943|1947|1950",
+"Në cilin vit filloi Lufta e Parë Botërore?|1914|1918|1905|1929",
+"Në cilin vit ra Muri i Berlinit?|1989|1979|1991|1985",
+"Kush ishte personi i parë që eci në Hënë?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Michael Collins",
+"Në cilin vit ishte zbarkimi i parë në Hënë?|1969|1965|1972|1959",
+"Kush e zhvilloi shtypshkronjën me shkronja të lëvizshme në Evropë?|Johannes Gutenberg|Leonardo da Vinçi|Isak Njutoni|Galileo Galilei",
+"Në cilin vit u vulos Magna Carta?|1215|1066|1415|1588",
+"Në cilin vit shpallën pavarësinë Shtetet e Bashkuara?|1776|1789|1801|1865",
+"Revolucioni Francez filloi në cilin vit?|1789|1689|1815|1848",
+"Në cilin vit u mbyt Titaniku?|1912|1905|1918|1923",
+"Muri i Madh u ndërtua për të mbrojtur cilin vend?|Kina|Japonia|Mongolia|Koreja",
+"Piramidat e Gizës u ndërtuan në cilën tokë të lashtë?|Egjipti|Greqia|Roma|Persia",
+"Aleksandri i Madh vinte nga cila mbretëri e lashtë?|Maqedonia|Athina|Sparta|Troja",
+"Jul Cezari u vra në cilin vit?|44 p.K.|100 p.K.|14 m.K.|476 m.K.",
+"Kostandinopoja ra në duart e osmanëve në cilin vit?|1453|1204|1526|1683",
+"Kristofor Kolombi arriti për herë të parë në Amerikë në cilin vit?|1492|1415|1521|1607",
+"Cili vend organizoi dhe fitoi Kupën e parë Botërore të futbollit në vitin 1930?|Uruguai|Brazili|Argjentina|Italia",
+"Lojërat e para Olimpike moderne në vitin 1896 u mbajtën në cilin qytet?|Athina|Roma|Parisi|Londra",
+"Në cilin vit u themelua Organizata e Kombeve të Bashkuara?|1945|1919|1955|1960",
+"Cili ishte sateliti i parë artificial, i lëshuar në vitin 1957?|Sputnik 1|Explorer 1|Vostok 1|Telstar",
+"Kush bëri fluturimin e parë me aeroplan me motor në vitin 1903?|Vëllezërit Wright|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"Kush e zbuloi penicilinën në vitin 1928?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"Shqipëria shpalli pavarësinë në cilin vit?|1912|1878|1939|1944",
+"Kush është heroi kombëtar i Shqipërisë, që u rezistoi osmanëve në vitet 1400?|Skënderbeu|Ismail Qemali|Ali Pasha|Fan Noli",
+"Kosova shpalli pavarësinë në cilin vit?|2008|1999|2006|2013",
+"Mali i Zi votoi për pavarësi në referendum në cilin vit?|2006|1992|2016|2000",
+"Italia u bashkua si një mbretëri në cilin vit?|1861|1796|1918|1946",
+"Gjermania u ribashkua në cilin vit?|1990|1949|1985|2000",
+"Bashkimi Sovjetik u shpërbë në cilin vit?|1991|1985|1979|2001",
+"Fatkeqësia e Çernobilit ndodhi në cilin vit?|1986|1979|1991|2004",
+"Napoleoni u mund përfundimisht në cilën betejë në vitin 1815?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"Kush e pikturoi Mona Lizën?|Leonardo da Vinçi|Mikelanxhelo|Rafaeli|Rembrandti",
+"Lojërat Olimpike të lashta mbaheshin në cilin vend grek?|Olimpia|Athina|Delfi|Korinti",
+"Hieroglifet ishin shkrimi i cilit popull të lashtë?|Egjiptianët|Romakët|Vikingët|Aztekët",
+"Mesopotamia shtrihej midis cilëve dy lumenj?|Tigri dhe Eufrati|Nili dhe Jordani|Indusi dhe Gangu|Danubi dhe Reni",
+"Maçu Piçu u ndërtua nga cili qytetërim?|Inkët|Aztekët|Majat|Olmecët",
+"Çiçen Ica u ndërtua nga cili qytetërim?|Majat|Inkët|Aztekët|Toltekët",
+"Vikingët vinin kryesisht nga cili rajon?|Skandinavia|Britania|Iberia|Ballkani",
+"Kush i shkroi dramat Hamleti dhe Makbethi?|Uilliam Shekspir|Charles Dickens|Jane Austen|Oscar Wilde",
+"Perandoria Romake e Perëndimit thuhet tradicionalisht se ra në cilin vit?|476 m.K.|44 p.K.|800 m.K.|1453 m.K."];
+var HIST_IT=["In che anno finì la Seconda guerra mondiale?|1945|1943|1947|1950",
+"In che anno iniziò la Prima guerra mondiale?|1914|1918|1905|1929",
+"In che anno cadde il Muro di Berlino?|1989|1979|1991|1985",
+"Chi fu la prima persona a camminare sulla Luna?|Neil Armstrong|Buzz Aldrin|Jurij Gagarin|Michael Collins",
+"In che anno avvenne il primo sbarco sulla Luna?|1969|1965|1972|1959",
+"Chi sviluppò la stampa a caratteri mobili in Europa?|Johannes Gutenberg|Leonardo da Vinci|Isaac Newton|Galileo Galilei",
+"In che anno fu sigillata la Magna Carta?|1215|1066|1415|1588",
+"In che anno gli Stati Uniti dichiararono l'indipendenza?|1776|1789|1801|1865",
+"La Rivoluzione francese iniziò in che anno?|1789|1689|1815|1848",
+"In che anno affondò il Titanic?|1912|1905|1918|1923",
+"La Grande Muraglia fu costruita per proteggere quale paese?|Cina|Giappone|Mongolia|Corea",
+"Le piramidi di Giza furono costruite in quale terra antica?|Egitto|Grecia|Roma|Persia",
+"Alessandro Magno proveniva da quale antico regno?|Macedonia|Atene|Sparta|Troia",
+"Giulio Cesare fu assassinato in che anno?|44 a.C.|100 a.C.|14 d.C.|476 d.C.",
+"Costantinopoli cadde in mano agli Ottomani in che anno?|1453|1204|1526|1683",
+"Cristoforo Colombo raggiunse per la prima volta le Americhe in che anno?|1492|1415|1521|1607",
+"Quale paese ospitò e vinse la prima Coppa del Mondo di calcio nel 1930?|Uruguay|Brasile|Argentina|Italia",
+"I primi Giochi olimpici moderni nel 1896 si tennero in quale città?|Atene|Roma|Parigi|Londra",
+"In che anno furono fondate le Nazioni Unite?|1945|1919|1955|1960",
+"Quale fu il primo satellite artificiale, lanciato nel 1957?|Sputnik 1|Explorer 1|Vostok 1|Telstar",
+"Chi compì il primo volo in aeroplano a motore nel 1903?|I fratelli Wright|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"Chi scoprì la penicillina nel 1928?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"L'Albania dichiarò l'indipendenza in che anno?|1912|1878|1939|1944",
+"Chi è l'eroe nazionale dell'Albania, che resistette agli Ottomani nel Quattrocento?|Scanderbeg|Ismail Qemali|Ali Pascià|Fan Noli",
+"Il Kosovo dichiarò l'indipendenza in che anno?|2008|1999|2006|2013",
+"Il Montenegro votò per l'indipendenza in un referendum in che anno?|2006|1992|2016|2000",
+"L'Italia fu unificata in un unico regno in che anno?|1861|1796|1918|1946",
+"La Germania fu riunificata in che anno?|1990|1949|1985|2000",
+"L'Unione Sovietica si sciolse in che anno?|1991|1985|1979|2001",
+"Il disastro di Cernobyl avvenne in che anno?|1986|1979|1991|2004",
+"Napoleone fu definitivamente sconfitto in quale battaglia nel 1815?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"Chi dipinse la Gioconda?|Leonardo da Vinci|Michelangelo|Raffaello|Rembrandt",
+"Gli antichi Giochi olimpici si tenevano in quale luogo greco?|Olimpia|Atene|Delfi|Corinto",
+"I geroglifici erano la scrittura di quale antico popolo?|Gli Egizi|I Romani|I Vichinghi|Gli Aztechi",
+"La Mesopotamia si trovava tra quali due fiumi?|Il Tigri e l'Eufrate|Il Nilo e il Giordano|L'Indo e il Gange|Il Danubio e il Reno",
+"Machu Picchu fu costruita da quale civiltà?|Gli Inca|Gli Aztechi|I Maya|Gli Olmechi",
+"Chichén Itzá fu costruita da quale civiltà?|I Maya|Gli Inca|Gli Aztechi|I Toltechi",
+"I Vichinghi provenivano principalmente da quale regione?|Scandinavia|Gran Bretagna|Iberia|Balcani",
+"Chi scrisse le opere teatrali Amleto e Macbeth?|William Shakespeare|Charles Dickens|Jane Austen|Oscar Wilde",
+"Si dice tradizionalmente che l'Impero romano d'Occidente cadde in che anno?|476 d.C.|44 a.C.|800 d.C.|1453 d.C."];
+var HIST_DE=["In welchem Jahr endete der Zweite Weltkrieg?|1945|1943|1947|1950",
+"In welchem Jahr begann der Erste Weltkrieg?|1914|1918|1905|1929",
+"In welchem Jahr fiel die Berliner Mauer?|1989|1979|1991|1985",
+"Wer war der erste Mensch, der den Mond betrat?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|Michael Collins",
+"In welchem Jahr fand die erste Mondlandung statt?|1969|1965|1972|1959",
+"Wer entwickelte den Buchdruck mit beweglichen Lettern in Europa?|Johannes Gutenberg|Leonardo da Vinci|Isaac Newton|Galileo Galilei",
+"In welchem Jahr wurde die Magna Carta besiegelt?|1215|1066|1415|1588",
+"In welchem Jahr erklärten die Vereinigten Staaten ihre Unabhängigkeit?|1776|1789|1801|1865",
+"In welchem Jahr begann die Französische Revolution?|1789|1689|1815|1848",
+"In welchem Jahr sank die Titanic?|1912|1905|1918|1923",
+"Die Große Mauer wurde zum Schutz welchen Landes gebaut?|China|Japan|Mongolei|Korea",
+"Die Pyramiden von Gizeh wurden in welchem antiken Land gebaut?|Ägypten|Griechenland|Rom|Persien",
+"Alexander der Große stammte aus welchem antiken Königreich?|Makedonien|Athen|Sparta|Troja",
+"Julius Cäsar wurde in welchem Jahr ermordet?|44 v. Chr.|100 v. Chr.|14 n. Chr.|476 n. Chr.",
+"Konstantinopel fiel in welchem Jahr an die Osmanen?|1453|1204|1526|1683",
+"Christoph Kolumbus erreichte Amerika erstmals in welchem Jahr?|1492|1415|1521|1607",
+"Welches Land richtete 1930 die erste Fußball-Weltmeisterschaft aus und gewann sie?|Uruguay|Brasilien|Argentinien|Italien",
+"Die ersten modernen Olympischen Spiele 1896 fanden in welcher Stadt statt?|Athen|Rom|Paris|London",
+"In welchem Jahr wurden die Vereinten Nationen gegründet?|1945|1919|1955|1960",
+"Welcher war der erste künstliche Satellit, der 1957 gestartet wurde?|Sputnik 1|Explorer 1|Wostok 1|Telstar",
+"Wer unternahm 1903 den ersten motorisierten Flugzeugflug?|Die Gebrüder Wright|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"Wer entdeckte 1928 das Penicillin?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"Albanien erklärte in welchem Jahr seine Unabhängigkeit?|1912|1878|1939|1944",
+"Wer ist Albaniens Nationalheld, der im 15. Jahrhundert den Osmanen widerstand?|Skanderbeg|Ismail Qemali|Ali Pascha|Fan Noli",
+"Kosovo erklärte in welchem Jahr seine Unabhängigkeit?|2008|1999|2006|2013",
+"Montenegro stimmte in welchem Jahr in einem Referendum für die Unabhängigkeit?|2006|1992|2016|2000",
+"Italien wurde in welchem Jahr als ein Königreich vereint?|1861|1796|1918|1946",
+"Deutschland wurde in welchem Jahr wiedervereinigt?|1990|1949|1985|2000",
+"Die Sowjetunion löste sich in welchem Jahr auf?|1991|1985|1979|2001",
+"Die Katastrophe von Tschernobyl ereignete sich in welchem Jahr?|1986|1979|1991|2004",
+"Napoleon wurde 1815 in welcher Schlacht endgültig besiegt?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"Wer malte die Mona Lisa?|Leonardo da Vinci|Michelangelo|Raffael|Rembrandt",
+"Die antiken Olympischen Spiele fanden an welchem griechischen Ort statt?|Olympia|Athen|Delphi|Korinth",
+"Hieroglyphen waren die Schrift welches antiken Volkes?|Die Ägypter|Die Römer|Die Wikinger|Die Azteken",
+"Mesopotamien lag zwischen welchen zwei Flüssen?|Tigris und Euphrat|Nil und Jordan|Indus und Ganges|Donau und Rhein",
+"Machu Picchu wurde von welcher Zivilisation erbaut?|Die Inka|Die Azteken|Die Maya|Die Olmeken",
+"Chichén Itzá wurde von welcher Zivilisation erbaut?|Die Maya|Die Inka|Die Azteken|Die Tolteken",
+"Die Wikinger stammten hauptsächlich aus welcher Region?|Skandinavien|Britannien|Iberien|Der Balkan",
+"Wer schrieb die Stücke Hamlet und Macbeth?|William Shakespeare|Charles Dickens|Jane Austen|Oscar Wilde",
+"Das Weströmische Reich soll traditionell in welchem Jahr gefallen sein?|476 n. Chr.|44 v. Chr.|800 n. Chr.|1453 n. Chr."];
+var HIST_FR=["En quelle année la Seconde Guerre mondiale s'est-elle terminée ?|1945|1943|1947|1950",
+"En quelle année la Première Guerre mondiale a-t-elle commencé ?|1914|1918|1905|1929",
+"En quelle année le mur de Berlin est-il tombé ?|1989|1979|1991|1985",
+"Qui a été la première personne à marcher sur la Lune ?|Neil Armstrong|Buzz Aldrin|Youri Gagarine|Michael Collins",
+"En quelle année a eu lieu le premier alunissage ?|1969|1965|1972|1959",
+"Qui a développé l'imprimerie à caractères mobiles en Europe ?|Johannes Gutenberg|Léonard de Vinci|Isaac Newton|Galilée",
+"En quelle année la Magna Carta a-t-elle été scellée ?|1215|1066|1415|1588",
+"En quelle année les États-Unis ont-ils déclaré leur indépendance ?|1776|1789|1801|1865",
+"En quelle année la Révolution française a-t-elle commencé ?|1789|1689|1815|1848",
+"En quelle année le Titanic a-t-il coulé ?|1912|1905|1918|1923",
+"La Grande Muraille a été construite pour protéger quel pays ?|La Chine|Le Japon|La Mongolie|La Corée",
+"Les pyramides de Gizeh ont été construites dans quelle terre antique ?|L'Égypte|La Grèce|Rome|La Perse",
+"Alexandre le Grand venait de quel royaume antique ?|La Macédoine|Athènes|Sparte|Troie",
+"Jules César a été assassiné en quelle année ?|44 av. J.-C.|100 av. J.-C.|14 ap. J.-C.|476 ap. J.-C.",
+"Constantinople est tombée aux mains des Ottomans en quelle année ?|1453|1204|1526|1683",
+"Christophe Colomb a atteint les Amériques pour la première fois en quelle année ?|1492|1415|1521|1607",
+"Quel pays a accueilli et remporté la première Coupe du monde de football en 1930 ?|L'Uruguay|Le Brésil|L'Argentine|L'Italie",
+"Les premiers Jeux olympiques modernes, en 1896, ont eu lieu dans quelle ville ?|Athènes|Rome|Paris|Londres",
+"En quelle année l'Organisation des Nations unies a-t-elle été fondée ?|1945|1919|1955|1960",
+"Quel a été le premier satellite artificiel, lancé en 1957 ?|Spoutnik 1|Explorer 1|Vostok 1|Telstar",
+"Qui a réalisé le premier vol en avion motorisé en 1903 ?|Les frères Wright|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"Qui a découvert la pénicilline en 1928 ?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"L'Albanie a déclaré son indépendance en quelle année ?|1912|1878|1939|1944",
+"Qui est le héros national de l'Albanie, qui a résisté aux Ottomans au XVe siècle ?|Skanderbeg|Ismail Qemali|Ali Pacha|Fan Noli",
+"Le Kosovo a déclaré son indépendance en quelle année ?|2008|1999|2006|2013",
+"Le Monténégro a voté pour l'indépendance lors d'un référendum en quelle année ?|2006|1992|2016|2000",
+"L'Italie a été unifiée en un seul royaume en quelle année ?|1861|1796|1918|1946",
+"L'Allemagne a été réunifiée en quelle année ?|1990|1949|1985|2000",
+"L'Union soviétique s'est dissoute en quelle année ?|1991|1985|1979|2001",
+"La catastrophe de Tchernobyl a eu lieu en quelle année ?|1986|1979|1991|2004",
+"Napoléon a été définitivement vaincu lors de quelle bataille en 1815 ?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"Qui a peint la Joconde ?|Léonard de Vinci|Michel-Ange|Raphaël|Rembrandt",
+"Les Jeux olympiques antiques avaient lieu sur quel site grec ?|Olympie|Athènes|Delphes|Corinthe",
+"Les hiéroglyphes étaient l'écriture de quel peuple antique ?|Les Égyptiens|Les Romains|Les Vikings|Les Aztèques",
+"La Mésopotamie se trouvait entre quels deux fleuves ?|Le Tigre et l'Euphrate|Le Nil et le Jourdain|L'Indus et le Gange|Le Danube et le Rhin",
+"Machu Picchu a été construit par quelle civilisation ?|Les Incas|Les Aztèques|Les Mayas|Les Olmèques",
+"Chichén Itzá a été construit par quelle civilisation ?|Les Mayas|Les Incas|Les Aztèques|Les Toltèques",
+"Les Vikings venaient principalement de quelle région ?|La Scandinavie|La Grande-Bretagne|L'Ibérie|Les Balkans",
+"Qui a écrit les pièces Hamlet et Macbeth ?|William Shakespeare|Charles Dickens|Jane Austen|Oscar Wilde",
+"On dit traditionnellement que l'Empire romain d'Occident est tombé en quelle année ?|476 ap. J.-C.|44 av. J.-C.|800 ap. J.-C.|1453 ap. J.-C."];
+var HIST_ES=["¿En qué año terminó la Segunda Guerra Mundial?|1945|1943|1947|1950",
+"¿En qué año comenzó la Primera Guerra Mundial?|1914|1918|1905|1929",
+"¿En qué año cayó el Muro de Berlín?|1989|1979|1991|1985",
+"¿Quién fue la primera persona en caminar sobre la Luna?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Michael Collins",
+"¿En qué año fue el primer alunizaje?|1969|1965|1972|1959",
+"¿Quién desarrolló la imprenta de tipos móviles en Europa?|Johannes Gutenberg|Leonardo da Vinci|Isaac Newton|Galileo Galilei",
+"¿En qué año se selló la Carta Magna?|1215|1066|1415|1588",
+"¿En qué año declararon su independencia los Estados Unidos?|1776|1789|1801|1865",
+"¿En qué año comenzó la Revolución francesa?|1789|1689|1815|1848",
+"¿En qué año se hundió el Titanic?|1912|1905|1918|1923",
+"¿La Gran Muralla se construyó para proteger qué país?|China|Japón|Mongolia|Corea",
+"¿Las pirámides de Guiza se construyeron en qué tierra antigua?|Egipto|Grecia|Roma|Persia",
+"¿Alejandro Magno procedía de qué reino antiguo?|Macedonia|Atenas|Esparta|Troya",
+"¿En qué año fue asesinado Julio César?|44 a. C.|100 a. C.|14 d. C.|476 d. C.",
+"¿En qué año cayó Constantinopla en manos de los otomanos?|1453|1204|1526|1683",
+"¿En qué año llegó Cristóbal Colón por primera vez a América?|1492|1415|1521|1607",
+"¿Qué país organizó y ganó la primera Copa Mundial de fútbol en 1930?|Uruguay|Brasil|Argentina|Italia",
+"¿En qué ciudad se celebraron los primeros Juegos Olímpicos modernos en 1896?|Atenas|Roma|París|Londres",
+"¿En qué año se fundaron las Naciones Unidas?|1945|1919|1955|1960",
+"¿Cuál fue el primer satélite artificial, lanzado en 1957?|Sputnik 1|Explorer 1|Vostok 1|Telstar",
+"¿Quién realizó el primer vuelo en avión con motor en 1903?|Los hermanos Wright|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"¿Quién descubrió la penicilina en 1928?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"¿En qué año declaró Albania su independencia?|1912|1878|1939|1944",
+"¿Quién es el héroe nacional de Albania, que resistió a los otomanos en el siglo XV?|Skanderbeg|Ismail Qemali|Alí Bajá|Fan Noli",
+"¿En qué año declaró Kosovo su independencia?|2008|1999|2006|2013",
+"¿En qué año votó Montenegro a favor de la independencia en un referéndum?|2006|1992|2016|2000",
+"¿En qué año se unificó Italia como un solo reino?|1861|1796|1918|1946",
+"¿En qué año se reunificó Alemania?|1990|1949|1985|2000",
+"¿En qué año se disolvió la Unión Soviética?|1991|1985|1979|2001",
+"¿En qué año ocurrió el desastre de Chernóbil?|1986|1979|1991|2004",
+"¿En qué batalla fue derrotado definitivamente Napoleón en 1815?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"¿Quién pintó la Mona Lisa?|Leonardo da Vinci|Miguel Ángel|Rafael|Rembrandt",
+"¿En qué lugar griego se celebraban los antiguos Juegos Olímpicos?|Olimpia|Atenas|Delfos|Corinto",
+"¿Los jeroglíficos eran la escritura de qué pueblo antiguo?|Los egipcios|Los romanos|Los vikingos|Los aztecas",
+"¿Mesopotamia se encontraba entre qué dos ríos?|El Tigris y el Éufrates|El Nilo y el Jordán|El Indo y el Ganges|El Danubio y el Rin",
+"¿Qué civilización construyó Machu Picchu?|Los incas|Los aztecas|Los mayas|Los olmecas",
+"¿Qué civilización construyó Chichén Itzá?|Los mayas|Los incas|Los aztecas|Los toltecas",
+"¿De qué región procedían principalmente los vikingos?|Escandinavia|Gran Bretaña|Iberia|Los Balcanes",
+"¿Quién escribió las obras Hamlet y Macbeth?|William Shakespeare|Charles Dickens|Jane Austen|Oscar Wilde",
+"¿En qué año se dice tradicionalmente que cayó el Imperio romano de Occidente?|476 d. C.|44 a. C.|800 d. C.|1453 d. C."];
+var HIST_TR=["İkinci Dünya Savaşı hangi yıl sona erdi?|1945|1943|1947|1950",
+"Birinci Dünya Savaşı hangi yıl başladı?|1914|1918|1905|1929",
+"Berlin Duvarı hangi yıl yıkıldı?|1989|1979|1991|1985",
+"Ay'da yürüyen ilk kişi kimdi?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Michael Collins",
+"İlk Ay'a iniş hangi yıl gerçekleşti?|1969|1965|1972|1959",
+"Avrupa'da hareketli harflerle baskıyı kim geliştirdi?|Johannes Gutenberg|Leonardo da Vinci|Isaac Newton|Galileo Galilei",
+"Magna Carta hangi yıl mühürlendi?|1215|1066|1415|1588",
+"Amerika Birleşik Devletleri bağımsızlığını hangi yıl ilan etti?|1776|1789|1801|1865",
+"Fransız Devrimi hangi yıl başladı?|1789|1689|1815|1848",
+"Titanik hangi yıl battı?|1912|1905|1918|1923",
+"Çin Seddi hangi ülkeyi korumak için inşa edildi?|Çin|Japonya|Moğolistan|Kore",
+"Gize piramitleri hangi antik ülkede inşa edildi?|Mısır|Yunanistan|Roma|Pers İmparatorluğu",
+"Büyük İskender hangi antik krallıktan geliyordu?|Makedonya|Atina|Isparta|Truva",
+"Jül Sezar hangi yıl suikasta uğradı?|MÖ 44|MÖ 100|MS 14|MS 476",
+"Konstantinopolis Osmanlılar tarafından hangi yıl fethedildi?|1453|1204|1526|1683",
+"Kristof Kolomb Amerika'ya ilk kez hangi yıl ulaştı?|1492|1415|1521|1607",
+"1930'da ilk futbol Dünya Kupası'na ev sahipliği yapan ve kazanan ülke hangisiydi?|Uruguay|Brezilya|Arjantin|İtalya",
+"1896'daki ilk modern Olimpiyat Oyunları hangi şehirde düzenlendi?|Atina|Roma|Paris|Londra",
+"Birleşmiş Milletler hangi yıl kuruldu?|1945|1919|1955|1960",
+"1957'de fırlatılan ilk yapay uydu hangisiydi?|Sputnik 1|Explorer 1|Vostok 1|Telstar",
+"1903'te motorlu uçakla ilk uçuşu kim gerçekleştirdi?|Wright kardeşler|Charles Lindbergh|Amelia Earhart|Alberto Santos-Dumont",
+"Penisilini 1928'de kim keşfetti?|Alexander Fleming|Louis Pasteur|Marie Curie|Joseph Lister",
+"Arnavutluk bağımsızlığını hangi yıl ilan etti?|1912|1878|1939|1944",
+"1400'lerde Osmanlılara direnen Arnavutluk'un ulusal kahramanı kimdir?|İskender Bey|İsmail Kemal|Tepedelenli Ali Paşa|Fan Noli",
+"Kosova bağımsızlığını hangi yıl ilan etti?|2008|1999|2006|2013",
+"Karadağ hangi yıl yapılan referandumda bağımsızlık lehine oy kullandı?|2006|1992|2016|2000",
+"İtalya tek bir krallık olarak hangi yıl birleşti?|1861|1796|1918|1946",
+"Almanya hangi yıl yeniden birleşti?|1990|1949|1985|2000",
+"Sovyetler Birliği hangi yıl dağıldı?|1991|1985|1979|2001",
+"Çernobil felaketi hangi yıl meydana geldi?|1986|1979|1991|2004",
+"Napolyon 1815'te hangi savaşta kesin olarak yenildi?|Waterloo|Trafalgar|Austerlitz|Borodino",
+"Mona Lisa'yı kim resmetti?|Leonardo da Vinci|Michelangelo|Rafael|Rembrandt",
+"Antik Olimpiyat Oyunları hangi Yunan yerinde düzenlenirdi?|Olimpia|Atina|Delfi|Korint",
+"Hiyeroglifler hangi antik halkın yazısıydı?|Mısırlılar|Romalılar|Vikingler|Aztekler",
+"Mezopotamya hangi iki nehir arasında yer alıyordu?|Dicle ve Fırat|Nil ve Ürdün|İndus ve Ganj|Tuna ve Ren",
+"Machu Picchu hangi uygarlık tarafından inşa edildi?|İnkalar|Aztekler|Mayalar|Olmekler",
+"Chichén Itzá hangi uygarlık tarafından inşa edildi?|Mayalar|İnkalar|Aztekler|Toltekler",
+"Vikingler başlıca hangi bölgeden geliyordu?|İskandinavya|Britanya|İberya|Balkanlar",
+"Hamlet ve Macbeth oyunlarını kim yazdı?|William Shakespeare|Charles Dickens|Jane Austen|Oscar Wilde",
+"Batı Roma İmparatorluğu'nun geleneksel olarak hangi yıl yıkıldığı söylenir?|MS 476|MÖ 44|MS 800|MS 1453"];
+var GEN_SQ=["Cili është simboli kimik i arit?|Au|Ag|Gd|Go",
+"Cili planet njihet si Planeti i Kuq?|Marsi|Venera|Jupiteri|Mërkuri",
+"Cili është planeti më i madh në sistemin tonë diellor?|Jupiteri|Saturni|Neptuni|Toka",
+"Cili yll është më afër Tokës?|Dielli|Proxima Centauri|Siriusi|Ylli Polar",
+"Përafërsisht sa kocka ka trupi i një njeriu të rritur?|206|106|306|406",
+"Cili është gjitari më i madh në botë?|Balena blu|Elefanti afrikan|Gjirafa|Hipopotami",
+"Cila është kafsha më e shpejtë në tokë?|Gepardi|Luani|Kali|Gazela",
+"Sa zemra ka një oktapod?|Tri|Një|Dy|Katër",
+"Cili shkencëtar propozoi teorinë e evolucionit përmes përzgjedhjes natyrore?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"Cili është numri i thjeshtë më i vogël?|2|1|3|5",
+"Sa është rrënja katrore e 144?|12|14|16|24",
+"Sa brinjë ka një gjashtëkëndësh?|Gjashtë|Pesë|Shtatë|Tetë",
+"Sa lojtarë ka në fushë një ekip futbolli në të njëjtën kohë?|11|9|10|12",
+"Sa unaza ka flamuri olimpik?|Pesë|Katër|Gjashtë|Shtatë",
+"Në çfarë temperature ngrin uji në shkallën Celsius?|0 °C|10 °C|-10 °C|32 °C",
+"Në nivelin e detit, në çfarë temperature vlon uji?|100 °C|90 °C|80 °C|120 °C",
+"Cili është organi më i madh i trupit të njeriut?|Lëkura|Mëlçia|Zemra|Mushkëritë",
+"Cilat qeliza të gjakut mbartin oksigjenin nëpër trup?|Qelizat e kuqe të gjakut|Qelizat e bardha të gjakut|Trombocitet|Qelizat plazmatike",
+"Cila është monedha e Japonisë?|Jeni|Woni|Juani|Ringiti",
+"Portugalishtja është gjuha zyrtare e cilit vend të madh të Amerikës së Jugut?|Brazili|Argjentina|Peruja|Kili",
+"Sa tela ka një violinë standarde?|Katër|Pesë|Gjashtë|Tri",
+"Sa tela ka një kitarë standarde?|Gjashtë|Katër|Pesë|Shtatë",
+"Sa tasta ka një piano standarde?|88|76|96|104",
+"Kush i shkroi librat e Harry Potter?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Roald Dahl",
+"Kush e krijoi detektivin Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"Cili është simboli kimik i hekurit?|Fe|Ir|In|F",
+"Çfarë përfaqëson formula kimike CO2?|Dioksidi i karbonit|Monoksidi i karbonit|Oksigjeni|Metani",
+"Cili planet është më afër Diellit?|Mërkuri|Venera|Marsi|Toka",
+"Si quhet galaktika jonë?|Rruga e Qumështit|Andromeda|Triangulum|Galaktika Sombrero",
+"Si quhet procesi me të cilin bimët prodhojnë ushqim duke përdorur dritën e diellit?|Fotosinteza|Frymëmarrja|Fermentimi|Pjalmimi",
+"Cilin gaz thithin bimët nga ajri?|Dioksidin e karbonit|Oksigjenin|Azotin|Heliumin",
+"Sa minuta ka një javë e plotë?|10.080|7.200|8.640|12.600",
+"Sa figura ka në tabelën e shahut në fillim të një loje?|32|16|24|64",
+"Cili zog është simbol i mençurisë në shumë kultura?|Bufi|Shqiponja|Korbi|Pëllumbi",
+"Çfarë mbledhin bletët nga lulet për të bërë mjaltë?|Nektarin|Polenin|Lëngun e bimëve|Vesën",
+"Cili metal është i lëngshëm në temperaturën e dhomës?|Zhiva|Plumbi|Kallaji|Alumini",
+"Nëpër cilën prej këtyre udhëton tingulli më shpejt?|Çeliku|Uji|Ajri|Vakuumi",
+"Kush e pikturoi Natën me yje?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"Në informatikë, sa bit ka një bajt?|Tetë|Katër|Dhjetë|Gjashtëmbëdhjetë",
+"Cili organ pompon gjakun nëpër trup?|Zemra|Mëlçia|Veshka|Mushkëria"];
+var GEN_IT=["Qual è il simbolo chimico dell'oro?|Au|Ag|Gd|Go",
+"Quale pianeta è conosciuto come il Pianeta Rosso?|Marte|Venere|Giove|Mercurio",
+"Qual è il pianeta più grande del nostro sistema solare?|Giove|Saturno|Nettuno|Terra",
+"Qual è la stella più vicina alla Terra?|Il Sole|Proxima Centauri|Sirio|La Stella Polare",
+"Circa quante ossa ci sono nel corpo di un adulto?|206|106|306|406",
+"Qual è il mammifero più grande del mondo?|La balenottera azzurra|L'elefante africano|La giraffa|L'ippopotamo",
+"Qual è l'animale terrestre più veloce?|Il ghepardo|Il leone|Il cavallo|La gazzella",
+"Quanti cuori ha un polpo?|Tre|Uno|Due|Quattro",
+"Quale scienziato propose la teoria dell'evoluzione per selezione naturale?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"Qual è il più piccolo numero primo?|2|1|3|5",
+"Qual è la radice quadrata di 144?|12|14|16|24",
+"Quanti lati ha un esagono?|Sei|Cinque|Sette|Otto",
+"Quanti giocatori schiera in campo una squadra di calcio alla volta?|11|9|10|12",
+"Quanti anelli ci sono sulla bandiera olimpica?|Cinque|Quattro|Sei|Sette",
+"A che temperatura congela l'acqua nella scala Celsius?|0 °C|10 °C|-10 °C|32 °C",
+"Al livello del mare, a che temperatura bolle l'acqua?|100 °C|90 °C|80 °C|120 °C",
+"Qual è l'organo più grande del corpo umano?|La pelle|Il fegato|Il cuore|I polmoni",
+"Quali cellule del sangue trasportano l'ossigeno nel corpo?|I globuli rossi|I globuli bianchi|Le piastrine|Le plasmacellule",
+"Qual è la valuta del Giappone?|Lo yen|Lo won|Lo yuan|Il ringgit",
+"Il portoghese è la lingua ufficiale di quale grande paese del Sud America?|Il Brasile|L'Argentina|Il Perù|Il Cile",
+"Quante corde ha un violino standard?|Quattro|Cinque|Sei|Tre",
+"Quante corde ha una chitarra standard?|Sei|Quattro|Cinque|Sette",
+"Quanti tasti ha un pianoforte standard?|88|76|96|104",
+"Chi ha scritto i libri di Harry Potter?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Roald Dahl",
+"Chi ha creato il detective Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"Qual è il simbolo chimico del ferro?|Fe|Ir|In|F",
+"Che cosa rappresenta la formula chimica CO2?|Anidride carbonica|Monossido di carbonio|Ossigeno|Metano",
+"Quale pianeta è il più vicino al Sole?|Mercurio|Venere|Marte|Terra",
+"Come si chiama la nostra galassia?|La Via Lattea|La Galassia di Andromeda|La Galassia Triangolo|La Galassia Sombrero",
+"Come si chiama il processo con cui le piante producono cibo usando la luce del sole?|Fotosintesi|Respirazione|Fermentazione|Impollinazione",
+"Quale gas assorbono le piante dall'aria?|Anidride carbonica|Ossigeno|Azoto|Elio",
+"Quanti minuti ci sono in una settimana intera?|10.080|7.200|8.640|12.600",
+"Quanti pezzi ci sono sulla scacchiera all'inizio di una partita?|32|16|24|64",
+"Quale uccello è simbolo di saggezza in molte culture?|Il gufo|L'aquila|Il corvo|La colomba",
+"Che cosa raccolgono le api dai fiori per fare il miele?|Il nettare|Il polline|La linfa|La rugiada",
+"Quale metallo è liquido a temperatura ambiente?|Il mercurio|Il piombo|Lo stagno|L'alluminio",
+"In quale di questi il suono viaggia più veloce?|L'acciaio|L'acqua|L'aria|Il vuoto",
+"Chi ha dipinto La notte stellata?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"In informatica, quanti bit ci sono in un byte?|Otto|Quattro|Dieci|Sedici",
+"Quale organo pompa il sangue nel corpo?|Il cuore|Il fegato|Il rene|Il polmone"];
+var GEN_DE=["Was ist das chemische Symbol für Gold?|Au|Ag|Gd|Go",
+"Welcher Planet ist als Roter Planet bekannt?|Mars|Venus|Jupiter|Merkur",
+"Welcher ist der größte Planet in unserem Sonnensystem?|Jupiter|Saturn|Neptun|Erde",
+"Welcher Stern ist der Erde am nächsten?|Die Sonne|Proxima Centauri|Sirius|Polarstern",
+"Etwa wie viele Knochen hat der Körper eines erwachsenen Menschen?|206|106|306|406",
+"Welches ist das größte Säugetier der Welt?|Der Blauwal|Der Afrikanische Elefant|Die Giraffe|Das Nilpferd",
+"Welches ist das schnellste Landtier?|Der Gepard|Der Löwe|Das Pferd|Die Gazelle",
+"Wie viele Herzen hat ein Oktopus?|Drei|Eins|Zwei|Vier",
+"Welcher Wissenschaftler schlug die Theorie der Evolution durch natürliche Auslese vor?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"Was ist die kleinste Primzahl?|2|1|3|5",
+"Was ist die Quadratwurzel von 144?|12|14|16|24",
+"Wie viele Seiten hat ein Sechseck?|Sechs|Fünf|Sieben|Acht",
+"Wie viele Spieler stellt eine Fußballmannschaft gleichzeitig auf?|11|9|10|12",
+"Wie viele Ringe sind auf der olympischen Flagge?|Fünf|Vier|Sechs|Sieben",
+"Bei welcher Temperatur gefriert Wasser auf der Celsius-Skala?|0 °C|10 °C|-10 °C|32 °C",
+"Bei welcher Temperatur siedet Wasser auf Meereshöhe?|100 °C|90 °C|80 °C|120 °C",
+"Was ist das größte Organ des menschlichen Körpers?|Die Haut|Die Leber|Das Herz|Die Lunge",
+"Welche Blutzellen transportieren Sauerstoff durch den Körper?|Rote Blutkörperchen|Weiße Blutkörperchen|Blutplättchen|Plasmazellen",
+"Was ist die Währung Japans?|Der Yen|Der Won|Der Yuan|Der Ringgit",
+"Portugiesisch ist die Amtssprache welches großen südamerikanischen Landes?|Brasilien|Argentinien|Peru|Chile",
+"Wie viele Saiten hat eine Standardgeige?|Vier|Fünf|Sechs|Drei",
+"Wie viele Saiten hat eine Standardgitarre?|Sechs|Vier|Fünf|Sieben",
+"Wie viele Tasten hat ein Standardklavier?|88|76|96|104",
+"Wer schrieb die Harry-Potter-Bücher?|J. K. Rowling|J. R. R. Tolkien|C. S. Lewis|Roald Dahl",
+"Wer schuf den Detektiv Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"Was ist das chemische Symbol für Eisen?|Fe|Ir|In|F",
+"Wofür steht die chemische Formel CO2?|Kohlenstoffdioxid|Kohlenstoffmonoxid|Sauerstoff|Methan",
+"Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde",
+"Wie heißt unsere Galaxie?|Die Milchstraße|Andromeda-Galaxie|Triangulum-Galaxie|Sombrero-Galaxie",
+"Pflanzen stellen mithilfe von Sonnenlicht Nahrung her – wie heißt dieser Vorgang?|Fotosynthese|Atmung|Gärung|Bestäubung",
+"Welches Gas nehmen Pflanzen aus der Luft auf?|Kohlenstoffdioxid|Sauerstoff|Stickstoff|Helium",
+"Wie viele Minuten hat eine ganze Woche?|10.080|7.200|8.640|12.600",
+"Wie viele Figuren stehen zu Beginn einer Partie auf dem Schachbrett?|32|16|24|64",
+"Welcher Vogel ist in vielen Kulturen ein Symbol der Weisheit?|Die Eule|Der Adler|Der Rabe|Die Taube",
+"Was sammeln Bienen von Blüten, um Honig zu machen?|Nektar|Pollen|Pflanzensaft|Tau",
+"Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber|Blei|Zinn|Aluminium",
+"Worin breitet sich Schall am schnellsten aus?|Stahl|Wasser|Luft|Vakuum",
+"Wer malte Die Sternennacht?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"Wie viele Bit sind in der Informatik ein Byte?|Acht|Vier|Zehn|Sechzehn",
+"Welches Organ pumpt Blut durch den Körper?|Das Herz|Die Leber|Die Niere|Die Lunge"];
+var GEN_FR=["Quel est le symbole chimique de l'or ?|Au|Ag|Gd|Go",
+"Quelle planète est surnommée la planète rouge ?|Mars|Vénus|Jupiter|Mercure",
+"Quelle est la plus grande planète de notre système solaire ?|Jupiter|Saturne|Neptune|La Terre",
+"Quelle étoile est la plus proche de la Terre ?|Le Soleil|Proxima du Centaure|Sirius|L'étoile Polaire",
+"Environ combien d'os compte le corps d'un adulte ?|206|106|306|406",
+"Quel est le plus grand mammifère du monde ?|La baleine bleue|L'éléphant d'Afrique|La girafe|L'hippopotame",
+"Quel est l'animal terrestre le plus rapide ?|Le guépard|Le lion|Le cheval|La gazelle",
+"Combien de cœurs possède une pieuvre ?|Trois|Un|Deux|Quatre",
+"Quel scientifique a proposé la théorie de l'évolution par sélection naturelle ?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"Quel est le plus petit nombre premier ?|2|1|3|5",
+"Quelle est la racine carrée de 144 ?|12|14|16|24",
+"Combien de côtés possède un hexagone ?|Six|Cinq|Sept|Huit",
+"Combien de joueurs une équipe de football aligne-t-elle en même temps ?|11|9|10|12",
+"Combien d'anneaux figurent sur le drapeau olympique ?|Cinq|Quatre|Six|Sept",
+"À quelle température l'eau gèle-t-elle sur l'échelle Celsius ?|0 °C|10 °C|-10 °C|32 °C",
+"Au niveau de la mer, à quelle température l'eau bout-elle ?|100 °C|90 °C|80 °C|120 °C",
+"Quel est le plus grand organe du corps humain ?|La peau|Le foie|Le cœur|Les poumons",
+"Quelles cellules sanguines transportent l'oxygène dans le corps ?|Les globules rouges|Les globules blancs|Les plaquettes|Les plasmocytes",
+"Quelle est la monnaie du Japon ?|Le yen|Le won|Le yuan|Le ringgit",
+"Le portugais est la langue officielle de quel grand pays d'Amérique du Sud ?|Le Brésil|L'Argentine|Le Pérou|Le Chili",
+"Combien de cordes possède un violon standard ?|Quatre|Cinq|Six|Trois",
+"Combien de cordes possède une guitare standard ?|Six|Quatre|Cinq|Sept",
+"Combien de touches possède un piano standard ?|88|76|96|104",
+"Qui a écrit les livres Harry Potter ?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Roald Dahl",
+"Qui a créé le détective Sherlock Holmes ?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"Quel est le symbole chimique du fer ?|Fe|Ir|In|F",
+"Que représente la formule chimique CO2 ?|Le dioxyde de carbone|Le monoxyde de carbone|L'oxygène|Le méthane",
+"Quelle planète est la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre",
+"Comment s'appelle notre galaxie ?|La Voie lactée|La galaxie d'Andromède|La galaxie du Triangle|La galaxie du Sombrero",
+"Comment s'appelle le processus par lequel les plantes fabriquent leur nourriture grâce à la lumière du soleil ?|La photosynthèse|La respiration|La fermentation|La pollinisation",
+"Quel gaz les plantes absorbent-elles dans l'air ?|Le dioxyde de carbone|L'oxygène|L'azote|L'hélium",
+"Combien de minutes compte une semaine entière ?|10 080|7 200|8 640|12 600",
+"Combien de pièces se trouvent sur un échiquier au début d'une partie ?|32|16|24|64",
+"Quel oiseau est un symbole de sagesse dans de nombreuses cultures ?|Le hibou|L'aigle|Le corbeau|La colombe",
+"Que récoltent les abeilles sur les fleurs pour fabriquer du miel ?|Le nectar|Le pollen|La sève|La rosée",
+"Quel métal est liquide à température ambiante ?|Le mercure|Le plomb|L'étain|L'aluminium",
+"Dans lequel de ces milieux le son se propage-t-il le plus vite ?|L'acier|L'eau|L'air|Le vide",
+"Qui a peint La Nuit étoilée ?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"En informatique, combien de bits contient un octet ?|Huit|Quatre|Dix|Seize",
+"Quel organe pompe le sang dans le corps ?|Le cœur|Le foie|Le rein|Le poumon"];
+var GEN_ES=["¿Cuál es el símbolo químico del oro?|Au|Ag|Gd|Go",
+"¿Qué planeta es conocido como el planeta rojo?|Marte|Venus|Júpiter|Mercurio",
+"¿Cuál es el planeta más grande de nuestro sistema solar?|Júpiter|Saturno|Neptuno|La Tierra",
+"¿Cuál es la estrella más cercana a la Tierra?|El Sol|Próxima Centauri|Sirio|La estrella polar",
+"¿Cuántos huesos hay aproximadamente en el cuerpo de un adulto?|206|106|306|406",
+"¿Cuál es el mamífero más grande del mundo?|La ballena azul|El elefante africano|La jirafa|El hipopótamo",
+"¿Cuál es el animal terrestre más rápido?|El guepardo|El león|El caballo|La gacela",
+"¿Cuántos corazones tiene un pulpo?|Tres|Uno|Dos|Cuatro",
+"¿Qué científico propuso la teoría de la evolución por selección natural?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"¿Cuál es el número primo más pequeño?|2|1|3|5",
+"¿Cuál es la raíz cuadrada de 144?|12|14|16|24",
+"¿Cuántos lados tiene un hexágono?|Seis|Cinco|Siete|Ocho",
+"¿Cuántos jugadores alinea un equipo de fútbol a la vez?|11|9|10|12",
+"¿Cuántos anillos hay en la bandera olímpica?|Cinco|Cuatro|Seis|Siete",
+"¿A qué temperatura se congela el agua en la escala Celsius?|0 °C|10 °C|-10 °C|32 °C",
+"A nivel del mar, ¿a qué temperatura hierve el agua?|100 °C|90 °C|80 °C|120 °C",
+"¿Cuál es el órgano más grande del cuerpo humano?|La piel|El hígado|El corazón|Los pulmones",
+"¿Qué células sanguíneas transportan el oxígeno por el cuerpo?|Los glóbulos rojos|Los glóbulos blancos|Las plaquetas|Las células plasmáticas",
+"¿Cuál es la moneda de Japón?|El yen|El won|El yuan|El ringgit",
+"¿El portugués es el idioma oficial de qué gran país de Sudamérica?|Brasil|Argentina|Perú|Chile",
+"¿Cuántas cuerdas tiene un violín estándar?|Cuatro|Cinco|Seis|Tres",
+"¿Cuántas cuerdas tiene una guitarra estándar?|Seis|Cuatro|Cinco|Siete",
+"¿Cuántas teclas tiene un piano estándar?|88|76|96|104",
+"¿Quién escribió los libros de Harry Potter?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Roald Dahl",
+"¿Quién creó al detective Sherlock Holmes?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"¿Cuál es el símbolo químico del hierro?|Fe|Ir|In|F",
+"¿Qué representa la fórmula química CO2?|Dióxido de carbono|Monóxido de carbono|Oxígeno|Metano",
+"¿Qué planeta está más cerca del Sol?|Mercurio|Venus|Marte|La Tierra",
+"¿Cómo se llama nuestra galaxia?|La Vía Láctea|La galaxia de Andrómeda|La galaxia del Triángulo|La galaxia del Sombrero",
+"¿Cómo se llama el proceso por el que las plantas producen alimento usando la luz del sol?|La fotosíntesis|La respiración|La fermentación|La polinización",
+"¿Qué gas absorben las plantas del aire?|Dióxido de carbono|Oxígeno|Nitrógeno|Helio",
+"¿Cuántos minutos hay en una semana completa?|10.080|7.200|8.640|12.600",
+"¿Cuántas piezas hay en un tablero de ajedrez al comienzo de una partida?|32|16|24|64",
+"¿Qué ave es símbolo de sabiduría en muchas culturas?|El búho|El águila|El cuervo|La paloma",
+"¿Qué recogen las abejas de las flores para hacer miel?|Néctar|Polen|Savia|Rocío",
+"¿Qué metal es líquido a temperatura ambiente?|El mercurio|El plomo|El estaño|El aluminio",
+"¿En cuál de estos medios viaja el sonido más rápido?|El acero|El agua|El aire|El vacío",
+"¿Quién pintó La noche estrellada?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"En informática, ¿cuántos bits hay en un byte?|Ocho|Cuatro|Diez|Dieciséis",
+"¿Qué órgano bombea sangre por el cuerpo?|El corazón|El hígado|El riñón|El pulmón"];
+var GEN_TR=["Altının kimyasal simgesi nedir?|Au|Ag|Gd|Go",
+"Hangi gezegen Kızıl Gezegen olarak bilinir?|Mars|Venüs|Jüpiter|Merkür",
+"Güneş sistemimizdeki en büyük gezegen hangisidir?|Jüpiter|Satürn|Neptün|Dünya",
+"Dünya'ya en yakın yıldız hangisidir?|Güneş|Proxima Centauri|Sirius|Kutup Yıldızı",
+"Yetişkin bir insanın vücudunda yaklaşık kaç kemik vardır?|206|106|306|406",
+"Dünyadaki en büyük memeli hangisidir?|Mavi balina|Afrika fili|Zürafa|Su aygırı",
+"En hızlı kara hayvanı hangisidir?|Çita|Aslan|At|Ceylan",
+"Bir ahtapotun kaç kalbi vardır?|Üç|Bir|İki|Dört",
+"Doğal seçilim yoluyla evrim teorisini hangi bilim insanı öne sürdü?|Charles Darwin|Isaac Newton|Albert Einstein|Gregor Mendel",
+"En küçük asal sayı nedir?|2|1|3|5",
+"144'ün karekökü nedir?|12|14|16|24",
+"Bir altıgenin kaç kenarı vardır?|Altı|Beş|Yedi|Sekiz",
+"Bir futbol takımı aynı anda sahaya kaç oyuncu çıkarır?|11|9|10|12",
+"Olimpiyat bayrağında kaç halka vardır?|Beş|Dört|Altı|Yedi",
+"Su, Celsius ölçeğinde hangi sıcaklıkta donar?|0 °C|10 °C|-10 °C|32 °C",
+"Deniz seviyesinde su hangi sıcaklıkta kaynar?|100 °C|90 °C|80 °C|120 °C",
+"İnsan vücudunun en büyük organı hangisidir?|Deri|Karaciğer|Kalp|Akciğerler",
+"Oksijeni vücutta hangi kan hücreleri taşır?|Alyuvarlar|Akyuvarlar|Trombositler|Plazma hücreleri",
+"Japonya'nın para birimi nedir?|Yen|Won|Yuan|Ringgit",
+"Portekizce, Güney Amerika'daki hangi büyük ülkenin resmî dilidir?|Brezilya|Arjantin|Peru|Şili",
+"Standart bir kemanın kaç teli vardır?|Dört|Beş|Altı|Üç",
+"Standart bir gitarın kaç teli vardır?|Altı|Dört|Beş|Yedi",
+"Standart bir piyanonun kaç tuşu vardır?|88|76|96|104",
+"Harry Potter kitaplarını kim yazdı?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Roald Dahl",
+"Dedektif Sherlock Holmes'u kim yarattı?|Arthur Conan Doyle|Agatha Christie|Charles Dickens|Edgar Allan Poe",
+"Demirin kimyasal simgesi nedir?|Fe|Ir|In|F",
+"CO2 kimyasal formülü neyi ifade eder?|Karbon dioksit|Karbon monoksit|Oksijen|Metan",
+"Güneş'e en yakın gezegen hangisidir?|Merkür|Venüs|Mars|Dünya",
+"Galaksimizin adı nedir?|Samanyolu|Andromeda Galaksisi|Üçgen Galaksisi|Sombrero Galaksisi",
+"Bitkilerin güneş ışığını kullanarak besin ürettiği sürece ne ad verilir?|Fotosentez|Solunum|Fermantasyon|Tozlaşma",
+"Bitkiler havadan hangi gazı emer?|Karbon dioksit|Oksijen|Azot|Helyum",
+"Tam bir haftada kaç dakika vardır?|10.080|7.200|8.640|12.600",
+"Bir oyunun başında satranç tahtasında kaç taş vardır?|32|16|24|64",
+"Birçok kültürde bilgeliğin simgesi olan kuş hangisidir?|Baykuş|Kartal|Kuzgun|Güvercin",
+"Arılar bal yapmak için çiçeklerden ne toplar?|Nektar|Polen|Bitki öz suyu|Çiğ",
+"Oda sıcaklığında sıvı olan metal hangisidir?|Cıva|Kurşun|Kalay|Alüminyum",
+"Ses bunlardan hangisinde en hızlı yayılır?|Çelik|Su|Hava|Vakum",
+"Yıldızlı Gece tablosunu kim yaptı?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí",
+"Bilişimde bir baytta kaç bit vardır?|Sekiz|Dört|On|On altı",
+"Vücutta kanı pompalayan organ hangisidir?|Kalp|Karaciğer|Böbrek|Akciğer"];
 function parseBank(list,cat){return list.map(function(s){var p=s.split("|");return{cat:cat,q:p[0],a:p[1],wrong:p.slice(2)};});}
-var BANK=parseBank(GEO,"Geography").concat(parseBank(HIST,"History"),parseBank(GEN,"General"));
-CAPITALS.forEach(function(pair){
-  var others=shuffle(CAPITALS.filter(function(x){return x[1]!==pair[1];})).slice(0,3).map(function(x){return x[1];});
-  BANK.push({cat:"Geography",q:"What is the capital of "+pair[0]+"?",a:pair[1],wrong:others});
-});
+/* Questions + answers follow the UI/device language (en/sq/it/de/fr/es/tr).
+   Every language bank has the same order, so a round stores bank indexes
+   and switching language mid-round keeps place, score and countdown. */
+var QI18N={sq:[GEO_SQ,HIST_SQ,GEN_SQ],it:[GEO_IT,HIST_IT,GEN_IT],de:[GEO_DE,HIST_DE,GEN_DE],fr:[GEO_FR,HIST_FR,GEN_FR],es:[GEO_ES,HIST_ES,GEN_ES],tr:[GEO_TR,HIST_TR,GEN_TR]};
+var CAP_CODES=["AL", "XK", "ME", "IT", "GB", "DE", "FR", "ES", "PT", "NL", "BE", "CH", "AT", "GR", "TR", "PL", "CZ", "SK", "HU", "RO", "BG", "RS", "HR", "BA", "MK", "SI", "IE", "IS", "NO", "SE", "DK", "FI", "EE", "LV", "LT", "UA", "MD", "MT", "CY", "LU", "AD", "LI", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CO", "CU", "JM", "PA", "EC", "UY", "PY", "VE", "EG", "NG", "KE", "ET", "MA", "DZ", "TN", "GH", "SN", "TZ", "UG", "AO", "ZM", "ZW", "MG", "JP", "CN", "IN", "PK", "BD", "TH", "VN", "ID", "PH", "KR", "AU", "NZ", "RU", "IR", "IQ", "SA", "JO", "LB", "SY", "GE", "AM", "AZ", "KZ", "UZ", "MN", "NP", "MY", "KH", "LA", "MM"];
+var CAP_Q={
+en:function(c){return "What is the capital of "+c+"?";},
+sq:function(c){return c+": cili është kryeqyteti?";},
+it:function(c){return c+": qual è la capitale?";},
+de:function(c){return c+": Was ist die Hauptstadt?";},
+fr:function(c){return c+" : quelle est la capitale ?";},
+es:function(c){return "¿Cuál es la capital de "+c+"?";},
+tr:function(c){return c+": başkenti neresidir?";}};
+function countryName(lang,i){
+  if(lang==="en")return CAPITALS[i][0];
+  try{return new Intl.DisplayNames([lang],{type:"region"}).of(CAP_CODES[i])||CAPITALS[i][0];}
+  catch(e){return CAPITALS[i][0];}
+}
+function buildBank(lang){
+  var lists=QI18N[lang]||[GEO,HIST,GEN];
+  var bank=parseBank(lists[0],"Geography").concat(parseBank(lists[1],"History"),parseBank(lists[2],"General"));
+  CAPITALS.forEach(function(pair,i){
+    var others=[37,61,83].map(function(off){return CAPITALS[(i+off)%CAPITALS.length][1];});
+    bank.push({cat:"Geography",q:(CAP_Q[lang]||CAP_Q.en)(countryName(lang,i)),a:pair[1],wrong:others});
+  });
+  return bank;
+}
+var BANK=buildBank("en");
+var bankCache={en:BANK};
+function bankFor(lang){if(!bankCache[lang])bankCache[lang]=buildBank(lang);return bankCache[lang];}
 /* ---- Sudoku: generate a full grid, dig holes keeping one solution ---- */
 function sudokuFull(){
   var g=new Array(81).fill(0);
@@ -5946,18 +6461,18 @@ function makeSudoku(difficulty){
   }
   return{puzzle:puzzle,solution:solution,clues:81-removed};
 }
-window.__eagleGames={bank:BANK,makeSudoku:makeSudoku,sudokuCount:sudokuCount,shuffle:shuffle};
+window.__eagleGames={bank:BANK,bankFor:bankFor,makeSudoku:makeSudoku,sudokuCount:sudokuCount,shuffle:shuffle};
 /* ---- UI ---- */
 var quizBtn=document.getElementById("quizBtn"),sudBtn=document.getElementById("sudokuBtn");
 if(!quizBtn||!sudBtn)return;
 var L={
-en:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geography · History · General — fresh questions every round",sudSub:"A fresh puzzle every game — one right answer",close:"✕ Close",all:"All",geo:"Geography",hist:"History",gen:"General",start:"Start quiz",question:"Question",of:"of",score:"Score",next:"Next question",seeScore:"See my score",again:"Play again",correct:"✓ Correct!",wrong:"✗ Not quite — the answer was",best:"Best score",wellDone:"Well done!",keepGoing:"Good try — fresh questions next round!",easy:"Easy",medium:"Medium",hard:"Hard",newGame:"New game",check:"Check",erase:"Erase",hint:"Hint",solved:"🎉 Solved — well done!",checkOk:"All filled cells are right so far ✓",checkBad:"marked red",empty:"Nothing filled in yet — tap a square, then a number.",left:"squares left"},
-sq:{quiz:"Kuiz",sudoku:"Sudoku",quizSub:"Gjeografi · Histori · Të përgjithshme — pyetje të reja çdo herë",sudSub:"Një lojë e re çdo herë — vetëm një përgjigje e saktë",close:"✕ Mbyll",all:"Të gjitha",geo:"Gjeografi",hist:"Histori",gen:"Të përgjithshme",start:"Fillo kuizin",question:"Pyetja",of:"nga",score:"Pikët",next:"Pyetja tjetër",seeScore:"Shiko pikët",again:"Luaj përsëri",correct:"✓ Saktë!",wrong:"✗ Jo tamam — përgjigjja ishte",best:"Pikët më të mira",wellDone:"Bravo!",keepGoing:"Provo përsëri — pyetje të reja!",easy:"Lehtë",medium:"Mesatare",hard:"Vështirë",newGame:"Lojë e re",check:"Kontrollo",erase:"Fshi",hint:"Ndihmë",solved:"🎉 E zgjidhur — bravo!",checkOk:"Të gjitha qelizat e mbushura janë saktë ✓",checkBad:"shënuar me të kuqe",empty:"Asgjë e mbushur ende — prek një katror, pastaj një numër.",left:"katrorë mbetur"},
-it:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografia · Storia · Generale — domande nuove ogni volta",sudSub:"Un nuovo puzzle ogni partita — una sola soluzione",close:"✕ Chiudi",all:"Tutto",geo:"Geografia",hist:"Storia",gen:"Generale",start:"Inizia il quiz",question:"Domanda",of:"di",score:"Punti",next:"Prossima domanda",seeScore:"Vedi il punteggio",again:"Gioca ancora",correct:"✓ Esatto!",wrong:"✗ Non proprio — la risposta era",best:"Punteggio migliore",wellDone:"Ben fatto!",keepGoing:"Buon tentativo — nuove domande!",easy:"Facile",medium:"Medio",hard:"Difficile",newGame:"Nuova partita",check:"Controlla",erase:"Cancella",hint:"Aiuto",solved:"🎉 Risolto — ben fatto!",checkOk:"Tutte le caselle riempite sono giuste ✓",checkBad:"segnate in rosso",empty:"Ancora niente — tocca una casella, poi un numero.",left:"caselle rimaste"},
-de:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografie · Geschichte · Allgemein — neue Fragen jede Runde",sudSub:"Jedes Spiel ein neues Rätsel — eine richtige Lösung",close:"✕ Schließen",all:"Alle",geo:"Geografie",hist:"Geschichte",gen:"Allgemein",start:"Quiz starten",question:"Frage",of:"von",score:"Punkte",next:"Nächste Frage",seeScore:"Ergebnis ansehen",again:"Nochmal spielen",correct:"✓ Richtig!",wrong:"✗ Nicht ganz — die Antwort war",best:"Bestleistung",wellDone:"Gut gemacht!",keepGoing:"Guter Versuch — neue Fragen!",easy:"Leicht",medium:"Mittel",hard:"Schwer",newGame:"Neues Spiel",check:"Prüfen",erase:"Löschen",hint:"Tipp",solved:"🎉 Gelöst — gut gemacht!",checkOk:"Alle ausgefüllten Felder sind richtig ✓",checkBad:"rot markiert",empty:"Noch nichts ausgefüllt — Feld antippen, dann Zahl.",left:"Felder übrig"},
-fr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Géographie · Histoire · Général — nouvelles questions à chaque fois",sudSub:"Une nouvelle grille à chaque partie — une seule solution",close:"✕ Fermer",all:"Tout",geo:"Géographie",hist:"Histoire",gen:"Général",start:"Commencer le quiz",question:"Question",of:"sur",score:"Score",next:"Question suivante",seeScore:"Voir mon score",again:"Rejouer",correct:"✓ Correct !",wrong:"✗ Pas tout à fait — la réponse était",best:"Meilleur score",wellDone:"Bravo !",keepGoing:"Bon essai — nouvelles questions !",easy:"Facile",medium:"Moyen",hard:"Difficile",newGame:"Nouvelle partie",check:"Vérifier",erase:"Effacer",hint:"Indice",solved:"🎉 Résolu — bravo !",checkOk:"Toutes les cases remplies sont justes ✓",checkBad:"marquées en rouge",empty:"Rien de rempli — touchez une case, puis un chiffre.",left:"cases restantes"},
-es:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografía · Historia · General — preguntas nuevas cada vez",sudSub:"Un puzle nuevo cada partida — una sola solución",close:"✕ Cerrar",all:"Todo",geo:"Geografía",hist:"Historia",gen:"General",start:"Empezar el quiz",question:"Pregunta",of:"de",score:"Puntos",next:"Siguiente pregunta",seeScore:"Ver mi puntuación",again:"Jugar otra vez",correct:"✓ ¡Correcto!",wrong:"✗ No del todo — la respuesta era",best:"Mejor puntuación",wellDone:"¡Bien hecho!",keepGoing:"Buen intento — ¡preguntas nuevas!",easy:"Fácil",medium:"Medio",hard:"Difícil",newGame:"Partida nueva",check:"Comprobar",erase:"Borrar",hint:"Pista",solved:"🎉 Resuelto — ¡bien hecho!",checkOk:"Todas las casillas rellenadas están bien ✓",checkBad:"marcadas en rojo",empty:"Nada rellenado aún — toca una casilla y un número.",left:"casillas restantes"},
-tr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Coğrafya · Tarih · Genel — her seferinde yeni sorular",sudSub:"Her oyunda yeni bulmaca — tek doğru çözüm",close:"✕ Kapat",all:"Tümü",geo:"Coğrafya",hist:"Tarih",gen:"Genel",start:"Quize başla",question:"Soru",of:"/",score:"Puan",next:"Sonraki soru",seeScore:"Puanımı gör",again:"Tekrar oyna",correct:"✓ Doğru!",wrong:"✗ Tam değil — cevap şuydu",best:"En iyi puan",wellDone:"Aferin!",keepGoing:"İyi deneme — yeni sorular!",easy:"Kolay",medium:"Orta",hard:"Zor",newGame:"Yeni oyun",check:"Kontrol et",erase:"Sil",hint:"İpucu",solved:"🎉 Çözüldü — aferin!",checkOk:"Doldurulan tüm kareler doğru ✓",checkBad:"kırmızı işaretlendi",empty:"Henüz bir şey doldurulmadı — bir kareye, sonra sayıya dokun.",left:"kare kaldı"}};
+en:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geography · History · General — fresh questions every round",sudSub:"A fresh puzzle every game — one right answer",close:"✕ Close",all:"All",geo:"Geography",hist:"History",gen:"General",start:"Start quiz",question:"Question",of:"of",score:"Score",next:"Next question",seeScore:"See my score",again:"Play again",correct:"✓ Correct!",wrong:"✗ Not quite — the answer was",best:"Best score",wellDone:"Well done!",keepGoing:"Good try — fresh questions next round!",easy:"Easy",medium:"Medium",hard:"Hard",newGame:"New game",check:"Check",erase:"Erase",hint:"Hint",solved:"🎉 Solved — well done!",checkOk:"All filled cells are right so far ✓",checkBad:"marked red",empty:"Nothing filled in yet — tap a square, then a number.",left:"squares left",seconds:"seconds left",timeUp:"⏰ Time's up — the answer was",row:"Row",col:"column"},
+sq:{quiz:"Kuiz",sudoku:"Sudoku",quizSub:"Gjeografi · Histori · Të përgjithshme — pyetje të reja çdo herë",sudSub:"Një lojë e re çdo herë — vetëm një përgjigje e saktë",close:"✕ Mbyll",all:"Të gjitha",geo:"Gjeografi",hist:"Histori",gen:"Të përgjithshme",start:"Fillo kuizin",question:"Pyetja",of:"nga",score:"Pikët",next:"Pyetja tjetër",seeScore:"Shiko pikët",again:"Luaj përsëri",correct:"✓ Saktë!",wrong:"✗ Jo tamam — përgjigjja ishte",best:"Pikët më të mira",wellDone:"Bravo!",keepGoing:"Provo përsëri — pyetje të reja!",easy:"Lehtë",medium:"Mesatare",hard:"Vështirë",newGame:"Lojë e re",check:"Kontrollo",erase:"Fshi",hint:"Ndihmë",solved:"🎉 E zgjidhur — bravo!",checkOk:"Të gjitha qelizat e mbushura janë saktë ✓",checkBad:"shënuar me të kuqe",empty:"Asgjë e mbushur ende — prek një katror, pastaj një numër.",left:"katrorë mbetur",seconds:"sekonda mbetur",timeUp:"⏰ Koha mbaroi — përgjigjja ishte",row:"Rreshti",col:"kolona"},
+it:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografia · Storia · Generale — domande nuove ogni volta",sudSub:"Un nuovo puzzle ogni partita — una sola soluzione",close:"✕ Chiudi",all:"Tutto",geo:"Geografia",hist:"Storia",gen:"Generale",start:"Inizia il quiz",question:"Domanda",of:"di",score:"Punti",next:"Prossima domanda",seeScore:"Vedi il punteggio",again:"Gioca ancora",correct:"✓ Esatto!",wrong:"✗ Non proprio — la risposta era",best:"Punteggio migliore",wellDone:"Ben fatto!",keepGoing:"Buon tentativo — nuove domande!",easy:"Facile",medium:"Medio",hard:"Difficile",newGame:"Nuova partita",check:"Controlla",erase:"Cancella",hint:"Aiuto",solved:"🎉 Risolto — ben fatto!",checkOk:"Tutte le caselle riempite sono giuste ✓",checkBad:"segnate in rosso",empty:"Ancora niente — tocca una casella, poi un numero.",left:"caselle rimaste",seconds:"secondi rimasti",timeUp:"⏰ Tempo scaduto — la risposta era",row:"Riga",col:"colonna"},
+de:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografie · Geschichte · Allgemein — neue Fragen jede Runde",sudSub:"Jedes Spiel ein neues Rätsel — eine richtige Lösung",close:"✕ Schließen",all:"Alle",geo:"Geografie",hist:"Geschichte",gen:"Allgemein",start:"Quiz starten",question:"Frage",of:"von",score:"Punkte",next:"Nächste Frage",seeScore:"Ergebnis ansehen",again:"Nochmal spielen",correct:"✓ Richtig!",wrong:"✗ Nicht ganz — die Antwort war",best:"Bestleistung",wellDone:"Gut gemacht!",keepGoing:"Guter Versuch — neue Fragen!",easy:"Leicht",medium:"Mittel",hard:"Schwer",newGame:"Neues Spiel",check:"Prüfen",erase:"Löschen",hint:"Tipp",solved:"🎉 Gelöst — gut gemacht!",checkOk:"Alle ausgefüllten Felder sind richtig ✓",checkBad:"rot markiert",empty:"Noch nichts ausgefüllt — Feld antippen, dann Zahl.",left:"Felder übrig",seconds:"Sekunden übrig",timeUp:"⏰ Zeit um — die Antwort war",row:"Zeile",col:"Spalte"},
+fr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Géographie · Histoire · Général — nouvelles questions à chaque fois",sudSub:"Une nouvelle grille à chaque partie — une seule solution",close:"✕ Fermer",all:"Tout",geo:"Géographie",hist:"Histoire",gen:"Général",start:"Commencer le quiz",question:"Question",of:"sur",score:"Score",next:"Question suivante",seeScore:"Voir mon score",again:"Rejouer",correct:"✓ Correct !",wrong:"✗ Pas tout à fait — la réponse était",best:"Meilleur score",wellDone:"Bravo !",keepGoing:"Bon essai — nouvelles questions !",easy:"Facile",medium:"Moyen",hard:"Difficile",newGame:"Nouvelle partie",check:"Vérifier",erase:"Effacer",hint:"Indice",solved:"🎉 Résolu — bravo !",checkOk:"Toutes les cases remplies sont justes ✓",checkBad:"marquées en rouge",empty:"Rien de rempli — touchez une case, puis un chiffre.",left:"cases restantes",seconds:"secondes restantes",timeUp:"⏰ Temps écoulé — la réponse était",row:"Ligne",col:"colonne"},
+es:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Geografía · Historia · General — preguntas nuevas cada vez",sudSub:"Un puzle nuevo cada partida — una sola solución",close:"✕ Cerrar",all:"Todo",geo:"Geografía",hist:"Historia",gen:"General",start:"Empezar el quiz",question:"Pregunta",of:"de",score:"Puntos",next:"Siguiente pregunta",seeScore:"Ver mi puntuación",again:"Jugar otra vez",correct:"✓ ¡Correcto!",wrong:"✗ No del todo — la respuesta era",best:"Mejor puntuación",wellDone:"¡Bien hecho!",keepGoing:"Buen intento — ¡preguntas nuevas!",easy:"Fácil",medium:"Medio",hard:"Difícil",newGame:"Partida nueva",check:"Comprobar",erase:"Borrar",hint:"Pista",solved:"🎉 Resuelto — ¡bien hecho!",checkOk:"Todas las casillas rellenadas están bien ✓",checkBad:"marcadas en rojo",empty:"Nada rellenado aún — toca una casilla y un número.",left:"casillas restantes",seconds:"segundos restantes",timeUp:"⏰ Se acabó el tiempo — la respuesta era",row:"Fila",col:"columna"},
+tr:{quiz:"Quiz",sudoku:"Sudoku",quizSub:"Coğrafya · Tarih · Genel — her seferinde yeni sorular",sudSub:"Her oyunda yeni bulmaca — tek doğru çözüm",close:"✕ Kapat",all:"Tümü",geo:"Coğrafya",hist:"Tarih",gen:"Genel",start:"Quize başla",question:"Soru",of:"/",score:"Puan",next:"Sonraki soru",seeScore:"Puanımı gör",again:"Tekrar oyna",correct:"✓ Doğru!",wrong:"✗ Tam değil — cevap şuydu",best:"En iyi puan",wellDone:"Aferin!",keepGoing:"İyi deneme — yeni sorular!",easy:"Kolay",medium:"Orta",hard:"Zor",newGame:"Yeni oyun",check:"Kontrol et",erase:"Sil",hint:"İpucu",solved:"🎉 Çözüldü — aferin!",checkOk:"Doldurulan tüm kareler doğru ✓",checkBad:"kırmızı işaretlendi",empty:"Henüz bir şey doldurulmadı — bir kareye, sonra sayıya dokun.",left:"kare kaldı",seconds:"saniye kaldı",timeUp:"⏰ Süre doldu — cevap şuydu",row:"Satır",col:"sütun"}};
 function t(){return L[window.__eagleLang]||L.en;}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 var quizPanel=document.getElementById("quizPanel"),sudPanel=document.getElementById("sudokuPanel");
@@ -5967,22 +6482,23 @@ function setPanel(panel,btn,open){
   btn.setAttribute("aria-pressed",open?"true":"false");
 }
 function toggle(which){
+  stopQuizTimer();
   var qOpen=quizPanel.classList.contains("open"),sOpen=sudPanel.classList.contains("open");
   if(which==="quiz"){setPanel(quizPanel,quizBtn,!qOpen);if(!qOpen){setPanel(sudPanel,sudBtn,false);quizHome();}}
   else{setPanel(sudPanel,sudBtn,!sOpen);if(!sOpen){setPanel(quizPanel,quizBtn,false);sudRender();}}
 }
 quizBtn.addEventListener("click",function(){toggle("quiz");});
 sudBtn.addEventListener("click",function(){toggle("sudoku");});
-document.getElementById("quizClose").addEventListener("click",function(){setPanel(quizPanel,quizBtn,false);quizBtn.focus();});
+document.getElementById("quizClose").addEventListener("click",function(){stopQuizTimer();setPanel(quizPanel,quizBtn,false);quizBtn.focus();});
 document.getElementById("sudokuClose").addEventListener("click",function(){setPanel(sudPanel,sudBtn,false);sudBtn.focus();});
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
-  if(quizPanel.classList.contains("open")){setPanel(quizPanel,quizBtn,false);quizBtn.focus();}
+  if(quizPanel.classList.contains("open")){stopQuizTimer();setPanel(quizPanel,quizBtn,false);quizBtn.focus();}
   else if(sudPanel.classList.contains("open")){setPanel(sudPanel,sudBtn,false);sudBtn.focus();}
 });
 function labels(){
   var d=t();
-  quizBtn.textContent=d.quiz;sudBtn.textContent=d.sudoku;
+  quizBtn.textContent=d.quiz;sudBtn.textContent=d.sudoku;quizBtn.title=d.quizSub;sudBtn.title=d.sudSub;
   document.getElementById("quizTitle").textContent=d.quiz;
   document.getElementById("sudokuTitle").textContent=d.sudoku;
   document.getElementById("quizSub").textContent=d.quizSub;
@@ -5990,13 +6506,16 @@ function labels(){
   document.getElementById("quizClose").textContent=d.close;
   document.getElementById("sudokuClose").textContent=d.close;
 }
-labels();document.addEventListener("eagle-lang-change",function(){labels();if(quizPanel.classList.contains("open")&&!quizState.round)quizHome();if(sudPanel.classList.contains("open"))sudRender();});
+labels();document.addEventListener("eagle-lang-change",function(){labels();if(quizPanel.classList.contains("open")){if(quizState.round)quizShow(true);else quizHome();}if(sudPanel.classList.contains("open"))sudRender();});
 /* ---- Quiz ---- */
 var quizBody=document.getElementById("quizBody");
-var quizState={cat:"All",round:null,idx:0,score:0,answered:false};
+var quizState={cat:"All",round:null,idx:0,score:0,answered:false,order:null,picked:null,timedOut:false,timer:null,deadline:0,remainMs:0};
+var QUIZ_SECONDS=15;
+function curLang(){return L[window.__eagleLang]?window.__eagleLang:"en";}
+function stopQuizTimer(){if(quizState.timer){clearInterval(quizState.timer);quizState.timer=null;}}
 function catLabel(cat){var d=t();return cat==="Geography"?d.geo:(cat==="History"?d.hist:d.gen);}
 function quizHome(){
-  quizState.round=null;
+  stopQuizTimer();quizState.round=null;
   var d=t();quizBody.innerHTML="";
   var chips=el("div","gameChips");
   [["All",d.all],["Geography",d.geo],["History",d.hist],["General",d.gen]].forEach(function(pair){
@@ -6012,50 +6531,93 @@ function quizHome(){
   quizBody.appendChild(start);
 }
 function quizStart(){
-  var pool=BANK.filter(function(q){return quizState.cat==="All"||q.cat===quizState.cat;});
+  var bank=bankFor(curLang()),pool=[];
+  bank.forEach(function(q,i){if(quizState.cat==="All"||q.cat===quizState.cat)pool.push(i);});
   quizState.round=shuffle(pool).slice(0,10);
   quizState.idx=0;quizState.score=0;
   quizShow();
 }
-function quizShow(){
-  var d=t(),q=quizState.round[quizState.idx];
-  quizState.answered=false;
+function quizShow(keep){
+  var d=t(),q=bankFor(curLang())[quizState.round[quizState.idx]];
+  if(!keep){
+    quizState.answered=false;quizState.picked=null;quizState.timedOut=false;
+    quizState.order=shuffle([0,1,2,3]);
+    quizState.deadline=Date.now()+QUIZ_SECONDS*1000;
+    quizState.remainMs=QUIZ_SECONDS*1000;
+  }
+  stopQuizTimer();
   quizBody.innerHTML="";
   var meta=el("div","quizMeta");
   meta.appendChild(el("span","",d.question+" "+(quizState.idx+1)+" "+d.of+" 10"));
   meta.appendChild(el("span","","⭐ "+d.score+": "+quizState.score));
   quizBody.appendChild(meta);
-  var bar=el("div","quizBar"),fill=el("i");fill.style.width=(quizState.idx*10)+"%";bar.appendChild(fill);
+  var bar=el("div","quizBar"),fill=el("i");fill.style.width=((quizState.idx+(quizState.answered?1:0))*10)+"%";bar.appendChild(fill);
   quizBody.appendChild(bar);
+  var timerRow=el("div","quizTimer"),timerBar=el("div","quizTimerBar"),timerFill=el("i"),timerNum=el("span","");
+  timerBar.appendChild(timerFill);timerRow.appendChild(el("span","","⏱"));timerRow.appendChild(timerBar);timerRow.appendChild(timerNum);
+  quizBody.appendChild(timerRow);
   quizBody.appendChild(el("span","quizCat",catLabel(q.cat)));
   quizBody.appendChild(el("p","quizQ",q.q));
   var feed=el("div","quizFeed");feed.setAttribute("aria-live","polite");
   var next=el("button","quizMain",quizState.idx===9?d.seeScore:d.next+" →");next.type="button";next.style.display="none";
   next.addEventListener("click",function(){
-    quizState.idx++;
+    stopQuizTimer();quizState.idx++;
     if(quizState.idx>=10)quizEnd();else quizShow();
   });
-  shuffle([q.a].concat(q.wrong)).forEach(function(opt){
-    var b=el("button","quizAns",opt);b.type="button";
+  function paintTimer(ms){
+    var secs=Math.max(0,Math.ceil(ms/1000));
+    timerNum.textContent=secs+" "+d.seconds;
+    timerFill.style.width=Math.max(0,Math.min(100,ms/(QUIZ_SECONDS*10)))+"%";
+    timerRow.classList.toggle("low",ms<=5000);
+  }
+  function reveal(text,focusNext){
+    Array.prototype.forEach.call(quizBody.querySelectorAll(".quizAns"),function(x){
+      var slot=+x.getAttribute("data-slot");
+      x.disabled=true;
+      if(slot===0)x.classList.add("right");
+      else if(slot===quizState.picked)x.classList.add("wrong");
+    });
+    feed.textContent=text;
+    meta.lastChild.textContent="⭐ "+d.score+": "+quizState.score;
+    fill.style.width=((quizState.idx+1)*10)+"%";
+    paintTimer(quizState.remainMs);
+    next.style.display="block";
+    if(focusNext)next.focus();
+  }
+  quizState.order.forEach(function(slot){
+    var b=el("button","quizAns",slot===0?q.a:q.wrong[slot-1]);b.type="button";
+    b.setAttribute("data-slot",String(slot));
     b.addEventListener("click",function(){
-      if(quizState.answered)return;quizState.answered=true;
-      var right=opt===q.a;
-      if(right)quizState.score++;
-      Array.prototype.forEach.call(quizBody.querySelectorAll(".quizAns"),function(x){
-        x.disabled=true;
-        if(x.textContent===q.a)x.classList.add("right");
-        else if(x===b)x.classList.add("wrong");
-      });
-      feed.textContent=right?d.correct:(d.wrong+": "+q.a);
-      meta.lastChild.textContent="⭐ "+d.score+": "+quizState.score;
-      fill.style.width=((quizState.idx+1)*10)+"%";
-      next.style.display="block";next.focus();
+      if(quizState.answered)return;
+      quizState.answered=true;quizState.picked=slot;
+      quizState.remainMs=Math.max(0,quizState.deadline-Date.now());
+      stopQuizTimer();
+      if(slot===0)quizState.score++;
+      reveal(slot===0?d.correct:(d.wrong+": "+q.a),true);
     });
     quizBody.appendChild(b);
   });
   quizBody.appendChild(feed);quizBody.appendChild(next);
+  if(quizState.answered){
+    reveal(quizState.timedOut?(d.timeUp+": "+q.a):(quizState.picked===0?d.correct:(d.wrong+": "+q.a)),false);
+  }else{
+    var tick=function(){
+      var ms=quizState.deadline-Date.now();
+      if(ms<=0){
+        stopQuizTimer();
+        if(quizState.answered)return;
+        quizState.answered=true;quizState.timedOut=true;quizState.picked=null;quizState.remainMs=0;
+        reveal(d.timeUp+": "+q.a,true);
+        return;
+      }
+      paintTimer(ms);
+    };
+    tick();
+    if(!quizState.answered)quizState.timer=setInterval(tick,100);
+  }
 }
 function quizEnd(){
+  stopQuizTimer();
   var d=t(),score=quizState.score;
   quizState.round=null;
   var best=0;try{best=+localStorage.getItem("eagleQuizBest")||0;
@@ -6117,7 +6679,7 @@ function sudRender(){
     else if(selVal&&v===selVal)cls+=" same";
     if(sud.checked&&!sud.given[i]&&v)cls+=(v===sud.solution[i]?" good":" bad");
     var c=el("button",cls,v?String(v):"");c.type="button";
-    c.setAttribute("aria-label","Row "+(((i/9)|0)+1)+", column "+(i%9+1)+(v?", "+v:""));
+    c.setAttribute("aria-label",d.row+" "+(((i/9)|0)+1)+", "+d.col+" "+(i%9+1)+(v?", "+v:""));
     c.addEventListener("click",function(){sud.sel=i;sudRender();});
     grid.appendChild(c);
   });

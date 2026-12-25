@@ -9,7 +9,12 @@
   score + best score kept on the device). Sudoku generates a
   fresh puzzle every game (Easy/Medium/Hard, always one right
   answer) with number pad, Check, Hint, Erase and the game
-  remembered on the device. Labels in every language
+  remembered on the device. Labels, questions and answers
+  in every language, following the device/UI language —
+  switching language mid-round keeps your place, score
+  and countdown. Each quiz question has a 15-second
+  countdown bar; running out of time reveals the
+  right answer
 
 - 🎵 Standby music is now Ed's exact chosen drums-groove MP3
   (example 1), looping — replacing the WebAudio recreation that
