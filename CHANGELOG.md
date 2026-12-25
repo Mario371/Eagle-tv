@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🟣 Twitch tab next to YouTube Live: popular Twitch channels
+  (Kai Cenat, Ibai, Ninja, xQc, shroud, pokimane and more) plus
+  search by channel name — type a name or paste a twitch.tv link
+  and it plays inside Eagle TV in Twitch's own official player,
+  never extracted. Suggestions from the popular list filter as
+  you type, and the exact name typed can always be played.
+  Favourites, recently watched and Home work as with YouTube;
+  labels in all seven languages. Twitch's full directory search
+  needs a Twitch API account, so search is by exact channel name
+  plus popular suggestions
+
 - 🔍 Search trap fix (Ed's LG): playing a channel puts its link
   in the address bar, and reloading that link filled the search
   box with the channel name — filtering every other channel away

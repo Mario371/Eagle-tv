@@ -1021,11 +1021,11 @@ function chanOverlayShow(ch){
 }
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
-  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""});
+  else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||"",twitch:c.twitch||""});
   lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
-  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
+  recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||"",twitch:c.twitch||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
   lsSet(LS_REC,recent);renderTop();
 }
 function makeCard(c,number){
@@ -1580,6 +1580,29 @@ function ytAutoplayKick(f,mutedStart){
     confirmedSound=true;btn.remove();
   });
 }
+/* 🟣 Twitch (Ed, 2026-12-25): official player.twitch.tv embed only —
+   never extracted. Twitch requires a parent= for every domain the
+   page runs on, so list all Eagle hosts plus the current hostname
+   (covers previews/local). Autoplay starts muted where browsers
+   demand it (iPhone / no tap gesture); the Tap-for-sound button
+   then reloads the embed unmuted inside that fresh tap. */
+const TWITCH_PARENTS=['eagle-tv.pages.dev','eagle-tv.netlify.app',
+  'mario371.github.io','localhost','127.0.0.1'];
+function twLoginOf(ch){
+  if(ch&&ch.twitch)return String(ch.twitch).toLowerCase();
+  const m=String((ch&&ch.url)||'').match(/player\.twitch\.tv\/\?[^#]*channel=([A-Za-z0-9_]+)/);
+  return m?m[1].toLowerCase():'';
+}
+function twEmbedUrl(login,unmuted){
+  const parents=TWITCH_PARENTS.slice();
+  try{const h=location.hostname;if(h&&parents.indexOf(h)<0)parents.push(h);}catch(e){}
+  const gesture=!!(navigator.userActivation&&navigator.userActivation.isActive);
+  const mutedStart=!unmuted&&(ytIsIOS()||!gesture);
+  const url='https://player.twitch.tv/?channel='+encodeURIComponent(login)+
+    parents.map(h=>'&parent='+encodeURIComponent(h)).join('')+
+    '&autoplay=true&muted='+(mutedStart?'true':'false');
+  return {url:url,mutedStart:mutedStart};
+}
 // 🏠 Home (Ed, 2026-12-25): stop whatever is playing — TV, radio or
 // YouTube Live — and return to the first news standby screen, where
 // Listen and the standby music live, without leaving the app.
@@ -1622,7 +1645,8 @@ function play(ch,el,opts){
      session so a presenter/music session (ambient/earpiece)
      never silences or earpieces a channel. */
   if(window.__eagleMediaAudio)window.__eagleMediaAudio();
-  if(ch&&ch.youtube){
+  const twLogin=twLoginOf(ch);
+  if(ch&&(ch.youtube||twLogin)){
     teardownPlayer();cancelFallback();
     if(!opts.fallback&&!opts.reconnect&&currentItem&&keyOf(currentItem)!==keyOf(ch))previousItem=currentItem;
     currentItem=ch;currentKey=keyOf(ch);
@@ -1632,7 +1656,7 @@ function play(ch,el,opts){
     document.getElementById('radioWall').style.display="none";rfShow(ch,false);
     const poster=document.getElementById('prePlayPoster');if(poster)poster.classList.add('hide');if(window.__eagleStopStandbyMusic)window.__eagleStopStandbyMusic();
     ytFrameRemove();
-    const ytEmbed=ytEmbedUrl(ch.url);
+    const ytEmbed=twLogin?twEmbedUrl(twLogin):ytEmbedUrl(ch.url);
     const f=document.createElement('iframe');f.id='ytFrame';
     f.title=ch.name;
     /* Permissions BEFORE src, and src only once in the page, so the
@@ -1651,9 +1675,16 @@ function play(ch,el,opts){
       wrap.appendChild(sb);
     }
     f.src=ytEmbed.url;
-    ytAutoplayKick(f,ytEmbed.mutedStart);
+    if(twLogin){
+      if(ytEmbed.mutedStart){
+        const sb=document.getElementById('ytSoundBtn');
+        if(sb)sb.addEventListener('click',()=>{
+          f.src=twEmbedUrl(twLogin,true).url;sb.remove();
+        });
+      }
+    }else ytAutoplayKick(f,ytEmbed.mutedStart);
     now.textContent="▶ "+ch.name;
-    document.getElementById('playerMsg').textContent=ch.url.indexOf('live_stream')>=0?"Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.":"Playing in YouTube's own player, inside Eagle TV.";
+    document.getElementById('playerMsg').textContent=twLogin?"Playing in Twitch's own player, inside Eagle TV. If the channel is offline, Twitch shows its offline screen.":(ch.url.indexOf('live_stream')>=0?"Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.":"Playing in YouTube's own player, inside Eagle TV.");
     window.scrollTo({top:0,behavior:scrollBehavior()});
     return;
   }
@@ -1915,6 +1946,21 @@ const YOUTUBE_LIVE=[
   logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
   verified:true,category,youtube:id}));
 window.__eagleYouTubeLive=YOUTUBE_LIVE;
+// 🟣 Popular Twitch channels (Ed, 2026-12-25): verified logins,
+// played only through Twitch's official embedded player.
+const TWITCH_CHANNELS=[
+ ["Kai Cenat","kaicenat"],["Ibai","ibai"],["Ninja","ninja"],
+ ["AuronPlay","auronplay"],["Rubius","rubius"],["xQc","xqc"],
+ ["TheGrefg","thegrefg"],["shroud","shroud"],["CaseOh","caseoh_"],
+ ["pokimane","pokimane"],["sodapoppin","sodapoppin"],
+ ["summit1g","summit1g"],["HasanAbi","hasanabi"],
+ ["Asmongold","asmongold"],["loltyler1","loltyler1"],
+ ["Jynxzi","jynxzi"],["Ludwig","ludwig"],["Ironmouse","ironmouse"]
+].map(([name,login])=>({name:name+" (Twitch)",grp:"🟣 Twitch",
+  url:"https://player.twitch.tv/?channel="+login,
+  logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
+  verified:true,category:"general",twitch:login}));
+window.__eagleTwitch=TWITCH_CHANNELS;
 let browseMode="countries";
 try{browseMode=localStorage.getItem("eagleTvBrowseMode")==="categories"?"categories":"countries";}catch(e){}
 function browseSync(){
@@ -1998,7 +2044,7 @@ function renderInner(){
   const catMap=new Map();
   if(browseMode==="categories"){
     channels.forEach(c=>{
-      if(isRadio(c.grp||"")||c.youtube||(c.grp||"")==="▶ YouTube Live")return;
+      if(isRadio(c.grp||"")||c.youtube||c.twitch||(c.grp||"")==="▶ YouTube Live"||(c.grp||"")==="🟣 Twitch")return;
       const cats=(c.category||"").split("|").filter(Boolean);
       (cats.length?cats:["general"]).forEach(cat=>{
         const label=(CATEGORY_ICONS[cat]||"📺")+" "+cat.charAt(0).toUpperCase()+cat.slice(1);
@@ -2020,13 +2066,14 @@ function renderInner(){
   }
   const tvGroups=browseMode==="categories"
     ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
-    : orderWithPins(orderedGroups().filter(g=>!isRadio(g)&&g!=="▶ YouTube Live"));
+    : orderWithPins(orderedGroups().filter(g=>!isRadio(g)&&g!=="▶ YouTube Live"&&g!=="🟣 Twitch"));
   const radioGroups=browseMode==="categories"
     ? RADIO_THEMES.map(t=>radioThemeLabel(t[0])).filter(l=>radioCatMap.has(l))
     : orderWithPins(orderedGroups().filter(isRadio));
   list.innerHTML="";
   [["📺 TV Channels",tvGroups],["📻 Radio Stations",radioGroups],
-   ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]]].forEach(([title,gs])=>{
+   ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]],
+   ["🟣 Twitch",byGroup.has("🟣 Twitch")?["🟣 Twitch"]:[]]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=catMap.get(g)||radioCatMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
@@ -2046,14 +2093,14 @@ function renderInner(){
     if(!openedOne&&preserveOpenGroups&&preserveOpenGroups.has(g)){det.open=true;openedOne=true;}
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
-    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g);
+    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g==="🟣 Twitch"?"Popular Twitch channels":g);
     const countLabel=radioCatMap.has(g)?"stations":"channels";
     sum.children[1].textContent=formatCount(matches,countLabel);det._matchItems=matches;det._countEl=sum.children[1];det._countLabel=countLabel;
     const pin=document.createElement('button');pin.type='button';pin.className='pinBtn'+(isPinned(g)?' on':'');pin.dataset.group=g;
     pin.textContent='📌';pin.setAttribute('aria-pressed',isPinned(g)?'true':'false');
     pin.setAttribute('aria-label',(isPinned(g)?'Unpin ':'Pin ')+g.replace(/^📻\s*/,''));
     pin.title=isPinned(g)?'Pinned — tap to unpin':'Pin to top';
-    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};if(browseMode==='categories'||g==="▶ YouTube Live")pin.style.display='none';
+    pin.onclick=e=>{e.preventDefault();e.stopPropagation();togglePin(g);};if(browseMode==='categories'||g==="▶ YouTube Live"||g==="🟣 Twitch")pin.style.display='none';
     pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
     sum.appendChild(pin);
     det.appendChild(sum);
@@ -2130,7 +2177,7 @@ function loadText(text,label){
      list with a handful of channels: reject it so the next source
      is tried and any channels already showing stay. */
   if(!label&&parsed.length<1000)return 0;
-  channels=label?parsed:parsed.concat(YOUTUBE_LIVE);
+  channels=label?parsed:parsed.concat(YOUTUBE_LIVE,TWITCH_CHANNELS);
   try{resolveSavedTvg();}catch(e){}
   try{
     render();
@@ -5680,11 +5727,11 @@ document.addEventListener('keydown',function(e){
   var browse=document.getElementById('browseToggle');
   if(!list||!top||!browse)return;
   var LABELS={
-    en:['TV','Radio','Favourites','YouTube Live'],sq:['TV','Radio','Të preferuarat','YouTube Live'],
-    it:['TV','Radio','Preferiti','YouTube Live'],de:['TV','Radio','Favoriten','YouTube Live'],
-    fr:['TV','Radio','Favoris','YouTube Live'],es:['TV','Radio','Favoritos','YouTube Live'],
-    tr:['TV','Radyo','Favoriler','YouTube Live']};
-  var MODES=['tv','radio','fav','youtube'];
+    en:['TV','Radio','Favourites','YouTube Live','Twitch'],sq:['TV','Radio','Të preferuarat','YouTube Live','Twitch'],
+    it:['TV','Radio','Preferiti','YouTube Live','Twitch'],de:['TV','Radio','Favoriten','YouTube Live','Twitch'],
+    fr:['TV','Radio','Favoris','YouTube Live','Twitch'],es:['TV','Radio','Favoritos','YouTube Live','Twitch'],
+    tr:['TV','Radyo','Favoriler','YouTube Live','Twitch']};
+  var MODES=['tv','radio','fav','youtube','twitch'];
   var mode='tv';
   var favOpened=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
@@ -5694,13 +5741,22 @@ document.addEventListener('keydown',function(e){
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
-    '#eagleTabs button[data-tab="youtube"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
+    '#eagleTabs button[data-tab="youtube"],#eagleTabs button[data-tab="twitch"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
+    '.twLogo{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#9146FF;color:#fff;font:900 15px system-ui;flex:0 0 auto}'+
     '.ytLogo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:21px;border-radius:6px;background:#FF0000;flex:0 0 auto}'+
     '.ytLogo::after{content:"";width:0;height:0;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}'+
-    '#ytSearchBox{display:none;gap:8px;margin:12px 20px 2px;flex-wrap:wrap;align-items:center}'+
-    '#ytSearchBox.on{display:flex}'+
-    '#ytSearchBox input{flex:1 1 200px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:600 16px system-ui,sans-serif}'+
-    '#ytSearchBox button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid #FF0000;background:#FF0000;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}'+
+    '#ytSearchBox,#twSearchBox{display:none;gap:8px;margin:12px 20px 2px;flex-wrap:wrap;align-items:center}'+
+    '#ytSearchBox.on,#twSearchBox.on{display:flex}'+
+    '#ytSearchBox input,#twSearchBox input{flex:1 1 200px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:600 16px system-ui,sans-serif}'+
+    '#ytSearchBox button,#twSearchBox button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid #FF0000;background:#FF0000;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}'+
+    '#twSearchBox button{border-color:#9146FF;background:#9146FF}'+
+    '#twSearchBox .twNote{flex:1 1 100%;font:600 12px system-ui,sans-serif;opacity:.7}'+
+    '#twResults{display:none;margin:10px 20px 4px}#twResults.on{display:block}'+
+    '#twResults .twGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}'+
+    '#twResults .twCard{text-align:left;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);border-radius:14px;padding:12px 14px;cursor:pointer;font:700 15px system-ui,sans-serif}'+
+    '#twResults .twCard small{display:block;margin-top:3px;font:600 13px system-ui,sans-serif;opacity:.7}'+
+    '#twResults .twCard:focus-visible{outline:2px solid #9146FF;outline-offset:2px}'+
+    '#twResults .twHead{font:800 16px system-ui,sans-serif;color:var(--text,#fff);margin:0 0 10px}'+
     '#ytSearchBox button.ytLiveOnly{background:transparent;color:var(--text,#fff);border-color:var(--border,#24305a)}'+
     '#ytSearchBox .ytChecked{flex:1 1 100%;font:600 12px system-ui,sans-serif;opacity:.7}'+
     '.ytLiveBadge{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font:800 11px system-ui,sans-serif;letter-spacing:.04em}'+
@@ -5947,6 +6003,94 @@ document.addEventListener('keydown',function(e){
   }
   ytBox.addEventListener('submit',function(e){e.preventDefault();ytSearch(false);});
   document.getElementById('ytSearchLive').addEventListener('click',function(){ytSearch(true);});
+  /* 🟣 Twitch search (Ed, 2026-12-25): type a channel name or paste
+     a Twitch link — it plays here in Twitch's own player. Twitch's
+     full directory search needs a Twitch API account/key, so Eagle
+     searches its popular-channel list live as you type and always
+     offers to play the exact name typed. No extraction, no key. */
+  var TW_STR={
+    en:{ph:'Search Twitch channel name…',go:'Play',note:'Type a channel name or paste a Twitch link — it plays here in Twitch’s own player.',popular:'Popular Twitch channels',playExact:'▶ Play @{n}',exactSub:'Exact channel name on Twitch',bad:'That does not look like a Twitch channel name — try letters, numbers and underscores, or paste a twitch.tv link.'},
+    sq:{ph:'Kërko emrin e kanalit Twitch…',go:'Luaj',note:'Shkruaj emrin e kanalit ose ngjit një lidhje Twitch — luhet këtu në player-in e Twitch.',popular:'Kanale popullore Twitch',playExact:'▶ Luaj @{n}',exactSub:'Emri i saktë i kanalit në Twitch',bad:'Kjo nuk duket si emër kanali Twitch — provo shkronja, numra dhe viza poshtë, ose ngjit një lidhje twitch.tv.'},
+    it:{ph:'Cerca il nome del canale Twitch…',go:'Guarda',note:'Scrivi un nome di canale o incolla un link Twitch — si riproduce qui nel player di Twitch.',popular:'Canali Twitch popolari',playExact:'▶ Guarda @{n}',exactSub:'Nome esatto del canale su Twitch',bad:'Non sembra un nome di canale Twitch — prova lettere, numeri e trattini bassi, o incolla un link twitch.tv.'},
+    de:{ph:'Twitch-Kanalname suchen…',go:'Abspielen',note:'Kanalname eingeben oder Twitch-Link einfügen — spielt hier im Twitch-Player.',popular:'Beliebte Twitch-Kanäle',playExact:'▶ @{n} abspielen',exactSub:'Genauer Kanalname auf Twitch',bad:'Das sieht nicht wie ein Twitch-Kanalname aus — Buchstaben, Zahlen und Unterstriche, oder einen twitch.tv-Link einfügen.'},
+    fr:{ph:'Rechercher un nom de chaîne Twitch…',go:'Lire',note:'Tape un nom de chaîne ou colle un lien Twitch — il se lit ici dans le lecteur Twitch.',popular:'Chaînes Twitch populaires',playExact:'▶ Lire @{n}',exactSub:'Nom exact de la chaîne sur Twitch',bad:'Cela ne ressemble pas à un nom de chaîne Twitch — lettres, chiffres et tirets bas, ou colle un lien twitch.tv.'},
+    es:{ph:'Buscar nombre de canal de Twitch…',go:'Ver',note:'Escribe un nombre de canal o pega un enlace de Twitch — se reproduce aquí en el reproductor de Twitch.',popular:'Canales populares de Twitch',playExact:'▶ Ver @{n}',exactSub:'Nombre exacto del canal en Twitch',bad:'Eso no parece un nombre de canal de Twitch — prueba letras, números y guiones bajos, o pega un enlace de twitch.tv.'},
+    tr:{ph:'Twitch kanal adı ara…',go:'Oynat',note:'Bir kanal adı yaz veya Twitch bağlantısı yapıştır — burada, Twitch oynatıcısında oynar.',popular:'Popüler Twitch kanalları',playExact:'▶ @{n} oynat',exactSub:'Twitch’teki tam kanal adı',bad:'Bu bir Twitch kanal adına benzemiyor — harf, rakam ve alt çizgi dene veya twitch.tv bağlantısı yapıştır.'}};
+  var twBox=document.createElement('form');
+  twBox.id='twSearchBox';
+  twBox.innerHTML='<input type="search" id="twSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+    '<button type="submit" id="twSearchGo"></button>'+
+    '<span class="twNote" id="twNote"></span>';
+  browse.parentNode.insertBefore(twBox,browse);
+  var twResBox=document.createElement('div');
+  twResBox.id='twResults';
+  browse.parentNode.insertBefore(twResBox,browse);
+  function twStr(){return TW_STR[lang()]||TW_STR.en;}
+  function twParse(text){
+    var t=String(text||'').trim();
+    var m=t.match(/(?:twitch\.tv\/|player\.twitch\.tv\/\?[^#]*channel=)([A-Za-z0-9_]{3,25})/i);
+    if(m)return m[1].toLowerCase();
+    t=t.replace(/^@/,'').replace(/\s+/g,'').toLowerCase();
+    return /^[a-z0-9_]{3,25}$/.test(t)?t:null;
+  }
+  function twPlay(login,display){
+    var ch={name:(display||login)+' (Twitch)',grp:'🟣 Twitch',
+      url:'https://player.twitch.tv/?channel='+login,
+      logo:'',tvgId:'',tvgName:'',backups:[],source:'unknown',
+      backupSources:[],verified:true,category:'general',twitch:login};
+    if(window.__eaglePlay)window.__eaglePlay(ch,null);
+  }
+  function twRender(){
+    var str=twStr();
+    twResBox.classList.toggle('on',mode==='twitch');
+    if(mode!=='twitch'){twResBox.innerHTML='';return;}
+    var inp=document.getElementById('twSearchInput');
+    var q=inp?inp.value.trim():'';
+    var all=window.__eagleTwitch||[];
+    var ql=q.toLowerCase().replace(/^@/,'');
+    var hits=all.filter(function(c){
+      return !ql||c.twitch.indexOf(ql)>=0||
+        c.name.toLowerCase().indexOf(ql)>=0;
+    });
+    twResBox.innerHTML='';
+    var head=document.createElement('p');head.className='twHead';
+    head.textContent=str.popular;twResBox.appendChild(head);
+    var grid=document.createElement('div');grid.className='twGrid';
+    var exact=twParse(q);
+    var exactKnown=exact&&all.some(function(c){return c.twitch===exact;});
+    if(exact&&!exactKnown){
+      var ec=document.createElement('button');ec.type='button';ec.className='twCard';
+      ec.textContent=str.playExact.replace('{n}',exact);
+      var es=document.createElement('small');es.textContent=str.exactSub;
+      ec.appendChild(es);
+      ec.addEventListener('click',function(){twPlay(exact);});
+      grid.appendChild(ec);
+    }
+    hits.forEach(function(c){
+      var card=document.createElement('button');card.type='button';card.className='twCard';
+      card.textContent='🟣 '+c.name.replace(/ \(Twitch\)$/,'');
+      var sm=document.createElement('small');sm.textContent='@'+c.twitch;
+      card.appendChild(sm);
+      card.addEventListener('click',function(){
+        twPlay(c.twitch,c.name.replace(/ \(Twitch\)$/,''));
+      });
+      grid.appendChild(card);
+    });
+    if(q&&!exact&&!hits.length){
+      var bad=document.createElement('p');bad.className='twHead';
+      bad.textContent=str.bad;twResBox.appendChild(bad);
+    }
+    twResBox.appendChild(grid);
+  }
+  twBox.addEventListener('submit',function(e){
+    e.preventDefault();
+    var inp=document.getElementById('twSearchInput');
+    var login=twParse(inp.value);
+    if(!login){twRender();inp.focus();return;}
+    var known=(window.__eagleTwitch||[]).filter(function(c){return c.twitch===login;})[0];
+    twPlay(login,known?known.name.replace(/ \(Twitch\)$/,''):null);
+  });
+  document.getElementById('twSearchInput').addEventListener('input',twRender);
   var ytLiveMap=null,ytCheckedAt=null;
   function ytNameToId(){
     var m={},src=window.__eagleYouTubeLive||[];
@@ -6000,6 +6144,8 @@ document.addEventListener('keydown',function(e){
     Array.prototype.forEach.call(bar.children,function(b,i){
       if(b.dataset.tab==='youtube'){
         b.innerHTML='<span class="ytLogo" aria-hidden="true"></span><span>Live</span>';
+      }else if(b.dataset.tab==='twitch'){
+        b.innerHTML='<span class="twLogo" aria-hidden="true">T</span><span>Twitch</span>';
       }else b.textContent=labels[i];
       b.setAttribute('aria-label',labels[i]);
       b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
@@ -6010,7 +6156,13 @@ document.addEventListener('keydown',function(e){
     if(inp){inp.placeholder=str.ph;inp.setAttribute('aria-label',str.ph);}
     var go=document.getElementById('ytSearchGo');if(go)go.textContent=str.go;
     var lo=document.getElementById('ytSearchLive');if(lo)lo.textContent=str.liveOnly;
+    var tws=twStr();
+    var twInp=document.getElementById('twSearchInput');
+    if(twInp){twInp.placeholder=tws.ph;twInp.setAttribute('aria-label',tws.ph);}
+    var twGo=document.getElementById('twSearchGo');if(twGo)twGo.textContent=tws.go;
+    var twNote=document.getElementById('twNote');if(twNote)twNote.textContent=tws.note;
     if(ytLast)ytRender();
+    twRender();
   }
   function headText(el){return el&&el.firstChild?String(el.firstChild.textContent||''):'';}
   function searching(){
@@ -6023,11 +6175,12 @@ document.addEventListener('keydown',function(e){
     Array.prototype.forEach.call(list.children,function(col){
       var h=headText(col);
       var isRadio=h.indexOf('📻')>=0,isTv=h.indexOf('📺')>=0,
-          isYt=h.indexOf('▶')>=0||h.indexOf('YouTube')>=0;
+          isYt=h.indexOf('▶')>=0||h.indexOf('YouTube')>=0,
+          isTw=h.indexOf('Twitch')>=0;
       /* Searching looks across TV, Radio and YouTube Live (and
          Favourites below) whatever tab is chosen. */
       var show=seek||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio)||
-               (mode==='youtube'&&isYt);
+               (mode==='youtube'&&isYt)||(mode==='twitch'&&isTw);
       col.style.display=show?'':'none';
     });
     /* Favourites + Recently watched live only in the Favourites
@@ -6041,9 +6194,11 @@ document.addEventListener('keydown',function(e){
       favOpened=true;
       Array.prototype.forEach.call(top.children,function(sec){sec.open=true;});
     }
-    browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'))?'none':'';
+    browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'||mode==='twitch'))?'none':'';
     ytBox.classList.toggle('on',mode==='youtube'&&!seek);
     if(ytLast)ytResBox.classList.toggle('on',mode==='youtube'&&!seek);
+    twBox.classList.toggle('on',mode==='twitch'&&!seek);
+    twRender();
     badgeYt();
   }
   function setMode(m){
@@ -6144,6 +6299,7 @@ document.addEventListener('keydown',function(e){
    ['📻 Radio',function(){tab('radio');}],
    ['⭐ Favourites',function(){tab('fav');}],
    ['▶ Live',function(){tab('youtube');}],
+   ['🟣 Twitch',function(){tab('twitch');}],
    ['📺 Guide',function(){press('guideBtn');}],
    ['🔍 Search',function(){var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}]
