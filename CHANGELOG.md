@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ Groups start closed: countries, categories, TV/radio groups
+  and favourites/recently watched no longer open by themselves —
+  everything starts tidy and a group only opens when pressed,
+  one at a time. Searching shows the matching groups with their
+  counts, ready to press
+
 - ☁️ Main link moved to Cloudflare Pages:
   https://eagle-tv.pages.dev/ (Lite:
   https://eagle-tv.pages.dev/lite.html) — free, with much
