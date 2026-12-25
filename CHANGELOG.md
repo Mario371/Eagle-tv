@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
+  that open over the page without stopping playback. Quiz is
+  10 shuffled questions a round (geography incl. capitals,
+  history, general — 200+ in the bank, fresh every round,
+  score + best score kept on the device). Sudoku generates a
+  fresh puzzle every game (Easy/Medium/Hard, always one right
+  answer) with number pad, Check, Hint, Erase and the game
+  remembered on the device. Labels in every language
+
 - 🎵 Standby music is now Ed's exact chosen drums-groove MP3
   (example 1), looping — replacing the WebAudio recreation that
   sounded like different drums. Still off by default, fixed at
