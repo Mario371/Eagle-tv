@@ -1969,7 +1969,7 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
 
 # 🌍 Multilingual news (Ed, 2026-12-23): headlines on screen and
 # presenter voices in the device/UI language. English stays in
-# shards/news.json (with horoscope, football and welcome); each
+# shards/news.json (with horoscope and football); each
 # other UI language gets shards/news-<lang>.json from native,
 # reputable public RSS feeds, refreshed on the same 3-hour cycle.
 # Smaller than English (3 sources x6, sections x6) to keep the
@@ -2185,72 +2185,6 @@ VOICE_TEST_CANDIDATES = {
     "ryan-low": ("en-GB-RyanNeural", "male-low"),
 }
 
-# 👋 Welcome greeting: both presenters introduce Eagle TV on a
-# visitor's first visit. Pre-rendered like the headlines so every
-# device hears the same proper voices; text ships in the shard as
-# the fallback transcript.
-WELCOME_LINES = [
-    {"presenter": "female", "text": "Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."},
-    {"presenter": "male", "text": "You can browse by country. Or, switch to Categories, and find news, sport, films, music, kids and more, across every country. Radio is here too, by country, so wherever you are, there's music, sport and news to listen to."},
-    {"presenter": "female", "text": "You can also search YouTube and Twitch and watch inside Eagle TV. There's a TV guide, showing what's on now, and what's on next. And our Teletext pages bring you world news, sport, business, technology, entertainment, and even your daily horoscope."},
-    {"presenter": "male", "text": "Tap Listen, and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music, while the news cycles on screen."},
-    {"presenter": "female", "text": "Watch your way. Cast to your TV. Use Cinema mode, to dim everything around the picture. Choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple, and fast."},
-    {"presenter": "male", "text": "Eagle TV is free, for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below... and happy watching!"},
-]
-
-# Same welcome script in every other UI language, read by that
-# language's native presenter pair into its own news shard.
-WELCOME_LINES_I18N = {
-    "sq": [
-        {"presenter": "female", "text": "Mirë se vini në Eagle TV! Është televizion dhe radio falas, nga e gjithë bota, të gjitha në një vend. Nuk ka regjistrim dhe asgjë për të paguar. Dhe çdo ditë, mijëra kanale dhe stacione radio kontrollohen dhe përditësohen, kështu që lista juaj është gjithmonë e freskët."},
-        {"presenter": "male", "text": "Mund të shfletoni sipas vendit. Ose kaloni te Kategoritë dhe gjeni lajme, sport, filma, muzikë, programe për fëmijë dhe më shumë, nga çdo vend. Edhe radio është këtu, sipas vendit, kështu që kudo që të jeni, ka muzikë, sport dhe lajme për të dëgjuar."},
-        {"presenter": "female", "text": "Mund të kërkoni edhe në YouTube dhe Twitch dhe t'i shikoni brenda Eagle TV. Ka një udhëzues televiziv që tregon çfarë po transmetohet tani dhe çfarë vjen më pas. Dhe faqet tona të Teletextit ju sjellin lajme nga bota, sport, ekonomi, teknologji, argëtim dhe madje horoskopin tuaj të përditshëm."},
-        {"presenter": "male", "text": "Shtypni Dëgjo dhe ne të dy do t'ju lexojmë titujt. Shënoni të preferuarat tuaja, vendosni vendet tuaja në krye dhe shijoni muzikën e qetë të sfondit, ndërsa lajmet rrotullohen në ekran."},
-        {"presenter": "female", "text": "Shikoni si të doni. Transmetoni në televizorin tuaj. Përdorni modalitetin Cinema për të errësuar gjithçka rreth figurës. Zgjidhni nga dymbëdhjetë tema, ose sillni listën tuaj. Dhe nëse televizori juaj është një model më i vjetër dhe më i dobët, faqja jonë Lite e mban atë të thjeshtë dhe të shpejtë."},
-        {"presenter": "male", "text": "Eagle TV është falas për të gjithë. Nëse ju pëlqen, butoni Mbështetje ndihmon ta mbajmë në punë, por vetëm nëse dëshironi. Zgjidhni një kanal më poshtë... dhe shikim të këndshëm!"},
-    ],
-    "it": [
-        {"presenter": "female", "text": "Benvenuti su Eagle TV! È TV e radio gratuite, da tutto il mondo, tutto in un unico posto. Non serve registrarsi e non c'è nulla da pagare. E ogni giorno migliaia di canali e stazioni radio vengono controllati e aggiornati, così la vostra lista è sempre fresca."},
-        {"presenter": "male", "text": "Potete sfogliare per paese. Oppure passate alle Categorie e trovate notizie, sport, film, musica, programmi per bambini e molto altro, da ogni paese. C'è anche la radio, per paese, così ovunque siate ci sono musica, sport e notizie da ascoltare."},
-        {"presenter": "female", "text": "Potete anche cercare su YouTube e Twitch e guardarli dentro Eagle TV. C'è una guida TV che mostra cosa c'è ora e cosa viene dopo. E le nostre pagine Teletext vi portano notizie dal mondo, sport, economia, tecnologia, spettacolo e persino il vostro oroscopo quotidiano."},
-        {"presenter": "male", "text": "Toccate Ascolta e noi due vi leggeremo i titoli. Segnate i vostri preferiti, fissate i vostri paesi in alto e godetevi la tranquilla musica di sottofondo, mentre le notizie scorrono sullo schermo."},
-        {"presenter": "female", "text": "Guardate come volete. Trasmettete sulla vostra TV. Usate la modalità Cinema per oscurare tutto intorno all'immagine. Scegliete tra dodici temi, o portate la vostra playlist. E se la vostra TV è un modello più vecchio e debole, la nostra pagina Lite la mantiene semplice e veloce."},
-        {"presenter": "male", "text": "Eagle TV è gratuita per tutti. Se vi piace, il pulsante Supporto aiuta a mantenerla attiva, ma solo se lo desiderate. Scegliete un canale qui sotto... e buona visione!"},
-    ],
-    "de": [
-        {"presenter": "female", "text": "Willkommen bei Eagle TV! Das ist kostenloses Fernsehen und Radio, aus aller Welt, alles an einem Ort. Keine Anmeldung, und nichts zu bezahlen. Und jeden Tag werden Tausende von Kanälen und Radiosendern geprüft und aktualisiert, damit Ihre Liste immer frisch ist."},
-        {"presenter": "male", "text": "Sie können nach Land stöbern. Oder wechseln Sie zu den Kategorien und finden Sie Nachrichten, Sport, Filme, Musik, Kinderprogramme und mehr, aus jedem Land. Auch Radio ist hier, nach Land, sodass es überall Musik, Sport und Nachrichten zum Hören gibt."},
-        {"presenter": "female", "text": "Sie können auch YouTube und Twitch durchsuchen und in Eagle TV ansehen. Es gibt eine Programmübersicht, die zeigt, was jetzt läuft und was als Nächstes kommt. Und unsere Teletext-Seiten bringen Ihnen Weltnachrichten, Sport, Wirtschaft, Technologie, Unterhaltung und sogar Ihr tägliches Horoskop."},
-        {"presenter": "male", "text": "Tippen Sie auf Anhören, und wir beide lesen Ihnen die Schlagzeilen vor. Markieren Sie Ihre Favoriten, heften Sie Ihre Länder oben an und genießen Sie die ruhige Hintergrundmusik, während die Nachrichten auf dem Bildschirm durchlaufen."},
-        {"presenter": "female", "text": "Schauen Sie, wie Sie möchten. Übertragen Sie auf Ihren Fernseher. Nutzen Sie den Cinema-Modus, um alles um das Bild herum abzudunkeln. Wählen Sie aus zwölf Designs, oder bringen Sie Ihre eigene Playlist mit. Und wenn Ihr Fernseher ein älteres, schwächeres Modell ist, hält unsere Lite-Seite alles einfach und schnell."},
-        {"presenter": "male", "text": "Eagle TV ist kostenlos für alle. Wenn es Ihnen gefällt, hilft der Support-Button, es am Laufen zu halten, aber nur wenn Sie möchten. Wählen Sie unten einen Kanal... und viel Spaß beim Schauen!"},
-    ],
-    "fr": [
-        {"presenter": "female", "text": "Bienvenue sur Eagle TV ! C'est la TV et la radio gratuites, du monde entier, tout au même endroit. Aucune inscription, et rien à payer. Et chaque jour, des milliers de chaînes et de stations de radio sont vérifiées et mises à jour, pour que votre liste reste toujours fraîche."},
-        {"presenter": "male", "text": "Vous pouvez parcourir par pays. Ou passez aux Catégories et trouvez actualités, sport, films, musique, programmes pour enfants et bien plus, de tous les pays. La radio est là aussi, par pays, alors où que vous soyez, il y a de la musique, du sport et des infos à écouter."},
-        {"presenter": "female", "text": "Vous pouvez aussi rechercher sur YouTube et Twitch et les regarder dans Eagle TV. Il y a un guide TV qui montre ce qui passe maintenant et ce qui vient ensuite. Et nos pages Télétexte vous apportent l'actualité mondiale, le sport, l'économie, la technologie, le divertissement et même votre horoscope du jour."},
-        {"presenter": "male", "text": "Touchez Écouter, et nous vous lirons les titres à deux. Marquez vos favoris, épinglez vos pays en haut et profitez de la douce musique de fond, pendant que les infos défilent à l'écran."},
-        {"presenter": "female", "text": "Regardez comme vous voulez. Diffusez sur votre téléviseur. Utilisez le mode Cinéma pour assombrir tout autour de l'image. Choisissez parmi douze thèmes, ou apportez votre propre playlist. Et si votre téléviseur est un modèle plus ancien et moins puissant, notre page Lite le garde simple et rapide."},
-        {"presenter": "male", "text": "Eagle TV est gratuit pour tout le monde. Si vous l'aimez, le bouton Soutien aide à le faire vivre, mais seulement si vous le souhaitez. Choisissez une chaîne ci-dessous... et bon visionnage !"},
-    ],
-    "es": [
-        {"presenter": "female", "text": "¡Bienvenidos a Eagle TV! Es TV y radio gratuitas, de todo el mundo, todo en un solo lugar. No hay registro y nada que pagar. Y cada día se comprueban y actualizan miles de canales y emisoras de radio, para que vuestra lista esté siempre fresca."},
-        {"presenter": "male", "text": "Podéis explorar por país. O cambiad a Categorías y encontrad noticias, deporte, películas, música, programas infantiles y mucho más, de todos los países. La radio también está aquí, por país, así que estéis donde estéis hay música, deporte y noticias para escuchar."},
-        {"presenter": "female", "text": "También podéis buscar en YouTube y Twitch y verlos dentro de Eagle TV. Hay una guía de TV que muestra qué hay ahora y qué viene después. Y nuestras páginas de Teletexto os traen noticias del mundo, deporte, economía, tecnología, entretenimiento e incluso vuestro horóscopo diario."},
-        {"presenter": "male", "text": "Tocad Escuchar y los dos os leeremos los titulares. Marcad vuestros favoritos, fijad vuestros países arriba y disfrutad de la tranquila música de fondo, mientras las noticias pasan por la pantalla."},
-        {"presenter": "female", "text": "Mirad como queráis. Transmitid a vuestro televisor. Usad el modo Cine para oscurecer todo alrededor de la imagen. Elegid entre doce temas, o traed vuestra propia lista. Y si vuestro televisor es un modelo más antiguo y débil, nuestra página Lite lo mantiene sencillo y rápido."},
-        {"presenter": "male", "text": "Eagle TV es gratis para todos. Si os gusta, el botón de Apoyo ayuda a mantenerlo en marcha, pero solo si lo deseáis. Elegid un canal abajo... ¡y feliz visionado!"},
-    ],
-    "tr": [
-        {"presenter": "female", "text": "Eagle TV'ye hoş geldiniz! Dünyanın her yerinden ücretsiz TV ve radyo, hepsi tek bir yerde. Kayıt yok ve ödenecek hiçbir şey yok. Ve her gün binlerce kanal ve radyo istasyonu kontrol edilip güncelleniyor, böylece listeniz her zaman taze kalıyor."},
-        {"presenter": "male", "text": "Ülkeye göre gezinebilirsiniz. Ya da Kategorilere geçip her ülkeden haber, spor, film, müzik, çocuk programları ve daha fazlasını bulabilirsiniz. Radyo da burada, ülkeye göre; nerede olursanız olun dinleyecek müzik, spor ve haber var."},
-        {"presenter": "female", "text": "YouTube ve Twitch'te arama yapıp Eagle TV içinde de izleyebilirsiniz. Şu anda ne olduğunu ve sırada ne olduğunu gösteren bir TV rehberi var. Teletext sayfalarımız ise size dünya haberleri, spor, ekonomi, teknoloji, eğlence ve hatta günlük burcunuzu getiriyor."},
-        {"presenter": "male", "text": "Dinle'ye dokunun, ikimiz size manşetleri okuyalım. Favorilerinizi işaretleyin, ülkelerinizi en üste sabitleyin ve haberler ekranda dönerken sakin arka plan müziğinin keyfini çıkarın."},
-        {"presenter": "female", "text": "Nasıl isterseniz öyle izleyin. Televizyonunuza aktarın. Görüntünün etrafındaki her şeyi karartmak için Sinema modunu kullanın. On iki temadan birini seçin ya da kendi listenizi getirin. Televizyonunuz daha eski ve zayıf bir modelse, Lite sayfamız her şeyi basit ve hızlı tutar."},
-        {"presenter": "male", "text": "Eagle TV herkes için ücretsiz. Beğenirseniz, Destek düğmesi onu ayakta tutmaya yardımcı olur, ama yalnızca isterseniz. Aşağıdan bir kanal seçin... ve iyi seyirler!"},
-    ],
-}
-
 def _presenter_for(page):
     return "male" if str(page) in ("108", "110") else "female"
 
@@ -2335,16 +2269,6 @@ def render_news_audio(base_dir):
                 name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + text).encode("utf-8")).hexdigest()[:16] + ".mp3"
                 jobs.setdefault(name, (voice, text, presenter))
                 targets.append((item, name))
-    for lang, _shard, payload in payloads:
-        welcome = WELCOME_LINES if lang == "en" else WELCOME_LINES_I18N.get(lang)
-        if not welcome:
-            continue
-        payload["welcome"] = [dict(line) for line in welcome]
-        for line in payload["welcome"]:
-            voice = voices_by_lang[lang][line["presenter"]]
-            name = hashlib.sha1((AUDIO_STYLE_VERSION + "|" + voice + "|" + line["text"]).encode("utf-8")).hexdigest()[:16] + ".mp3"
-            jobs.setdefault(name, (voice, line["text"], line["presenter"]))
-            targets.append((line, name))
     for slug, (voice, presenter) in VOICE_TEST_CANDIDATES.items():
         name = "voice-test-" + slug + ".mp3"
         jobs.setdefault(name, (voice, VOICE_TEST_LINE, presenter))

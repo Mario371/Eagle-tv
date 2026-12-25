@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 👋 Welcome Preview removed (Ed: it started/appeared on
+  another iPhone without anything being pressed): the
+  first-visit Welcome card, its Preview button and presenter
+  preview, and the Settings Welcome preview replay are gone,
+  so nothing speaks or plays on first open. Standby headlines
+  still cycle silently, Listen presenters and standby music
+  still start only when pressed, and the old saved welcome
+  key is cleared on load. The builder no longer writes the
+  welcome preview lines/audio into the news shards (presenter
+  headlines and voice samples are untouched). Diagnostics
+  shows build 153. Main player only, Lite untouched.
+
 - ⚙️ Footer clutter hidden inside Settings (Ed's phone
   photo: the long description, Shortcuts paragraph and
   News voices selectors were still showing at the bottom
