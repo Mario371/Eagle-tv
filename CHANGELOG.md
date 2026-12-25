@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🎄🎆 Festive/New Year banner made a compact phone strip
+  (Ed: still big on his phone): on phones the banner is now a
+  fixed 264×42px strip instead of stretching full-width, with
+  smaller title, tree/year art, greeting and tagline; larger
+  screens keep a sensible 380×64px banner and the Cinema
+  player gets the saved height back. Christmas and New Year
+  remain exactly the same size, dates/midnight switch and
+  seven languages unchanged. Diagnostics now shows build 145
+  so the loaded build can be confirmed. Main player only,
+  Lite untouched.
+
 - 🎄🎆 Festive/New Year banner shrunk again (Ed: still too
   big): banner height, title, tree/year art, greeting, tagline
   and padding cut by roughly another 40% on Cinema, phone and
