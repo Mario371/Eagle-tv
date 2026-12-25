@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Listen master Volume slider with true mute (Ed,
+  build 167): he still could not mute the presenter
+  completely with the phone, so a small Volume slider
+  (0-100, saved on this device) now sits by Listen with
+  music next to the balance slider. Presenter and drums
+  both pass through one master gain, so sliding to zero
+  is truly silent in code whatever the phone volume
+  does, with a muted speaker icon and labels in all
+  7 languages; Left/Right remote keys adjust the focused
+  slider. Web Audio ambient session and no earpiece
+  route kept, balance slider kept. Santa banner, Eagle
+  Info, tabs, favourites, own playlist TV only, radio
+  clarity, removals, Preview deleted, Podcasts, festive
+  header, snow and Quiz unchanged, Sudoku stays gone.
+  Diagnostics shows build 167 and the Listen volume.
+  Main player only, Lite untouched.
+
 - 🔊 Presenter and drums follow the phone sound properly
   (Ed, build 166): he could still hear the presenter with
   the phone sound turned completely off, because an audio

@@ -4612,6 +4612,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snBalMid{color:#E5B84B}
 .snBalance input{width:100%;height:18px;margin:0;accent-color:#E5B84B;cursor:pointer}
 .snBalance input:focus-visible{outline:2px solid #E5B84B;outline-offset:2px;border-radius:999px}
+.snVolume{display:inline-flex;flex-direction:column;gap:2px;width:132px;flex:none;color:#94A3B8;font-size:10px;font-weight:800;line-height:1.1}
+.snVolumeLabels{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.snVolIcon{font-size:13px;line-height:1}
+.snVolPct{color:#E5B84B}
+.snVolume input{width:100%;height:18px;margin:0;accent-color:#E5B84B;cursor:pointer}
+.snVolume input:focus-visible{outline:2px solid #E5B84B;outline-offset:2px;border-radius:999px}
 .snBar{flex:1;min-width:36px;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
@@ -4628,13 +4634,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><label class="snBalance"><span class="snBalanceLabels"><span class="snBalVoice">Voice louder</span><span class="snBalMid">Balanced</span><span class="snBalMusic">Music louder</span></span><input type="range" class="snBalSlider" min="-50" max="50" step="5" value="0" aria-label="Balanced"></label><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><label class="snBalance"><span class="snBalanceLabels"><span class="snBalVoice">Voice louder</span><span class="snBalMid">Balanced</span><span class="snBalMusic">Music louder</span></span><input type="range" class="snBalSlider" min="-50" max="50" step="5" value="0" aria-label="Balanced"></label><label class="snVolume"><span class="snVolumeLabels"><span><span class="snVolIcon" aria-hidden="true">🔊</span> <span class="snVolName">Volume</span></span><span class="snVolPct">100%</span></span><input type="range" class="snVolSlider" min="0" max="100" step="5" value="100" aria-label="Volume"></label><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      listenBtn=box.querySelector('.snListen'),balSlider=box.querySelector('.snBalSlider'),balVoice=box.querySelector('.snBalVoice'),balMid=box.querySelector('.snBalMid'),balMusic=box.querySelector('.snBalMusic'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      listenBtn=box.querySelector('.snListen'),balSlider=box.querySelector('.snBalSlider'),balVoice=box.querySelector('.snBalVoice'),balMid=box.querySelector('.snBalMid'),balMusic=box.querySelector('.snBalMusic'),volSlider=box.querySelector('.snVolSlider'),volIcon=box.querySelector('.snVolIcon'),volName=box.querySelector('.snVolName'),volPct=box.querySelector('.snVolPct'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4701,15 +4707,21 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function setAudioSession(type){
     try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(e){}
   }
-  var actx=null,voiceGain=null,musicGain=null,voiceSrc=null,musicSrc=null;
+  var actx=null,masterGain=null,voiceGain=null,musicGain=null,voiceSrc=null,musicSrc=null;
   var bufferCache={},bufferOrder=[];
   function ensureCtx(){
     if(!actx){
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return null;
       try{actx=new AC();}catch(e){return null;}
-      voiceGain=actx.createGain();voiceGain.connect(actx.destination);
-      musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(actx.destination);
+      /* Master gain (Ed, build 167): presenter + drums both
+         pass through here, so the Volume slider by Listen
+         can take them to true zero in code, whatever the
+         phone volume does. */
+      masterGain=actx.createGain();masterGain.gain.value=(typeof listenVolume==='number'?listenVolume:100)/100;
+      masterGain.connect(actx.destination);
+      voiceGain=actx.createGain();voiceGain.connect(masterGain);
+      musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(masterGain);
     }
     setAudioSession('ambient');
     if(actx.state==='suspended'){try{var rp=actx.resume();if(rp&&rp.catch)rp.catch(function(){});}catch(e){}}
@@ -4773,7 +4785,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   window.__eagleAudioDiag=function(){
     var sess='default';
     try{if(navigator.audioSession&&navigator.audioSession.type)sess=navigator.audioSession.type;}catch(e){}
-    return 'loudspeaker · Web Audio · session '+sess+' · context '+(actx?actx.state:'not started')+' · no earpiece route';
+    return 'loudspeaker · Web Audio · session '+sess+' · context '+(actx?actx.state:'not started')+' · Listen volume '+listenVolume+'%'+(listenVolume===0?' (muted)':'')+' · no earpiece route';
   };
   /* Presenter/music session: ambient = silent switch and
      phone volume govern voice and drums. */
@@ -4786,8 +4798,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     setAudioSession('playback');
   };
   var musicOn=false,ducked=false,musicBuffer=null,musicLoading=null,musicWanted=false;
-  /* Fixed music level (Ed, 2026-12-23): no volume slider —
-     the phone volume controls voice and music together, with
+  /* Fixed music level (Ed, 2026-12-23): music sits at a
+     fixed level behind the voice (master Volume slider,
+     build 167, scales voice and music together), with
      music sitting behind the voice at about 65% of full level,
      ducking to about 29% (65% x 45%) while a presenter speaks. */
   try{localStorage.removeItem('eagleMusicVolume');}catch(e){}
@@ -4804,6 +4817,50 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     fr:['Voix plus forte','Équilibré','Musique plus forte'],
     es:['Voz más alta','Equilibrado','Música más alta'],
     tr:['Ses daha yüksek','Dengeli','Müzik daha yüksek']};
+  /* Master volume/mute (Ed, build 167): he still could not
+     mute the presenter completely with the phone, so Listen
+     gets its own small Volume slider, 0-100, saved on this
+     device. Zero sets the master gain to exactly 0: truly
+     silent in code, presenter and drums together. */
+  var VOL_LABEL={en:['Volume','Muted'],sq:['Volumi','Pa zë'],
+    it:['Volume','Muto'],de:['Lautstärke','Stumm'],
+    fr:['Volume','Muet'],es:['Volumen','Silencio'],
+    tr:['Ses','Sessiz']};
+  var listenVolume=100;
+  try{var _lv=parseInt(localStorage.getItem('eagleListenVolume'),10);
+      if(!isNaN(_lv))listenVolume=Math.max(0,Math.min(100,_lv));}catch(e){}
+  window.__eagleListenVolume=function(){return listenVolume;};
+  function applyMasterVolume(){
+    if(masterGain&&actx){
+      try{masterGain.gain.setTargetAtTime(listenVolume/100,actx.currentTime,0.03);}catch(e){}
+    }
+  }
+  function syncVolume(){
+    var L=VOL_LABEL[window.__eagleLang||(window.__eagleUiLang&&window.__eagleUiLang())]||VOL_LABEL.en;
+    if(volName)volName.textContent=listenVolume===0?L[1]:L[0];
+    if(volIcon)volIcon.textContent=listenVolume===0?'🔇':(listenVolume<50?'🔉':'🔊');
+    if(volPct)volPct.textContent=listenVolume+'%';
+    if(volSlider){
+      volSlider.value=String(listenVolume);
+      volSlider.setAttribute('aria-label',L[0]);
+      volSlider.setAttribute('aria-valuetext',listenVolume===0?L[1]:(L[0]+' '+listenVolume+'%'));
+    }
+  }
+  if(volSlider)volSlider.addEventListener('input',function(e){
+    e.stopPropagation();
+    listenVolume=Math.max(0,Math.min(100,parseInt(volSlider.value,10)||0));
+    try{localStorage.setItem('eagleListenVolume',String(listenVolume));}catch(err){}
+    syncVolume();applyMasterVolume();
+  });
+  /* Remote/arrow keys: Left/Right adjust the focused slider
+     natively instead of spatial focus jumping away. */
+  [balSlider,volSlider].forEach(function(sl){
+    if(sl)sl.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'||e.key==='End')e.stopPropagation();
+    });
+  });
+  document.addEventListener('eagle-lang-change',syncVolume);
+  syncVolume();
   var balance=0;
   try{balance=Math.max(-50,Math.min(50,parseInt(localStorage.getItem('eagleListenBalance'),10)||0));}catch(e){}
   function musicScale(){var b=balance/50;return b<0?1+b*0.7:1+b*0.8;}
@@ -5041,7 +5098,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snBalance,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snBalance,.snVolume,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
@@ -7724,7 +7781,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 166'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 167'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
