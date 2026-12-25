@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Radio playback fix: radio stations (MP3/AAC streams, not
+  HLS) were being handed to the HLS engine, which cannot play
+  them and needs CORS most stations do not send — so stations
+  failed even though they were alive. Radio now plays natively
+  in the player (HLS radio still uses the HLS engine), a fresh
+  station never starts muted, the radio play button restarts
+  the station after a failure, and old "didn't play" marks from
+  the broken engine are cleared once
+
 - ▶ YouTube search now stays inside Eagle TV: type in the
   YouTube tab (Search, or Live only) and the results show right
   there — tap one and it plays in the Eagle screen through

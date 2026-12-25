@@ -759,7 +759,7 @@ function rfSync(){
   rfEq.classList.toggle('paused',!playing);
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
 }
-rfPlay.onclick=()=>{if(v.paused)v.play().catch(()=>{});else{cancelFallback();v.pause();}};
+rfPlay.onclick=()=>{if(v.paused){if(currentItem&&!v.currentSrc&&!v.getAttribute('src')){play(currentItem,null,{});}else v.play().catch(()=>{if(currentItem)play(currentItem,null,{});});}else{cancelFallback();v.pause();}};
 rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val===0;if(typeof sleepBaseVolume!=='undefined'&&sleepEndAt){sleepBaseVolume=val;sleepBaseMuted=val===0;}};
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
 function rfShow(ch,isRadio){
@@ -793,6 +793,31 @@ const DEAD_MS=24*60*60*1000;
 let deadMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_DEAD)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
 let playGeneration=0,currentGeneration=0,handledFatalGeneration=0,hasPlayedCurrent=false,currentWasFallback=false,fallbackState=null,expectedSwitchPause=false,currentTriedStreams=new Set();
 function streamUrlOf(ch){return (ch&&(ch.activeUrl||ch.url))||"";}
+/* 📻 Radio fix (Ed, 2026-12-25): most radio streams are MP3/AAC
+   Icecast/Shoutcast, NOT HLS. Feeding them to hls.js (which also
+   needs CORS most stations do not send) made every station fail
+   on browsers with MediaSource/ManagedMediaSource, incl. iPhone.
+   hls.js is now used only for real HLS; radio and direct media
+   files play natively in the same element (no CORS needed). */
+function isHlsUrl(u){
+  try{
+    const x=new URL(u,location.href);
+    if(/\.m3u8$/i.test(x.pathname))return true;
+    if(/(?:^|[?&])(?:format|type|output)=m3u8(?:&|$)/i.test(x.search))return true;
+    return false;
+  }catch(e){return /\.m3u8(?:[?#]|$)/i.test(String(u||""));}
+}
+function useHlsFor(ch){
+  const u=streamUrlOf(ch);
+  if(isHlsUrl(u))return true;
+  const isRadio=!!ch&&(((ch.grp||"").startsWith("📻"))||(ch.name||"").startsWith("📻"));
+  if(isRadio)return false;
+  try{
+    const p=new URL(u,location.href).pathname;
+    if(/\.(?:mp3|aac|m4a|ogg|oga|opus|wav|flac|mp4|m4v|webm|mov)$/i.test(p))return false;
+  }catch(e){}
+  return true; /* TV streams without an extension are usually HLS */
+}
 function allStreamsOf(ch){const list=[ch&&ch.url,...((ch&&ch.backups)||[])].filter(Boolean);return [...new Set(list)];}
 // 🏷️ Source provenance (internal only): iptv-org / free-tv / radio-browser
 // / user, tagged by the builder in eagle-source. Follows the active
@@ -859,6 +884,14 @@ function hideFailedSync(){document.body.classList.toggle('hideFailed',hideFailed
 function markBlocked(ch){if(!ch)return;blockedMap[shareIdOf(ch)]=Date.now();pruneBlocked();saveBlocked();refreshDeadCards();}
 function clearBlocked(ch){if(!ch)return;const id=shareIdOf(ch);if(blockedMap[id]){delete blockedMap[id];saveBlocked();refreshDeadCards();}}
 pruneBlocked();
+/* One-time: stations/channels marked dead by the old radio engine
+   get a clean slate; genuinely dead ones simply re-mark. */
+try{
+  if(localStorage.getItem('eagleRadioEngineFix126')!=='1'){
+    deadMap={};blockedMap={};saveDead();saveBlocked();
+    localStorage.setItem('eagleRadioEngineFix126','1');
+  }
+}catch(e){}
 function formatCount(items,label){const dead=items.filter(isDead).length;const blocked=items.filter(c=>!isDead(c)&&isBlocked(c)).length;const alive=items.length-dead-blocked;const notes=[];if(dead)notes.push(dead+" didn't play");if(blocked)notes.push(blocked+" browser-blocked");return notes.length?alive+" available · "+notes.join(" · "):items.length+" "+label;}
 function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
 function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
@@ -1560,6 +1593,7 @@ function play(ch,el,opts){
   document.getElementById('playerWrap').style.minHeight=isRadio?"300px":"";
   const startPlayback=()=>{
   if(gen!==playGeneration)return;
+  if(playIsRadio&&!opts.reconnect&&!opts.fallback){v.muted=false;if(!v.volume){try{v.volume=1;}catch(e){}}}
   if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
   if(typeof opts.muted==='boolean')v.muted=opts.muted;
   const playPromise=v.play();
@@ -1588,7 +1622,7 @@ function play(ch,el,opts){
     // live-edge catch-up even if they also claim native HLS support.
     // Native HLS is used where MSE is unavailable (iPhone Safari), and as
     // the fallback if hls.js could not load.
-    if(window.Hls&&Hls.isSupported()){
+    if(useHlsFor(ch)&&window.Hls&&Hls.isSupported()){
       lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
       const connCap=(typeof currentConnectionCap==='function')?currentConnectionCap():0;
       const instance=new Hls({subtitleDisplay:ccOn,
@@ -1633,7 +1667,7 @@ function play(ch,el,opts){
       instance.loadSource(streamUrlOf(ch));instance.attachMedia(v);
       return true;
     }
-    lastPlayerKind=v.canPlayType('application/vnd.apple.mpegurl')?'native HLS':'native (no HLS support detected)';
+    lastPlayerKind=useHlsFor(ch)?(v.canPlayType('application/vnd.apple.mpegurl')?'native HLS':'native (no HLS support detected)'):'native radio/media';
     v.src=streamUrlOf(ch);
     return true;
   };
@@ -1641,13 +1675,13 @@ function play(ch,el,opts){
   // (MSE present), or when native HLS cannot play the stream at all.
   // iPhone Safari has no MSE, so it goes straight to native HLS.
   const msePossible=!!(window.MediaSource||window.ManagedMediaSource);
-  const needsHlsScript=!(window.Hls&&Hls.isSupported())&&(msePossible||!v.canPlayType('application/vnd.apple.mpegurl'));
+  const needsHlsScript=useHlsFor(ch)&&!(window.Hls&&Hls.isSupported())&&(msePossible||!v.canPlayType('application/vnd.apple.mpegurl'));
   if(needsHlsScript&&window.__eagleHlsReady){
     // Pinned hls.js (or its fallback CDN) is still loading: wait for it
     // rather than handing the browser a stream it cannot parse.
     window.__eagleHlsReady.then(()=>{
       if(gen!==playGeneration)return;
-      if(!(window.Hls&&Hls.isSupported())&&!v.canPlayType('application/vnd.apple.mpegurl')){
+      if(useHlsFor(ch)&&!(window.Hls&&Hls.isSupported())&&!v.canPlayType('application/vnd.apple.mpegurl')){
         setDiagnostic(ch,{kind:'browser-blocked',reason:'hls.js failed to load from both CDNs'},{source:'hls-script'});
       }
       attachSource();
