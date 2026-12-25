@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🎯 ChatGPT-review sensible bits (Ed approved): weather and
+  horoscope side panels now load lazily — nothing is fetched for
+  them until the wide-screen rail (>=1400px) is actually visible
+  and the browser is idle, so phones and normal TVs start faster;
+  ticker and standby news untouched. One strong gold focus ring
+  on every interactive stop for TV remotes, and Back/Escape
+  reliably closes only the topmost open panel (Guide, News,
+  Holidays, Quiz, Sudoku, Settings, own-playlist, More) through
+  its own close button, TV Back keys included. Plain ad wording
+  in the footer and YouTube/Twitch notes, all seven languages:
+  Eagle TV has no ads; YouTube and Twitch play in their own
+  players, which may show their own ads
+
 - 🧹 Grok-review sensible fixes (Ed approved): a channel that
   fails after its backup stream no longer auto-hops to another
   channel — it says it didn't play and offers one Try next
