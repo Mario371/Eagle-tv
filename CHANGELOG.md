@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- ✨ Premium utility buttons: More/Less, YouTube Live, Guide,
+  News, Fit/Fill, Sleep, Cinema, Holidays, Picture in picture
+  and Cast are now gold-icon glass pills instead of emoji
+  buttons; pressed/on states turn gold. Same buttons, same
+  labels in every language, nothing else changed
+
 - 🗂️ Groups start closed: countries, categories, TV/radio groups
   and favourites/recently watched no longer open by themselves —
   everything starts tidy and a group only opens when pressed,
