@@ -8106,5 +8106,149 @@ document.addEventListener("keydown",function(e){
   build();
 })();
 </script>
+<script>
+/* 🎬 Cinema layout (Ed approved Option 1, 2026-12-25): strong wide
+   TVs/computers (>=1280px, landscape) get slim left menu + huge
+   central 16:9 player + right rail with the real search/groups/
+   channel list. Phones/smaller screens keep Broadcast exactly as
+   before (tabs under player, cards below); weaker TVs still go to
+   Lite automatically. Nothing is copied or replaced: the actual
+   search, YouTube/Twitch boxes, Countries/Categories toggle,
+   top sections and channel list nodes are MOVED into the rail and
+   moved back on resize, so playback, search text, open group,
+   favourites/pins and every feature survive the switch. The left
+   menu presses the real tabs/controls; the centre tabs and logo
+   row hide in Cinema so there are no duplicate controls. Weather/
+   horoscope cards tuck under the left menu on very wide screens
+   (still lazy-loaded only >=1400px as before). */
+(function(){
+  var MQ='(min-width:1280px) and (min-aspect-ratio:4/3)';
+  var mq=null;
+  try{mq=window.matchMedia(MQ);}catch(e){}
+  if(!mq)return;
+  var style=document.createElement('style');
+  style.textContent=
+    '#cinemaRail{display:none}'+
+    '@media (min-width:1280px) and (min-aspect-ratio:4/3){'+
+      'body.eagleCinemaLayout{padding-left:212px;padding-right:372px}'+
+      'body.eagleCinemaLayout header{justify-content:flex-end;padding:10px 20px 2px}'+
+      'body.eagleCinemaLayout header .brand{display:none}'+
+      'body.eagleCinemaLayout #eagleTabs,body.eagleCinemaLayout #eagleLogoRow{display:none!important}'+
+      'body.eagleCinemaLayout #playerWrap{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
+      'body.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 252px)}'+
+      'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:38px;width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
+      '#cinemaRail .controls{padding:4px 10px 8px}'+
+      '#cinemaRail #q{flex:1 1 100%;min-width:0;box-sizing:border-box}'+
+      '#cinemaRail .controls>button{flex:1 1 auto}'+
+      '#cinemaRail #ownDrawer{flex:1 1 100%}'+
+      '#cinemaRail #browseToggle{margin:8px 10px 2px!important}'+
+      '#cinemaRail #browseToggle button{flex:1 1 auto}'+
+      '#cinemaRail #topSections{padding:6px 10px 0}'+
+      '#cinemaRail #list{grid-template-columns:1fr;padding:8px 10px 30px}'+
+      '#cinemaRail #ytSearchBox,#cinemaRail #twSearchBox{margin:8px 10px 2px}'+
+      '#cinemaRail #ytResults,#cinemaRail #twResults{margin:8px 10px 4px}'+
+      '#cinemaRail #ytResults .ytGrid,#cinemaRail #twResults .twGrid,#cinemaRail #twResults .twResGrid{grid-template-columns:1fr}'+
+      '#cinemaRail details.country summary{font-size:17px;padding:14px 14px}'+
+      '#cinemaRail :focus-visible{outline:3px solid #E5B84B;outline-offset:2px}'+
+      '#eagleSide button.sideActive{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail{display:none}'+
+      'body.eagleCinema #cinemaRail{opacity:.14;filter:saturate(.45) brightness(.6);transition:opacity .35s ease,filter .35s ease}'+
+      'body.eagleCinema #cinemaRail:focus-within{opacity:1;filter:none}'+
+    '}'+
+    '@media (min-width:1400px) and (min-aspect-ratio:4/3){'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail{display:flex;flex-direction:column;gap:10px;position:static;width:auto;margin-top:14px;padding:0;background:none;border:0;overflow:visible}'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:12px;color:#F1F5F9;font:13px/1.5 system-ui}'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail h3{margin:0 0 6px;font:800 12px system-ui;letter-spacing:.14em;color:#E5B84B}'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail .wxTemp{font:800 32px system-ui}'+
+      'body.eagleCinemaLayout #eagleSide #eagleRail button{margin-top:8px;padding:7px 11px;border-radius:999px;border:1px solid #E5B84B;background:transparent;color:#E5B84B;font:700 12px system-ui;cursor:pointer;min-height:0;text-align:center}'+
+    '}'+
+    '@media (hover:hover){body.eagleCinema #cinemaRail:hover{opacity:1;filter:none}}'+
+    'body.eagleFs #cinemaRail{display:none!important}';
+  document.head.appendChild(style);
+
+  var rail=document.createElement('aside');
+  rail.id='cinemaRail';rail.setAttribute('aria-label','Channels');
+  var SELECTORS=['.controls','#ytSearchBox','#ytResults','#twSearchBox','#twResults','#browseToggle','#topSections','#list'];
+  var movers=[];
+  SELECTORS.forEach(function(sel){
+    var el=document.querySelector(sel);
+    if(!el||!el.parentNode)return;
+    var mark=document.createComment('cinema:'+sel);
+    el.parentNode.insertBefore(mark,el);
+    movers.push({el:el,mark:mark});
+  });
+  var applied=false;
+  function apply(){
+    var want=!!mq.matches;
+    if(want===applied)return;
+    var active=document.activeElement;
+    var refocus=(active&&active.id&&movers.some(function(m){return m.el.contains(active);}))?active.id:null;
+    if(refocus&&active.blur)active.blur();
+    if(want){
+      movers.forEach(function(m){rail.appendChild(m.el);});
+      document.body.appendChild(rail);
+      var side=document.getElementById('eagleSide');
+      var wx=document.getElementById('eagleRail');
+      if(side&&wx)side.appendChild(wx);
+      document.body.classList.add('eagleCinemaLayout');
+    }else{
+      movers.forEach(function(m){
+        if(m.mark.parentNode)m.mark.parentNode.insertBefore(m.el,m.mark.nextSibling);
+      });
+      if(rail.parentNode)rail.parentNode.removeChild(rail);
+      var wx2=document.getElementById('eagleRail');
+      if(wx2&&wx2.parentNode&&wx2.parentNode.id==='eagleSide')document.body.appendChild(wx2);
+      document.body.classList.remove('eagleCinemaLayout');
+    }
+    applied=want;
+    if(refocus){
+      var again=document.getElementById(refocus);
+      if(again&&again.focus)try{again.focus({preventScroll:true});}catch(e){again.focus();}
+    }
+    syncSide();
+  }
+  /* Left menu shows which real tab is active (gold), like the
+     centre tabs do in Broadcast. Buttons keep pressing the real
+     tabs; this only mirrors the pressed state. */
+  var SIDE_TABS={3:'tv',4:'radio',5:'fav',6:'youtube',7:'twitch'};
+  function sideButtons(){
+    var side=document.getElementById('eagleSide');
+    return side?side.querySelectorAll('button'):[];
+  }
+  function syncSide(){
+    var cur=document.querySelector('#eagleTabs button[aria-pressed="true"]');
+    var mode=cur?cur.getAttribute('data-tab'):null;
+    var btns=sideButtons();
+    for(var i=0;i<btns.length;i++){
+      var tab=SIDE_TABS[i];
+      if(!tab)continue;
+      var on=(tab===mode);
+      btns[i].classList.toggle('sideActive',on);
+      btns[i].setAttribute('aria-pressed',on?'true':'false');
+    }
+  }
+  var btns=sideButtons();
+  for(var i=0;i<btns.length;i++){
+    if(SIDE_TABS[i])btns[i].addEventListener('click',function(){
+      setTimeout(syncSide,0);
+      if(applied)rail.scrollTop=0;
+    });
+  }
+  try{
+    var tabsEl=document.getElementById('eagleTabs');
+    if(tabsEl&&window.MutationObserver){
+      new MutationObserver(syncSide).observe(tabsEl,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+    }
+  }catch(e){}
+  document.addEventListener('click',function(){setTimeout(syncSide,0);},true);
+  if(mq.addEventListener)mq.addEventListener('change',apply);
+  else if(mq.addListener)mq.addListener(apply);
+  window.addEventListener('resize',apply);
+  window.addEventListener('orientationchange',apply);
+  apply();
+  syncSide();
+  window.__eagleCinemaLayout=function(){return applied;};
+})();
+</script>
 </body>
 </html>

@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 🎬 Cinema layout for wide screens (Ed approved Option 1 after
+  seeing mockups): strong TVs/computers (1280px+, landscape) get
+  a slim left menu, huge central 16:9 player and a right rail
+  holding the real search, YouTube/Twitch boxes,
+  Countries/Categories toggle and closed channel groups. Phones
+  and smaller screens keep Broadcast exactly as before (tabs
+  under the player, cards below); weaker TVs still go to Lite.
+  Nothing is copied: the actual list nodes move into the rail
+  and back on resize, so playback, search text and the open
+  group survive. Centre tabs/logo row hide in Cinema (left menu
+  presses the real tabs, gold when active) so no duplicates;
+  weather/horoscope tuck under the left menu on very wide
+  screens, still lazy-loaded. Fullscreen, Back, ticker, standby
+  news/presenters, radio, guide, Teletext, Holidays, Quiz,
+  Sudoku, Diagnostics and daily updates preserved. Main player
+  only, Lite untouched.
+
 - 🩺 Diagnostics / Report a problem inside Settings (Ed approved):
   plain checks for version, host, device/browser, screen, language,
   connection, playlist and channel count, current tab/channel,
