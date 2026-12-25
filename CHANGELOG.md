@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Simple Listen sound, no slider (Ed, build 170): he
+  asked why Listen needs an equalizer at all — it should
+  just be the voice with music inside, with the sound
+  following the phone or TV volume. The Volume slider is
+  removed completely (the Balance slider was already gone),
+  along with its labels, CSS and saved choice. Presenter
+  and exact drums are normal media audio again under the
+  playback session at fixed balanced levels — presenter
+  full, drums 65% ducking to about 29% under the voice —
+  so phone/TV media volume controls them like a channel,
+  and Stop stops both. No earpiece route and no
+  device-voice fallback. Listen with music, zoom lock,
+  Santa banner, Eagle Info, tabs, favourites inside each
+  tab, own playlist TV only, radio clarity, removals,
+  Preview deleted, Podcasts, festive header, snow and
+  Quiz unchanged, Sudoku stays gone. Diagnostics shows
+  build 170. Main player only, Lite untouched.
+
 - 🎚️ One Listen slider only (Ed, build 169): his photo
   showed the Balance and Volume sliders squeezed on one
   row, labels overlapping (Music louder / Volume) with two

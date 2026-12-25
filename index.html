@@ -1831,9 +1831,8 @@ window.__eaglePlay=play;
 function play(ch,el,opts){
   opts=opts||{};
   if(window.__eaglePodcastPause)window.__eaglePodcastPause();
-  /* TV/radio/YouTube are normal media: restore the playback
-     session so a presenter/music session (ambient)
-     never silences or earpieces a channel. */
+  /* TV/radio/YouTube are normal media under the playback
+     session, same as Listen presenter and drums. */
   if(window.__eagleMediaAudio)window.__eagleMediaAudio();
   const twLogin=twLoginOf(ch);
   if(ch&&(ch.youtube||twLogin)){
@@ -4639,15 +4638,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snMeta{margin-top:10px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .snMeta b{color:#E5B84B}
 .snFoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;color:#94A3B8;font-size:13px;font-weight:700}
-/* Listen Volume slider (Ed, build 169): one clear full-width row.
-   Balance slider removed - it did nothing for Ed; balanced
-   default levels stay in code. */
-.snVolume{display:flex;flex-direction:column;gap:2px;flex:1 1 100%;width:100%;max-width:520px;color:#94A3B8;font-size:11px;font-weight:800;line-height:1.15}
-.snVolumeLabels{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.snVolIcon{font-size:13px;line-height:1}
-.snVolPct{color:#E5B84B}
-.snVolume input{width:100%;height:22px;margin:0;accent-color:#E5B84B;cursor:pointer}
-.snVolume input:focus-visible{outline:2px solid #E5B84B;outline-offset:2px;border-radius:999px}
 .snBar{flex:1;min-width:36px;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
@@ -4664,13 +4654,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><label class="snVolume"><span class="snVolumeLabels"><span><span class="snVolIcon" aria-hidden="true">🔊</span> <span class="snVolName">Volume</span></span><span class="snVolPct">100%</span></span><input type="range" class="snVolSlider" min="0" max="100" step="5" value="100" aria-label="Volume"></label><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      listenBtn=box.querySelector('.snListen'),volSlider=box.querySelector('.snVolSlider'),volIcon=box.querySelector('.snVolIcon'),volName=box.querySelector('.snVolName'),volPct=box.querySelector('.snVolPct'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4715,229 +4705,146 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      shards/standby-drums.txt (base64 of the MP3, decoded in the
      browser) and is fetched lazily / on idle, so the main page
      stays light. Off by default; browsers require a tap first. */
-  /* Presenter + drums obey the phone sound (Ed, build 166).
-     He could still hear the presenter with the phone sound
-     turned completely off. Reason: an <audio> element is
-     media playback on iOS — the silent switch and the
-     ringer volume do not govern it, whatever audioSession
-     type the page asks for (build 165 proved that on his
-     phone). Web Audio is the opposite: under the default
-     'ambient' session it follows the silent switch and the
-     phone volume, down to silent at zero. So the presenter
-     MP3s and the exact drums now play through one shared
-     AudioContext with gain nodes (volume + ducking), the
-     session is pinned to 'ambient' while they sound, and
-     there is no earpiece/call-volume route and no device
-     speechSynthesis fallback left to bypass the phone.
-     TV/radio/podcasts stay normal media ('playback'). */
+  /* Simple Listen sound (Ed, build 170): no equalizer and
+     no volume slider. The presenter voice has the exact
+     drums inside it at fixed balanced levels, and both are
+     normal media audio elements under the 'playback'
+     session, so the phone or TV media volume controls them
+     like a channel. Stop stops both. There is no earpiece
+     route and no device-voice fallback. */
   try{localStorage.removeItem('eagleAudioRoute');
       localStorage.removeItem('eagleAudioRouteV165');
       localStorage.removeItem('eagleVoiceFemale');
-      localStorage.removeItem('eagleVoiceMale');}catch(e){}
+      localStorage.removeItem('eagleVoiceMale');
+      localStorage.removeItem('eagleMusicVolume');
+      localStorage.removeItem('eagleListenBalance');
+      localStorage.removeItem('eagleListenVolume');}catch(e){}
   function setAudioSession(type){
     try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(e){}
   }
-  var actx=null,masterGain=null,voiceGain=null,musicGain=null,voiceSrc=null,musicSrc=null;
-  var bufferCache={},bufferOrder=[];
-  function ensureCtx(){
-    if(!actx){
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC)return null;
-      try{actx=new AC();}catch(e){return null;}
-      /* Master gain (Ed, build 167): presenter + drums both
-         pass through here, so the Volume slider by Listen
-         can take them to true zero in code, whatever the
-         phone volume does. */
-      masterGain=actx.createGain();masterGain.gain.value=(typeof listenVolume==='number'?listenVolume:100)/100;
-      masterGain.connect(actx.destination);
-      voiceGain=actx.createGain();voiceGain.connect(masterGain);
-      musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(masterGain);
+  var voiceAudio=null,musicAudio=null,voiceToken=0;
+  var musicOn=false,ducked=false,musicUrl='',musicLoading=null,musicWanted=false;
+  var musicFadeTimer=0,musicStopTimer=0;
+  function ensureVoiceAudio(){
+    if(!voiceAudio){
+      voiceAudio=new Audio();
+      voiceAudio.preload='auto';
+      voiceAudio.volume=1;
     }
-    setAudioSession('ambient');
-    if(actx.state==='suspended'){try{var rp=actx.resume();if(rp&&rp.catch)rp.catch(function(){});}catch(e){}}
-    return actx;
+    setAudioSession('playback');
+    return voiceAudio;
   }
-  function decodeUrl(url){
-    if(bufferCache[url])return Promise.resolve(bufferCache[url]);
-    var ctx=ensureCtx();if(!ctx)return Promise.reject(new Error('no Web Audio'));
-    return fetch(url).then(function(r){
-      if(!r.ok)throw new Error('audio '+r.status);return r.arrayBuffer();
-    }).then(function(ab){
-      return new Promise(function(res,rej){
-        var done=false;
-        function ok(b){if(!done){done=true;res(b);}}
-        function bad(e){if(!done){done=true;rej(e||new Error('decode'));}}
-        try{var pr=ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.then)pr.then(ok,bad);}
-        catch(e){bad(e);}
-      });
-    }).then(function(buf){
-      bufferCache[url]=buf;bufferOrder.push(url);
-      while(bufferOrder.length>24){delete bufferCache[bufferOrder.shift()];}
-      return buf;
-    });
+  function ensureMusicAudio(){
+    if(!musicAudio){
+      musicAudio=new Audio();
+      musicAudio.preload='auto';
+      musicAudio.loop=true;
+      musicAudio.volume=0;
+    }
+    setAudioSession('playback');
+    return musicAudio;
   }
-  function decodeBytes(bytes){
-    var ctx=ensureCtx();if(!ctx)return Promise.reject(new Error('no Web Audio'));
-    return new Promise(function(res,rej){
-      var done=false;
-      function ok(b){if(!done){done=true;res(b);}}
-      function bad(e){if(!done){done=true;rej(e||new Error('decode'));}}
-      try{var pr=ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),ok,bad);
-        if(pr&&pr.then)pr.then(ok,bad);}catch(e){bad(e);}
-    });
-  }
-  /* Play one presenter MP3 through Web Audio. onFail fires
-     instead of any device-voice fallback: a missing MP3
-     skips the headline rather than bypassing phone sound. */
+  /* Play one pre-rendered presenter MP3 as normal media.
+     A missing or failed MP3 skips the headline quietly;
+     there is no device-voice fallback. */
   window.__eaglePlayVoice=function(url,onEnded,onFail){
-    var ctx=ensureCtx();if(!ctx){onFail();return;}
-    window.__eagleApplyVoiceVolume();
-    decodeUrl(url).then(function(buf){
-      if(!window.__eagleVoiceOn)return;
-      stopVoiceSrc();
-      var src=ctx.createBufferSource();src.buffer=buf;src.connect(voiceGain);
-      voiceSrc=src;
-      src.onended=function(){if(voiceSrc===src)voiceSrc=null;onEnded();};
-      try{src.start();}catch(e){if(voiceSrc===src)voiceSrc=null;onFail();}
-    }).catch(function(){onFail();});
-  };
-  function stopVoiceSrc(){
-    if(voiceSrc){var src=voiceSrc;voiceSrc=null;src.onended=null;
-      try{src.stop();}catch(e){}try{src.disconnect();}catch(e){}}
-  }
-  window.__eagleStopVoice=stopVoiceSrc;
-  window.__eagleApplyVoiceVolume=function(){
-    if(voiceGain&&actx){
-      var v=window.__eagleVoiceVolume?window.__eagleVoiceVolume():1;
-      try{voiceGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),actx.currentTime,0.05);}catch(e){}
+    var audio=ensureVoiceAudio(),token=++voiceToken,done=false;
+    function finish(ok){
+      if(done||token!==voiceToken)return;
+      done=true;
+      audio.onended=null;audio.onerror=null;
+      if(ok)onEnded();else onFail();
     }
+    audio.onended=function(){finish(true);};
+    audio.onerror=function(){finish(false);};
+    try{
+      audio.pause();
+      audio.src=url;
+      audio.volume=1;
+      var pr=audio.play();
+      if(pr&&pr.catch)pr.catch(function(){finish(false);});
+    }catch(e){finish(false);}
   };
+  function stopVoiceAudio(){
+    voiceToken++;
+    if(voiceAudio){
+      voiceAudio.onended=null;voiceAudio.onerror=null;
+      try{voiceAudio.pause();}catch(e){}
+      try{voiceAudio.removeAttribute('src');voiceAudio.load();}catch(e){}
+    }
+  }
+  window.__eagleStopVoice=stopVoiceAudio;
   window.__eagleAudioDiag=function(){
     var sess='default';
     try{if(navigator.audioSession&&navigator.audioSession.type)sess=navigator.audioSession.type;}catch(e){}
-    return 'loudspeaker · Web Audio · session '+sess+' · context '+(actx?actx.state:'not started')+' · Listen volume '+listenVolume+'%'+(listenVolume===0?' (muted)':'')+' · no earpiece route';
+    return 'normal media audio · session '+sess+
+      ' · presenter '+(voiceAudio&&!voiceAudio.paused?'playing':'stopped')+
+      ' · drums '+(musicAudio&&!musicAudio.paused?'playing':'stopped')+
+      ' · phone/TV volume · no slider · no earpiece route';
   };
-  /* Presenter/music session: ambient = silent switch and
-     phone volume govern voice and drums. */
-  window.__eaglePlaybackAudio=function(){setAudioSession('ambient');};
-  /* Normal media session for TV/radio/podcast channels. */
+  /* Presenter, drums, TV, radio and podcasts are all normal
+     media now, so every route uses the playback session. */
+  window.__eaglePlaybackAudio=function(){setAudioSession('playback');};
   window.__eagleMediaAudio=function(){setAudioSession('playback');};
-  /* Back to media once nothing presenter-like is sounding. */
-  window.__eagleRestoreMediaAudio=function(){
-    if(musicOn||window.__eagleVoiceOn)return;
-    setAudioSession('playback');
-  };
-  var musicOn=false,ducked=false,musicBuffer=null,musicLoading=null,musicWanted=false;
-  /* Fixed music level (Ed, 2026-12-23): music sits at a
-     fixed level behind the voice (master Volume slider,
-     build 167, scales voice and music together), with
-     music sitting behind the voice at about 65% of full level,
-     ducking to about 29% (65% x 45%) while a presenter speaks. */
-  try{localStorage.removeItem('eagleMusicVolume');}catch(e){}
-  /* Balanced default levels (Ed, build 169): Balance slider
-     removed completely - presenter full, drums 65% ducking
-     to about 29%. Only the Volume slider remains. */
-  try{localStorage.removeItem('eagleListenBalance');}catch(e){}
-  /* Master volume/mute (Ed, build 167): he still could not
-     mute the presenter completely with the phone, so Listen
-     gets its own small Volume slider, 0-100, saved on this
-     device. Zero sets the master gain to exactly 0: truly
-     silent in code, presenter and drums together. */
-  var VOL_LABEL={en:['Volume','Muted'],sq:['Volumi','Pa zë'],
-    it:['Volume','Muto'],de:['Lautstärke','Stumm'],
-    fr:['Volume','Muet'],es:['Volumen','Silencio'],
-    tr:['Ses','Sessiz']};
-  var listenVolume=100;
-  try{var _lv=parseInt(localStorage.getItem('eagleListenVolume'),10);
-      if(!isNaN(_lv))listenVolume=Math.max(0,Math.min(100,_lv));}catch(e){}
-  window.__eagleListenVolume=function(){return listenVolume;};
-  function applyMasterVolume(){
-    if(masterGain&&actx){
-      try{masterGain.gain.setTargetAtTime(listenVolume/100,actx.currentTime,0.03);}catch(e){}
-    }
-  }
-  function syncVolume(){
-    var L=VOL_LABEL[window.__eagleLang||(window.__eagleUiLang&&window.__eagleUiLang())]||VOL_LABEL.en;
-    if(volName)volName.textContent=listenVolume===0?L[1]:L[0];
-    if(volIcon)volIcon.textContent=listenVolume===0?'🔇':(listenVolume<50?'🔉':'🔊');
-    if(volPct)volPct.textContent=listenVolume+'%';
-    if(volSlider){
-      volSlider.value=String(listenVolume);
-      volSlider.setAttribute('aria-label',L[0]);
-      volSlider.setAttribute('aria-valuetext',listenVolume===0?L[1]:(L[0]+' '+listenVolume+'%'));
-    }
-  }
-  if(volSlider)volSlider.addEventListener('input',function(e){
-    e.stopPropagation();
-    listenVolume=Math.max(0,Math.min(100,parseInt(volSlider.value,10)||0));
-    try{localStorage.setItem('eagleListenVolume',String(listenVolume));}catch(err){}
-    syncVolume();applyMasterVolume();
-  });
-  /* Remote/arrow keys: Left/Right adjust the focused slider
-     natively instead of spatial focus jumping away. */
-  [volSlider].forEach(function(sl){
-    if(sl)sl.addEventListener('keydown',function(e){
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'||e.key==='End')e.stopPropagation();
-    });
-  });
-  document.addEventListener('eagle-lang-change',syncVolume);
-  syncVolume();
-  function musicScale(){return 1;}
-  window.__eagleVoiceVolume=function(){return 1;};
-  function musicTarget(){return Math.min(1,0.65*(ducked?0.45:1)*musicScale());}
+  window.__eagleRestoreMediaAudio=function(){setAudioSession('playback');};
+  /* Fixed balanced levels: presenter full; drums at 65%,
+     ducking to about 29% (65% x 45%) while she/he speaks. */
+  function musicTarget(){return ducked?0.65*0.45:0.65;}
   function fadeMusic(to,ms){
-    if(!musicGain||!actx)return;
-    try{
-      var t=actx.currentTime;
-      musicGain.gain.cancelScheduledValues(t);
-      musicGain.gain.setValueAtTime(musicGain.gain.value,t);
-      musicGain.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,to)),t+Math.max(0.05,(ms||300)/1000));
-    }catch(e){}
+    if(!musicAudio)return;
+    clearInterval(musicFadeTimer);
+    var audio=musicAudio,from=audio.volume,start=Date.now();
+    var span=Math.max(50,ms||300),target=Math.max(0,Math.min(1,to));
+    musicFadeTimer=setInterval(function(){
+      var k=Math.min(1,(Date.now()-start)/span);
+      try{audio.volume=from+(target-from)*k;}catch(e){}
+      if(k>=1)clearInterval(musicFadeTimer);
+    },30);
   }
   function loadMusic(){
-    if(musicBuffer)return Promise.resolve(musicBuffer);
+    if(musicUrl)return Promise.resolve(musicUrl);
     if(musicLoading)return musicLoading;
     musicLoading=fetch('shards/standby-drums.txt').then(function(r){
       if(!r.ok)throw new Error('music '+r.status);return r.text();
     }).then(function(txt){
       var bin=atob(txt.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      return decodeBytes(bytes);
-    }).then(function(buf){musicBuffer=buf;return buf;})
-    .catch(function(e){musicLoading=null;throw e;});
+      musicUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+      return musicUrl;
+    }).catch(function(e){musicLoading=null;throw e;});
     return musicLoading;
   }
   function startMusic(){
     if(musicOn)return;
-    var ctx=ensureCtx();if(!ctx)return;
+    var audio=ensureMusicAudio();
     musicOn=true;musicWanted=true;
-    loadMusic().then(function(buf){
-      if(!musicWanted||musicSrc)return;
-      var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
-      src.connect(musicGain);musicSrc=src;
-      try{musicGain.gain.setValueAtTime(0,ctx.currentTime);}catch(e){}
-      try{src.start();}catch(e){musicSrc=null;musicOn=false;musicWanted=false;return;}
+    clearTimeout(musicStopTimer);
+    loadMusic().then(function(url){
+      if(!musicWanted)return;
+      if(audio.src!==url)audio.src=url;
+      try{audio.volume=0;}catch(e){}
+      var pr=audio.play();
+      if(pr&&pr.catch)pr.catch(function(){musicOn=false;musicWanted=false;});
       fadeMusic(musicTarget(),800);
     }).catch(function(){musicOn=false;musicWanted=false;});
   }
   function stopMusic(){
     musicWanted=false;
-    if(!musicOn&&!musicSrc){return;}
+    if(!musicOn&&(!musicAudio||musicAudio.paused))return;
     musicOn=false;
-    if(musicSrc){
-      var src=musicSrc;musicSrc=null;
+    if(musicAudio&&!musicAudio.paused){
       fadeMusic(0,450);
-      setTimeout(function(){try{src.stop();}catch(e){}try{src.disconnect();}catch(e){}
-        window.__eagleRestoreMediaAudio();},480);
-    }else{
-      setTimeout(function(){window.__eagleRestoreMediaAudio();},60);
+      clearTimeout(musicStopTimer);
+      musicStopTimer=setTimeout(function(){
+        if(!musicWanted&&musicAudio){try{musicAudio.pause();}catch(e){}}
+      },480);
     }
   }
   window.__eagleStopStandbyMusic=stopMusic;
   window.__eagleStartStandbyMusic=startMusic;
   window.__eagleDuckStandbyMusic=function(on){
     ducked=!!on;
-    if(musicOn&&musicSrc)fadeMusic(musicTarget(),400);
+    if(musicOn&&musicAudio&&!musicAudio.paused)fadeMusic(musicTarget(),400);
   };
   /* Warm the exact MP3 up on idle (not on Save-Data / slow links)
      so pressing Listen with music starts straight away.
@@ -5096,14 +5003,14 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snVolume,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(actx&&actx.state==='running'&&(musicOn||window.__eagleVoiceOn)){try{actx.suspend();}catch(e){}}}
-    else{if(actx&&actx.state==='suspended'&&(musicOn||window.__eagleVoiceOn)){setAudioSession('ambient');try{var mp=actx.resume();if(mp&&mp.catch)mp.catch(function(){});}catch(e){}}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
+    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');}
+    else if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}
   });
   updateHoroBtn();
   load();
@@ -5114,8 +5021,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 /* 🔊 Listen: spoken news bulletin for anyone who cannot read the
    screen. The daily build pre-renders each headline as a neural
    MP3 (Sonia main, Ryan Sport/Technology) because device voices
-   sounded robotic and bypassed the phone sound; only that MP3
-   plays, through Web Audio (build 166), never a device voice.
+   sounded robotic; only that MP3 plays, as normal media audio
+   under the phone/TV volume (build 170), never a device voice.
    Reads headline and summary (source stays on screen), then next
    headline on its own. Standby music ducks under the voice; any
    channel stops it. */
@@ -5154,11 +5061,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   }
   function stopAudio(){if(window.__eagleStopVoice)window.__eagleStopVoice();}
   function speak(it,myGen,done,page){
-    /* Pre-rendered neural presenter MP3 through Web Audio
-       only (build 166): no device speechSynthesis fallback,
-       because that voice bypassed the phone sound. A
-       headline with no MP3, or one that fails to load, is
-       skipped quietly and the bulletin moves on. */
+    /* Pre-rendered neural presenter MP3 as normal media
+       only (build 170): no device-voice fallback. A headline
+       with no MP3, or one that fails to load, is skipped
+       quietly and the bulletin moves on. */
     if(!it||!it.audio||!window.__eaglePlayVoice){
       later(function(){done();},350,myGen);return;
     }
@@ -7779,7 +7685,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 169'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 170'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
