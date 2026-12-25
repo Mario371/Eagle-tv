@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 🔀 Tabs moved above Settings/More (Ed): the TV, Radio,
+  Twitch and YouTube Live tab row now sits directly under
+  the player/standby on phones, with Settings and More in
+  the row below it; Share this channel stays in that row
+  when something is playing, and the now/guide/signal
+  lines stay below it. In the Cinema/wide left menu the
+  four tabs stay in the same order with Settings and More
+  directly below them, then Guide and Search; the centre
+  tabs stay hidden in Cinema so there are no duplicate
+  tab rows. Four-tab order, favourites inside each tab,
+  own playlist TV only, tab press-again hide/show, radio
+  play/pause clarity, Surprise me, channel count and
+  Live only removed, Preview deleted, Podcasts, ticker,
+  festive banner and Quiz unchanged, Sudoku stays gone.
+  Diagnostics shows build 158. Main player only, Lite
+  untouched.
+
 - 📂 Use your own playlist is TV only, and Favourites is
   no longer a main tab (Ed): the main tabs are now TV,
   Radio, Twitch and YouTube Live, in that order, one tidy
