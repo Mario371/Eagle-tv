@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🎲 Surprise me button removed (Ed: take it off): the big
+  red button is gone from the channel controls and from
+  the Cinema left menu, with its labels in all 7
+  languages. Use your own playlist is now a tidy
+  full-width button under the search box on phones, with
+  no empty gap. The hidden R roulette shortcut still
+  works. Channel count and Live only stay removed,
+  YouTube/Twitch stay search-only, Preview stays
+  deleted, Podcasts, ticker, festive banner and Quiz
+  unchanged, Sudoku stays gone. Diagnostics shows
+  build 155. Main player only, Lite untouched.
+
 - 🧹 YouTube/Twitch tabs decluttered (Ed's phone photo:
   YouTube Live was open but 12,811 channels, Search
   channels, Surprise me and Use your own playlist still
