@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Grok-review sensible fixes (Ed approved): a channel that
+  fails after its backup stream no longer auto-hops to another
+  channel — it says it didn't play and offers one Try next
+  button (all seven languages). The More tool row now works at
+  every width, TV included: Guide, News, Fit, Sleep, Cinema,
+  Holidays, Quiz, Sudoku, Picture in picture and Lite sit behind
+  More, while Home, Settings and the tabs stay visible. Dead
+  YouTube panel code and the duplicate footer Support link
+  removed (header Support stays). The ● LIVE badge is no longer
+  a remote stop until Catch up to LIVE actually does something.
+  Own-playlist wording now says plainly it is outside Eagle
+  TV's list, your responsibility, and stays on your device.
+  Ticker, snow, standby news, welcome preview, sidebar and
+  radio player untouched
+
 - 🟣 Twitch tab next to YouTube Live, with real search like
   YouTube: type anything and matching live streams and channels
   show inside Eagle TV as thumbnail cards (live badge, viewers,
