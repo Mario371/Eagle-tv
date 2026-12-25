@@ -342,11 +342,14 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 @keyframes eqBounce{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
 #rfEq.paused span{animation-play-state:paused;transform:scaleY(.1)}
 .rf-controls{display:flex;align-items:center;gap:10px;flex:none}
-.rf-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(229,184,75,.55);background:rgba(20,27,45,.85);color:#E5B84B;font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center;transition:transform .15s,background .15s}
+.rf-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(229,184,75,.55);background:rgba(20,27,45,.85);color:#FFFFFF;font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center;transition:transform .15s,background .15s}
 .rf-btn:hover{border-color:#E5B84B;transform:translateY(-1px)}
 .rf-btn:focus-visible,#rfPlay:focus-visible,#rfSleep:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
 #rfPlay{width:60px;height:60px;flex:none;border:2px solid #E5B84B;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d365,#E5B84B 68%);color:#0B0F19;font-size:22px;font-weight:900;cursor:pointer;padding:0;box-shadow:0 8px 22px rgba(229,184,75,.35);display:grid;place-items:center;transition:transform .15s}
 #rfPlay:hover{transform:scale(1.05)}
+#rfPlay{color:#0B0F19!important}
+#rfPlay svg{width:31px;height:31px;fill:#0B0F19;display:block;pointer-events:none}
+.rf-btn svg{width:23px;height:23px;fill:#FFFFFF;display:block;pointer-events:none}
 #rfFav.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
 .rf-side{display:flex;align-items:center;gap:10px;flex:none}
 #rfSleep{flex:none;padding:9px 13px;border:1px solid rgba(229,184,75,.55);border-radius:999px;background:rgba(20,27,45,.85);color:#E5B84B;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -361,7 +364,7 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
   .rf-side{margin-left:auto}
   #rfEq{order:3;flex:1 1 90px;height:38px}#rfEq span{height:34px;width:3px}
   .rf-controls{order:2;gap:8px}
-  #rfPlay{width:52px;height:52px;font-size:19px}.rf-btn{width:40px;height:40px}
+  #rfPlay{width:52px;height:52px;font-size:19px}#rfPlay svg{width:27px;height:27px}.rf-btn svg{width:21px;height:21px}.rf-btn{width:40px;height:40px}
   .rf-volume{order:4}#rfVolume{width:52px}
   #rfSleep{padding:8px 10px;font-size:12px}
 }
@@ -529,7 +532,7 @@ details.topSec{border-color:var(--borderStrong)}
 #radioFooter{border-top-color:var(--accent)}
 .rf-icon{color:var(--accent)}
 .rf-brand small{color:var(--accent)}
-#rfPlay{border-color:var(--accent);color:var(--accent)}
+#rfPlay{border-color:var(--accent);color:#0B0F19!important}
 #rfVolume{accent-color:var(--accent)}
 #rfSleep{border-color:var(--accent);color:var(--accent)}
 #rfSleep.on{background:var(--accent);color:var(--accentText)}
@@ -778,7 +781,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 <div id="radioFooter" aria-label="Radio player">
   <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><span class="rf-icon">📻</span><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small></div></div>
   <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span><span style="animation-duration:0.86s;animation-delay:-0.32s"></span><span style="animation-duration:0.73s;animation-delay:-0.01s"></span><span style="animation-duration:0.60s;animation-delay:-0.30s"></span><span style="animation-duration:0.97s;animation-delay:-0.59s"></span><span style="animation-duration:0.84s;animation-delay:-0.28s"></span><span style="animation-duration:0.71s;animation-delay:-0.57s"></span><span style="animation-duration:0.58s;animation-delay:-0.26s"></span><span style="animation-duration:0.95s;animation-delay:-0.55s"></span></div>
-  <div class="rf-controls"><button id="rfPrev" class="rf-btn" type="button" aria-label="Previous station" title="Previous station">⏮</button><button id="rfPlay" type="button" aria-label="Pause radio">❚❚</button><button id="rfNext" class="rf-btn" type="button" aria-label="Next station" title="Next station">⏭</button></div>
+  <div class="rf-controls"><button id="rfPrev" class="rf-btn" type="button" aria-label="Previous station" title="Previous station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 5h2.6v14H5.5zM20 5v14L9.2 12z"/></svg></button><button id="rfPlay" type="button" aria-label="Pause radio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg></button><button id="rfNext" class="rf-btn" type="button" aria-label="Next station" title="Next station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.9 5h2.6v14h-2.6zM4 5v14l10.8-7z"/></svg></button></div>
   <div class="rf-side"><button id="rfFav" class="rf-btn" type="button" aria-label="Add to favourites" aria-pressed="false" title="Favourite">☆</button><button id="rfSleep" type="button" aria-label="Radio sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Off</button><div class="rf-volume"><span aria-hidden="true">🔊</span><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div></div>
 </div>
 <div id="tuneOverlay" role="status" aria-live="polite"><div class="tuneBox"><div class="tuneRing" aria-hidden="true"></div><div id="tuneText">🦅 Tuning in…</div><button id="tryNextBtn" type="button" hidden>Try next</button></div></div>
@@ -905,7 +908,7 @@ if(rfLogo)rfLogo.onerror=()=>{rfLogo.hidden=true;rfLogo.removeAttribute('src');}
 let currentIsRadio=false,currentItem=null,previousItem=null;
 function rfSync(){
   const playing=!v.paused&&!v.ended;
-  rfPlay.textContent=playing?"❚❚":"▶";
+  rfPlay.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
   rfPlay.setAttribute('aria-label',playing?"Pause radio":"Play radio");
   rfEq.classList.toggle('paused',!playing);
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
@@ -7695,7 +7698,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 155'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 156'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -7977,11 +7980,11 @@ function quizEnd(){
     '#podTimes{display:flex;justify-content:space-between;font:600 13px system-ui,sans-serif;opacity:.8}'+
     '#podPlayer .podControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}'+
     '#podPlayer .podControls button{min-height:46px;min-width:52px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);font:800 15px system-ui,sans-serif;cursor:pointer}'+
-    '#podPlayBtn{background:#E5B84B!important;border-color:#E5B84B!important;color:#0B0F19!important;min-width:64px!important;font-size:18px!important}'+
+    '#podPlayBtn{background:#E5B84B!important;border-color:#E5B84B!important;color:#0B0F19!important;min-width:64px!important;font-size:18px!important;display:grid!important;place-items:center!important}'+
     '#podMini{display:none;position:fixed;left:12px;right:12px;bottom:calc(51px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;gap:10px;border:1px solid #E5B84B;border-radius:999px;background:rgba(10,14,28,.96);color:#fff;padding:8px 10px 8px 18px;box-shadow:0 12px 34px rgba(0,0,0,.5)}'+
     '#podMini.on{display:flex}'+
     '#podMiniMain{flex:1 1 auto;min-width:0;text-align:left;background:none;border:0;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}'+
-    '#podMiniPlay{flex:0 0 auto;width:48px;height:48px;border-radius:999px;border:0;background:#E5B84B;color:#0B0F19;font-size:18px;font-weight:800;cursor:pointer}'+
+    '#podMiniPlay{flex:0 0 auto;width:48px;height:48px;border-radius:999px;border:0;background:#E5B84B;color:#0B0F19;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center}'+'#podPlayBtn svg,#podMiniPlay svg{width:26px;height:26px;fill:#0B0F19;display:block;pointer-events:none}'+
     '#cinemaRail #podPanel{margin:8px 10px 4px}#cinemaRail #podPanel .podGrid{grid-template-columns:1fr}';
   document.head.appendChild(style);
 
@@ -8001,7 +8004,7 @@ function quizEnd(){
       '<div id="podTimes"><span id="podCur">0:00</span><span id="podDur">0:00</span></div>'+
       '<div class="podControls">'+
         '<button type="button" id="podBack30">⏪ 30</button>'+
-        '<button type="button" id="podPlayBtn">▶</button>'+
+        '<button type="button" id="podPlayBtn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></button>'+
         '<button type="button" id="podFwd30">30 ⏩</button>'+
         '<button type="button" id="podSpeedBtn"></button>'+
         '<button type="button" id="podSleepBtn"></button>'+
@@ -8021,7 +8024,7 @@ function quizEnd(){
 
   var mini=document.createElement('div');
   mini.id='podMini';
-  mini.innerHTML='<button type="button" id="podMiniMain"></button><button type="button" id="podMiniPlay" aria-label="Play or pause podcast">▶</button>';
+  mini.innerHTML='<button type="button" id="podMiniMain"></button><button type="button" id="podMiniPlay" aria-label="Play or pause podcast"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></button>';
   document.body.appendChild(mini);
 
   var view={kind:'home'}; /* home | results | show */
@@ -8350,7 +8353,7 @@ function quizEnd(){
     if(art&&img.getAttribute('src')!==art)img.src=art;
     img.style.display=art?'':'none';
     var playBtn=el('podPlayBtn');
-    playBtn.textContent=audio.paused?'▶':'❚❚';
+    playBtn.innerHTML=audio.paused?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg>';
     playBtn.setAttribute('aria-label',audio.paused?s.play:s.pause);
     var fav=el('podFavEpBtn');
     var on=isFavEp(current.show,current.ep);
@@ -8373,7 +8376,7 @@ function quizEnd(){
     mini.classList.toggle('on',show);
     if(current){
       el('podMiniMain').textContent='🎙️ '+current.ep.title+' — '+current.show.title;
-      el('podMiniPlay').textContent=audio.paused?'▶':'❚❚';
+      el('podMiniPlay').innerHTML=audio.paused?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg>';
     }
   }
   el('podMiniPlay').addEventListener('click',function(){

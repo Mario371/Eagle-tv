@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Radio play/pause made clear (Ed's phone photo: the
+  gold circle showed only a faint yellow ball, so pause
+  was invisible): the theme rule that painted the icon
+  gold on gold is fixed — play triangle and pause bars
+  are now large dark-navy SVG icons inside the gold
+  circle, previous/next are clear white SVG skip icons
+  instead of faint emoji squares, and the podcast
+  play/pause and mini-player buttons use the same dark
+  SVG icons. Radio layout unchanged. Surprise me,
+  channel count and Live only stay removed,
+  YouTube/Twitch stay search-only, Preview stays
+  deleted, Podcasts, ticker, festive banner and Quiz
+  unchanged, Sudoku stays gone. Diagnostics shows
+  build 156. Main player only, Lite untouched.
+
 - 🎲 Surprise me button removed (Ed: take it off): the big
   red button is gone from the channel controls and from
   the Cinema left menu, with its labels in all 7
