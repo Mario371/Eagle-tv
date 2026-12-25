@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🎚️ One Listen slider only (Ed, build 169): his photo
+  showed the Balance and Volume sliders squeezed on one
+  row, labels overlapping (Music louder / Volume) with two
+  confusing white knobs, and he said the first Balance
+  slider does nothing while Volume works. Balance slider
+  removed completely — labels, CSS and saved choice gone —
+  leaving one clear full-width Volume row (Volume % and
+  its slider, saved value kept, zero still truly silent).
+  Balanced default levels stay in code: presenter full,
+  drums 65% ducking to about 29% under the voice. Listen
+  with music, zoom lock, Santa banner, Eagle Info, tabs,
+  favourites, own playlist TV only, radio clarity,
+  removals, Preview deleted, Podcasts, festive header,
+  snow and Quiz unchanged, Sudoku stays gone. Diagnostics
+  shows build 169. Main player only, Lite untouched.
+
 - 🔍 No page zoom (Ed, build 168): his photo showed the
   page pinch-zoomed into a broken layout, and he does not
   want to zoom in or out. The viewport now locks scale
