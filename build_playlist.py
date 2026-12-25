@@ -216,6 +216,23 @@ VERIFIED_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 HEALTH_TIMEOUT_SECONDS = 6
 HEALTH_WORKERS = 16
 MAX_BACKUP_STREAMS = 3
+# Strike counter (Ed, 2026-12-25, Gemini sensible bits): a probed
+# channel is only hidden after this many consecutive daily builds in
+# which every stream is proven dead, so one temporary ISP/CDN hiccup
+# never wipes a channel. Counts persist in health-strikes.json in the
+# repo (the daily workflow commits it back); a live stream resets its
+# count, and counts for streams no longer probed are pruned.
+HEALTH_STRIKE_LIMIT = 3
+HEALTH_STRIKES_FILE = "health-strikes.json"
+# Dead-logo cleanup (same round): bounded HEAD checks on unique logo
+# URLs, rotating through the full set over successive daily builds so
+# no build hammers thousands of image hosts. Only a definitive
+# 404/410 removes a logo; timeouts/403s keep it. A dead logo falls
+# back to the next duplicate copy's logo (or the radio favicon), and
+# is dropped entirely when no fallback exists. Never breaks a build.
+LOGO_CHECK_MAX = 1200
+LOGO_CHECK_WORKERS = 32
+LOGO_CHECK_TIMEOUT_SECONDS = 3
 # Probe-outage guard: if a group would keep less than this share of its
 # entries, the probe itself is distrusted and nothing is hidden.
 HEALTH_MIN_KEPT_FRACTION = 0.5
@@ -294,6 +311,9 @@ class Entry:
     source: str = "unknown"
     backup_sources: tuple = ()
     verified: bool = False
+    # Ordered logo fallback chain (own logo, duplicate copies' logos,
+    # radio favicon); internal only, never rendered as-is.
+    logo_candidates: tuple = ()
 
 
 def is_blocked(name, group="", urls=()):
@@ -572,7 +592,43 @@ def _backup_attr(backups):
     return f' eagle-backup="{encoded}"' if encoded else ""
 
 
-def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=(), verified=False, category=""):
+LOGO_ATTR_RE = re.compile(r'\s*tvg-logo="[^"]*"')
+LOGO_VALUE_RE = re.compile(r'tvg-logo="([^"]*)"')
+
+
+def _clean_logo(value):
+    """A publishable logo URL: HTTPS only (the player is HTTPS, so an
+    HTTP logo is mixed content), no quotes/spaces that could break
+    the EXTINF line. Anything else becomes "" (no logo)."""
+    logo = _collapse_space(value)
+    if not logo.lower().startswith("https://"):
+        return ""
+    if any(ch in logo for ch in '"<> \t'):
+        return ""
+    return logo
+
+
+def _entry_logo(entry):
+    match = LOGO_VALUE_RE.search(entry.text.splitlines()[0]) if entry.text else None
+    return _clean_logo(match.group(1)) if match else ""
+
+
+def _set_entry_logo(entry, logo):
+    """Entry text with tvg-logo set to logo (or removed when empty)."""
+    lines = entry.text.splitlines()
+    lines[0] = LOGO_ATTR_RE.sub("", lines[0])
+    if logo:
+        lines[0] = re.sub(
+            r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+            lambda m: m.group(1) + f' tvg-logo="{logo}"',
+            lines[0],
+            count=1,
+        )
+    entry.text = "\n".join(lines)
+    return entry
+
+
+def _entry_text(group, name, url, block=None, backups=(), source="unknown", backup_sources=(), verified=False, category="", logo=""):
     group = _clean_group(group)
     name = _collapse_space(name)
     if block:
@@ -591,6 +647,20 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
             lines[0] = re.sub(
                 rf'{attr}="([^"]*)"',
                 lambda m, a=attr: f'{a}="{_collapse_space(m.group(1))}"',
+                lines[0],
+                count=1,
+            )
+        # Logo fallback chain starts here: keep a clean HTTPS logo from
+        # the source block, else use the candidate's logo (radio
+        # favicon), else publish no logo rather than a broken one.
+        logo_match = LOGO_VALUE_RE.search(lines[0])
+        existing_logo = _clean_logo(logo_match.group(1)) if logo_match else ""
+        chosen_logo = existing_logo or _clean_logo(logo)
+        lines[0] = LOGO_ATTR_RE.sub("", lines[0])
+        if chosen_logo:
+            lines[0] = re.sub(
+                r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+                lambda m: m.group(1) + f' tvg-logo="{chosen_logo}"',
                 lines[0],
                 count=1,
             )
@@ -624,10 +694,28 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
             lines[0],
             count=1,
         )
-        return "\n".join(lines + [url])
+        # Minimal attributes (Grok sensible bits): publish only
+        # tvg-id/tvg-name/tvg-logo/group-title plus Eagle's own tags,
+        # and drop upstream side lines (#EXTVLCOPT etc. — header-locked
+        # streams are already filtered out). Exact upstream tvg-id
+        # format is preserved untouched for guide matching.
+        head, sep, _tail = lines[0].rpartition(",")
+        if sep:
+            kept = re.sub(
+                r'\s([a-zA-Z][a-zA-Z0-9_-]*)="[^"]*"',
+                lambda m: m.group(0) if m.group(1) in (
+                    "tvg-id", "tvg-name", "tvg-logo", "group-title")
+                or m.group(1).startswith("eagle-") else "",
+                head,
+            )
+            lines[0] = f"{kept},{name}"
+        return "\n".join([lines[0], url])
     fallback = _fallback_tvg_id(group, name, url)
+    clean_logo = _clean_logo(logo)
     return (
-        f'#EXTINF:-1 tvg-id="{fallback}"{_backup_attr(backups)}'
+        f'#EXTINF:-1 tvg-id="{fallback}"'
+        f'{" tvg-logo=\"" + clean_logo + "\"" if clean_logo else ""}'
+        f'{_backup_attr(backups)}'
         f'{_source_attrs(source, backup_sources)}{_verified_attr(verified)}'
         f'{" eagle-category=\"" + category + "\"" if category else ""} '
         f'group-title="{group}",{name}\n{url}'
@@ -659,12 +747,16 @@ def accept_candidate(candidate, seen, my_blocked, stats):
         return None
     seen.add(url)
     source = _clean_source(candidate.get("source"))
-    return Entry(group, name, url,
-                 _entry_text(group, name, url, candidate.get("block"),
-                             source=source,
-                             category=_collapse_space(
-                                 candidate.get("category")).lower()),
-                 source=source)
+    entry = Entry(group, name, url,
+                  _entry_text(group, name, url, candidate.get("block"),
+                              source=source,
+                              category=_collapse_space(
+                                  candidate.get("category")).lower(),
+                              logo=candidate.get("logo") or ""),
+                  source=source)
+    logo = _entry_logo(entry)
+    entry.logo_candidates = (logo,) if logo else ()
+    return entry
 
 
 def playlist_stats(entries):
@@ -857,13 +949,14 @@ def _radio_stream(station):
 
 
 def _radio_unhealthy(station):
-    """Radio Browser health fields: an explicitly failed last check, or
-    an HTTPS stream with a known SSL error, never gets picked. Missing
-    fields (older records) are not treated as failures."""
-    if station.get("lastcheckok") == 0:
+    """Radio Browser health fields (Ed, 2026-12-25): only stations
+    whose last check passed (lastcheckok == 1) with no SSL error
+    (ssl_error == 0) get picked. A live count that day showed this
+    strict rule drops only a handful of extra stations versus the
+    old lenient one, and every country keeps its top-30 slots."""
+    if station.get("lastcheckok") != 1:
         return True
-    if _radio_stream(station).lower().startswith("https://") \
-            and station.get("ssl_error"):
+    if station.get("ssl_error"):
         return True
     return False
 
@@ -883,6 +976,7 @@ def _radio_sort_key(station):
         0 if station.get("lastcheckok") == 1 else 1,
         _RADIO_CODEC_RANK.get((station.get("codec") or "").upper(), 4),
         -(station.get("clickcount") or 0),
+        -(station.get("votes") or 0),
         -checked,
     )
 
@@ -1024,7 +1118,8 @@ def _with_streams(entry, streams, verified=None):
     return Entry(entry.group, entry.name, primary,
                  "\n".join(lines[:-1] + [primary]), backups,
                  source, backup_sources,
-                 entry.verified if verified is None else verified)
+                 entry.verified if verified is None else verified,
+                 entry.logo_candidates)
 
 
 def merge_duplicate_channels(entries, stats):
@@ -1044,16 +1139,30 @@ def merge_duplicate_channels(entries, stats):
         if entry.url not in [u for u, _ in slot[1]]:
             slot[1].append((entry.url, entry.source))
             stats["backup_stream"] += 1
+        # Logo fallback chain: every duplicate copy's logo is a
+        # candidate, in source order, so a copy with no logo (or a
+        # dead one, caught later) can fall back to a sibling's.
+        for logo in entry.logo_candidates or ((_entry_logo(entry),)
+                                              if _entry_logo(entry) else ()):
+            if logo and logo not in slot[0].logo_candidates:
+                slot[0].logo_candidates = slot[0].logo_candidates + (logo,)
     result = []
     for entry, streams in merged:
         if len(streams) > 1:
+            # Prefer HTTPS, then HLS (.m3u8 adapts quality and is
+            # what the player handles best), then source order.
             streams = sorted(
                 streams,
-                key=lambda pair: (0 if pair[0].lower().startswith("https://") else 1,
-                                  streams.index(pair)),
+                key=lambda pair: (
+                    0 if pair[0].lower().startswith("https://") else 1,
+                    0 if ".m3u8" in pair[0].lower().split("?", 1)[0] else 1,
+                    streams.index(pair)),
             )
             stats["merged_duplicate"] += 1
-        result.append(_with_streams(entry, streams))
+        merged_entry = _with_streams(entry, streams)
+        if not _entry_logo(merged_entry) and merged_entry.logo_candidates:
+            _set_entry_logo(merged_entry, merged_entry.logo_candidates[0])
+        result.append(merged_entry)
     return result
 
 
@@ -1093,12 +1202,49 @@ def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
     return result
 
 
-def apply_health_check(entries, stats, prober=probe_stream):
+def load_health_strikes(base_dir):
+    """Persisted strike counts {stream_url: consecutive dead builds}.
+
+    A missing/corrupt file means a fresh start (nothing hidden until
+    the limit is reached again) — never a broken build."""
+    path = Path(base_dir) / HEALTH_STRIKES_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    strikes = {}
+    for url, count in data.items():
+        if isinstance(url, str) and url.startswith(("http://", "https://")) \
+                and isinstance(count, int) and count > 0:
+            strikes[url] = min(count, HEALTH_STRIKE_LIMIT)
+    return strikes
+
+
+def save_health_strikes(base_dir, strikes):
+    """Atomically persist strike counts; failure only warns (the
+    playlist is already published and must not be undone)."""
+    path = Path(base_dir) / HEALTH_STRIKES_FILE
+    payload = json.dumps(
+        {url: strikes[url] for url in sorted(strikes) if strikes[url] > 0},
+        ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    try:
+        _atomic_write_text(path, payload)
+    except OSError as exc:
+        print(f"health strikes save failed ({exc}) — counts reset next run",
+              file=sys.stderr)
+
+
+def apply_health_check(entries, stats, prober=probe_stream, strikes=None):
     """Probe Verified-tier streams (priority TV and priority radio).
 
     Entries with a live HTTPS stream are tagged verified. Albanian,
     Kosovo, Italy, UK, Montenegro and priority-radio entries whose
-    every stream is proven dead are hidden until they recover. Streams are ordered live-HTTPS-first so a
+    every stream is proven dead for HEALTH_STRIKE_LIMIT consecutive
+    builds are hidden until they recover; until then they stay listed
+    (strike counter in health-strikes.json, mutated in place when a
+    strikes dict is passed). Streams are ordered live-HTTPS-first so a
     working browser-playable backup becomes the primary. Sanity guard:
     if hiding would lose more than half of a hide-dead group, distrust
     the probe and hide nothing there (verified tags from streams that
@@ -1117,11 +1263,28 @@ def apply_health_check(entries, stats, prober=probe_stream):
         statuses = dict(zip(urls, pool.map(prober, urls)))
     def stream_rank(url):
         # Live HTTPS (plays in the browser) first, then uncertain HTTPS,
-        # then live/uncertain HTTP (IPTV apps only), dead last.
+        # then live/uncertain HTTP (IPTV apps only), dead last. HLS
+        # (.m3u8) wins ties within a tier: it adapts quality and is
+        # what the player handles best.
         https = url.lower().startswith("https://")
-        return {("live", True): 0, ("uncertain", True): 1,
+        tier = {("live", True): 0, ("uncertain", True): 1,
                 ("live", False): 2, ("uncertain", False): 3}.get(
                     (statuses[url], https), 4)
+        hls = 0 if ".m3u8" in url.lower().split("?", 1)[0] else 1
+        return (tier, hls)
+
+    # Strike bookkeeping: live resets, dead increments, uncertain
+    # leaves the count untouched. Only streams probed this run keep
+    # a count afterwards, so recovered/vanished streams prune away.
+    previous_strikes = dict(strikes) if strikes is not None else {}
+    new_strikes = {}
+    for url in urls:
+        if statuses[url] == "dead":
+            new_strikes[url] = min(
+                previous_strikes.get(url, 0) + 1, HEALTH_STRIKE_LIMIT)
+        elif statuses[url] == "uncertain" \
+                and previous_strikes.get(url):
+            new_strikes[url] = previous_strikes[url]
 
     hidden_by_group = Counter()
     kept_by_group = Counter()
@@ -1135,11 +1298,20 @@ def apply_health_check(entries, stats, prober=probe_stream):
             pairs,
             key=lambda pair: (stream_rank(pair[0]), pairs.index(pair)),
         )
-        verified = bool(ordered) and stream_rank(ordered[0][0]) == 0
-        if (entry.group in HIDE_DEAD_GROUPS
-                and all(statuses[u] == "dead" for u, _ in pairs)):
+        verified = bool(ordered) and stream_rank(ordered[0][0])[0] == 0
+        all_dead = all(statuses[u] == "dead" for u, _ in pairs)
+        if (entry.group in HIDE_DEAD_GROUPS and all_dead
+                and all(new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT
+                        for u, _ in pairs)):
             decisions[id(entry)] = None
             hidden_by_group[entry.group] += 1
+        elif entry.group in HIDE_DEAD_GROUPS and all_dead:
+            # Dead today but not yet at the strike limit: keep listed
+            # in case it is a temporary hiccup.
+            stats["health_strike_kept"] += 1
+            decisions[id(entry)] = _with_streams(entry, ordered,
+                                                 verified=False)
+            kept_by_group[entry.group] += 1
         else:
             decisions[id(entry)] = _with_streams(entry, ordered,
                                                  verified=verified)
@@ -1195,6 +1367,19 @@ def apply_health_check(entries, stats, prober=probe_stream):
             print(f"Verified probe {group}: "
                   f"{verified_by_group[group]}/{kept_by_group[group]} "
                   "live HTTPS")
+    if strikes is not None:
+        # A distrusted probe must not count towards hiding anyone:
+        # roll that group's streams back to their previous counts.
+        if distrusted:
+            for entry in targets:
+                if entry.group in distrusted:
+                    for url in (entry.url,) + entry.backups:
+                        if previous_strikes.get(url):
+                            new_strikes[url] = previous_strikes[url]
+                        else:
+                            new_strikes.pop(url, None)
+        strikes.clear()
+        strikes.update(new_strikes)
     # Verified (proven-playable) radio first within each priority radio
     # group; TV order is untouched so channel numbers stay stable.
     group_order = {}
@@ -1207,6 +1392,139 @@ def apply_health_check(entries, stats, prober=probe_stream):
             0 if entry.group not in RADIO_HEALTH_GROUPS or entry.verified else 1,
         ),
     )
+
+
+LOGOS_API_URL = "https://iptv-org.github.io/api/logos.json"
+
+
+def apply_logos_api(entries, stats, source_fetcher=fetch_text):
+    """iptv-org logos API fallback (Grok sensible bits, 2026-12-25).
+
+    Entries whose exact upstream tvg-id has an in-use HTTPS logo in
+    the API gain it as a fallback candidate (feed-specific logos
+    first); entries with no logo at all adopt it. The exact tvg-id
+    format is preserved — matching only, never rewriting ids.
+    Failure never breaks the playlist."""
+    try:
+        logos = json.loads(source_fetcher(LOGOS_API_URL))
+    except Exception as exc:
+        print(f"logos API fetch failed ({exc}) — no logo fallback",
+              file=sys.stderr)
+        return entries
+    by_channel = {}
+    for item in logos if isinstance(logos, list) else []:
+        if not isinstance(item, dict) or not item.get("in_use"):
+            continue
+        logo = _clean_logo(item.get("url") or "")
+        channel = (item.get("channel") or "").strip()
+        if not logo or not channel:
+            continue
+        feed = (item.get("feed") or "").strip()
+        width = item.get("width") or 0
+        by_channel.setdefault(channel, []).append(
+            (0 if feed else 1, feed, -width if isinstance(width, int) else 0,
+             logo))
+    added = 0
+    for entry in entries:
+        if entry.group.startswith(RADIO_PREFIX):
+            continue
+        match = TVG_ID_RE.search(entry.text.splitlines()[0]) if entry.text else None
+        tvg_id = match.group(1).strip() if match else ""
+        if not tvg_id or tvg_id.startswith("eagle."):
+            continue
+        channel, _, feed = tvg_id.partition("@")
+        options = sorted(
+            by_channel.get(channel, []),
+            key=lambda o: (0 if feed and o[1] == feed else 1, o[0], o[2]),
+        )
+        for _feed_rank, _feed, _width, logo in options:
+            if logo not in entry.logo_candidates:
+                entry.logo_candidates = entry.logo_candidates + (logo,)
+        if not _entry_logo(entry) and entry.logo_candidates:
+            _set_entry_logo(entry, entry.logo_candidates[0])
+            added += 1
+            stats["logo_api_added"] += 1
+    print(f"Logos API: filled {added} missing logos")
+    return entries
+
+
+def _logo_alive(url, timeout=LOGO_CHECK_TIMEOUT_SECONDS):
+    """True (alive), False (definitively dead: 404/410) or None
+    (uncertain — keep). HEAD first; hosts that refuse HEAD get one
+    bounded range GET. Never raises."""
+    for method, headers in (
+            ("HEAD", {}),
+            ("GET", {"Range": "bytes=0-0"})):
+        request = urllib.request.Request(
+            url, method=method,
+            headers={"User-Agent": "EagleTV/1.0 logo-check", **headers})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                response.read(64)
+                return True if 200 <= response.status < 400 else None
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 410):
+                return False
+            if method == "HEAD" and exc.code in (403, 405, 501):
+                continue
+            return None
+        except Exception:
+            return None
+    return None
+
+
+def apply_logo_check(entries, stats, checker=_logo_alive,
+                     max_checks=LOGO_CHECK_MAX, rotation=None):
+    """Remove definitively dead logos, falling back through each
+    entry's logo candidates. Bounded: at most max_checks unique logo
+    URLs per build, rotating by day so the whole set is covered over
+    successive builds. Checker trouble never breaks the build."""
+    unique = []
+    seen_logos = set()
+    for entry in entries:
+        for logo in entry.logo_candidates or ((_entry_logo(entry),)
+                                              if _entry_logo(entry) else ()):
+            if logo and logo not in seen_logos:
+                seen_logos.add(logo)
+                unique.append(logo)
+    if not unique or checker is None:
+        return entries
+    if len(unique) > max_checks:
+        if rotation is None:
+            rotation = datetime.now(timezone.utc).date().toordinal()
+        start = (rotation * max_checks) % len(unique)
+        rotated = unique[start:] + unique[:start]
+        to_check = rotated[:max_checks]
+    else:
+        to_check = unique
+    try:
+        with ThreadPoolExecutor(max_workers=LOGO_CHECK_WORKERS) as pool:
+            results = dict(zip(to_check, pool.map(checker, to_check)))
+    except Exception as exc:
+        print(f"logo check failed ({exc}) — logos kept", file=sys.stderr)
+        return entries
+    dead = {url for url, alive in results.items() if alive is False}
+    stats["logo_checked"] += len(to_check)
+    stats["logo_dead"] += len(dead)
+    if not dead:
+        print(f"Logo check: {len(to_check)} checked, none dead")
+        return entries
+    for entry in entries:
+        current = _entry_logo(entry)
+        if current not in dead:
+            continue
+        fallback = next(
+            (logo for logo in entry.logo_candidates
+             if logo and logo not in dead), "")
+        _set_entry_logo(entry, fallback)
+        if fallback:
+            stats["logo_replaced"] += 1
+        else:
+            stats["logo_removed"] += 1
+    print(f"Logo check: {len(to_check)} checked, {len(dead)} dead, "
+          f"{stats['logo_replaced']} replaced, "
+          f"{stats['logo_removed']} removed")
+    return entries
 
 
 def apply_categories(entries, source_fetcher=fetch_text):
@@ -1248,7 +1566,8 @@ def apply_categories(entries, source_fetcher=fetch_text):
 
 
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
-                  health_prober=probe_stream):
+                  health_prober=probe_stream, strike_state=None,
+                  logo_checker=_logo_alive):
     my_blocked = load_my_blocked(base_dir)
     seen = set()
     by_group = {}
@@ -1303,7 +1622,8 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             entry = accept_candidate(
                 {"group": f"{RADIO_PREFIX}{country}", "name": f"📻 {name}",
                  "url": stream, "source": "radio-browser",
-                 "category": _radio_theme(station)},
+                 "category": _radio_theme(station),
+                 "logo": station.get("favicon") or ""},
                 seen,
                 my_blocked,
                 stats,
@@ -1372,7 +1692,13 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         entries.extend(by_group[group])
     entries = merge_duplicate_channels(entries, stats)
     if health_prober is not None:
-        entries = apply_health_check(entries, stats, health_prober)
+        if strike_state is None:
+            strike_state = load_health_strikes(base_dir)
+        entries = apply_health_check(entries, stats, health_prober,
+                                     strikes=strike_state)
+    entries = apply_logos_api(entries, stats, source_fetcher)
+    if logo_checker is not None:
+        entries = apply_logo_check(entries, stats, logo_checker)
     entries = apply_categories(entries, source_fetcher)
     return entries, stats
 
@@ -2411,8 +2737,10 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     output_path = base_dir / "eagle-tv.m3u"
     previous = previous_playlist_stats(output_path)
 
-    entries, removal_stats = build_entries(base_dir, source_fetcher, radio_fetcher,
-                                           health_prober)
+    strike_state = load_health_strikes(base_dir)
+    entries, removal_stats = build_entries(
+        base_dir, source_fetcher, radio_fetcher, health_prober,
+        strike_state=strike_state)
     try:
         stats = validate_entries(entries, previous, absolute_floors)
     except PlaylistValidationError as exc:
@@ -2466,7 +2794,17 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
         "Backups/health: "
         f"merged_duplicates={removal_stats['merged_duplicate']} "
         f"backup_streams={removal_stats['backup_stream']} "
-        f"health_hidden={removal_stats['health_hidden']}"
+        f"health_hidden={removal_stats['health_hidden']} "
+        f"strike_kept={removal_stats['health_strike_kept']} "
+        f"radio_unhealthy={removal_stats['radio_unhealthy']}"
+    )
+    print(
+        "Logos: "
+        f"api_added={removal_stats['logo_api_added']} "
+        f"checked={removal_stats['logo_checked']} "
+        f"dead={removal_stats['logo_dead']} "
+        f"replaced={removal_stats['logo_replaced']} "
+        f"removed={removal_stats['logo_removed']}"
     )
     print(
         "Verified tier: " + " ".join(
@@ -2504,6 +2842,9 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
             pass
         raise
 
+    # Strike counts persist only once a validated playlist has
+    # published, so a failed build never counts towards hiding.
+    save_health_strikes(base_dir, strike_state)
     print(f"Wrote {stats['total']} channels in {stats['groups']} countries/groups")
     # TV guide for the main countries; failures keep the old guide and
     # never undo the playlist publish above.

@@ -24,16 +24,19 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
   channels by default (footer Zap: Stable/All toggle), while search,
   roulette and number jump reach every channel
 - **Radio that plays** — priority-country stations are picked per country,
-  HTTPS-first (browsers block plain-HTTP radio), health-checked daily,
-  and proven-dead stations are hidden until they recover
+  HTTPS-first (browsers block plain-HTTP radio), only stations whose
+  Radio Browser health check passed with no SSL error, health-checked
+  daily, and stations proven dead three builds running are hidden
+  until they recover (a one-day hiccup never removes a channel)
 - **TV guide** — Now/Next under the player and a **G** guide grid in
   24 countries including Albanian, Kosovo, Montenegro, Italy, UK,
   Germany, France, Spain and the United States
 - **Backup streams** — duplicate copies of a channel merge into one entry;
   if the main stream fails, the player tries a backup automatically
-- **Health checks** — dead Albanian/Kosovo channels and dead
-  priority-country radio stations are hidden until they recover;
-  dead-channel auto-skip and auto-reconnect everywhere else
+- **Health checks** — Albanian/Kosovo/Italy/UK/Montenegro channels and
+  priority-country radio stations proven dead three daily builds
+  running are hidden until they recover; dead logos are cleaned with
+  fallbacks; dead-channel auto-skip and auto-reconnect everywhere else
 - **Favourites, recently watched, pinned countries, continue watching**
   and country memory (opens where you left off, no IP lookup, nothing
   sent anywhere)

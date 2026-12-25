@@ -2,6 +2,25 @@
 
 ## Unreleased — feature freeze
 
+- 📋 Playlist builder sensible bits (Ed, build 182; Gemini + Grok
+  ideas, adapted not pasted): radio now only picks stations whose
+  Radio Browser last check passed with no SSL error
+  (`lastcheckok=1`, `ssl_error=0`, `hidebroken=true`,
+  `url_resolved`, clickcount/votes ordering, HTTPS-first); dead
+  logos are cleaned with bounded rotating HEAD checks and fall back
+  through duplicate copies' logos, the radio favicon and the
+  iptv-org logos API (HTTPS only, exact `tvg-id` preserved);
+  health-probed channels are only hidden after 3 consecutive daily
+  dead verdicts (`health-strikes.json`, committed by the daily
+  workflow), so a temporary hiccup never wipes a channel; backup
+  streams prefer HTTPS then HLS; published entries carry minimal
+  attributes only. Skipped: gzip/country slices, duplicate Alt
+  entries (backups already merged) and third-party EPG URL tags.
+  All countries equal, free/legal filters, blocked/extra,
+  backups/dedupe/sorting and the daily 05:00 UTC rebuild preserved;
+  a collapsed build still never replaces the good playlist.
+  Builder/playlist only — player and Lite untouched.
+
 - 🗂️ More starts unpressed (Ed, build 181): starting the
   app could show the Less button already pressed with the
   More row open. Fresh load (and PWA resume) now starts
