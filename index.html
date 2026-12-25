@@ -599,6 +599,9 @@ header .brand{flex:0 0 auto}
 #channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
 #channelSummary{display:block;max-width:1440px;margin:0 auto 12px;padding:0 20px;color:var(--textMuted,#aeb8cc);font-size:15px;font-weight:700}
 #channelFilters[hidden],#topSections[hidden],#list[hidden],#browseToggle[hidden]{display:none!important}
+#returnHomeBtn{position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:1300;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:var(--accent,#f5c542);color:var(--accentText,#111827);font:inherit;font-weight:850;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+#returnHomeBtn[hidden]{display:none}
+#returnHomeBtn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 #moreBtn{display:none}
 #liveBtn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default}
 #liveBtn .liveDot{color:#e33}
@@ -669,6 +672,7 @@ header .brand{flex:0 0 auto}
 </head>
 <body>
 <a id="skipLink" href="#channelFilters">Skip to channels</a>
+<button id="returnHomeBtn" type="button" aria-label="Return to the front page" hidden><span aria-hidden="true">⌂</span><span id="returnHomeLabel">Home</span></button>
 <header>
   <div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div>
   <button id="siteMenuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open site menu">☰</button>
@@ -790,6 +794,16 @@ header .brand{flex:0 0 auto}
     menuBtn.textContent=open?'✕':'☰';
   }
   if(menuBtn)menuBtn.addEventListener('click',function(){menuSet(!nav.classList.contains('open'));});
+  var returnHomeBtn=document.getElementById('returnHomeBtn');
+  if(returnHomeBtn){
+    var syncReturnHome=function(){returnHomeBtn.hidden=window.scrollY<320;};
+    window.addEventListener('scroll',syncReturnHome,{passive:true});
+    syncReturnHome();
+    returnHomeBtn.addEventListener('click',function(){
+      var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
+    });
+  }
   if(nav){
     nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){menuSet(false);});});
     [['navGuideBtn','guideBtn'],['navNewsBtn','newsBtn']].forEach(function(pair){
@@ -5314,15 +5328,17 @@ function applyStatic(){
  setText(byId("loadOwn"),d.loadLink);setText(byId("ownFileLabel"),d.upload);setText(byId("ownStatus"),d.ownNote);
  setText(byId("browseCountries"),d.countries);setText(byId("browseCategories"),d.categories);
  var navCopy={
-  en:{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"},
-  sq:{watch:"Shiko",browse:"Shfleto kanalet",about:"Rreth nesh",menu:"Hap menunë",close:"Mbyll menunë"},
-  it:{watch:"Guarda",browse:"Sfoglia i canali",about:"Chi siamo",menu:"Apri il menu",close:"Chiudi il menu"},
-  de:{watch:"Ansehen",browse:"Kanäle entdecken",about:"Über uns",menu:"Menü öffnen",close:"Menü schließen"},
-  fr:{watch:"Regarder",browse:"Parcourir les chaînes",about:"À propos",menu:"Ouvrir le menu",close:"Fermer le menu"},
-  es:{watch:"Ver",browse:"Explorar canales",about:"Acerca de",menu:"Abrir menú",close:"Cerrar menú"},
-  tr:{watch:"İzle",browse:"Kanallara göz at",about:"Hakkında",menu:"Menüyü aç",close:"Menüyü kapat"}
- }[lang]||{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"};
+  en:{watch:"Watch",browse:"Browse channels",about:"About",home:"Home",menu:"Open site menu",close:"Close site menu"},
+  sq:{watch:"Shiko",browse:"Shfleto kanalet",about:"Rreth nesh",home:"Kreu",menu:"Hap menunë",close:"Mbyll menunë"},
+  it:{watch:"Guarda",browse:"Sfoglia i canali",about:"Chi siamo",home:"Inizio",menu:"Apri il menu",close:"Chiudi il menu"},
+  de:{watch:"Ansehen",browse:"Kanäle entdecken",about:"Über uns",home:"Start",menu:"Menü öffnen",close:"Menü schließen"},
+  fr:{watch:"Regarder",browse:"Parcourir les chaînes",about:"À propos",home:"Accueil",menu:"Ouvrir le menu",close:"Fermer le menu"},
+  es:{watch:"Ver",browse:"Explorar canales",about:"Acerca de",home:"Inicio",menu:"Abrir menú",close:"Cerrar menú"},
+  tr:{watch:"İzle",browse:"Kanallara göz at",about:"Hakkında",home:"Ana sayfa",menu:"Menüyü aç",close:"Menüyü kapat"}
+ }[lang]||{watch:"Watch",browse:"Browse channels",about:"About",home:"Home",menu:"Open site menu",close:"Close site menu"};
  setText(byId("navWatch"),navCopy.watch);setText(byId("navBrowse"),navCopy.browse);setText(byId("navAbout"),navCopy.about);
+ setText(byId("returnHomeLabel"),navCopy.home);
+ var returnHomeBtn=byId("returnHomeBtn");if(returnHomeBtn)returnHomeBtn.setAttribute("aria-label",navCopy.home);
  setText(byId("navGuideBtn"),d.guide);setText(byId("navNewsBtn"),d.news);
  var menuBtn=byId("siteMenuBtn");if(menuBtn){menuBtn.dataset.menuOpenLabel=navCopy.menu;menuBtn.dataset.menuCloseLabel=navCopy.close;menuBtn.setAttribute("aria-label",menuBtn.getAttribute("aria-expanded")==="true"?navCopy.close:navCopy.menu);}
  setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);
