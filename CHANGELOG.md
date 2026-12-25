@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🗑️ Sleep and Holidays removed (Ed, build 178): the
+  Sleep timer is gone from the main player — the
+  "Sleep Off" button in More, the radio player's 🌙
+  button and the podcast sleep button, with their
+  timers, labels in all 7 languages and CSS. The
+  Holidays button and its slide-over panel are gone
+  too, with the destinations/public-holidays code
+  (Wikivoyage/Nager.Date), labels in all 7 languages,
+  its Back/Escape panel entry and its saved country/tab
+  keys cleared on load. The Christmas "Happy Holidays"
+  greeting stays. More and Settings open clean with no
+  dead buttons. No tab pressed at start, full-width
+  festive banner and safe area, Listen + Mute, zoom
+  lock, Santa greeting banner, Eagle Info, tabs above
+  Settings/More, favourites inside tabs, own playlist
+  TV only, radio, removals, Preview deleted and
+  Podcasts unchanged; Quiz, Fit/Fill, Sudoku and
+  Diagnostics stay gone. Main player only, Lite
+  untouched (Lite keeps its own sleep timer).
+
 - 🗑️ Quiz and Fit/Fill removed (Ed, build 177): the
   Quiz button in More is gone completely — button,
   panel, questions and labels in all 7 languages,

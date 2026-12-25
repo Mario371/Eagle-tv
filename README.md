@@ -40,9 +40,8 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
 - **12 themes** including Classic Gold, Daylight Studio, Adriatic Dusk,
   Velvet Opera, High-Contrast, Synthwave and System auto light/dark
 - **Live Signal info** (resolution, fps, bitrate, buffer), Cinema/dim,
-  Fit/Fill, Picture-in-Picture, 🏖️ Holidays (destinations and
-  public holidays by country), lock-screen controls,
-  sleep timer, share channel links, and paste/upload your own M3U
+  Picture-in-Picture, lock-screen controls,
+  share channel links, and paste/upload your own M3U
 - **Lite page** for weaker TV browsers — simple, light, with favourites,
   Surprise, Last channel, sleep timer and soft-picture controls.
   Known weak TVs are sent there automatically
