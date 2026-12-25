@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- ▶️ YouTube Official broadcaster live streams list removed
+  (Ed's phone photo: the 17 channels are mostly dead, he
+  would rather search himself): the YouTube Live tab is now
+  search-only like Twitch — Search YouTube bar, Search,
+  Live only toggle, results and pasted-link play, all inside
+  Eagle TV through YouTube's own player. The 17 official
+  entries no longer join the main channel list or main
+  search, the live-check updated text and LIVE NOW / Not
+  live now card badges are gone, and the builder no longer
+  runs the 3-hourly youtubeLive check (news and presenter
+  shards are untouched). Saved YouTube favourites and
+  recently watched still play from their saved entries.
+  Welcome wording now says search YouTube and Twitch, in
+  all 7 languages. Diagnostics shows build 151. Main
+  player only, Lite untouched.
+
 - 📰 Eagle News ticker a little bigger and smooth (Ed: it
   froze/juddered while moving on his phone): height
   38px → 43px plus safe-area, headline text 15px → 17px,

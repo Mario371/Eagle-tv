@@ -15,10 +15,9 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
 
 - **12,800+ free TV channels and radio stations** in country drop-downs,
   or browse by category (News, Sport, Movies, Kids, Music…)
-- **▶ YouTube Live** — official broadcaster live streams embedded
-  with YouTube's own player; tap the ▶ YouTube Live button in the
-  player controls (or open the ▶ YouTube Live group) and pick one
-  (TV on the left, Radio on the right) with flags, logos and search
+- **▶ YouTube Live / Twitch** — search-only tabs: search by name
+  (YouTube has a Live only option), results play inside Eagle TV
+  through each service's own embedded player; pasted links play too
 - **✓ Verified tier** — Albanian, Kosovo, Italy and UK channels, plus
   Albania/Kosovo/Italy/UK/Montenegro radio, proven live on the daily
   check carry a Verified badge; Channel Up/Down zap sticks to verified

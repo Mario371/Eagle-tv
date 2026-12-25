@@ -2192,7 +2192,7 @@ VOICE_TEST_CANDIDATES = {
 WELCOME_LINES = [
     {"presenter": "female", "text": "Welcome to Eagle TV! It's free TV and radio, from all around the world, all in one place. There's no sign-up, and nothing to pay. And every single day, thousands of channels and radio stations are checked and updated, so your list is always fresh."},
     {"presenter": "male", "text": "You can browse by country. Or, switch to Categories, and find news, sport, films, music, kids and more, across every country. Radio is here too, by country, so wherever you are, there's music, sport and news to listen to."},
-    {"presenter": "female", "text": "You'll also find official YouTube Live channels from the broadcasters themselves. There's a TV guide, showing what's on now, and what's on next. And our Teletext pages bring you world news, sport, business, technology, entertainment, and even your daily horoscope."},
+    {"presenter": "female", "text": "You can also search YouTube and Twitch and watch inside Eagle TV. There's a TV guide, showing what's on now, and what's on next. And our Teletext pages bring you world news, sport, business, technology, entertainment, and even your daily horoscope."},
     {"presenter": "male", "text": "Tap Listen, and the two of us will read the headlines to you. Star your favourites, pin your countries to the top, and enjoy the quiet standby music, while the news cycles on screen."},
     {"presenter": "female", "text": "Watch your way. Cast to your TV. Use Cinema mode, to dim everything around the picture. Choose from twelve themes, or bring your own playlist. And if your TV is an older, weaker model, our Lite page keeps it simple, and fast."},
     {"presenter": "male", "text": "Eagle TV is free, for everyone. If you enjoy it, the Support button helps keep it going, but only if you wish. Pick a channel below... and happy watching!"},
@@ -2204,7 +2204,7 @@ WELCOME_LINES_I18N = {
     "sq": [
         {"presenter": "female", "text": "Mirë se vini në Eagle TV! Është televizion dhe radio falas, nga e gjithë bota, të gjitha në një vend. Nuk ka regjistrim dhe asgjë për të paguar. Dhe çdo ditë, mijëra kanale dhe stacione radio kontrollohen dhe përditësohen, kështu që lista juaj është gjithmonë e freskët."},
         {"presenter": "male", "text": "Mund të shfletoni sipas vendit. Ose kaloni te Kategoritë dhe gjeni lajme, sport, filma, muzikë, programe për fëmijë dhe më shumë, nga çdo vend. Edhe radio është këtu, sipas vendit, kështu që kudo që të jeni, ka muzikë, sport dhe lajme për të dëgjuar."},
-        {"presenter": "female", "text": "Do të gjeni edhe kanale zyrtare YouTube Live nga vetë transmetuesit. Ka një udhëzues televiziv që tregon çfarë po transmetohet tani dhe çfarë vjen më pas. Dhe faqet tona të Teletextit ju sjellin lajme nga bota, sport, ekonomi, teknologji, argëtim dhe madje horoskopin tuaj të përditshëm."},
+        {"presenter": "female", "text": "Mund të kërkoni edhe në YouTube dhe Twitch dhe t'i shikoni brenda Eagle TV. Ka një udhëzues televiziv që tregon çfarë po transmetohet tani dhe çfarë vjen më pas. Dhe faqet tona të Teletextit ju sjellin lajme nga bota, sport, ekonomi, teknologji, argëtim dhe madje horoskopin tuaj të përditshëm."},
         {"presenter": "male", "text": "Shtypni Dëgjo dhe ne të dy do t'ju lexojmë titujt. Shënoni të preferuarat tuaja, vendosni vendet tuaja në krye dhe shijoni muzikën e qetë të sfondit, ndërsa lajmet rrotullohen në ekran."},
         {"presenter": "female", "text": "Shikoni si të doni. Transmetoni në televizorin tuaj. Përdorni modalitetin Cinema për të errësuar gjithçka rreth figurës. Zgjidhni nga dymbëdhjetë tema, ose sillni listën tuaj. Dhe nëse televizori juaj është një model më i vjetër dhe më i dobët, faqja jonë Lite e mban atë të thjeshtë dhe të shpejtë."},
         {"presenter": "male", "text": "Eagle TV është falas për të gjithë. Nëse ju pëlqen, butoni Mbështetje ndihmon ta mbajmë në punë, por vetëm nëse dëshironi. Zgjidhni një kanal më poshtë... dhe shikim të këndshëm!"},
@@ -2212,7 +2212,7 @@ WELCOME_LINES_I18N = {
     "it": [
         {"presenter": "female", "text": "Benvenuti su Eagle TV! È TV e radio gratuite, da tutto il mondo, tutto in un unico posto. Non serve registrarsi e non c'è nulla da pagare. E ogni giorno migliaia di canali e stazioni radio vengono controllati e aggiornati, così la vostra lista è sempre fresca."},
         {"presenter": "male", "text": "Potete sfogliare per paese. Oppure passate alle Categorie e trovate notizie, sport, film, musica, programmi per bambini e molto altro, da ogni paese. C'è anche la radio, per paese, così ovunque siate ci sono musica, sport e notizie da ascoltare."},
-        {"presenter": "female", "text": "Troverete anche canali ufficiali YouTube Live delle stesse emittenti. C'è una guida TV che mostra cosa c'è ora e cosa viene dopo. E le nostre pagine Teletext vi portano notizie dal mondo, sport, economia, tecnologia, spettacolo e persino il vostro oroscopo quotidiano."},
+        {"presenter": "female", "text": "Potete anche cercare su YouTube e Twitch e guardarli dentro Eagle TV. C'è una guida TV che mostra cosa c'è ora e cosa viene dopo. E le nostre pagine Teletext vi portano notizie dal mondo, sport, economia, tecnologia, spettacolo e persino il vostro oroscopo quotidiano."},
         {"presenter": "male", "text": "Toccate Ascolta e noi due vi leggeremo i titoli. Segnate i vostri preferiti, fissate i vostri paesi in alto e godetevi la tranquilla musica di sottofondo, mentre le notizie scorrono sullo schermo."},
         {"presenter": "female", "text": "Guardate come volete. Trasmettete sulla vostra TV. Usate la modalità Cinema per oscurare tutto intorno all'immagine. Scegliete tra dodici temi, o portate la vostra playlist. E se la vostra TV è un modello più vecchio e debole, la nostra pagina Lite la mantiene semplice e veloce."},
         {"presenter": "male", "text": "Eagle TV è gratuita per tutti. Se vi piace, il pulsante Supporto aiuta a mantenerla attiva, ma solo se lo desiderate. Scegliete un canale qui sotto... e buona visione!"},
@@ -2220,7 +2220,7 @@ WELCOME_LINES_I18N = {
     "de": [
         {"presenter": "female", "text": "Willkommen bei Eagle TV! Das ist kostenloses Fernsehen und Radio, aus aller Welt, alles an einem Ort. Keine Anmeldung, und nichts zu bezahlen. Und jeden Tag werden Tausende von Kanälen und Radiosendern geprüft und aktualisiert, damit Ihre Liste immer frisch ist."},
         {"presenter": "male", "text": "Sie können nach Land stöbern. Oder wechseln Sie zu den Kategorien und finden Sie Nachrichten, Sport, Filme, Musik, Kinderprogramme und mehr, aus jedem Land. Auch Radio ist hier, nach Land, sodass es überall Musik, Sport und Nachrichten zum Hören gibt."},
-        {"presenter": "female", "text": "Sie finden auch offizielle YouTube-Live-Kanäle der Sender selbst. Es gibt eine Programmübersicht, die zeigt, was jetzt läuft und was als Nächstes kommt. Und unsere Teletext-Seiten bringen Ihnen Weltnachrichten, Sport, Wirtschaft, Technologie, Unterhaltung und sogar Ihr tägliches Horoskop."},
+        {"presenter": "female", "text": "Sie können auch YouTube und Twitch durchsuchen und in Eagle TV ansehen. Es gibt eine Programmübersicht, die zeigt, was jetzt läuft und was als Nächstes kommt. Und unsere Teletext-Seiten bringen Ihnen Weltnachrichten, Sport, Wirtschaft, Technologie, Unterhaltung und sogar Ihr tägliches Horoskop."},
         {"presenter": "male", "text": "Tippen Sie auf Anhören, und wir beide lesen Ihnen die Schlagzeilen vor. Markieren Sie Ihre Favoriten, heften Sie Ihre Länder oben an und genießen Sie die ruhige Hintergrundmusik, während die Nachrichten auf dem Bildschirm durchlaufen."},
         {"presenter": "female", "text": "Schauen Sie, wie Sie möchten. Übertragen Sie auf Ihren Fernseher. Nutzen Sie den Cinema-Modus, um alles um das Bild herum abzudunkeln. Wählen Sie aus zwölf Designs, oder bringen Sie Ihre eigene Playlist mit. Und wenn Ihr Fernseher ein älteres, schwächeres Modell ist, hält unsere Lite-Seite alles einfach und schnell."},
         {"presenter": "male", "text": "Eagle TV ist kostenlos für alle. Wenn es Ihnen gefällt, hilft der Support-Button, es am Laufen zu halten, aber nur wenn Sie möchten. Wählen Sie unten einen Kanal... und viel Spaß beim Schauen!"},
@@ -2228,7 +2228,7 @@ WELCOME_LINES_I18N = {
     "fr": [
         {"presenter": "female", "text": "Bienvenue sur Eagle TV ! C'est la TV et la radio gratuites, du monde entier, tout au même endroit. Aucune inscription, et rien à payer. Et chaque jour, des milliers de chaînes et de stations de radio sont vérifiées et mises à jour, pour que votre liste reste toujours fraîche."},
         {"presenter": "male", "text": "Vous pouvez parcourir par pays. Ou passez aux Catégories et trouvez actualités, sport, films, musique, programmes pour enfants et bien plus, de tous les pays. La radio est là aussi, par pays, alors où que vous soyez, il y a de la musique, du sport et des infos à écouter."},
-        {"presenter": "female", "text": "Vous trouverez aussi des chaînes officielles YouTube Live des diffuseurs eux-mêmes. Il y a un guide TV qui montre ce qui passe maintenant et ce qui vient ensuite. Et nos pages Télétexte vous apportent l'actualité mondiale, le sport, l'économie, la technologie, le divertissement et même votre horoscope du jour."},
+        {"presenter": "female", "text": "Vous pouvez aussi rechercher sur YouTube et Twitch et les regarder dans Eagle TV. Il y a un guide TV qui montre ce qui passe maintenant et ce qui vient ensuite. Et nos pages Télétexte vous apportent l'actualité mondiale, le sport, l'économie, la technologie, le divertissement et même votre horoscope du jour."},
         {"presenter": "male", "text": "Touchez Écouter, et nous vous lirons les titres à deux. Marquez vos favoris, épinglez vos pays en haut et profitez de la douce musique de fond, pendant que les infos défilent à l'écran."},
         {"presenter": "female", "text": "Regardez comme vous voulez. Diffusez sur votre téléviseur. Utilisez le mode Cinéma pour assombrir tout autour de l'image. Choisissez parmi douze thèmes, ou apportez votre propre playlist. Et si votre téléviseur est un modèle plus ancien et moins puissant, notre page Lite le garde simple et rapide."},
         {"presenter": "male", "text": "Eagle TV est gratuit pour tout le monde. Si vous l'aimez, le bouton Soutien aide à le faire vivre, mais seulement si vous le souhaitez. Choisissez une chaîne ci-dessous... et bon visionnage !"},
@@ -2236,7 +2236,7 @@ WELCOME_LINES_I18N = {
     "es": [
         {"presenter": "female", "text": "¡Bienvenidos a Eagle TV! Es TV y radio gratuitas, de todo el mundo, todo en un solo lugar. No hay registro y nada que pagar. Y cada día se comprueban y actualizan miles de canales y emisoras de radio, para que vuestra lista esté siempre fresca."},
         {"presenter": "male", "text": "Podéis explorar por país. O cambiad a Categorías y encontrad noticias, deporte, películas, música, programas infantiles y mucho más, de todos los países. La radio también está aquí, por país, así que estéis donde estéis hay música, deporte y noticias para escuchar."},
-        {"presenter": "female", "text": "También encontraréis canales oficiales de YouTube Live de las propias emisoras. Hay una guía de TV que muestra qué hay ahora y qué viene después. Y nuestras páginas de Teletexto os traen noticias del mundo, deporte, economía, tecnología, entretenimiento e incluso vuestro horóscopo diario."},
+        {"presenter": "female", "text": "También podéis buscar en YouTube y Twitch y verlos dentro de Eagle TV. Hay una guía de TV que muestra qué hay ahora y qué viene después. Y nuestras páginas de Teletexto os traen noticias del mundo, deporte, economía, tecnología, entretenimiento e incluso vuestro horóscopo diario."},
         {"presenter": "male", "text": "Tocad Escuchar y los dos os leeremos los titulares. Marcad vuestros favoritos, fijad vuestros países arriba y disfrutad de la tranquila música de fondo, mientras las noticias pasan por la pantalla."},
         {"presenter": "female", "text": "Mirad como queráis. Transmitid a vuestro televisor. Usad el modo Cine para oscurecer todo alrededor de la imagen. Elegid entre doce temas, o traed vuestra propia lista. Y si vuestro televisor es un modelo más antiguo y débil, nuestra página Lite lo mantiene sencillo y rápido."},
         {"presenter": "male", "text": "Eagle TV es gratis para todos. Si os gusta, el botón de Apoyo ayuda a mantenerlo en marcha, pero solo si lo deseáis. Elegid un canal abajo... ¡y feliz visionado!"},
@@ -2244,7 +2244,7 @@ WELCOME_LINES_I18N = {
     "tr": [
         {"presenter": "female", "text": "Eagle TV'ye hoş geldiniz! Dünyanın her yerinden ücretsiz TV ve radyo, hepsi tek bir yerde. Kayıt yok ve ödenecek hiçbir şey yok. Ve her gün binlerce kanal ve radyo istasyonu kontrol edilip güncelleniyor, böylece listeniz her zaman taze kalıyor."},
         {"presenter": "male", "text": "Ülkeye göre gezinebilirsiniz. Ya da Kategorilere geçip her ülkeden haber, spor, film, müzik, çocuk programları ve daha fazlasını bulabilirsiniz. Radyo da burada, ülkeye göre; nerede olursanız olun dinleyecek müzik, spor ve haber var."},
-        {"presenter": "female", "text": "Yayıncıların kendisinden resmi YouTube Live kanallarını da bulacaksınız. Şu anda ne olduğunu ve sırada ne olduğunu gösteren bir TV rehberi var. Teletext sayfalarımız ise size dünya haberleri, spor, ekonomi, teknoloji, eğlence ve hatta günlük burcunuzu getiriyor."},
+        {"presenter": "female", "text": "YouTube ve Twitch'te arama yapıp Eagle TV içinde de izleyebilirsiniz. Şu anda ne olduğunu ve sırada ne olduğunu gösteren bir TV rehberi var. Teletext sayfalarımız ise size dünya haberleri, spor, ekonomi, teknoloji, eğlence ve hatta günlük burcunuzu getiriyor."},
         {"presenter": "male", "text": "Dinle'ye dokunun, ikimiz size manşetleri okuyalım. Favorilerinizi işaretleyin, ülkelerinizi en üste sabitleyin ve haberler ekranda dönerken sakin arka plan müziğinin keyfini çıkarın."},
         {"presenter": "female", "text": "Nasıl isterseniz öyle izleyin. Televizyonunuza aktarın. Görüntünün etrafındaki her şeyi karartmak için Sinema modunu kullanın. On iki temadan birini seçin ya da kendi listenizi getirin. Televizyonunuz daha eski ve zayıf bir modelse, Lite sayfamız her şeyi basit ve hızlı tutar."},
         {"presenter": "male", "text": "Eagle TV herkes için ücretsiz. Beğenirseniz, Destek düğmesi onu ayakta tutmaya yardımcı olur, ama yalnızca isterseniz. Aşağıdan bir kanal seçin... ve iyi seyirler!"},
@@ -2594,116 +2594,11 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     except Exception as exc:
         print(f"News update failed ({exc}) — playlist already published", file=sys.stderr)
     try:
-        update_youtube_live(base_dir)
-    except Exception as exc:
-        print(f"YouTube live check failed ({exc}) — playlist already published",
-              file=sys.stderr)
-    try:
         render_news_audio(base_dir)
     except Exception as exc:
         print(f"News audio failed ({exc}) — device voice fallback", file=sys.stderr)
     print(format_sanity_summary(stats, schemes, epg_results))
     return stats
-
-
-# ▶ YouTube Live status (Ed, 2026-12-25): the 17 official broadcaster
-# channels in the player's YouTube tab. Checked with the news every
-# 3 hours so cards can be marked ● LIVE NOW / Not live now instead of
-# people tapping channels that are off air. A channel's /live page
-# carries "isLive":true only while it is actually broadcasting.
-# Unknown (consent wall, network) keeps the previous status; failure
-# never breaks the playlist or news.
-YOUTUBE_LIVE_IDS = [
-    "UCyny-dfYPbE-CjAkzkZqF8A",  # Top Channel / Top News
-    "UCQFOH34LO3V_SEIVRs-ZNqw",  # TV Klan
-    "UCpiewjt_Bvzkebn6l1hwWOg",  # RTSH
-    "UCrhOdWxeea0IF_H7jV4y7tQ",  # Syri TV
-    "UCm7xhcX-x1Yi3E0WYy4RiZQ",  # TËVË 1
-    "UCSrZ3UV4jOidv8ppoVuvW9Q",  # Euronews
-    "UCoMdktPbSTixAyNGwb-UYkQ",  # Sky News
-    "UCCCPCZNChQdGa9EkATeye4g",  # FRANCE 24
-    "UCknLrEdhRCp1aegoMqRaCZg",  # DW News
-    "UCNye-wNBqNL5ZzHSJj3l8Bg",  # Al Jazeera English
-    "UCBi2mrWuNuyYy4gbM6fU18Q",  # ABC News
-    "UCeY0bbntWzzVIaj2z3QigXg",  # NBC News
-    "UC0vn8ISa4LKMunLbzaXLnOQ",  # GB News
-    "UCTrQ7HXWRRxr7OsOtodr2_w",  # Channel 4 News
-    "UCLA_DiR1FfKNvjuUpBHmylQ",  # NASA
-    "UCSJ4gkVC6NrvII8umztf0Ow",  # Lofi Girl
-]
-
-
-def fetch_youtube_live_page(channel_id):
-    req = urllib.request.Request(
-        f"https://www.youtube.com/channel/{channel_id}/live",
-        headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                          "AppleWebKit/537.36 (KHTML, like Gecko) "
-                          "Chrome/124.0 Safari/537.36",
-            "Accept-Language": "en-GB,en;q=0.9",
-            "Cookie": "CONSENT=YES+cb; SOCS=CAI",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", "ignore")
-
-
-def youtube_live_status(html_text):
-    """True = broadcasting now, False = page loaded, not live,
-    None = could not tell (consent wall / odd page)."""
-    if not html_text or "consent.youtube" in html_text:
-        return None
-    if '"isLive":true' in html_text or '"isLiveNow":true' in html_text:
-        return True
-    if "ytInitialData" in html_text or "ytInitialPlayerResponse" in html_text:
-        return False
-    return None
-
-
-def update_youtube_live(base_dir, fetcher=fetch_youtube_live_page, now=None):
-    """Merge live statuses into shards/news.json as "youtubeLive"
-    (that shard is already committed by both workflow jobs, so no
-    workflow change is needed). Never raises; keeps previous
-    statuses for channels that could not be checked this time."""
-    out = Path(base_dir) / "shards" / "news.json"
-    payload = {}
-    previous = {}
-    try:
-        payload = json.loads(out.read_text(encoding="utf-8"))
-        previous = payload.get("youtubeLive", {}).get("live", {})
-    except Exception:
-        payload, previous = {}, {}
-    live = dict(previous)
-    known = 0
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        pages = pool.map(
-            lambda cid: (cid, _safe_fetch(fetcher, cid)), YOUTUBE_LIVE_IDS
-        )
-        for cid, page in pages:
-            status = youtube_live_status(page) if page else None
-            if status is not None:
-                live[cid] = status
-                known += 1
-    if not known and previous:
-        print("YouTube live check: nothing could be checked — previous kept")
-        return previous
-    checked = (now or datetime.now(timezone.utc)).isoformat()
-    payload["youtubeLive"] = {"checked": checked, "live": live}
-    out.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write_text(
-        out, json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    )
-    on = sum(1 for v in live.values() if v)
-    print(f"YouTube live check: {on}/{len(live)} live ({known} checked) "
-          f"-> shards/news.json")
-    return live
-
-
-def _safe_fetch(fetcher, channel_id):
-    try:
-        return fetcher(channel_id)
-    except Exception:
-        return None
 
 
 def update_news_only(base_dir=None):
@@ -2715,10 +2610,6 @@ def update_news_only(base_dir=None):
         update_all_news(base_dir)
     except Exception as exc:
         print(f"News update failed ({exc}) — previous headlines kept", file=sys.stderr)
-    try:
-        update_youtube_live(base_dir)
-    except Exception as exc:
-        print(f"YouTube live check failed ({exc}) — previous kept", file=sys.stderr)
     try:
         render_news_audio(base_dir)
     except Exception as exc:
