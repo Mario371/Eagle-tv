@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🟣 Popular Twitch list removed entirely (Ed's photo showed it
+  twice on the phone Twitch tab, and he does not want it at
+  all): the curated popular group is gone from the Twitch tab,
+  the main list and main search. The Twitch tab is now just the
+  Search Twitch bar and button, real search results, and
+  exact-name/link play in Twitch's official player. Saved
+  Twitch favourites and recently watched still play. YouTube's
+  Official broadcaster group was checked, appears once, and
+  stays. Cinema/Broadcast/Lite, Quiz and everything else
+  preserved; main player only, Lite untouched.
+
 - 🧩 Sudoku removed (Ed does not understand the game): More
   button, panel, generator/UI code, styles and labels in all
   seven languages gone; Back-panel list updated; any saved

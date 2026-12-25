@@ -2020,21 +2020,10 @@ const YOUTUBE_LIVE=[
   logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
   verified:true,category,youtube:id}));
 window.__eagleYouTubeLive=YOUTUBE_LIVE;
-// 🟣 Popular Twitch channels (Ed, 2026-12-25): verified logins,
-// played only through Twitch's official embedded player.
-const TWITCH_CHANNELS=[
- ["Kai Cenat","kaicenat"],["Ibai","ibai"],["Ninja","ninja"],
- ["AuronPlay","auronplay"],["Rubius","rubius"],["xQc","xqc"],
- ["TheGrefg","thegrefg"],["shroud","shroud"],["CaseOh","caseoh_"],
- ["pokimane","pokimane"],["sodapoppin","sodapoppin"],
- ["summit1g","summit1g"],["HasanAbi","hasanabi"],
- ["Asmongold","asmongold"],["loltyler1","loltyler1"],
- ["Jynxzi","jynxzi"],["Ludwig","ludwig"],["Ironmouse","ironmouse"]
-].map(([name,login])=>({name:name+" (Twitch)",grp:"🟣 Twitch",
-  url:"https://player.twitch.tv/?channel="+login,
-  logo:"",tvgId:"",tvgName:"",backups:[],source:"unknown",backupSources:[],
-  verified:true,category:"general",twitch:login}));
-window.__eagleTwitch=TWITCH_CHANNELS;
+/* Twitch has no curated popular list (Ed, 2026-12-25): the
+   Twitch tab is search + exact-name/link play only, through
+   Twitch's official embedded player. Saved Twitch favourites
+   and recently watched still play from their saved entries. */
 let browseMode="countries";
 try{browseMode=localStorage.getItem("eagleTvBrowseMode")==="categories"?"categories":"countries";}catch(e){}
 function browseSync(){
@@ -2146,8 +2135,7 @@ function renderInner(){
     : orderWithPins(orderedGroups().filter(isRadio));
   list.innerHTML="";
   [["📺 TV Channels",tvGroups],["📻 Radio Stations",radioGroups],
-   ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]],
-   ["🟣 Twitch",byGroup.has("🟣 Twitch")?["🟣 Twitch"]:[]]].forEach(([title,gs])=>{
+   ["▶ YouTube Live",byGroup.has("▶ YouTube Live")?["▶ YouTube Live"]:[]]].forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=catMap.get(g)||radioCatMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
@@ -2167,7 +2155,7 @@ function renderInner(){
     if(!openedOne&&preserveOpenGroups&&preserveOpenGroups.has(g)){det.open=true;openedOne=true;}
     const sum=document.createElement('summary');
     sum.innerHTML="<span></span><span class='count'></span>";
-    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g==="🟣 Twitch"?"Popular Twitch channels":g);
+    const fl=flagFor(g);sum.children[0].textContent=(fl?fl+" ":"")+(g==="▶ YouTube Live"?"Official broadcaster live streams":g);
     const countLabel=radioCatMap.has(g)?"stations":"channels";
     sum.children[1].textContent=formatCount(matches,countLabel);det._matchItems=matches;det._countEl=sum.children[1];det._countLabel=countLabel;
     const pin=document.createElement('button');pin.type='button';pin.className='pinBtn'+(isPinned(g)?' on':'');pin.dataset.group=g;
@@ -2251,7 +2239,7 @@ function loadText(text,label){
      list with a handful of channels: reject it so the next source
      is tried and any channels already showing stay. */
   if(!label&&parsed.length<1000)return 0;
-  channels=label?parsed:parsed.concat(YOUTUBE_LIVE,TWITCH_CHANNELS);
+  channels=label?parsed:parsed.concat(YOUTUBE_LIVE);
   try{resolveSavedTvg();}catch(e){}
   try{
     render();
@@ -5804,9 +5792,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#twResults .twCard small{display:block;margin-top:3px;font:600 13px system-ui,sans-serif;opacity:.7}'+
     '#twResults .twCard:focus-visible{outline:2px solid #9146FF;outline-offset:2px}'+
     '#twResults .twHead{font:800 16px system-ui,sans-serif;color:var(--text,#fff);margin:0 0 10px}'+
-    '#twResults details.twPopular{margin:0}'+
-    '#twResults details.twPopular .twGrid{padding:0 12px 14px}'+
-    '#twResults details.twPopular summary .count{font:600 13px system-ui,sans-serif;opacity:.7}'+
     '#twResults .twResHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}'+
     '#twResults .twResHead b{flex:1 1 auto;font:800 16px system-ui,sans-serif;color:var(--text,#fff)}'+
     '#twResults .twResHead button{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 14px system-ui,sans-serif;cursor:pointer}'+
@@ -6076,13 +6061,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      if search ever fails, popular suggestions + exact-name play
      remain. No extraction, no secret key. */
   var TW_STR={
-    en:{ph:'Search Twitch…',go:'Search',note:'Type anything — results show here and play in Twitch’s own player. Pasting a Twitch link plays it straight away.',searching:'Searching Twitch…',resultsFor:'Results for “{q}”',clearRes:'Clear',liveNow:'● LIVE',viewers:'{n} watching',offline:'Offline',followers:'{n} followers',noRes:'No results found — try different words.',failRes:'Search could not load here just now — popular channels below still work, or try again.',playsHere:'Tap a result — it plays here in Eagle TV, in Twitch’s own player.',popular:'Popular Twitch channels',playExact:'▶ Play @{n}',exactSub:'Exact channel name on Twitch',bad:'That does not look like a Twitch channel name — try letters, numbers and underscores, or paste a twitch.tv link.'},
-    sq:{ph:'Kërko në Twitch…',go:'Kërko',note:'Shkruaj çfarëdo — rezultatet dalin këtu dhe luhen në player-in e Twitch. Ngjitja e një lidhjeje Twitch e luan menjëherë.',searching:'Duke kërkuar në Twitch…',resultsFor:'Rezultate për “{q}”',clearRes:'Pastro',liveNow:'● LIVE',viewers:'{n} duke parë',offline:'Jo live',followers:'{n} ndjekës',noRes:'Nuk u gjet asgjë — provo fjalë të tjera.',failRes:'Kërkimi nuk u ngarkua këtu tani — kanalet popullore më poshtë punojnë, ose provo përsëri.',playsHere:'Prek një rezultat — luhet këtu në Eagle TV, në player-in e Twitch.',popular:'Kanale popullore Twitch',playExact:'▶ Luaj @{n}',exactSub:'Emri i saktë i kanalit në Twitch',bad:'Kjo nuk duket si emër kanali Twitch — provo shkronja, numra dhe viza poshtë, ose ngjit një lidhje twitch.tv.'},
-    it:{ph:'Cerca su Twitch…',go:'Cerca',note:'Scrivi qualsiasi cosa — i risultati appaiono qui e si riproducono nel player di Twitch. Incollare un link Twitch lo riproduce subito.',searching:'Ricerca su Twitch…',resultsFor:'Risultati per “{q}”',clearRes:'Cancella',liveNow:'● LIVE',viewers:'{n} spettatori',offline:'Offline',followers:'{n} follower',noRes:'Nessun risultato — prova altre parole.',failRes:'La ricerca non si è caricata qui ora — i canali popolari qui sotto funzionano, o riprova.',playsHere:'Tocca un risultato — si riproduce qui in Eagle TV, nel player di Twitch.',popular:'Canali Twitch popolari',playExact:'▶ Guarda @{n}',exactSub:'Nome esatto del canale su Twitch',bad:'Non sembra un nome di canale Twitch — prova lettere, numeri e trattini bassi, o incolla un link twitch.tv.'},
-    de:{ph:'Twitch durchsuchen…',go:'Suchen',note:'Irgendwas eingeben — Ergebnisse erscheinen hier und spielen im Twitch-Player. Ein eingefügter Twitch-Link spielt sofort.',searching:'Twitch wird durchsucht…',resultsFor:'Ergebnisse für „{q}“',clearRes:'Löschen',liveNow:'● LIVE',viewers:'{n} Zuschauer',offline:'Offline',followers:'{n} Follower',noRes:'Keine Ergebnisse — versuch andere Wörter.',failRes:'Die Suche konnte hier gerade nicht laden — beliebte Kanäle unten gehen noch, oder versuch es noch einmal.',playsHere:'Tippe auf ein Ergebnis — es spielt hier in Eagle TV, im Twitch-Player.',popular:'Beliebte Twitch-Kanäle',playExact:'▶ @{n} abspielen',exactSub:'Genauer Kanalname auf Twitch',bad:'Das sieht nicht wie ein Twitch-Kanalname aus — Buchstaben, Zahlen und Unterstriche, oder einen twitch.tv-Link einfügen.'},
-    fr:{ph:'Rechercher sur Twitch…',go:'Chercher',note:'Tape n’importe quoi — les résultats s’affichent ici et se lisent dans le lecteur Twitch. Coller un lien Twitch le lit tout de suite.',searching:'Recherche sur Twitch…',resultsFor:'Résultats pour « {q} »',clearRes:'Effacer',liveNow:'● EN DIRECT',viewers:'{n} spectateurs',offline:'Hors ligne',followers:'{n} abonnés',noRes:'Aucun résultat — essaie d’autres mots.',failRes:'La recherche n’a pas pu charger ici pour le moment — les chaînes populaires ci-dessous marchent, ou réessaie.',playsHere:'Touche un résultat — il se lit ici dans Eagle TV, dans le lecteur Twitch.',popular:'Chaînes Twitch populaires',playExact:'▶ Lire @{n}',exactSub:'Nom exact de la chaîne sur Twitch',bad:'Cela ne ressemble pas à un nom de chaîne Twitch — lettres, chiffres et tirets bas, ou colle un lien twitch.tv.'},
-    es:{ph:'Buscar en Twitch…',go:'Buscar',note:'Escribe lo que sea — los resultados aparecen aquí y se reproducen en el reproductor de Twitch. Pegar un enlace de Twitch lo reproduce al instante.',searching:'Buscando en Twitch…',resultsFor:'Resultados para «{q}»',clearRes:'Borrar',liveNow:'● EN VIVO',viewers:'{n} viendo',offline:'Sin conexión',followers:'{n} seguidores',noRes:'Sin resultados — prueba otras palabras.',failRes:'La búsqueda no pudo cargar aquí ahora — los canales populares de abajo funcionan, o inténtalo otra vez.',playsHere:'Toca un resultado — se reproduce aquí en Eagle TV, en el reproductor de Twitch.',popular:'Canales populares de Twitch',playExact:'▶ Ver @{n}',exactSub:'Nombre exacto del canal en Twitch',bad:'Eso no parece un nombre de canal de Twitch — prueba letras, números y guiones bajos, o pega un enlace de twitch.tv.'},
-    tr:{ph:'Twitch\'te ara…',go:'Ara',note:'Ne istersen yaz — sonuçlar burada çıkar ve Twitch oynatıcısında oynar. Twitch bağlantısı yapıştırmak hemen oynatır.',searching:'Twitch’te aranıyor…',resultsFor:'“{q}” için sonuçlar',clearRes:'Temizle',liveNow:'● CANLI',viewers:'{n} izliyor',offline:'Çevrimdışı',followers:'{n} takipçi',noRes:'Sonuç bulunamadı — başka kelimeler dene.',failRes:'Arama şu an burada yüklenemedi — aşağıdaki popüler kanallar çalışıyor, ya da tekrar dene.',playsHere:'Bir sonuca dokun — burada, Eagle TV içinde, Twitch oynatıcısında oynar.',popular:'Popüler Twitch kanalları',playExact:'▶ @{n} oynat',exactSub:'Twitch’teki tam kanal adı',bad:'Bu bir Twitch kanal adına benzemiyor — harf, rakam ve alt çizgi dene veya twitch.tv bağlantısı yapıştır.'}};
+    en:{ph:'Search Twitch…',go:'Search',note:'Type anything — results show here and play in Twitch’s own player. Pasting a Twitch link plays it straight away.',searching:'Searching Twitch…',resultsFor:'Results for “{q}”',clearRes:'Clear',liveNow:'● LIVE',viewers:'{n} watching',offline:'Offline',followers:'{n} followers',noRes:'No results found — try different words.',failRes:'Search could not load here just now — try again, or type an exact channel name.',playsHere:'Tap a result — it plays here in Eagle TV, in Twitch’s own player.',playExact:'▶ Play @{n}',exactSub:'Exact channel name on Twitch',bad:'That does not look like a Twitch channel name — try letters, numbers and underscores, or paste a twitch.tv link.'},
+    sq:{ph:'Kërko në Twitch…',go:'Kërko',note:'Shkruaj çfarëdo — rezultatet dalin këtu dhe luhen në player-in e Twitch. Ngjitja e një lidhjeje Twitch e luan menjëherë.',searching:'Duke kërkuar në Twitch…',resultsFor:'Rezultate për “{q}”',clearRes:'Pastro',liveNow:'● LIVE',viewers:'{n} duke parë',offline:'Jo live',followers:'{n} ndjekës',noRes:'Nuk u gjet asgjë — provo fjalë të tjera.',failRes:'Search could not load here just now — try again, or type an exact channel name.',playsHere:'Prek një rezultat — luhet këtu në Eagle TV, në player-in e Twitch.',playExact:'▶ Luaj @{n}',exactSub:'Emri i saktë i kanalit në Twitch',bad:'Kjo nuk duket si emër kanali Twitch — provo shkronja, numra dhe viza poshtë, ose ngjit një lidhje twitch.tv.'},
+    it:{ph:'Cerca su Twitch…',go:'Cerca',note:'Scrivi qualsiasi cosa — i risultati appaiono qui e si riproducono nel player di Twitch. Incollare un link Twitch lo riproduce subito.',searching:'Ricerca su Twitch…',resultsFor:'Risultati per “{q}”',clearRes:'Cancella',liveNow:'● LIVE',viewers:'{n} spettatori',offline:'Offline',followers:'{n} follower',noRes:'Nessun risultato — prova altre parole.',failRes:'La ricerca non si è caricata qui ora — i canali popolari qui sotto funzionano, o riprova.',playsHere:'Tocca un risultato — si riproduce qui in Eagle TV, nel player di Twitch.',playExact:'▶ Guarda @{n}',exactSub:'Nome esatto del canale su Twitch',bad:'Non sembra un nome di canale Twitch — prova lettere, numeri e trattini bassi, o incolla un link twitch.tv.'},
+    de:{ph:'Twitch durchsuchen…',go:'Suchen',note:'Irgendwas eingeben — Ergebnisse erscheinen hier und spielen im Twitch-Player. Ein eingefügter Twitch-Link spielt sofort.',searching:'Twitch wird durchsucht…',resultsFor:'Ergebnisse für „{q}“',clearRes:'Löschen',liveNow:'● LIVE',viewers:'{n} Zuschauer',offline:'Offline',followers:'{n} Follower',noRes:'Keine Ergebnisse — versuch andere Wörter.',failRes:'Die Suche konnte hier gerade nicht laden — beliebte Kanäle unten gehen noch, oder versuch es noch einmal.',playsHere:'Tippe auf ein Ergebnis — es spielt hier in Eagle TV, im Twitch-Player.',playExact:'▶ @{n} abspielen',exactSub:'Genauer Kanalname auf Twitch',bad:'Das sieht nicht wie ein Twitch-Kanalname aus — Buchstaben, Zahlen und Unterstriche, oder einen twitch.tv-Link einfügen.'},
+    fr:{ph:'Rechercher sur Twitch…',go:'Chercher',note:'Tape n’importe quoi — les résultats s’affichent ici et se lisent dans le lecteur Twitch. Coller un lien Twitch le lit tout de suite.',searching:'Recherche sur Twitch…',resultsFor:'Résultats pour « {q} »',clearRes:'Effacer',liveNow:'● EN DIRECT',viewers:'{n} spectateurs',offline:'Hors ligne',followers:'{n} abonnés',noRes:'Aucun résultat — essaie d’autres mots.',failRes:'Search could not load here just now — try again, or type an exact channel name.',playsHere:'Touche un résultat — il se lit ici dans Eagle TV, dans le lecteur Twitch.',playExact:'▶ Lire @{n}',exactSub:'Nom exact de la chaîne sur Twitch',bad:'Cela ne ressemble pas à un nom de chaîne Twitch — lettres, chiffres et tirets bas, ou colle un lien twitch.tv.'},
+    es:{ph:'Buscar en Twitch…',go:'Buscar',note:'Escribe lo que sea — los resultados aparecen aquí y se reproducen en el reproductor de Twitch. Pegar un enlace de Twitch lo reproduce al instante.',searching:'Buscando en Twitch…',resultsFor:'Resultados para «{q}»',clearRes:'Borrar',liveNow:'● EN VIVO',viewers:'{n} viendo',offline:'Sin conexión',followers:'{n} seguidores',noRes:'Sin resultados — prueba otras palabras.',failRes:'Search could not load here just now — try again, or type an exact channel name.',playsHere:'Toca un resultado — se reproduce aquí en Eagle TV, en el reproductor de Twitch.',playExact:'▶ Ver @{n}',exactSub:'Nombre exacto del canal en Twitch',bad:'Eso no parece un nombre de canal de Twitch — prueba letras, números y guiones bajos, o pega un enlace de twitch.tv.'},
+    tr:{ph:'Twitch\'te ara…',go:'Ara',note:'Ne istersen yaz — sonuçlar burada çıkar ve Twitch oynatıcısında oynar. Twitch bağlantısı yapıştırmak hemen oynatır.',searching:'Twitch’te aranıyor…',resultsFor:'“{q}” için sonuçlar',clearRes:'Temizle',liveNow:'● CANLI',viewers:'{n} izliyor',offline:'Çevrimdışı',followers:'{n} takipçi',noRes:'Sonuç bulunamadı — başka kelimeler dene.',failRes:'Arama şu an burada yüklenemedi — aşağıdaki popüler kanallar çalışıyor, ya da tekrar dene.',playsHere:'Bir sonuca dokun — burada, Eagle TV içinde, Twitch oynatıcısında oynar.',playExact:'▶ @{n} oynat',exactSub:'Twitch’teki tam kanal adı',bad:'Bu bir Twitch kanal adına benzemiyor — harf, rakam ve alt çizgi dene veya twitch.tv bağlantısı yapıştır.'}};
   var twBox=document.createElement('form');
   twBox.id='twSearchBox';
   twBox.innerHTML='<input type="search" id="twSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
@@ -6108,7 +6093,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(window.__eaglePlay)window.__eaglePlay(ch,null);
   }
   var twLast=null; /* {q,state,results} real Twitch search */
-  var twPopularOpen=false; /* popular list starts closed (Ed) */
   function twNum(n){
     n=+n||0;
     if(n>=1e6)return (Math.round(n/1e5)/10)+'M';
@@ -6172,8 +6156,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function twRender(){
     var str=twStr();
-    twResBox.classList.toggle('on',mode==='twitch');
-    if(mode!=='twitch'){twResBox.innerHTML='';return;}
+    /* No Popular Twitch list anywhere (Ed's photo: it showed
+       twice, and he does not want it at all). The Twitch tab is
+       just the search bar, real search results, and an
+       exact-name card while typing. While the main search box
+       is searching, this box stays out of the way. */
+    twResBox.classList.toggle('on',mode==='twitch'&&!searching());
+    if(mode!=='twitch'||searching()){twResBox.innerHTML='';return;}
     twResBox.innerHTML='';
     if(twLast){
       twRenderResults(str);
@@ -6181,49 +6170,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     var inp=document.getElementById('twSearchInput');
     var q=inp?inp.value.trim():'';
-    var all=window.__eagleTwitch||[];
-    var ql=q.toLowerCase().replace(/^@/,'');
-    var hits=all.filter(function(c){
-      return !ql||c.twitch.indexOf(ql)>=0||
-        c.name.toLowerCase().indexOf(ql)>=0;
-    });
-    /* Popular Twitch channels start CLOSED like every other
-       group (Ed's photo: the list stayed open). It opens when
-       pressed, or while typing/searching so suggestions and the
-       exact-name card show; real search results above always show. */
-    var det=document.createElement('details');
-    det.className='country twPopular';det.dataset.group='🟣 Twitch popular';
-    det.open=twPopularOpen||!!q||!!(twLast&&twLast.state==='fail');
-    var head=document.createElement('summary');
-    head.innerHTML='<span></span><span class="count"></span>';
-    head.children[0].textContent='🟣 '+str.popular;
-    head.children[1].textContent=hits.length+' channels';
-    det.appendChild(head);
-    det.addEventListener('toggle',function(){
-      if(!q&&!(twLast&&twLast.state==='fail'))twPopularOpen=det.open;
-    });
-    var grid=document.createElement('div');grid.className='twGrid';
     var exact=twParse(q);
-    var exactKnown=exact&&all.some(function(c){return c.twitch===exact;});
-    if(exact&&!exactKnown){
+    if(exact){
+      var grid=document.createElement('div');grid.className='twGrid';
       var ec=document.createElement('button');ec.type='button';ec.className='twCard';
       ec.textContent=str.playExact.replace('{n}',exact);
       var es=document.createElement('small');es.textContent=str.exactSub;
       ec.appendChild(es);
       ec.addEventListener('click',function(){twPlay(exact);});
-      grid.appendChild(ec);
+      grid.appendChild(ec);twResBox.appendChild(grid);
     }
-    hits.forEach(function(c){
-      var card=document.createElement('button');card.type='button';card.className='twCard';
-      card.textContent='🟣 '+c.name.replace(/ \(Twitch\)$/,'');
-      var sm=document.createElement('small');sm.textContent='@'+c.twitch;
-      card.appendChild(sm);
-      card.addEventListener('click',function(){
-        twPlay(c.twitch,c.name.replace(/ \(Twitch\)$/,''));
-      });
-      grid.appendChild(card);
-    });
-    det.appendChild(grid);twResBox.appendChild(det);
   }
   function twSearch(q){
     twLast={q:q,state:'searching',results:[]};twRender();
@@ -6353,9 +6309,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           isYt=h.indexOf('▶')>=0||h.indexOf('YouTube')>=0,
           isTw=h.indexOf('Twitch')>=0;
       /* Searching looks across TV, Radio and YouTube Live (and
-         Favourites below) whatever tab is chosen. */
+         Favourites below) whatever tab is chosen. There is no
+         Twitch section in the main list: Twitch is search-only
+         in its own tab, with no popular list (Ed). */
       var show=seek||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio)||
-               (mode==='youtube'&&isYt)||(mode==='twitch'&&isTw);
+               (mode==='youtube'&&isYt);
       col.style.display=show?'':'none';
     });
     /* Favourites + Recently watched live only in the Favourites
@@ -6385,11 +6343,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       try{qEl.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
     mode=m;
     if(m!=='fav')favOpened=false;
-    /* Entering a tab starts its groups closed (Ed): Popular
-       Twitch and Official YouTube Live only open when pressed
-       or while searching. */
-    twPopularOpen=false;
-    document.querySelectorAll('#list details.country[data-group="▶ YouTube Live"],#list details.country[data-group="🟣 Twitch"]')
+    /* Entering a tab starts its groups closed (Ed): Official
+       YouTube Live only opens when pressed or while searching. */
+    document.querySelectorAll('#list details.country[data-group="▶ YouTube Live"]')
       .forEach(function(d){d.open=false;});
     try{localStorage.setItem('eagleTvTab',m);}catch(e){}
     apply();
