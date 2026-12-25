@@ -2,12 +2,15 @@
 
 ## Unreleased — feature freeze
 
-- 🗑️ Quiz removed (Ed, build 177): the Quiz button in
-  More is gone completely — button, panel, questions and
-  labels in all 7 languages, timer/score code and its
-  Back/Escape panel entry. Saved best score (and the old
+- 🗑️ Quiz and Fit/Fill removed (Ed, build 177): the
+  Quiz button in More is gone completely — button,
+  panel, questions and labels in all 7 languages,
+  timer/score code and its Back/Escape panel entry.
+  The Fit/Fill picture button is gone too; the picture
+  always uses the default fit (whole picture shown).
+  Saved best score, saved picture mode (and the old
   Sudoku key) cleared on load. More opens clean with no
-  dead button. No tab pressed at start, full-width
+  dead buttons. No tab pressed at start, full-width
   festive banner and safe area, Listen + Mute, zoom
   lock, Santa greeting banner, Eagle Info, tabs above
   Settings/More, favourites inside tabs, own playlist
