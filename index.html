@@ -4607,10 +4607,11 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snHeadline[href]:hover{text-decoration:underline;text-decoration-color:#E5B84B;text-underline-offset:4px}
 .snHeadline:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
 .snHint{color:#E5B84B;white-space:nowrap}
-.snListen,.snHoro,.snSpeaker{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
-.snListen:hover,.snHoro:hover,.snSpeaker:hover{border-color:#E5B84B}
-.snListen:focus-visible,.snHoro:focus-visible,.snSpeaker:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+.snListen,.snMute,.snHoro,.snSpeaker{flex:none;background:#141B2D;color:#F1F5F9;border:1px solid #232E47;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background-color 150ms cubic-bezier(.2,0,0,1),color 150ms cubic-bezier(.2,0,0,1),border-color 150ms cubic-bezier(.2,0,0,1)}
+.snListen:hover,.snMute:hover,.snHoro:hover,.snSpeaker:hover{border-color:#E5B84B}
+.snListen:focus-visible,.snMute:focus-visible,.snHoro:focus-visible,.snSpeaker:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
 .snListen[aria-pressed="true"],.snHoro[aria-pressed="true"],.snSpeaker[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}
+.snMute[aria-pressed="true"]{background:#C8333A;border-color:#C8333A;color:#fff}
 /* Premium gold SVG icons (mask) instead of emoji on standby/Teletext buttons */
 .snListen,.snHoro,.snSpeaker,#newsListenBtn,#newsSpeakerBtn{display:inline-flex;align-items:center;gap:7px}
 .snListen::before,.snHoro::before,.snSpeaker::before,#newsListenBtn::before,#newsSpeakerBtn::before{content:"";width:15px;height:15px;flex:none;background:#E5B84B;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
@@ -4641,7 +4642,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snBar{flex:1;min-width:36px;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
 .snBar.run i{transition:width 7.5s linear;width:100%}
-@media(max-width:560px){#standbyNews{padding:13px 15px 12px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:7px}.snHint{font-size:12px}.snListen,.snHoro,.snSpeaker{padding:7px 11px;font-size:12px;min-height:36px}.snHoroChange{min-height:36px;padding:7px 10px}}
+@media(max-width:560px){#standbyNews{padding:13px 15px 12px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:7px}.snHint{font-size:12px}.snListen,.snMute,.snHoro,.snSpeaker{padding:7px 11px;font-size:12px;min-height:36px}.snHoroChange{min-height:36px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
 <script>
@@ -4654,13 +4655,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snMute" aria-pressed="false" aria-label="Mute presenter and music">🔊 Mute</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      listenBtn=box.querySelector('.snListen'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4705,7 +4706,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      shards/standby-drums.txt (base64 of the MP3, decoded in the
      browser) and is fetched lazily / on idle, so the main page
      stays light. Off by default; browsers require a tap first. */
-  /* Simple Listen sound (Ed, build 170): no equalizer and
+  /* Simple Listen sound (Ed, builds 170-171): no equalizer and
      no volume slider. The presenter voice has the exact
      drums inside it at fixed balanced levels, and both are
      normal media audio elements under the 'playback'
@@ -4722,14 +4723,15 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function setAudioSession(type){
     try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(e){}
   }
-  var voiceAudio=null,musicAudio=null,voiceToken=0;
+  var voiceAudio=null,musicAudio=null,voiceToken=0,listenMuted=false;
   var musicOn=false,ducked=false,musicUrl='',musicLoading=null,musicWanted=false;
   var musicFadeTimer=0,musicStopTimer=0;
   function ensureVoiceAudio(){
     if(!voiceAudio){
       voiceAudio=new Audio();
       voiceAudio.preload='auto';
-      voiceAudio.volume=1;
+      voiceAudio.muted=listenMuted;
+      voiceAudio.volume=listenMuted?0:1;
     }
     setAudioSession('playback');
     return voiceAudio;
@@ -4739,6 +4741,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       musicAudio=new Audio();
       musicAudio.preload='auto';
       musicAudio.loop=true;
+      musicAudio.muted=listenMuted;
       musicAudio.volume=0;
     }
     setAudioSession('playback');
@@ -4760,7 +4763,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     try{
       audio.pause();
       audio.src=url;
-      audio.volume=1;
+      audio.muted=listenMuted;
+      audio.volume=listenMuted?0:1;
       var pr=audio.play();
       if(pr&&pr.catch)pr.catch(function(){finish(false);});
     }catch(e){finish(false);}
@@ -4774,13 +4778,26 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     }
   }
   window.__eagleStopVoice=stopVoiceAudio;
+  /* One simple Mute button (Ed, build 171): phone volume
+     down did not silence the presenter for him, so Mute sets
+     muted=true and volume 0 on BOTH presenter and drums at
+     once — completely silent. Unmute restores fixed levels.
+     No slider/equalizer. */
+  window.__eagleListenMuted=function(){return listenMuted;};
+  window.__eagleSetListenMuted=function(on){
+    listenMuted=!!on;
+    clearInterval(musicFadeTimer);
+    if(voiceAudio){voiceAudio.muted=listenMuted;try{voiceAudio.volume=listenMuted?0:1;}catch(e){}}
+    if(musicAudio){musicAudio.muted=listenMuted;try{musicAudio.volume=listenMuted?0:musicTarget();}catch(e){}}
+    return listenMuted;
+  };
   window.__eagleAudioDiag=function(){
     var sess='default';
     try{if(navigator.audioSession&&navigator.audioSession.type)sess=navigator.audioSession.type;}catch(e){}
     return 'normal media audio · session '+sess+
       ' · presenter '+(voiceAudio&&!voiceAudio.paused?'playing':'stopped')+
       ' · drums '+(musicAudio&&!musicAudio.paused?'playing':'stopped')+
-      ' · phone/TV volume · no slider · no earpiece route';
+      ' · phone/TV volume · mute '+(listenMuted?'on':'off')+' · no slider · no earpiece route';
   };
   /* Presenter, drums, TV, radio and podcasts are all normal
      media now, so every route uses the playback session. */
@@ -4794,7 +4811,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!musicAudio)return;
     clearInterval(musicFadeTimer);
     var audio=musicAudio,from=audio.volume,start=Date.now();
-    var span=Math.max(50,ms||300),target=Math.max(0,Math.min(1,to));
+    var span=Math.max(50,ms||300),target=listenMuted?0:Math.max(0,Math.min(1,to));
     musicFadeTimer=setInterval(function(){
       var k=Math.min(1,(Date.now()-start)/span);
       try{audio.volume=from+(target-from)*k;}catch(e){}
@@ -4856,6 +4873,27 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:6000});
     else setTimeout(warm,4000);
   })();
+  var MUTE_LABELS={en:['🔊 Mute','🔇 Unmute','Mute presenter and music','Unmute presenter and music'],
+    sq:['🔊 Pa zë','🔇 Me zë','Hesht prezantuesin dhe muzikën','Aktivizo zërin e prezantuesit dhe muzikës'],
+    it:['🔊 Silenzia','🔇 Riattiva audio','Silenzia presentatore e musica','Riattiva presentatore e musica'],
+    de:['🔊 Stumm','🔇 Ton an','Sprecher und Musik stummschalten','Sprecher und Musik wieder hörbar machen'],
+    fr:['🔊 Muet','🔇 Réactiver le son','Couper le présentateur et la musique','Réactiver le présentateur et la musique'],
+    es:['🔊 Silenciar','🔇 Activar sonido','Silenciar presentador y música','Activar presentador y música'],
+    tr:['🔊 Sessize al','🔇 Sesi aç','Sunucuyu ve müziği sessize al','Sunucunun ve müziğin sesini aç']};
+  function syncMuteBtn(){
+    if(!muteBtn)return;
+    var L=MUTE_LABELS[window.__eagleLang]||MUTE_LABELS.en;
+    var on=!!(window.__eagleListenMuted&&window.__eagleListenMuted());
+    muteBtn.textContent=on?L[1]:L[0];
+    muteBtn.setAttribute('aria-pressed',on?'true':'false');
+    muteBtn.setAttribute('aria-label',on?L[3]:L[2]);
+  }
+  if(muteBtn)muteBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(window.__eagleSetListenMuted)window.__eagleSetListenMuted(!(window.__eagleListenMuted&&window.__eagleListenMuted()));
+    syncMuteBtn();
+  });
+  syncMuteBtn();
   /* Pinned horoscope sign: saved per device in localStorage, so
      everyone gets their own sign. No sign pinned = the horoscope
      button opens the 12-sign picker instead of reading Aries. */
@@ -4991,7 +5029,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       if(items.length){if(active)render();else start();}
     }).catch(function(){/* keep the plain poster */});
   }
-  document.addEventListener('eagle-lang-change',function(){load(true);});
+  document.addEventListener('eagle-lang-change',function(){load(true);syncMuteBtn();});
   v.addEventListener('play',stop);
   v.addEventListener('playing',stop);
   v.addEventListener('loadeddata',function(){if(hasSrc()&&!v.paused)stop();});
@@ -5003,7 +5041,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snMute,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
@@ -7685,7 +7723,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 170'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 171'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],

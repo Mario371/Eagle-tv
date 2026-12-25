@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🔇 Listen Mute button (Ed, build 171): turning his phone
+  volume right down still left the presenter audible, so
+  one simple Mute button now sits beside Listen with music
+  (all 7 languages, 🔊 Mute / 🔇 Unmute, red while muted).
+  Mute instantly sets muted=true and volume 0 on both the
+  presenter and the exact drums — completely silent —
+  and Unmute restores the fixed balanced levels. No
+  slider/equalizer; normal media audio, Stop stops both,
+  no earpiece route, no device-voice fallback. Zoom lock,
+  Santa banner, Eagle Info, tabs, favourites inside each
+  tab, own playlist TV only, radio clarity, removals,
+  Preview deleted, Podcasts, festive header, snow and
+  Quiz unchanged, Sudoku stays gone. Diagnostics shows
+  build 171. Main player only, Lite untouched.
+
 - 🔊 Simple Listen sound, no slider (Ed, build 170): he
   asked why Listen needs an equalizer at all — it should
   just be the voice with music inside, with the sound
