@@ -665,7 +665,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
    No panel open = untouched: search-clear, cinema, country groups and
    number-jump keep their existing Escape behaviour. */
 (function(){
-  var PANELS=[['diagPanel','diagClose'],['newsPanel','newsClose'],['quizPanel','quizClose'],['holPanel','holClose'],['guidePanel','guideClose']];
+  var PANELS=[['podPanel','podClose'],['diagPanel','diagClose'],['newsPanel','newsClose'],['quizPanel','quizClose'],['holPanel','holClose'],['guidePanel','guideClose']];
   document.addEventListener('keydown',function(e){
     var k=e.key||'';
     var back=(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='Back'||
@@ -1750,6 +1750,7 @@ function twEmbedUrl(login,unmuted){
 // YouTube Live — and return to the first news standby screen, where
 // Listen and the standby music live, without leaving the app.
 function goHome(){
+  if(window.__eaglePodcastPause)window.__eaglePodcastPause();
   playGeneration++;currentGeneration=playGeneration;
   cancelFallback();offlineResume=null;
   if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
@@ -1784,6 +1785,7 @@ window.__eaglePlay=play;
 (function(){const b=document.getElementById('homeBtn');if(b)b.addEventListener('click',goHome);})();
 function play(ch,el,opts){
   opts=opts||{};
+  if(window.__eaglePodcastPause)window.__eaglePodcastPause();
   /* TV/radio/YouTube are normal media: restore the playback
      session so a presenter/music session (ambient/earpiece)
      never silences or earpieces a channel. */
@@ -7747,7 +7749,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 146'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 147'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -7951,6 +7953,557 @@ function quizEnd(){
 })();
 </script>
 <script>
+/* 🎙️ Podcasts inside Radio (Ed, 2026-12-25): NOT a new main tab.
+   A Podcasts button sits next to Countries/Categories in the Radio
+   tab; the panel stays closed until pressed. Search uses Apple's
+   public iTunes Search API via Eagle's /api/podsearch; episodes
+   come from the publisher's own RSS feed via /api/podfeed and the
+   audio streams straight from the publisher — Eagle TV never
+   downloads, copies or re-hosts it. Favourites, recently played
+   and resume positions live on this device only. */
+(function(){
+  var browse=document.getElementById('browseToggle');
+  if(!browse)return;
+  var STR={
+    en:{podcasts:'🎙️ Podcasts',ph:'Search podcasts…',go:'Search',note:'Free podcasts from the publishers — episodes stream from them and may contain their ads. No account, nothing to pay.',searching:'Searching podcasts…',resultsFor:'Results for “{q}”',noRes:'No podcasts found — try another name or topic.',fail:'Podcast search did not work — check your connection and try again.',clearRes:'✕ Clear',favShows:'⭐ Favourite shows',recent:'🕐 Recently played',favEps:'⭐ Favourite episodes',episodes:'episodes',loadingEps:'Loading episodes…',epsFail:'Episodes did not load — the publisher feed may be down. Try again in a bit.',back:'← Back',close:'✕ Close',play:'Play',pause:'Pause',back30:'Back 30 seconds',fwd30:'Forward 30 seconds',speed:'Speed',sleep:'Sleep',sleepOff:'🌙 Off',favShow:'Favourite this show',favEp:'Favourite this episode',resume:'Resumed where you left off',ended:'Finished',cats:['News','Comedy','Sport','True Crime','History','Business'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    sq:{podcasts:'🎙️ Podkaste',ph:'Kërko podkaste…',go:'Kërko',note:'Podkaste falas nga botuesit — episodet vijnë drejtpërdrejt prej tyre dhe mund të kenë reklamat e tyre. Pa llogari, asgjë për të paguar.',searching:'Duke kërkuar podkaste…',resultsFor:'Rezultate për “{q}”',noRes:'Nuk u gjet asnjë podkast — provo një emër ose temë tjetër.',fail:'Kërkimi nuk punoi — kontrollo lidhjen dhe provo përsëri.',clearRes:'✕ Pastro',favShows:'⭐ Shfaqjet e preferuara',recent:'🕐 Dëgjuar së fundmi',favEps:'⭐ Episodet e preferuara',episodes:'episode',loadingEps:'Duke ngarkuar episodet…',epsFail:'Episodet nuk u ngarkuan — ushqyesi i botuesit mund të jetë jashtë pune. Provo pas pak.',back:'← Kthehu',close:'✕ Mbyll',play:'Luaj',pause:'Pauzë',back30:'30 sekonda mbrapa',fwd30:'30 sekonda përpara',speed:'Shpejtësia',sleep:'Gjumi',sleepOff:'🌙 Jo',favShow:'Shëno shfaqjen si të preferuar',favEp:'Shëno episodin si të preferuar',resume:'Vazhdoi ku e le',ended:'Përfundoi',cats:['Lajme','Komedi','Sport','Krim i vërtetë','Histori','Biznes'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    it:{podcasts:'🎙️ Podcast',ph:'Cerca podcast…',go:'Cerca',note:'Podcast gratuiti dagli editori — gli episodi arrivano direttamente da loro e possono contenere la loro pubblicità. Nessun account, niente da pagare.',searching:'Ricerca podcast…',resultsFor:'Risultati per “{q}”',noRes:'Nessun podcast trovato — prova un altro nome o argomento.',fail:'La ricerca non ha funzionato — controlla la connessione e riprova.',clearRes:'✕ Cancella',favShows:'⭐ Programmi preferiti',recent:'🕐 Ascoltati di recente',favEps:'⭐ Episodi preferiti',episodes:'episodi',loadingEps:'Caricamento episodi…',epsFail:'Gli episodi non si sono caricati — il feed dell’editore potrebbe essere giù. Riprova tra poco.',back:'← Indietro',close:'✕ Chiudi',play:'Riproduci',pause:'Pausa',back30:'Indietro 30 secondi',fwd30:'Avanti 30 secondi',speed:'Velocità',sleep:'Sleep',sleepOff:'🌙 Off',favShow:'Aggiungi il programma ai preferiti',favEp:'Aggiungi l’episodio ai preferiti',resume:'Ripreso da dove eri',ended:'Finito',cats:['Notizie','Commedia','Sport','True Crime','Storia','Business'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    de:{podcasts:'🎙️ Podcasts',ph:'Podcasts suchen…',go:'Suchen',note:'Kostenlose Podcasts der Anbieter — Folgen kommen direkt von ihnen und können ihre Werbung enthalten. Kein Konto, nichts zu bezahlen.',searching:'Podcasts werden gesucht…',resultsFor:'Ergebnisse für „{q}“',noRes:'Keine Podcasts gefunden — versuch einen anderen Namen oder ein anderes Thema.',fail:'Die Suche hat nicht funktioniert — Verbindung prüfen und erneut versuchen.',clearRes:'✕ Löschen',favShows:'⭐ Lieblingssendungen',recent:'🕐 Zuletzt gehört',favEps:'⭐ Lieblingsfolgen',episodes:'Folgen',loadingEps:'Folgen werden geladen…',epsFail:'Folgen konnten nicht geladen werden — der Anbieter-Feed ist vielleicht down. Versuch es gleich noch einmal.',back:'← Zurück',close:'✕ Schließen',play:'Abspielen',pause:'Pause',back30:'30 Sekunden zurück',fwd30:'30 Sekunden vor',speed:'Tempo',sleep:'Sleep',sleepOff:'🌙 Aus',favShow:'Sendung als Favorit speichern',favEp:'Folge als Favorit speichern',resume:'Weiter an der alten Stelle',ended:'Fertig',cats:['Nachrichten','Comedy','Sport','True Crime','Geschichte','Business'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    fr:{podcasts:'🎙️ Podcasts',ph:'Rechercher des podcasts…',go:'Chercher',note:'Podcasts gratuits des éditeurs — les épisodes viennent directement d’eux et peuvent contenir leurs pubs. Aucun compte, rien à payer.',searching:'Recherche de podcasts…',resultsFor:'Résultats pour « {q} »',noRes:'Aucun podcast trouvé — essayez un autre nom ou sujet.',fail:'La recherche n’a pas marché — vérifiez la connexion et réessayez.',clearRes:'✕ Effacer',favShows:'⭐ Émissions favorites',recent:'🕐 Écoutés récemment',favEps:'⭐ Épisodes favoris',episodes:'épisodes',loadingEps:'Chargement des épisodes…',epsFail:'Les épisodes ne se sont pas chargés — le flux de l’éditeur est peut-être en panne. Réessayez dans un instant.',back:'← Retour',close:'✕ Fermer',play:'Lire',pause:'Pause',back30:'Reculer de 30 secondes',fwd30:'Avancer de 30 secondes',speed:'Vitesse',sleep:'Veille',sleepOff:'🌙 Non',favShow:'Mettre l’émission en favori',favEp:'Mettre l’épisode en favori',resume:'Repris où vous étiez',ended:'Terminé',cats:['Actualités','Comédie','Sport','True Crime','Histoire','Business'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    es:{podcasts:'🎙️ Podcasts',ph:'Buscar podcasts…',go:'Buscar',note:'Podcasts gratis de los editores — los episodios vienen directamente de ellos y pueden llevar sus anuncios. Sin cuenta, nada que pagar.',searching:'Buscando podcasts…',resultsFor:'Resultados para «{q}»',noRes:'No se encontraron podcasts — prueba otro nombre o tema.',fail:'La búsqueda no funcionó — revisa la conexión e inténtalo otra vez.',clearRes:'✕ Borrar',favShows:'⭐ Programas favoritos',recent:'🕐 Escuchados hace poco',favEps:'⭐ Episodios favoritos',episodes:'episodios',loadingEps:'Cargando episodios…',epsFail:'Los episodios no cargaron — el feed del editor puede estar caído. Inténtalo en un momento.',back:'← Atrás',close:'✕ Cerrar',play:'Reproducir',pause:'Pausa',back30:'Atrás 30 segundos',fwd30:'Adelante 30 segundos',speed:'Velocidad',sleep:'Sleep',sleepOff:'🌙 No',favShow:'Guardar el programa en favoritos',favEp:'Guardar el episodio en favoritos',resume:'Continuó donde lo dejaste',ended:'Terminado',cats:['Noticias','Comedia','Deporte','True Crime','Historia','Negocios'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']},
+    tr:{podcasts:'🎙️ Podcastler',ph:'Podcast ara…',go:'Ara',note:'Yayıncılardan ücretsiz podcastler — bölümler doğrudan onlardan gelir ve kendi reklamlarını içerebilir. Hesap yok, ödenecek bir şey yok.',searching:'Podcastler aranıyor…',resultsFor:'“{q}” sonuçları',noRes:'Podcast bulunamadı — başka bir ad veya konu dene.',fail:'Arama çalışmadı — bağlantıyı kontrol edip tekrar dene.',clearRes:'✕ Temizle',favShows:'⭐ Favori programlar',recent:'🕐 Son dinlenenler',favEps:'⭐ Favori bölümler',episodes:'bölüm',loadingEps:'Bölümler yükleniyor…',epsFail:'Bölümler yüklenemedi — yayıncının akışı kapalı olabilir. Birazdan tekrar dene.',back:'← Geri',close:'✕ Kapat',play:'Oynat',pause:'Duraklat',back30:'30 saniye geri',fwd30:'30 saniye ileri',speed:'Hız',sleep:'Uyku',sleepOff:'🌙 Kapalı',favShow:'Programı favorilere ekle',favEp:'Bölümü favorilere ekle',resume:'Kaldığın yerden devam etti',ended:'Bitti',cats:['Haber','Komedi','Spor','True Crime','Tarih','İş'],catQ:['news podcast','comedy podcast','sport podcast','true crime podcast','history podcast','business podcast']}
+  };
+  function lang(){
+    try{var l=localStorage.getItem('eagleTvLang');if(l&&STR[l])return l;}catch(e){}
+    var n=(navigator.language||'en').slice(0,2).toLowerCase();
+    return STR[n]?n:'en';
+  }
+  function str(){return STR[lang()]||STR.en;}
+  function load(key,fallback){
+    try{var x=JSON.parse(localStorage.getItem(key)||'null');return x==null?fallback:x;}
+    catch(e){return fallback;}
+  }
+  function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+  var favShows=load('eaglePodFavShows',[]);if(!Array.isArray(favShows))favShows=[];
+  var favEps=load('eaglePodFavEps',[]);if(!Array.isArray(favEps))favEps=[];
+  var recent=load('eaglePodRecent',[]);if(!Array.isArray(recent))recent=[];
+  var positions=load('eaglePodPos',{});if(!positions||typeof positions!=='object')positions={};
+  var speed=parseFloat(load('eaglePodSpeed',1))||1;
+
+  var style=document.createElement('style');
+  style.textContent=
+    '#podBtn{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer}'+
+    '#podBtn[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
+    '#podPanel{display:none;margin:10px 20px 4px}#podPanel.open{display:block}'+
+    '#podPanel .podCard{border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);border-radius:18px;padding:14px}'+
+    '#podPanel .podHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}'+
+    '#podPanel .podHead b{flex:1 1 auto;font:800 18px system-ui,sans-serif}'+
+    '#podPanel .podHead button,#podPanel .podBack{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);font:700 14px system-ui,sans-serif;cursor:pointer}'+
+    '#podSearchBox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'+
+    '#podSearchBox input{flex:1 1 200px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:600 16px system-ui,sans-serif;box-sizing:border-box}'+
+    '#podSearchBox button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid #E5B84B;background:#E5B84B;color:#0B0F19;font:800 15px system-ui,sans-serif;cursor:pointer}'+
+    '#podPanel .podNote{font:600 12px system-ui,sans-serif;opacity:.7;margin:8px 0 0}'+
+    '#podPanel .podChips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 2px}'+
+    '#podPanel .podChips button{border-radius:999px;padding:8px 13px;cursor:pointer;background:transparent;color:var(--text,#fff);border:1px solid var(--border,#24305a);font:700 14px system-ui,sans-serif}'+
+    '#podPanel .podSec{font:800 16px system-ui,sans-serif;margin:16px 0 8px}'+
+    '#podPanel .podMsg{font:600 14px system-ui,sans-serif;opacity:.85;margin:10px 0}'+
+    '#podPanel .podGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}'+
+    '#podPanel .podShow{text-align:left;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);border-radius:16px;overflow:hidden;padding:0;cursor:pointer;font-family:system-ui,sans-serif;display:flex;gap:12px;align-items:center}'+
+    '#podPanel .podShow img{width:72px;height:72px;object-fit:cover;flex:0 0 auto;background:#1a1033}'+
+    '#podPanel .podShowBody{display:block;padding:10px 12px 10px 0;min-width:0}'+
+    '#podPanel .podShowTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 15px/1.35 system-ui,sans-serif}'+
+    '#podPanel .podShowMeta{display:block;margin-top:4px;font:600 13px system-ui,sans-serif;opacity:.75}'+
+    '#podPanel .podEp{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);border-radius:14px;padding:12px 14px;cursor:pointer;font-family:system-ui,sans-serif;margin-top:8px;box-sizing:border-box;align-items:flex-start}'+
+    '#podPanel .podEp.playing{border-color:#E5B84B}'+
+    '#podPanel .podEpBody{flex:1 1 auto;min-width:0}'+
+    '#podPanel .podEpTitle{display:block;font:700 15px/1.35 system-ui,sans-serif}'+
+    '#podPanel .podEpMeta{display:block;margin-top:3px;font:600 13px system-ui,sans-serif;opacity:.75}'+
+    '#podPanel .podEpDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font:500 13px/1.4 system-ui,sans-serif;opacity:.8}'+
+    '#podPanel .podStar{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);font-size:18px;cursor:pointer}'+
+    '#podPanel .podStar.on{border-color:#E5B84B;color:#E5B84B}'+
+    '#podPlayer{display:none;margin-bottom:12px;border:1px solid #E5B84B;border-radius:18px;padding:14px;background:linear-gradient(180deg,rgba(229,184,75,.14),rgba(229,184,75,.04))}'+
+    '#podPlayer.on{display:block}'+
+    '#podPlayer .podNow{display:flex;gap:12px;align-items:center}'+
+    '#podPlayer .podNow img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;background:#1a1033}'+
+    '#podPlayer .podNowTitle{font:800 16px/1.35 system-ui,sans-serif}'+
+    '#podPlayer .podNowShow{font:600 13px system-ui,sans-serif;opacity:.75;margin-top:2px}'+
+    '#podSeek{width:100%;margin:14px 0 2px;accent-color:#E5B84B;height:32px}'+
+    '#podTimes{display:flex;justify-content:space-between;font:600 13px system-ui,sans-serif;opacity:.8}'+
+    '#podPlayer .podControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}'+
+    '#podPlayer .podControls button{min-height:46px;min-width:52px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);font:800 15px system-ui,sans-serif;cursor:pointer}'+
+    '#podPlayBtn{background:#E5B84B!important;border-color:#E5B84B!important;color:#0B0F19!important;min-width:64px!important;font-size:18px!important}'+
+    '#podMini{display:none;position:fixed;left:12px;right:12px;bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;gap:10px;border:1px solid #E5B84B;border-radius:999px;background:rgba(10,14,28,.96);color:#fff;padding:8px 10px 8px 18px;box-shadow:0 12px 34px rgba(0,0,0,.5)}'+
+    '#podMini.on{display:flex}'+
+    '#podMiniMain{flex:1 1 auto;min-width:0;text-align:left;background:none;border:0;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}'+
+    '#podMiniPlay{flex:0 0 auto;width:48px;height:48px;border-radius:999px;border:0;background:#E5B84B;color:#0B0F19;font-size:18px;font-weight:800;cursor:pointer}'+
+    '#cinemaRail #podPanel{margin:8px 10px 4px}#cinemaRail #podPanel .podGrid{grid-template-columns:1fr}';
+  document.head.appendChild(style);
+
+  var btn=document.createElement('button');
+  btn.id='podBtn';btn.type='button';btn.setAttribute('aria-pressed','false');
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','podPanel');
+  browse.appendChild(btn);
+
+  var panel=document.createElement('section');
+  panel.id='podPanel';panel.setAttribute('aria-label','Podcasts');
+  panel.innerHTML=
+    '<div class="podCard">'+
+    '<div class="podHead"><b id="podTitle"></b><button type="button" id="podClose"></button></div>'+
+    '<div id="podPlayer">'+
+      '<div class="podNow"><img id="podArt" alt=""><div style="min-width:0"><div class="podNowTitle" id="podNowTitle"></div><div class="podNowShow" id="podNowShow"></div></div></div>'+
+      '<input id="podSeek" type="range" min="0" max="1000" value="0" aria-label="Seek">'+
+      '<div id="podTimes"><span id="podCur">0:00</span><span id="podDur">0:00</span></div>'+
+      '<div class="podControls">'+
+        '<button type="button" id="podBack30">⏪ 30</button>'+
+        '<button type="button" id="podPlayBtn">▶</button>'+
+        '<button type="button" id="podFwd30">30 ⏩</button>'+
+        '<button type="button" id="podSpeedBtn"></button>'+
+        '<button type="button" id="podSleepBtn"></button>'+
+        '<button type="button" id="podFavEpBtn" class="podStar">☆</button>'+
+      '</div>'+
+      '<p class="podNote" id="podPlayerNote" aria-live="polite"></p>'+
+    '</div>'+
+    '<form id="podSearchBox"><input type="search" id="podSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="submit" id="podSearchGo"></button></form>'+
+    '<p class="podNote" id="podNote"></p>'+
+    '<div id="podBody"></div>'+
+    '</div>';
+  browse.parentNode.insertBefore(panel,browse.nextSibling);
+
+  var audio=document.createElement('audio');
+  audio.id='podAudio';audio.preload='metadata';
+  document.body.appendChild(audio);
+
+  var mini=document.createElement('div');
+  mini.id='podMini';
+  mini.innerHTML='<button type="button" id="podMiniMain"></button><button type="button" id="podMiniPlay" aria-label="Play or pause podcast">▶</button>';
+  document.body.appendChild(mini);
+
+  var view={kind:'home'}; /* home | results | show */
+  var current=null; /* {show, ep} */
+  var sleepMins=0,sleepTimer=null,lastSave=0;
+
+  function el(id){return document.getElementById(id);}
+  function mode(){
+    var b=document.querySelector('#eagleTabs button[aria-pressed="true"]');
+    return b?b.getAttribute('data-tab'):'tv';
+  }
+  function epKey(show,ep){return (show.feedUrl||show.id||'')+'|'+(ep.id||ep.audio);}
+  function isFavShow(show){return favShows.some(function(s){return s.feedUrl===show.feedUrl;});}
+  function isFavEp(show,ep){var k=epKey(show,ep);return favEps.some(function(x){return x.key===k;});}
+  function fmt(sec){
+    sec=Math.max(0,Math.floor(sec||0));
+    var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+    return (h?h+':'+(m<10?'0':''):'')+m+':'+(s<10?'0':'')+s;
+  }
+  function fmtDate(iso){
+    if(!iso)return '';
+    try{return new Date(iso).toLocaleDateString(lang()==='en'?'en-GB':lang(),{day:'numeric',month:'short',year:'numeric'});}
+    catch(e){return '';}
+  }
+  function api(path){
+    var urls=[path];
+    if(location.hostname!=='eagle-tv.pages.dev')urls.push('https://eagle-tv.pages.dev'+path);
+    var chain=Promise.reject(new Error('start'));
+    urls.forEach(function(u){
+      chain=chain.catch(function(){
+        var ctrl=('AbortController' in window)?new AbortController():null;
+        var timer=setTimeout(function(){if(ctrl)ctrl.abort();},16000);
+        return fetch(u,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+          clearTimeout(timer);
+          return r.json().then(function(d){
+            if(!r.ok)throw new Error((d&&d.error)||('http '+r.status));
+            return d;
+          });
+        }).catch(function(e){clearTimeout(timer);throw e;});
+      });
+    });
+    return chain;
+  }
+
+  function syncChrome(){
+    var s=str();
+    btn.textContent=s.podcasts;
+    btn.style.display=(mode()==='radio')?'':'none';
+    if(mode()!=='radio')panel.classList.remove('open');
+    var open=panel.classList.contains('open')&&mode()==='radio';
+    panel.style.display=open?'block':'none';
+    btn.setAttribute('aria-pressed',open?'true':'false');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    el('podTitle').textContent=s.podcasts;
+    el('podClose').textContent=s.close;
+    var inp=el('podSearchInput');inp.placeholder=s.ph;inp.setAttribute('aria-label',s.ph);
+    el('podSearchGo').textContent=s.go;
+    el('podNote').textContent=s.note;
+    el('podBack30').setAttribute('aria-label',s.back30);
+    el('podFwd30').setAttribute('aria-label',s.fwd30);
+    el('podSpeedBtn').textContent=speed+'×';
+    el('podSpeedBtn').setAttribute('aria-label',s.speed+' '+speed+'×');
+    el('podSleepBtn').textContent=sleepMins?('🌙 '+sleepMins):s.sleepOff;
+    el('podSleepBtn').setAttribute('aria-label',s.sleep);
+    syncPlayer();
+    syncMini();
+  }
+  function setOpen(open){
+    panel.classList.toggle('open',!!open);
+    syncChrome();
+    if(open)render();
+  }
+  btn.addEventListener('click',function(){
+    setOpen(!panel.classList.contains('open'));
+    if(panel.classList.contains('open')){
+      panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+  el('podClose').addEventListener('click',function(){
+    setOpen(false);btn.focus();
+  });
+
+  function showCard(show){
+    var card=document.createElement('button');
+    card.type='button';card.className='podShow';
+    card.setAttribute('aria-label',show.title);
+    var img=document.createElement('img');
+    img.loading='lazy';img.alt='';img.referrerPolicy='no-referrer';
+    if(show.artwork)img.src=show.artwork;
+    img.onerror=function(){img.removeAttribute('src');};
+    card.appendChild(img);
+    var body=document.createElement('span');body.className='podShowBody';
+    var t=document.createElement('span');t.className='podShowTitle';t.textContent=show.title;
+    body.appendChild(t);
+    var meta=[show.author,show.genre,show.country].filter(Boolean).join(' · ');
+    if(meta){var m=document.createElement('span');m.className='podShowMeta';m.textContent=meta;body.appendChild(m);}
+    card.appendChild(body);
+    card.addEventListener('click',function(){openShow(show);});
+    return card;
+  }
+  function epRow(show,ep){
+    var s=str();
+    var row=document.createElement('div');row.style.display='flex';row.style.gap='8px';row.style.alignItems='stretch';
+    var b=document.createElement('button');b.type='button';b.className='podEp';
+    if(current&&epKey(current.show,current.ep)===epKey(show,ep))b.classList.add('playing');
+    b.setAttribute('aria-label',s.play+': '+ep.title);
+    var body=document.createElement('span');body.className='podEpBody';
+    var t=document.createElement('span');t.className='podEpTitle';t.textContent=ep.title;body.appendChild(t);
+    var meta=[fmtDate(ep.date),ep.duration?fmt(ep.duration):''].filter(Boolean).join(' · ');
+    var saved=positions[epKey(show,ep)];
+    if(saved&&saved>10)meta+=(meta?' · ':'')+'▶ '+fmt(saved);
+    if(meta){var m=document.createElement('span');m.className='podEpMeta';m.textContent=meta;body.appendChild(m);}
+    if(ep.description){var d=document.createElement('span');d.className='podEpDesc';d.textContent=ep.description;body.appendChild(d);}
+    b.appendChild(body);
+    b.addEventListener('click',function(){playEpisode(show,ep);});
+    var star=document.createElement('button');star.type='button';star.className='podStar'+(isFavEp(show,ep)?' on':'');
+    star.textContent=isFavEp(show,ep)?'⭐':'☆';
+    star.setAttribute('aria-label',s.favEp);star.setAttribute('aria-pressed',isFavEp(show,ep)?'true':'false');
+    star.addEventListener('click',function(){toggleFavEp(show,ep);render();});
+    row.appendChild(b);row.appendChild(star);
+    return row;
+  }
+  function section(body,title){
+    var h=document.createElement('div');h.className='podSec';h.textContent=title;body.appendChild(h);
+  }
+  function render(){
+    var s=str(),body=el('podBody');
+    body.innerHTML='';
+    if(view.kind==='results'){
+      var head=document.createElement('div');head.className='podHead';
+      var b=document.createElement('b');
+      b.textContent=view.state==='searching'?s.searching:s.resultsFor.replace('{q}',view.q);
+      head.appendChild(b);
+      var clear=document.createElement('button');clear.type='button';clear.textContent=s.clearRes;
+      clear.addEventListener('click',function(){view={kind:'home'};render();el('podSearchInput').focus();});
+      head.appendChild(clear);body.appendChild(head);
+      if(view.state==='searching')return;
+      if(view.state!=='ok'||!view.results.length){
+        var msg=document.createElement('p');msg.className='podMsg';
+        msg.textContent=view.state==='none'?s.noRes:s.fail;body.appendChild(msg);return;
+      }
+      var grid=document.createElement('div');grid.className='podGrid';
+      view.results.forEach(function(show){grid.appendChild(showCard(show));});
+      body.appendChild(grid);return;
+    }
+    if(view.kind==='show'){
+      var show=view.show;
+      var back=document.createElement('button');back.type='button';back.className='podBack';back.textContent=s.back;
+      back.addEventListener('click',function(){view=view.from||{kind:'home'};render();});
+      body.appendChild(back);
+      var head2=document.createElement('div');head2.className='podHead';head2.style.marginTop='12px';
+      var title=document.createElement('b');title.textContent=show.title;head2.appendChild(title);
+      var star=document.createElement('button');star.type='button';
+      star.className='podStar'+(isFavShow(show)?' on':'');
+      star.textContent=isFavShow(show)?'⭐':'☆';
+      star.setAttribute('aria-label',s.favShow);star.setAttribute('aria-pressed',isFavShow(show)?'true':'false');
+      star.addEventListener('click',function(){toggleFavShow(show);render();});
+      head2.appendChild(star);body.appendChild(head2);
+      var meta=[show.author,show.genre,show.country].filter(Boolean).join(' · ');
+      if(meta){var mm=document.createElement('p');mm.className='podMsg';mm.textContent=meta;body.appendChild(mm);}
+      if(view.state==='loading'){
+        var lm=document.createElement('p');lm.className='podMsg';lm.textContent=s.loadingEps;body.appendChild(lm);return;
+      }
+      if(view.state!=='ok'||!view.episodes.length){
+        var fm=document.createElement('p');fm.className='podMsg';fm.textContent=s.epsFail;body.appendChild(fm);return;
+      }
+      view.episodes.forEach(function(ep){body.appendChild(epRow(show,ep));});
+      return;
+    }
+    /* home: category chips + favourites + recent. No forced list. */
+    var chips=document.createElement('div');chips.className='podChips';
+    s.cats.forEach(function(label,i){
+      var c=document.createElement('button');c.type='button';c.textContent=label;
+      c.addEventListener('click',function(){
+        el('podSearchInput').value=s.catQ[i];search(s.catQ[i]);
+      });
+      chips.appendChild(c);
+    });
+    body.appendChild(chips);
+    if(favShows.length){
+      section(body,s.favShows);
+      var grid2=document.createElement('div');grid2.className='podGrid';
+      favShows.forEach(function(show){grid2.appendChild(showCard(show));});
+      body.appendChild(grid2);
+    }
+    if(recent.length){
+      section(body,s.recent);
+      recent.slice(0,10).forEach(function(x){body.appendChild(epRow(x.show,x.ep));});
+    }
+    if(favEps.length){
+      section(body,s.favEps);
+      favEps.slice(0,20).forEach(function(x){body.appendChild(epRow(x.show,x.ep));});
+    }
+  }
+  function search(q){
+    q=String(q||'').trim();if(!q)return;
+    view={kind:'results',q:q,state:'searching',results:[]};render();
+    api('/api/podsearch?q='+encodeURIComponent(q)+'&lang='+encodeURIComponent(lang()))
+      .then(function(d){
+        if(view.kind!=='results'||view.q!==q)return;
+        view={kind:'results',q:q,state:d.results&&d.results.length?'ok':'none',results:d.results||[]};
+        render();
+      })
+      .catch(function(e){
+        if(view.kind!=='results'||view.q!==q)return;
+        view={kind:'results',q:q,state:/no results/.test(e.message)?'none':'fail',results:[]};
+        render();
+      });
+  }
+  el('podSearchBox').addEventListener('submit',function(e){
+    e.preventDefault();search(el('podSearchInput').value);
+  });
+  function openShow(show){
+    var from=view.kind==='show'?view.from:view;
+    view={kind:'show',show:show,state:'loading',episodes:[],from:from};render();
+    api('/api/podfeed?feed='+encodeURIComponent(show.feedUrl))
+      .then(function(d){
+        if(view.kind!=='show'||view.show.feedUrl!==show.feedUrl)return;
+        var merged={
+          id:show.id,title:(d.show&&d.show.title)||show.title,
+          author:(d.show&&d.show.author)||show.author,genre:show.genre,
+          country:show.country,artwork:show.artwork||(d.show&&d.show.artwork)||'',
+          feedUrl:show.feedUrl
+        };
+        view={kind:'show',show:merged,state:'ok',episodes:d.episodes||[],from:from};
+        render();
+      })
+      .catch(function(){
+        if(view.kind!=='show'||view.show.feedUrl!==show.feedUrl)return;
+        view={kind:'show',show:show,state:'fail',episodes:[],from:from};render();
+      });
+  }
+  function toggleFavShow(show){
+    if(isFavShow(show))favShows=favShows.filter(function(s){return s.feedUrl!==show.feedUrl;});
+    else favShows=[show].concat(favShows).slice(0,50);
+    save('eaglePodFavShows',favShows);
+  }
+  function toggleFavEp(show,ep){
+    var k=epKey(show,ep);
+    if(isFavEp(show,ep))favEps=favEps.filter(function(x){return x.key!==k;});
+    else favEps=[{key:k,show:show,ep:ep}].concat(favEps).slice(0,100);
+    save('eaglePodFavEps',favEps);syncPlayer();
+  }
+
+  function stopOtherMedia(){
+    var v=document.getElementById('v');
+    if(v&&!v.paused){try{v.pause();}catch(e){}}
+    var frame=document.getElementById('ytFrame');
+    if(frame)frame.remove();
+    if(window.__eagleStopStandbyMusic)try{window.__eagleStopStandbyMusic();}catch(e){}
+    if(window.__eaglePlaybackAudio)try{window.__eaglePlaybackAudio();}catch(e){}
+  }
+  function playEpisode(show,ep){
+    stopOtherMedia();
+    current={show:show,ep:ep};
+    var key=epKey(show,ep);
+    recent=[{key:key,show:show,ep:ep}].concat(recent.filter(function(x){return x.key!==key;})).slice(0,20);
+    save('eaglePodRecent',recent);
+    audio.src=ep.audio;
+    audio.playbackRate=speed;
+    var saved=positions[key]||0;
+    el('podPlayerNote').textContent='';
+    var onMeta=function(){
+      audio.removeEventListener('loadedmetadata',onMeta);
+      if(saved>10&&(!audio.duration||saved<audio.duration-15)){
+        try{audio.currentTime=saved;}catch(e){}
+        el('podPlayerNote').textContent=str().resume+' · '+fmt(saved);
+      }
+      syncPlayer();
+    };
+    audio.addEventListener('loadedmetadata',onMeta);
+    var p=audio.play();
+    if(p&&p.catch)p.catch(function(){syncPlayer();});
+    setMediaSession();
+    syncPlayer();syncMini();render();
+    el('podPlayer').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function setMediaSession(){
+    if(!current||!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
+    try{
+      var art=current.ep.artwork||current.show.artwork;
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:current.ep.title,artist:current.show.title,album:'Eagle TV Podcasts',
+        artwork:art?[{src:art,sizes:'512x512'}]:[]
+      });
+      var handlers={
+        play:function(){audio.play().catch(function(){});},
+        pause:function(){audio.pause();},
+        seekbackward:function(){audio.currentTime=Math.max(0,audio.currentTime-30);},
+        seekforward:function(){audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+30);},
+        seekto:function(d){if(d&&d.seekTime!=null)audio.currentTime=d.seekTime;}
+      };
+      Object.keys(handlers).forEach(function(a){
+        try{navigator.mediaSession.setActionHandler(a,handlers[a]);}catch(e){}
+      });
+    }catch(e){}
+  }
+  function syncPlayer(){
+    var s=str(),box=el('podPlayer');
+    box.classList.toggle('on',!!current);
+    if(!current)return;
+    el('podNowTitle').textContent=current.ep.title;
+    el('podNowShow').textContent=current.show.title;
+    var art=current.ep.artwork||current.show.artwork;
+    var img=el('podArt');
+    if(art&&img.getAttribute('src')!==art)img.src=art;
+    img.style.display=art?'':'none';
+    var playBtn=el('podPlayBtn');
+    playBtn.textContent=audio.paused?'▶':'❚❚';
+    playBtn.setAttribute('aria-label',audio.paused?s.play:s.pause);
+    var fav=el('podFavEpBtn');
+    var on=isFavEp(current.show,current.ep);
+    fav.textContent=on?'⭐':'☆';fav.classList.toggle('on',on);
+    fav.setAttribute('aria-label',s.favEp);fav.setAttribute('aria-pressed',on?'true':'false');
+    var dur=audio.duration&&isFinite(audio.duration)?audio.duration:(current.ep.duration||0);
+    el('podCur').textContent=fmt(audio.currentTime);
+    el('podDur').textContent=fmt(dur);
+    var seek=el('podSeek');
+    if(document.activeElement!==seek)
+      seek.value=dur?String(Math.round(audio.currentTime/dur*1000)):'0';
+    try{
+      if('mediaSession' in navigator)
+        navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+    }catch(e){}
+  }
+  function syncMini(){
+    var show=!!current&&!audio.paused&&
+      !(panel.classList.contains('open')&&mode()==='radio');
+    mini.classList.toggle('on',show);
+    if(current){
+      el('podMiniMain').textContent='🎙️ '+current.ep.title+' — '+current.show.title;
+      el('podMiniPlay').textContent=audio.paused?'▶':'❚❚';
+    }
+  }
+  el('podMiniPlay').addEventListener('click',function(){
+    if(audio.paused)audio.play().catch(function(){});else audio.pause();
+  });
+  el('podMiniMain').addEventListener('click',function(){
+    var tab=document.querySelector('#eagleTabs button[data-tab="radio"]');
+    if(tab)tab.click();
+    setOpen(true);
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  el('podPlayBtn').addEventListener('click',function(){
+    if(!current)return;
+    if(audio.paused){stopOtherMedia();audio.play().catch(function(){});}
+    else audio.pause();
+  });
+  el('podBack30').addEventListener('click',function(){
+    audio.currentTime=Math.max(0,audio.currentTime-30);syncPlayer();
+  });
+  el('podFwd30').addEventListener('click',function(){
+    var dur=audio.duration&&isFinite(audio.duration)?audio.duration:1e9;
+    audio.currentTime=Math.min(dur,audio.currentTime+30);syncPlayer();
+  });
+  el('podSeek').addEventListener('input',function(){
+    var dur=audio.duration&&isFinite(audio.duration)?audio.duration:0;
+    if(dur)audio.currentTime=dur*Number(this.value)/1000;
+    syncPlayer();
+  });
+  el('podSpeedBtn').addEventListener('click',function(){
+    var steps=[0.75,1,1.25,1.5,2];
+    var i=steps.indexOf(speed);
+    speed=steps[(i+1)%steps.length];
+    audio.playbackRate=speed;save('eaglePodSpeed',speed);syncChrome();
+  });
+  el('podSleepBtn').addEventListener('click',function(){
+    var steps=[0,15,30,60];
+    sleepMins=steps[(steps.indexOf(sleepMins)+1)%steps.length];
+    if(sleepTimer){clearTimeout(sleepTimer);sleepTimer=null;}
+    if(sleepMins){
+      sleepTimer=setTimeout(function(){
+        audio.pause();sleepMins=0;sleepTimer=null;syncChrome();
+      },sleepMins*60000);
+    }
+    syncChrome();
+  });
+  el('podFavEpBtn').addEventListener('click',function(){
+    if(!current)return;
+    toggleFavEp(current.show,current.ep);render();
+  });
+  audio.addEventListener('timeupdate',function(){
+    syncPlayer();
+    if(!current)return;
+    var now=Date.now();
+    if(now-lastSave>5000&&audio.currentTime>5){
+      lastSave=now;
+      positions[epKey(current.show,current.ep)]=Math.floor(audio.currentTime);
+      save('eaglePodPos',positions);
+    }
+  });
+  ['play','pause','loadedmetadata','durationchange'].forEach(function(ev){
+    audio.addEventListener(ev,function(){syncPlayer();syncMini();});
+  });
+  audio.addEventListener('ended',function(){
+    if(current){
+      delete positions[epKey(current.show,current.ep)];
+      save('eaglePodPos',positions);
+      el('podPlayerNote').textContent=str().ended;
+    }
+    syncPlayer();syncMini();render();
+  });
+  audio.addEventListener('error',function(){
+    if(current)el('podPlayerNote').textContent=str().epsFail;
+    syncPlayer();syncMini();
+  });
+  /* TV/radio/YouTube/Home pause the podcast (one sound at a time). */
+  window.__eaglePodcastPause=function(){
+    if(!audio.paused)audio.pause();
+    syncMini();
+  };
+  var vEl=document.getElementById('v');
+  if(vEl)vEl.addEventListener('play',function(){window.__eaglePodcastPause();});
+
+  var tabs=document.getElementById('eagleTabs');
+  if(tabs&&window.MutationObserver){
+    new MutationObserver(syncChrome).observe(tabs,
+      {attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+  }
+  document.addEventListener('click',function(){setTimeout(syncChrome,0);},true);
+  var langSel=document.getElementById('langSel');
+  if(langSel)langSel.addEventListener('change',function(){
+    setTimeout(function(){syncChrome();if(panel.classList.contains('open'))render();},60);
+  });
+  syncChrome();
+})();
+</script>
+<script>
 /* 🎬 Cinema layout (Ed approved Option 1, 2026-12-25): strong wide
    TVs/computers (>=1280px, landscape) get slim left menu + huge
    central 16:9 player + right rail with the real search/groups/
@@ -8015,7 +8568,7 @@ function quizEnd(){
 
   var rail=document.createElement('aside');
   rail.id='cinemaRail';rail.setAttribute('aria-label','Channels');
-  var SELECTORS=['.controls','#ytSearchBox','#ytResults','#twSearchBox','#twResults','#browseToggle','#topSections','#list'];
+  var SELECTORS=['.controls','#ytSearchBox','#ytResults','#twSearchBox','#twResults','#browseToggle','#podPanel','#topSections','#list'];
   var movers=[];
   SELECTORS.forEach(function(sel){
     var el=document.querySelector(sel);

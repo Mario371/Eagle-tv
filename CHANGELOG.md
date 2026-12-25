@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🎙️ Podcasts inside Radio (Ed approved; not a new main tab):
+  a Podcasts button next to Countries/Categories in the Radio
+  tab, closed until pressed. Search free podcasts by name or
+  topic (Apple's public iTunes Search API via the new
+  `/api/podsearch` Cloudflare function, no key or account),
+  category chips (News, Comedy, Sport, True Crime, History,
+  Business), tap a show for its episodes from the publisher's
+  own RSS feed (`/api/podfeed`, with SSRF/size/timeout guards),
+  tap an episode to play it inside Eagle TV straight from the
+  publisher — nothing downloaded, copied or re-hosted, and
+  episodes may contain the publisher's ads. Premium player:
+  play/pause, back/forward 30 seconds, seek bar, speed
+  0.75–2×, sleep timer, favourite shows/episodes, recently
+  played and resume-where-you-left-off, all saved on the
+  device only, plus lock-screen controls and a mini bar when
+  the panel is closed. Labels in all seven languages; Back
+  closes the panel; Cinema rail and phone both work.
+  Diagnostics shows build 147. Main player only, Lite
+  untouched.
+
 - 🎄🎆 Festive banner artwork bug fixed (Ed's phone photo:
   giant 2026 fireworks filling the Christmas banner): the
   New Year year/fireworks art was showing in Christmas mode
