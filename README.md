@@ -10,6 +10,16 @@ channels and radio, updated daily.
 
 **Backup link (GitHub Pages):** https://mario371.github.io/Eagle-tv/
 
+## Website files
+
+- `index.html` contains the page structure.
+- `styles.css` contains the page styles.
+- `bootstrap.js` applies the saved theme and TV settings before the page loads.
+- `app.js` contains the player and channel features.
+- `assets/` contains images used by the player.
+
+Keep these files together when deploying or sharing the full website.
+
 ## What you get
 
 - **12,800+ free TV channels and radio stations** in country drop-downs,
