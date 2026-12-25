@@ -1192,10 +1192,10 @@ function makeCard(c,number){
   d.onkeydown=e=>{if(e.target.closest('.favBtn'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();play(c,d);}};
   return d;
 }
-function topSection(title,items,emptyText,q,withBackup,countLabel,openIt){
+function topSection(title,items,emptyText,q,withBackup,countLabel,openIt,kind){
   const shown=q?items.filter(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q)):items;
   if(q&&!shown.length)return null;
-  const det=document.createElement('details');det.className='country topSec';det.dataset.title=title;if(openIt)det.open=true;
+  const det=document.createElement('details');det.className='country topSec';det.dataset.title=title;det.dataset.kind=kind||'tv';if(openIt)det.open=true;
   const sum=document.createElement('summary');
   sum.innerHTML="<span></span><span class='count'></span>";
   sum.children[0].textContent=title;
@@ -1222,17 +1222,35 @@ function topSection(title,items,emptyText,q,withBackup,countLabel,openIt){
   if(withBackup)det.appendChild(favBackupEl());
   return det;
 }
+function savedKind(c){
+  const grp=c.grp||"",url=c.url||"";
+  if(c.youtube||/youtube/i.test(grp)||/youtube\.com\/embed/i.test(url))return'youtube';
+  if(c.twitch||/twitch/i.test(grp)||/player\.twitch\.tv/i.test(url))return'twitch';
+  if(grp.startsWith("📻")||(c.name||"").startsWith("📻"))return'radio';
+  return'tv';
+}
 function renderTop(){
   const wrap=document.getElementById('topSections');if(!wrap)return;
   const q=(document.getElementById('q').value||"").toLowerCase().trim();
   const openTop=[...wrap.querySelectorAll('details.topSec[open]')].map(d=>d.dataset.title);
   wrap.innerHTML="";
-  const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true,null,openTop.includes("⭐ My favourites"));
-  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent",openTop.includes("🕐 Recently watched"));
-  // No duplicate folder in the list: these two sections live only
-  // inside the Favourites tab (the tabs script shows/hides them).
-  if(fav)wrap.appendChild(fav);
-  if(rec)wrap.appendChild(rec);
+  // No Favourites main tab (Ed): favourites + recent live inside
+  // their own tab — TV channels in TV, radio in Radio, saved
+  // YouTube/Twitch in their search tabs. Closed until pressed;
+  // the tabs script shows only the current tab's pair.
+  const groups=[
+    ['tv',"⭐ Favourite TV channels","🕐 Recently watched TV","No saved TV channels yet — star any channel to keep it here.",true],
+    ['radio',"⭐ Favourite radio stations","🕐 Recently played radio","No saved radio stations yet — star any station to keep it here.",false],
+    ['twitch',"⭐ Favourite Twitch","🕐 Recent Twitch","No saved Twitch channels yet.",false],
+    ['youtube',"⭐ Favourite YouTube","🕐 Recent YouTube","No saved YouTube videos yet.",false]
+  ];
+  groups.forEach(g=>{
+    const kind=g[0];
+    const fav=topSection(g[1],favourites.filter(c=>savedKind(c)===kind),g[3],q,g[4],null,openTop.includes(g[1]),kind);
+    const rec=topSection(g[2],recent.filter(c=>savedKind(c)===kind),"Nothing here yet.",q,false,"recent",openTop.includes(g[2]),kind);
+    if(fav)wrap.appendChild(fav);
+    if(rec)wrap.appendChild(rec);
+  });
   markPlayingByKey();
 }
 // 🌍 Country flags
@@ -5691,14 +5709,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var browse=document.getElementById('browseToggle');
   if(!list||!top||!browse)return;
   var LABELS={
-    en:['TV','Radio','Favourites','YouTube Live','Twitch'],sq:['TV','Radio','Të preferuarat','YouTube Live','Twitch'],
-    it:['TV','Radio','Preferiti','YouTube Live','Twitch'],de:['TV','Radio','Favoriten','YouTube Live','Twitch'],
-    fr:['TV','Radio','Favoris','YouTube Live','Twitch'],es:['TV','Radio','Favoritos','YouTube Live','Twitch'],
-    tr:['TV','Radyo','Favoriler','YouTube Live','Twitch']};
-  var MODES=['tv','radio','fav','youtube','twitch'];
+    en:['TV','Radio','Twitch','YouTube Live'],sq:['TV','Radio','Twitch','YouTube Live'],
+    it:['TV','Radio','Twitch','YouTube Live'],de:['TV','Radio','Twitch','YouTube Live'],
+    fr:['TV','Radio','Twitch','YouTube Live'],es:['TV','Radio','Twitch','YouTube Live'],
+    tr:['TV','Radyo','Twitch','YouTube Live']};
+  var MODES=['tv','radio','twitch','youtube'];
   var mode='tv';
   var tabOpen=true; /* Ed: pressing the active tab again hides its list; pressing again shows it */
-  var favOpened=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
   style.textContent=
@@ -5713,11 +5730,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
        playlist), install hint, browse toggle and channel list
        hide while those tabs are open — only that tab's search
        and results show, with no empty gap. Same in the Cinema
-       right rail, where these nodes live. TV/Radio/Favourites
-       keep their normal controls. */
-    'body.eagleSearchTab .controls,body.eagleSearchTab #installHint,body.eagleSearchTab #browseToggle,body.eagleSearchTab #topSections,body.eagleSearchTab #list{display:none!important}'+
+       right rail, where these nodes live. TV/Radio keep their normal controls;
+       saved YouTube/Twitch favourites show under search. */
+    'body.eagleSearchTab .controls,body.eagleSearchTab #installHint,body.eagleSearchTab #browseToggle,body.eagleSearchTab #list{display:none!important}'+
     'body.eagleSearchTabNoNow #now{display:none!important}'+
+    /* Ed: Use your own playlist is TV only — hidden in Radio
+       and every other tab (YouTube/Twitch already hide the
+       whole controls row), no empty gap, same in Cinema rail. */
+    'body.eagleNoOwn #ownToggle,body.eagleNoOwn #ownDrawer{display:none!important}'+
+    'body.eagleNoOwn .controls{grid-template-columns:minmax(200px,1fr) auto}'+
+    '@media(max-width:720px){body.eagleNoOwn .controls{grid-template-columns:1fr}}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
+    '@media(max-width:520px){#eagleTabs{margin:6px 12px 2px;gap:6px;flex-wrap:nowrap}#eagleTabs button{padding:10px 6px;font-size:14px;min-width:0}}'+
     '#eagleTabs button[data-tab="youtube"],#eagleTabs button[data-tab="twitch"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
     '.twLogo{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#9146FF;color:#fff;font:900 15px system-ui;flex:0 0 auto}'+
     '.ytLogo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:21px;border-radius:6px;background:#FF0000;flex:0 0 auto}'+
@@ -6205,6 +6229,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function apply(){
     document.body.classList.toggle('eagleTabClosed',!tabOpen);
+    document.body.classList.toggle('eagleNoOwn',mode!=='tv');
     syncSearchTab();
     syncLabels();
     var seek=searching();
@@ -6218,18 +6243,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       var show=seek||(mode==='tv'&&isTv)||(mode==='radio'&&isRadio);
       col.style.display=show?'':'none';
     });
-    /* Favourites + Recently watched live only in the Favourites
-       tab, together — no duplicate folder in the list. Search
-       still finds them from any tab. */
+    /* Favourites + recent live inside their own tab (Ed: no
+       Favourites main tab): TV pair in TV, radio pair in Radio,
+       saved YouTube/Twitch pairs under their search boxes.
+       Closed until pressed. Main search still finds them all. */
     Array.prototype.forEach.call(top.children,function(sec){
-      sec.style.display=(seek||mode==='fav')?'':'none';
+      sec.style.display=(seek||sec.dataset.kind===mode)?'':'none';
       if(seek)sec.open=true;
     });
-    if(mode==='fav'&&!favOpened&&top.children.length){
-      favOpened=true;
-      Array.prototype.forEach.call(top.children,function(sec){sec.open=true;});
-    }
-    browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'||mode==='twitch'))?'none':'';
+    browse.style.display=(!seek&&(mode==='youtube'||mode==='twitch'))?'none':'';
     ytBox.classList.toggle('on',mode==='youtube'&&!seek);
     if(ytLast)ytResBox.classList.toggle('on',mode==='youtube'&&!seek);
     twBox.classList.toggle('on',mode==='twitch'&&!seek);
@@ -6250,7 +6272,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       var cb=document.getElementById('clearSearchBtn');if(cb)cb.hidden=true;
       try{qEl.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
     mode=m;tabOpen=true;
-    if(m!=='fav')favOpened=false;
     try{localStorage.setItem('eagleTvTab',m);}catch(e){}
     apply();
   }
@@ -6303,7 +6324,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 <script>
 /* 🦅 Eagle stage layout (own branding): left sidebar with CH rocker +
-   TV/Radio/Favourites/Guide/Search/Settings, big player stage,
+   TV/Radio/Twitch/Live/Guide/Search/Settings, big player stage,
    weather + horoscope side panels and news ticker at the bottom.
    Additive only: every existing
    control/feature stays; sidebar buttons press the real controls.
@@ -6357,9 +6378,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '<button type="button" id="sideChDown" aria-label="Channel down">Ch −</button></div>';
   [['📺 TV',function(){tab('tv');}],
    ['📻 Radio',function(){tab('radio');}],
-   ['⭐ Favourites',function(){tab('fav');}],
-   ['▶ Live',function(){tab('youtube');}],
    ['🟣 Twitch',function(){tab('twitch');}],
+   ['▶ Live',function(){tab('youtube');}],
    ['📺 Guide',function(){press('guideBtn');}],
    ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}]
@@ -7698,7 +7718,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 156'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 157'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -8580,7 +8600,7 @@ function quizEnd(){
   /* Left menu shows which real tab is active (gold), like the
      centre tabs do in Broadcast. Buttons keep pressing the real
      tabs; this only mirrors the pressed state. */
-  var SIDE_TABS={3:'tv',4:'radio',5:'fav',6:'youtube',7:'twitch'};
+  var SIDE_TABS={2:'tv',3:'radio',4:'twitch',5:'youtube'};
   function sideButtons(){
     var side=document.getElementById('eagleSide');
     return side?side.querySelectorAll('button'):[];

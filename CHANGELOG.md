@@ -2,6 +2,27 @@
 
 ## Unreleased — feature freeze
 
+- 📂 Use your own playlist is TV only, and Favourites is
+  no longer a main tab (Ed): the main tabs are now TV,
+  Radio, Twitch and YouTube Live, in that order, one tidy
+  row on phones and the same four in the Cinema left
+  menu; pressing the active tab still hides/shows its
+  list. Favourite TV channels and recently watched TV
+  live inside TV, favourite radio stations and recently
+  played radio inside Radio (Podcasts stays in Radio),
+  and saved YouTube/Twitch favourites and recents sit as
+  closed groups under their search boxes, so nothing
+  saved is lost; each pair stays closed until pressed.
+  Use your own playlist shows only in TV — hidden in
+  Radio and every other tab with no empty gap, on phone
+  and in the Cinema right rail; Search channels, the
+  radio list and Podcasts stay, and TV keeps the own
+  playlist working as before. Radio play/pause clarity,
+  Surprise me removed, channel count and Live only
+  removed, Preview deleted, ticker, festive banner and
+  Quiz unchanged, Sudoku stays gone. Diagnostics shows
+  build 157. Main player only, Lite untouched.
+
 - 📻 Radio play/pause made clear (Ed's phone photo: the
   gold circle showed only a faint yellow ball, so pause
   was invisible): the theme rule that painted the icon
