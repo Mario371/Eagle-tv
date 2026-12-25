@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Santa sleigh in the empty background (Ed): a small
+  Santa with reindeer and sleigh now flies slowly across
+  the empty background space above Eagle Info, disappears,
+  pauses, then comes back the other way. It sits behind
+  everything like the snow — never over the picture,
+  buttons, cards or text, never catches taps, and takes
+  no layout space so nothing shifts. Seasonal only,
+  1 December to 4 January inclusive (until people come
+  back), off from 5 January when it removes itself; reduced-motion and Lite never
+  get it, and it pauses when the tab is hidden or the
+  player is fullscreen. Eagle Info ticker, tabs above
+  Settings/More, favourites inside each tab, own playlist
+  TV only, radio play/pause clarity, Surprise me, channel
+  count and Live only removed, Preview deleted, Podcasts,
+  festive banner, snow and Quiz unchanged, Sudoku stays
+  gone. Diagnostics shows build 160. Main player only,
+  Lite untouched.
+
 - ℹ️ Bottom ticker is Eagle Info now (Ed): the label reads
   EAGLE INFO instead of EAGLE NEWS, and the scrolling text
   no longer shows news headlines. It rotates short messages
