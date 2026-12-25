@@ -622,7 +622,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
    No panel open = untouched: search-clear, cinema, country groups and
    number-jump keep their existing Escape behaviour. */
 (function(){
-  var PANELS=[['newsPanel','newsClose'],['quizPanel','quizClose'],
+  var PANELS=[['diagPanel','diagClose'],['newsPanel','newsClose'],['quizPanel','quizClose'],
     ['sudokuPanel','sudokuClose'],['holPanel','holClose'],['guidePanel','guideClose']];
   document.addEventListener('keydown',function(e){
     var k=e.key||'';
@@ -659,6 +659,41 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
       var mb=document.getElementById('moreBtn');if(mb){mb.click();mb.focus();}
     }
   },true);
+})();
+</script>
+<script>
+/* 🩺 Diagnostics error ring (Ed, 2026-12-25): last ~10 errors only,
+   timestamps + redacted messages, kept on this device. No personal
+   data, no stream URLs/tokens, nothing sent anywhere. */
+(function(){
+  var KEY='eagleDiagErrors',ring=[];
+  function redact(s){
+    s=String(s==null?'':s);
+    s=s.replace(/https?:\/\/[^\s"'<>]+/gi,'[link removed]');
+    s=s.replace(/([?&](?:token|key|auth|password|sig|signature|session)=)[^&\s]+/gi,'$1…');
+    s=s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[email removed]');
+    return s.slice(0,300);
+  }
+  try{var old=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(old))ring=old.slice(-10);}catch(e){}
+  function push(kind,msg){
+    try{
+      ring.push({t:new Date().toISOString(),kind:String(kind||'error').slice(0,40),msg:redact(msg)});
+      ring=ring.slice(-10);window.__eagleDiagErrors=ring;
+      try{localStorage.setItem(KEY,JSON.stringify(ring));}catch(e){}
+    }catch(e){}
+  }
+  window.__eagleDiagErrors=ring;
+  window.__eagleDiagPush=push;
+  window.__eagleDiagRedact=redact;
+  window.addEventListener('error',function(e){
+    try{
+      if(e&&e.message)push('page error',e.message);
+      else if(e&&e.target&&(e.target.src||e.target.href))push('load error',e.target.tagName+' failed to load');
+    }catch(x){}
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+    try{var r=e&&e.reason;push('promise error',(r&&r.message)||r||'unknown');}catch(x){}
+  });
 })();
 </script>
 </head>
@@ -7698,6 +7733,377 @@ document.addEventListener("keydown",function(e){
   document.addEventListener('fullscreenchange',sync);
   document.addEventListener('webkitfullscreenchange',sync);
   sync();
+})();
+</script>
+<style>
+/* 🩺 Diagnostics / Report a problem (Ed, 2026-12-25): lives inside
+   Settings, slide-over like Quiz/Sudoku. Closed until pressed.
+   Checks + safe fixes + a report the person chooses to copy, share
+   or send to GitHub themselves — nothing is sent automatically. */
+#settingsPanel #diagOpenBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.55);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);cursor:pointer}
+#settingsPanel #diagOpenBtn:hover{border-color:rgba(229,184,75,.9)}
+#diagPanel{position:fixed;top:0;right:0;bottom:0;z-index:1260;width:min(560px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+#diagPanel.open{transform:none;visibility:visible;transition:transform .2s ease}
+.diagHead{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--border,#24305a)}
+.diagTitle{flex:1;min-width:0;font-size:20px;font-weight:900;color:var(--accent,#f5c542)}
+.diagSub{font-size:13px;opacity:.85;font-weight:700;line-height:1.45;margin-top:3px}
+.diagClose{flex:0 0 auto;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;border:1px solid rgba(229,184,75,.45);background:rgba(255,255,255,.05);color:var(--text,#fff);font:inherit;font-weight:800}
+.diagBody{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.diagBody h3{margin:20px 0 10px;font-size:16px;font-weight:900;color:var(--accent,#f5c542)}
+.diagBody h3:first-child{margin-top:0}
+.diagRows{margin:0;border:1px solid rgba(229,184,75,.28);border-radius:14px;overflow:hidden}
+.diagRows div{display:flex;gap:12px;justify-content:space-between;padding:9px 12px;background:rgba(255,255,255,.035)}
+.diagRows div:nth-child(even){background:rgba(255,255,255,.07)}
+.diagRows dt{font-weight:800;opacity:.85}
+.diagRows dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.diagBtns{display:flex;flex-wrap:wrap;gap:8px}
+.diagBtns button,.diagMain{min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:var(--text,#fff);border:1px solid rgba(229,184,75,.45);font:inherit;font-weight:900}
+.diagBtns button:hover:not(:disabled),.diagMain:hover:not(:disabled){border-color:rgba(229,184,75,.9)}
+.diagBtns button:disabled,.diagMain:disabled{opacity:.55;cursor:default}
+.diagMain{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a;box-shadow:0 6px 18px rgba(229,184,75,.3)}
+.diagChecks{list-style:none;margin:12px 0 0;padding:0}
+.diagChecks li{padding:9px 12px;margin:0 0 8px;border-radius:12px;border:1px solid rgba(229,184,75,.28);background:rgba(255,255,255,.04);font-weight:700;line-height:1.45}
+.diagChecks li.ok{border-color:rgba(46,204,113,.55)}
+.diagChecks li.bad{border-color:rgba(224,82,82,.65)}
+.diagNote{font-size:13.5px;line-height:1.55;font-weight:650;opacity:.88;margin:10px 0}
+.diagBody label.diagLab{display:block;font-weight:900;margin:0 0 8px}
+.diagBody textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(229,184,75,.4);background:var(--surface,#111a33);color:var(--text,#fff);font:600 15px/1.5 system-ui,sans-serif;padding:12px;resize:vertical}
+#diagWhat{min-height:76px}
+#diagPreview{min-height:190px;font:600 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+#diagStatus{min-height:22px;font-weight:850;margin:12px 0 0}
+@media(max-width:720px){.diagBtns button{flex:1 1 44%}.diagRows div{flex-direction:column;gap:2px}.diagRows dd{text-align:left}}
+@media(prefers-reduced-motion:reduce){#diagPanel{transition:none}}
+</style>
+<script>
+(function(){
+  var STR={
+  en:{btn:'🩺 Diagnostics',title:'Diagnostics',sub:'Check Eagle TV, try safe fixes, or make a report. Nothing is sent unless you press Copy, Share or Send to GitHub.',close:'✕ Close',summary:'This device',run:'▶ Run checks',running:'Checking…',fixes:'Safe fixes',clearSearch:'Clear stuck search',reloadList:'Reload channel list',resetMarks:'Reset channel marks',reloadFresh:'Reload Eagle TV fresh',report:'Report a problem',what:'What happened? (optional)',whatPh:'Example: Radio stopped, or the list was empty on my TV…',preview:'Report preview — check it before sending',copy:'Copy report',share:'Share report',github:'Send to GitHub ↗',privacy:'No name, email, location, favourites or your own playlist details are included. Search words and stream links are left out.',ghNote:'Send to GitHub opens a public report page. You need a free GitHub account and you press Submit there yourself — check the report first, because anyone can see it.',copied:'✓ Report copied.',copyFail:'Copy did not work here — press and hold the report text to copy it.',shared:'✓ Report shared.',confirmReset:'Clear “Didn’t play” channel marks on this device? Favourites, recent, pins and settings stay.',confirmOwn:'Reloading the channel list will replace your own playlist with Eagle TV channels. Continue?',doneSearch:'✓ Search cleared.',doneList:'Reloading the channel list…',doneMarks:'✓ Channel marks reset.',yes:'Yes',no:'No',none:'None',online:'Online',offline:'Offline',rows:{version:'Eagle TV version',host:'Link / host',device:'Device / browser',screen:'Screen',language:'Language',connection:'Connection',playlist:'Playlist loaded',channels:'Channels in list',own:'Own playlist loaded',tab:'Current tab',channel:'Current channel',player:'Player',search:'Search active',hls:'HLS support',storage:'Storage on device',lastError:'Last error'},checks:{playlist:'Channel list file',news:'News headlines',presenters:'Presenter voices',youtube:'YouTube search',twitch:'Twitch search'},checkOk:'working',checkBad:'not working just now',notRun:'Press Run checks to test the channel list, news, presenter voices and YouTube/Twitch search.'},
+  sq:{btn:'🩺 Diagnostika',title:'Diagnostika',sub:'Kontrollo Eagle TV, provo rregullime të sigurta, ose bëj një raport. Asgjë nuk dërgohet pa shtypur Kopjo, Ndaj ose Dërgo në GitHub.',close:'✕ Mbyll',summary:'Kjo pajisje',run:'▶ Bëj kontrollet',running:'Duke kontrolluar…',fixes:'Rregullime të sigurta',clearSearch:'Pastro kërkimin e bllokuar',reloadList:'Ringarko listën e kanaleve',resetMarks:'Rivendos shenjat e kanaleve',reloadFresh:'Ringarko Eagle TV freskët',report:'Raporto një problem',what:'Çfarë ndodhi? (opsionale)',whatPh:'Shembull: Radioja ndaloi, ose lista ishte bosh në TV…',preview:'Pamja e raportit — kontrolloje para dërgimit',copy:'Kopjo raportin',share:'Ndaj raportin',github:'Dërgo në GitHub ↗',privacy:'Nuk përfshihen emri, email-i, vendndodhja, të preferuarat apo lista jote. Fjalët e kërkimit dhe lidhjet e transmetimit lihen jashtë.',ghNote:'Dërgo në GitHub hap një faqe publike raporti. Duhet llogari falas GitHub dhe ti vetë shtyp Submit atje — kontrollo raportin më parë, sepse e shohin të gjithë.',copied:'✓ Raporti u kopjua.',copyFail:'Kopjimi nuk punoi këtu — mbaj shtypur tekstin e raportit për ta kopjuar.',shared:'✓ Raporti u nda.',confirmReset:'Të pastrohen shenjat “Nuk u luajt” në këtë pajisje? Të preferuarat, të fundit, shtetet e fiksuara dhe cilësimet mbeten.',confirmOwn:'Ringarkimi i listës do ta zëvendësojë listën tënde me kanalet e Eagle TV. Vazhdojmë?',doneSearch:'✓ Kërkimi u pastrua.',doneList:'Duke ringarkuar listën e kanaleve…',doneMarks:'✓ Shenjat e kanaleve u rivendosën.',yes:'Po',no:'Jo',none:'Asnjë',online:'Online',offline:'Offline',rows:{version:'Versioni i Eagle TV',host:'Lidhja / hosti',device:'Pajisja / shfletuesi',screen:'Ekrani',language:'Gjuha',connection:'Lidhja',playlist:'Lista u ngarkua',channels:'Kanale në listë',own:'Lista jote u ngarkua',tab:'Skeda aktuale',channel:'Kanali aktual',player:'Luajtësi',search:'Kërkim aktiv',hls:'Mbështetje HLS',storage:'Ruajtja në pajisje',lastError:'Gabimi i fundit'},checks:{playlist:'Skedari i listës së kanaleve',news:'Titujt e lajmeve',presenters:'Zërat e prezantuesve',youtube:'Kërkimi në YouTube',twitch:'Kërkimi në Twitch'},checkOk:'punon',checkBad:'nuk punon tani',notRun:'Shtyp Bëj kontrollet për të provuar listën, lajmet, zërat dhe kërkimin YouTube/Twitch.'},
+  it:{btn:'🩺 Diagnostica',title:'Diagnostica',sub:'Controlla Eagle TV, prova correzioni sicure o crea un rapporto. Niente viene inviato finché non premi Copia, Condividi o Invia a GitHub.',close:'✕ Chiudi',summary:'Questo dispositivo',run:'▶ Esegui controlli',running:'Controllo in corso…',fixes:'Correzioni sicure',clearSearch:'Cancella ricerca bloccata',reloadList:'Ricarica elenco canali',resetMarks:'Azzera segni canali',reloadFresh:'Ricarica Eagle TV',report:'Segnala un problema',what:'Cosa è successo? (facoltativo)',whatPh:'Esempio: la radio si è fermata, o la lista era vuota sulla TV…',preview:'Anteprima rapporto — controllala prima di inviare',copy:'Copia rapporto',share:'Condividi rapporto',github:'Invia a GitHub ↗',privacy:'Nessun nome, email, posizione, preferiti o dettagli della tua playlist. Parole cercate e link degli stream sono esclusi.',ghNote:'Invia a GitHub apre una pagina pubblica. Serve un account GitHub gratuito e premi tu Invia lì — controlla prima il rapporto, perché chiunque può vederlo.',copied:'✓ Rapporto copiato.',copyFail:'Copia non riuscita qui — tieni premuto il testo del rapporto per copiarlo.',shared:'✓ Rapporto condiviso.',confirmReset:'Cancellare i segni “Non riprodotto” su questo dispositivo? Preferiti, recenti, Paesi fissati e impostazioni restano.',confirmOwn:'Ricaricare l’elenco sostituirà la tua playlist con i canali Eagle TV. Continuare?',doneSearch:'✓ Ricerca cancellata.',doneList:'Ricaricamento elenco canali…',doneMarks:'✓ Segni canali azzerati.',yes:'Sì',no:'No',none:'Nessuno',online:'Online',offline:'Offline',rows:{version:'Versione Eagle TV',host:'Link / host',device:'Dispositivo / browser',screen:'Schermo',language:'Lingua',connection:'Connessione',playlist:'Playlist caricata',channels:'Canali in elenco',own:'Tua playlist caricata',tab:'Scheda attuale',channel:'Canale attuale',player:'Player',search:'Ricerca attiva',hls:'Supporto HLS',storage:'Memoria sul dispositivo',lastError:'Ultimo errore'},checks:{playlist:'File elenco canali',news:'Titoli delle notizie',presenters:'Voci dei presentatori',youtube:'Ricerca YouTube',twitch:'Ricerca Twitch'},checkOk:'funziona',checkBad:'non funziona ora',notRun:'Premi Esegui controlli per provare elenco, notizie, voci e ricerca YouTube/Twitch.'},
+  de:{btn:'🩺 Diagnose',title:'Diagnose',sub:'Eagle TV prüfen, sichere Fixes versuchen oder einen Bericht erstellen. Nichts wird gesendet, bis du Kopieren, Teilen oder An GitHub senden drückst.',close:'✕ Schließen',summary:'Dieses Gerät',run:'▶ Prüfungen starten',running:'Prüfe…',fixes:'Sichere Fixes',clearSearch:'Festhängende Suche löschen',reloadList:'Kanalliste neu laden',resetMarks:'Kanal-Markierungen zurücksetzen',reloadFresh:'Eagle TV frisch laden',report:'Problem melden',what:'Was ist passiert? (optional)',whatPh:'Beispiel: Radio stoppte, oder die Liste war auf dem TV leer…',preview:'Bericht-Vorschau — vor dem Senden prüfen',copy:'Bericht kopieren',share:'Bericht teilen',github:'An GitHub senden ↗',privacy:'Kein Name, keine E-Mail, kein Standort, keine Favoriten und keine Details deiner eigenen Playlist. Suchwörter und Stream-Links bleiben draußen.',ghNote:'An GitHub senden öffnet eine öffentliche Berichtsseite. Du brauchst ein kostenloses GitHub-Konto und drückst dort selbst auf Senden — prüfe den Bericht vorher, jeder kann ihn sehen.',copied:'✓ Bericht kopiert.',copyFail:'Kopieren ging hier nicht — Berichtstext lange drücken, um ihn zu kopieren.',shared:'✓ Bericht geteilt.',confirmReset:'„Nicht gespielt“-Markierungen auf diesem Gerät löschen? Favoriten, Zuletzt, Länder-Pins und Einstellungen bleiben.',confirmOwn:'Die Kanalliste neu zu laden ersetzt deine eigene Playlist durch Eagle-TV-Kanäle. Weiter?',doneSearch:'✓ Suche gelöscht.',doneList:'Kanalliste wird neu geladen…',doneMarks:'✓ Kanal-Markierungen zurückgesetzt.',yes:'Ja',no:'Nein',none:'Keiner',online:'Online',offline:'Offline',rows:{version:'Eagle-TV-Version',host:'Link / Host',device:'Gerät / Browser',screen:'Bildschirm',language:'Sprache',connection:'Verbindung',playlist:'Playlist geladen',channels:'Kanäle in der Liste',own:'Eigene Playlist geladen',tab:'Aktueller Tab',channel:'Aktueller Kanal',player:'Player',search:'Suche aktiv',hls:'HLS-Unterstützung',storage:'Speicher auf dem Gerät',lastError:'Letzter Fehler'},checks:{playlist:'Kanallisten-Datei',news:'Nachrichten-Schlagzeilen',presenters:'Sprecherstimmen',youtube:'YouTube-Suche',twitch:'Twitch-Suche'},checkOk:'funktioniert',checkBad:'funktioniert gerade nicht',notRun:'Drücke Prüfungen starten, um Liste, Nachrichten, Stimmen und YouTube-/Twitch-Suche zu testen.'},
+  fr:{btn:'🩺 Diagnostic',title:'Diagnostic',sub:'Vérifie Eagle TV, essaie des corrections sûres ou crée un rapport. Rien n’est envoyé avant Copier, Partager ou Envoyer à GitHub.',close:'✕ Fermer',summary:'Cet appareil',run:'▶ Lancer les vérifications',running:'Vérification…',fixes:'Corrections sûres',clearSearch:'Effacer la recherche bloquée',reloadList:'Recharger la liste des chaînes',resetMarks:'Réinitialiser les marques',reloadFresh:'Recharger Eagle TV',report:'Signaler un problème',what:'Que s’est-il passé ? (facultatif)',whatPh:'Exemple : la radio s’est arrêtée, ou la liste était vide sur la TV…',preview:'Aperçu du rapport — vérifie avant d’envoyer',copy:'Copier le rapport',share:'Partager le rapport',github:'Envoyer à GitHub ↗',privacy:'Aucun nom, email, lieu, favori ni détail de ta playlist. Les mots recherchés et les liens de flux sont exclus.',ghNote:'Envoyer à GitHub ouvre une page publique. Il faut un compte GitHub gratuit et tu appuies toi-même sur Envoyer là-bas — vérifie le rapport avant, tout le monde peut le voir.',copied:'✓ Rapport copié.',copyFail:'Copie impossible ici — appui long sur le texte du rapport pour le copier.',shared:'✓ Rapport partagé.',confirmReset:'Effacer les marques « Ne s’est pas lancé » sur cet appareil ? Favoris, récents, pays épinglés et réglages restent.',confirmOwn:'Recharger la liste remplacera ta playlist par les chaînes Eagle TV. Continuer ?',doneSearch:'✓ Recherche effacée.',doneList:'Rechargement de la liste…',doneMarks:'✓ Marques réinitialisées.',yes:'Oui',no:'Non',none:'Aucun',online:'En ligne',offline:'Hors ligne',rows:{version:'Version Eagle TV',host:'Lien / hébergeur',device:'Appareil / navigateur',screen:'Écran',language:'Langue',connection:'Connexion',playlist:'Playlist chargée',channels:'Chaînes dans la liste',own:'Ta playlist chargée',tab:'Onglet actuel',channel:'Chaîne actuelle',player:'Lecteur',search:'Recherche active',hls:'Support HLS',storage:'Stockage sur l’appareil',lastError:'Dernière erreur'},checks:{playlist:'Fichier de la liste',news:'Titres des actualités',presenters:'Voix des présentateurs',youtube:'Recherche YouTube',twitch:'Recherche Twitch'},checkOk:'fonctionne',checkBad:'ne fonctionne pas pour le moment',notRun:'Appuie sur Lancer les vérifications pour tester liste, actualités, voix et recherche YouTube/Twitch.'},
+  es:{btn:'🩺 Diagnóstico',title:'Diagnóstico',sub:'Comprueba Eagle TV, prueba arreglos seguros o crea un informe. Nada se envía hasta pulsar Copiar, Compartir o Enviar a GitHub.',close:'✕ Cerrar',summary:'Este dispositivo',run:'▶ Ejecutar comprobaciones',running:'Comprobando…',fixes:'Arreglos seguros',clearSearch:'Borrar búsqueda bloqueada',reloadList:'Recargar lista de canales',resetMarks:'Restablecer marcas',reloadFresh:'Recargar Eagle TV',report:'Informar de un problema',what:'¿Qué pasó? (opcional)',whatPh:'Ejemplo: la radio se paró, o la lista estaba vacía en la TV…',preview:'Vista del informe — revísalo antes de enviar',copy:'Copiar informe',share:'Compartir informe',github:'Enviar a GitHub ↗',privacy:'Sin nombre, email, ubicación, favoritos ni detalles de tu lista. Las palabras buscadas y enlaces de stream quedan fuera.',ghNote:'Enviar a GitHub abre una página pública. Necesitas una cuenta gratuita de GitHub y pulsas tú Enviar allí — revisa el informe antes, cualquiera puede verlo.',copied:'✓ Informe copiado.',copyFail:'Copiar no funcionó aquí — mantén pulsado el texto del informe para copiarlo.',shared:'✓ Informe compartido.',confirmReset:'¿Borrar las marcas «No se reprodujo» en este dispositivo? Favoritos, recientes, países fijados y ajustes se quedan.',confirmOwn:'Recargar la lista sustituirá tu lista por los canales de Eagle TV. ¿Continuar?',doneSearch:'✓ Búsqueda borrada.',doneList:'Recargando la lista de canales…',doneMarks:'✓ Marcas restablecidas.',yes:'Sí',no:'No',none:'Ninguno',online:'En línea',offline:'Sin conexión',rows:{version:'Versión de Eagle TV',host:'Enlace / host',device:'Dispositivo / navegador',screen:'Pantalla',language:'Idioma',connection:'Conexión',playlist:'Lista cargada',channels:'Canales en la lista',own:'Tu lista cargada',tab:'Pestaña actual',channel:'Canal actual',player:'Reproductor',search:'Búsqueda activa',hls:'Soporte HLS',storage:'Almacenamiento en el dispositivo',lastError:'Último error'},checks:{playlist:'Archivo de la lista',news:'Titulares de noticias',presenters:'Voces de presentadores',youtube:'Búsqueda de YouTube',twitch:'Búsqueda de Twitch'},checkOk:'funciona',checkBad:'no funciona ahora',notRun:'Pulsa Ejecutar comprobaciones para probar lista, noticias, voces y búsqueda YouTube/Twitch.'},
+  tr:{btn:'🩺 Tanı',title:'Tanı',sub:'Eagle TV’yi kontrol et, güvenli düzeltmeleri dene veya rapor oluştur. Kopyala, Paylaş veya GitHub’a gönder’e basmadan hiçbir şey gönderilmez.',close:'✕ Kapat',summary:'Bu cihaz',run:'▶ Kontrolleri çalıştır',running:'Kontrol ediliyor…',fixes:'Güvenli düzeltmeler',clearSearch:'Takılı aramayı temizle',reloadList:'Kanal listesini yenile',resetMarks:'Kanal işaretlerini sıfırla',reloadFresh:'Eagle TV’yi taze yükle',report:'Sorun bildir',what:'Ne oldu? (isteğe bağlı)',whatPh:'Örnek: Radyo durdu veya TV’de liste boştu…',preview:'Rapor önizlemesi — göndermeden önce kontrol et',copy:'Raporu kopyala',share:'Raporu paylaş',github:'GitHub’a gönder ↗',privacy:'Ad, e-posta, konum, favoriler veya kendi listenin ayrıntıları yok. Arama kelimeleri ve yayın bağlantıları dışarıda bırakılır.',ghNote:'GitHub’a gönder herkese açık bir sayfa açar. Ücretsiz GitHub hesabı gerekir ve Gönder’e orada kendin basarsın — raporu önce kontrol et, herkes görebilir.',copied:'✓ Rapor kopyalandı.',copyFail:'Kopyalama burada çalışmadı — rapor metnine basılı tutarak kopyala.',shared:'✓ Rapor paylaşıldı.',confirmReset:'Bu cihazdaki “Çalmadı” işaretleri silinsin mi? Favoriler, son izlenenler, sabit ülkeler ve ayarlar kalır.',confirmOwn:'Listeyi yenilemek kendi listeni Eagle TV kanallarıyla değiştirir. Devam?',doneSearch:'✓ Arama temizlendi.',doneList:'Kanal listesi yenileniyor…',doneMarks:'✓ Kanal işaretleri sıfırlandı.',yes:'Evet',no:'Hayır',none:'Yok',online:'Çevrimiçi',offline:'Çevrimdışı',rows:{version:'Eagle TV sürümü',host:'Bağlantı / host',device:'Cihaz / tarayıcı',screen:'Ekran',language:'Dil',connection:'Bağlantı',playlist:'Liste yüklendi',channels:'Listedeki kanallar',own:'Kendi listen yüklendi',tab:'Geçerli sekme',channel:'Geçerli kanal',player:'Oynatıcı',search:'Arama aktif',hls:'HLS desteği',storage:'Cihazda depolama',lastError:'Son hata'},checks:{playlist:'Kanal listesi dosyası',news:'Haber başlıkları',presenters:'Sunucu sesleri',youtube:'YouTube arama',twitch:'Twitch arama'},checkOk:'çalışıyor',checkBad:'şu an çalışmıyor',notRun:'Liste, haberler, sesler ve YouTube/Twitch aramasını denemek için Kontrolleri çalıştır’a bas.'}
+  };
+  function lang(){try{return (window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||'en';}catch(e){return 'en';}}
+  function t(){return STR[lang()]||STR.en;}
+  function safe(fn,fb){try{var x=fn();return (x===undefined||x===null||x==='')?fb:x;}catch(e){return fb;}}
+  function redact(s){return window.__eagleDiagRedact?window.__eagleDiagRedact(s):String(s||'').slice(0,300);}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+  var panel=el('section');panel.id='diagPanel';panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','false');panel.setAttribute('aria-hidden','true');
+  panel.setAttribute('aria-labelledby','diagTitle');
+  var head=el('div','diagHead'),headText=el('div');headText.style.flex='1';headText.style.minWidth='0';
+  var title=el('div','diagTitle');title.id='diagTitle';
+  var sub=el('div','diagSub');
+  headText.appendChild(title);headText.appendChild(sub);
+  var closeBtn=el('button','diagClose');closeBtn.id='diagClose';closeBtn.type='button';
+  head.appendChild(headText);head.appendChild(closeBtn);
+  var body=el('div','diagBody');
+  panel.appendChild(head);panel.appendChild(body);
+  document.body.appendChild(panel);
+  panel.addEventListener('click',function(e){e.stopPropagation();});
+
+  var openBtn=el('button');openBtn.id='diagOpenBtn';openBtn.type='button';
+  openBtn.setAttribute('aria-haspopup','dialog');openBtn.setAttribute('aria-controls','diagPanel');
+  openBtn.setAttribute('aria-expanded','false');
+  function placeBtn(){
+    var sp=document.getElementById('settingsPanel');
+    if(sp&&openBtn.parentNode!==sp)sp.appendChild(openBtn);
+    return !!sp;
+  }
+  if(!placeBtn()){var tries=0,iv=setInterval(function(){if(placeBtn()||++tries>20)clearInterval(iv);},500);}
+
+  var checkResults=null,checking=false,lastFocus=null;
+  var refs={};
+  function build(){
+    var d=t(),keepWhat=refs.what?refs.what.value:'',keepStatus=refs.status?refs.status.textContent:'';
+    openBtn.textContent=d.btn;title.textContent=d.title;sub.textContent=d.sub;closeBtn.textContent=d.close;
+    body.innerHTML='';refs={};
+    body.appendChild(el('h3',null,d.summary));
+    var rows=el('dl','diagRows');refs.rows=rows;body.appendChild(rows);
+    var run=el('button','diagMain',checking?d.running:d.run);run.type='button';run.disabled=checking;
+    run.style.marginTop='14px';run.addEventListener('click',runChecks);refs.run=run;body.appendChild(run);
+    var checks=el('ul','diagChecks');refs.checks=checks;body.appendChild(checks);
+    body.appendChild(el('h3',null,d.fixes));
+    var fixes=el('div','diagBtns');
+    [[d.clearSearch,fixClearSearch],[d.reloadList,fixReloadList],[d.resetMarks,fixResetMarks],[d.reloadFresh,fixReloadFresh]].forEach(function(pair){
+      var b=el('button',null,pair[0]);b.type='button';b.addEventListener('click',pair[1]);fixes.appendChild(b);
+    });
+    body.appendChild(fixes);
+    body.appendChild(el('h3',null,d.report));
+    var lab=el('label','diagLab',d.what);lab.setAttribute('for','diagWhat');body.appendChild(lab);
+    var what=el('textarea');what.id='diagWhat';what.placeholder=d.whatPh;what.value=keepWhat;what.maxLength=1000;
+    what.addEventListener('input',refreshPreview);refs.what=what;body.appendChild(what);
+    var lab2=el('label','diagLab',d.preview);lab2.setAttribute('for','diagPreview');lab2.style.marginTop='14px';body.appendChild(lab2);
+    var prev=el('textarea');prev.id='diagPreview';prev.readOnly=true;refs.preview=prev;body.appendChild(prev);
+    body.appendChild(el('p','diagNote',d.privacy));
+    var acts=el('div','diagBtns');
+    var copyB=el('button',null,d.copy);copyB.type='button';copyB.addEventListener('click',function(){copyReport();});
+    var shareB=el('button',null,d.share);shareB.type='button';shareB.addEventListener('click',shareReport);
+    var ghB=el('button','diagMain',d.github);ghB.type='button';ghB.addEventListener('click',sendGitHub);
+    acts.appendChild(copyB);acts.appendChild(shareB);acts.appendChild(ghB);body.appendChild(acts);
+    body.appendChild(el('p','diagNote',d.ghNote));
+    var status=el('p');status.id='diagStatus';status.setAttribute('aria-live','polite');status.textContent=keepStatus;
+    refs.status=status;body.appendChild(status);
+    renderSummary();renderChecks();refreshPreview();
+  }
+  function setStatus(msg){if(refs.status)refs.status.textContent=msg||'';}
+
+  function deviceSummary(){
+    var ua=navigator.userAgent||'',device='Device',browser='Browser',m;
+    if(/web0s|webos/i.test(ua))device='LG TV (webOS)';
+    else if(/tizen/i.test(ua))device='Samsung TV (Tizen)';
+    else if(/jvc|vestel|netrange|vewd|hbbtv/i.test(ua))device='TV (weak/older browser)';
+    else if(/iphone/i.test(ua))device='iPhone';
+    else if(/ipad/i.test(ua))device='iPad';
+    else if(/android tv|googletv|bravia/i.test(ua))device='Android TV';
+    else if(/android/i.test(ua))device='Android';
+    else if(/macintosh|mac os/i.test(ua))device='Mac';
+    else if(/windows/i.test(ua))device='Windows PC';
+    else if(/linux/i.test(ua))device='Linux';
+    if((m=ua.match(/Edg\/(\d+)/)))browser='Edge '+m[1];
+    else if((m=ua.match(/OPR\/(\d+)/)))browser='Opera '+m[1];
+    else if((m=ua.match(/Firefox\/(\d+)/)))browser='Firefox '+m[1];
+    else if((m=ua.match(/CriOS\/(\d+)/)))browser='Chrome iOS '+m[1];
+    else if((m=ua.match(/Chrome\/(\d+)/)))browser='Chrome '+m[1];
+    else if((m=ua.match(/Version\/([\d.]+).*Safari/)))browser='Safari '+m[1];
+    else if(/safari/i.test(ua))browser='Safari';
+    return device+' · '+browser;
+  }
+  function storageOk(){
+    try{localStorage.setItem('__eagleDiagTest','1');localStorage.removeItem('__eagleDiagTest');return true;}
+    catch(e){return false;}
+  }
+  function hlsSummary(){
+    var native=safe(function(){var v=document.getElementById('v');return !!(v&&v.canPlayType&&v.canPlayType('application/vnd.apple.mpegurl'));},false);
+    var mse=!!(window.MediaSource||window.ManagedMediaSource);
+    var lib=safe(function(){return window.Hls?(window.Hls.isSupported()?'hls.js ready':'hls.js not supported'):'hls.js not loaded yet';},'hls.js unknown');
+    return 'native '+(native?'yes':'no')+' · MediaSource '+(mse?'yes':'no')+' · '+lib;
+  }
+  function summaryData(){
+    var d=t(),q=document.getElementById('q');
+    var searchLen=q?q.value.length:0;
+    var tab=safe(function(){
+      var b=document.querySelector('#eagleTabs button[aria-pressed="true"]');
+      return b?b.dataset.tab:localStorage.getItem('eagleTvTab');
+    },'tv');
+    var chan=safe(function(){return currentItem?currentItem.name:null;},null);
+    var grp=safe(function(){return currentItem?currentItem.grp:null;},null);
+    var count=safe(function(){return channels.length;},0);
+    var own=safe(function(){var b=document.getElementById('backToEagleBtn');return !!(b&&!b.hidden);},false);
+    var player=safe(function(){
+      var v=document.getElementById('v'),frame=document.querySelector('#playerWrap iframe');
+      if(frame){var host='embedded player';try{host=new URL(frame.src).hostname;}catch(e){}return 'playing in '+host;}
+      if(!v||(!v.currentSrc&&!v.getAttribute('src')))return 'nothing playing';
+      return (v.paused?'paused':'playing')+' · readyState '+v.readyState+' · networkState '+v.networkState;
+    },'unknown');
+    var errs=window.__eagleDiagErrors||[];
+    var last=errs.length?errs[errs.length-1]:null;
+    var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
+    return [
+      [d.rows.version,(newParam?('?new='+newParam):'main link')+' · diagnostics build 2026-12-25'],
+      [d.rows.host,location.hostname||'local file'],
+      [d.rows.device,deviceSummary()],
+      [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
+      [d.rows.language,lang()+' · '+(navigator.language||'')],
+      [d.rows.connection,navigator.onLine?d.online:d.offline],
+      [d.rows.playlist,count>0?d.yes:d.no],
+      [d.rows.channels,String(count)],
+      [d.rows.own,own?d.yes:d.no],
+      [d.rows.tab,String(tab||'tv')],
+      [d.rows.channel,chan?(redact(chan)+(grp?' ('+redact(grp)+')':'')):d.none],
+      [d.rows.player,player],
+      [d.rows.search,searchLen>0?(d.yes+' ('+searchLen+' chars, words not included)'):d.no],
+      [d.rows.hls,hlsSummary()],
+      [d.rows.storage,storageOk()?d.yes:d.no],
+      [d.rows.lastError,last?(last.t+' · '+last.kind+': '+last.msg):d.none]
+    ];
+  }
+  function renderSummary(){
+    if(!refs.rows)return;
+    refs.rows.innerHTML='';
+    summaryData().forEach(function(pair){
+      var div=el('div');div.appendChild(el('dt',null,pair[0]));div.appendChild(el('dd',null,pair[1]));
+      refs.rows.appendChild(div);
+    });
+  }
+  function renderChecks(){
+    if(!refs.checks)return;
+    var d=t();refs.checks.innerHTML='';
+    if(!checkResults){refs.checks.appendChild(el('li',null,d.notRun));return;}
+    checkResults.forEach(function(r){
+      var li=el('li',r.ok?'ok':'bad',(r.ok?'✓ ':'✕ ')+(d.checks[r.key]||r.key)+' — '+(r.ok?d.checkOk:d.checkBad)+(r.detail?' ('+r.detail+')':''));
+      refs.checks.appendChild(li);
+    });
+  }
+  function reportText(){
+    var lines=['Eagle TV diagnostics report','Time: '+new Date().toISOString(),''];
+    var what=refs.what?refs.what.value.trim():'';
+    if(what){lines.push('What happened (typed by the person):',redact(what),'');}
+    summaryData().forEach(function(pair){lines.push(pair[0]+': '+pair[1]);});
+    lines.push('');
+    if(checkResults){
+      lines.push('Checks:');
+      checkResults.forEach(function(r){lines.push((r.ok?'✓ ':'✕ ')+r.key+(r.detail?' ('+r.detail+')':''));});
+      lines.push('');
+    }
+    var errs=(window.__eagleDiagErrors||[]).slice(-10);
+    lines.push('Recent errors (this device only, links removed):');
+    if(errs.length)errs.forEach(function(e){lines.push('- '+e.t+' · '+e.kind+': '+e.msg);});
+    else lines.push('- none captured');
+    lines.push('','No name, email, location, favourites, search words, stream links or own-playlist details are included.');
+    return lines.join('\n').slice(0,7000);
+  }
+  function refreshPreview(){if(refs.preview)refs.preview.value=reportText();}
+  function refreshAll(){renderSummary();renderChecks();refreshPreview();}
+
+  function fetchTimeout(url,opts,ms){
+    opts=opts||{};
+    if(typeof AbortController!=='undefined'&&typeof fetch==='function'){
+      var c=new AbortController(),timer=setTimeout(function(){try{c.abort();}catch(e){}},ms||12000);
+      opts.signal=c.signal;
+      return fetch(url,opts).then(function(r){clearTimeout(timer);return r;},function(e){clearTimeout(timer);throw e;});
+    }
+    return Promise.race([fetch(url,opts),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},ms||12000);})]);
+  }
+  function apiBase(){return location.hostname==='eagle-tv.pages.dev'?'':'https://eagle-tv.pages.dev';}
+  function checkPlaylist(){
+    return fetchTimeout('./eagle-tv.m3u',{method:'HEAD',cache:'no-store'},12000).then(function(r){
+      if(r.ok)return {key:'playlist',ok:true,detail:'HTTP '+r.status};
+      return fetchTimeout('./eagle-tv.m3u',{method:'GET',cache:'no-store'},15000).then(function(r2){
+        try{if(r2.body&&r2.body.cancel)r2.body.cancel();}catch(e){}
+        return {key:'playlist',ok:r2.ok,detail:'HTTP '+r2.status};
+      });
+    }).catch(function(){return {key:'playlist',ok:false,detail:'no answer'};});
+  }
+  function checkNewsAndPresenters(){
+    var file=lang()==='en'?'shards/news.json':'shards/news-'+lang()+'.json';
+    return fetchTimeout(file+'?diag='+Date.now(),{cache:'no-store'},12000).then(function(r){
+      if(!r.ok&&file!=='shards/news.json')return fetchTimeout('shards/news.json?diag='+Date.now(),{cache:'no-store'},12000);
+      return r;
+    }).then(function(r){
+      if(!r.ok)return [{key:'news',ok:false,detail:'HTTP '+r.status},{key:'presenters',ok:false,detail:'news file missing'}];
+      return r.text().then(function(text){
+        var updated='';
+        try{var j=JSON.parse(text);updated=j.updated?('updated '+j.updated):'';}catch(e){}
+        var m=text.match(/shards\/audio\/[A-Za-z0-9._-]+\.mp3/)||text.match(/"audio"\s*:\s*"([^"]+\.mp3)"/);
+        var news={key:'news',ok:true,detail:updated||'loaded'};
+        if(!m)return [news,{key:'presenters',ok:false,detail:'no presenter audio listed'}];
+        var audioPath=m[1]||m[0];
+        if(audioPath.indexOf('shards/')!==0)audioPath='shards/audio/'+audioPath.split('/').pop();
+        return fetchTimeout(audioPath,{method:'HEAD',cache:'no-store'},12000).then(function(ar){
+          return [news,{key:'presenters',ok:ar.ok,detail:'HTTP '+ar.status}];
+        }).catch(function(){return [news,{key:'presenters',ok:false,detail:'no answer'}];});
+      });
+    }).catch(function(){
+      return [{key:'news',ok:false,detail:'no answer'},{key:'presenters',ok:false,detail:'no answer'}];
+    });
+  }
+  function checkSearch(key,path){
+    return fetchTimeout(apiBase()+path,{cache:'no-store'},14000).then(function(r){
+      if(!r.ok)return {key:key,ok:false,detail:'HTTP '+r.status};
+      return r.json().then(function(j){
+        var n=j&&j.results?j.results.length:0;
+        return {key:key,ok:n>0,detail:n+' results'};
+      });
+    }).catch(function(){return {key:key,ok:false,detail:'no answer'};});
+  }
+  function runChecks(){
+    if(checking)return;
+    checking=true;build();
+    Promise.all([checkPlaylist(),checkNewsAndPresenters(),
+      checkSearch('youtube','/api/ytsearch?q=news'),
+      checkSearch('twitch','/api/twsearch?q=news')]).then(function(parts){
+      checkResults=[parts[0],parts[1][0],parts[1][1],parts[2],parts[3]];
+    }).catch(function(){
+      checkResults=[{key:'playlist',ok:false,detail:'check failed'}];
+    }).then(function(){
+      checking=false;build();refreshAll();
+    });
+  }
+
+  function fixClearSearch(){
+    try{if(window.__eagleClearSearch)window.__eagleClearSearch(false);}catch(e){}
+    ['ytSearchInput','twSearchInput'].forEach(function(id){var i=document.getElementById(id);if(i)i.value='';});
+    setStatus(t().doneSearch);refreshAll();
+  }
+  function fixReloadList(){
+    var own=safe(function(){var b=document.getElementById('backToEagleBtn');return !!(b&&!b.hidden);},false);
+    if(own&&!window.confirm(t().confirmOwn))return;
+    setStatus(t().doneList);
+    try{if(typeof loadDefault==='function')loadDefault();}catch(e){}
+    setTimeout(refreshAll,2500);
+  }
+  function fixResetMarks(){
+    if(!window.confirm(t().confirmReset))return;
+    try{if(typeof resetChannelMarks==='function')resetChannelMarks();}catch(e){}
+    setStatus(t().doneMarks);refreshAll();
+  }
+  function fixReloadFresh(){
+    try{
+      var u=new URL(location.href);
+      u.searchParams.set('fresh',String(Date.now()));
+      location.replace(u.toString());
+    }catch(e){location.reload();}
+  }
+  function copyReport(){
+    var text=reportText(),d=t();
+    function fallback(){
+      try{
+        refs.preview.focus();refs.preview.select();
+        if(document.execCommand&&document.execCommand('copy')){setStatus(d.copied);return;}
+      }catch(e){}
+      setStatus(d.copyFail);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){setStatus(d.copied);},fallback);
+    }else fallback();
+  }
+  function shareReport(){
+    var text=reportText();
+    if(navigator.share){
+      navigator.share({title:'Eagle TV diagnostics report',text:text}).then(function(){setStatus(t().shared);},function(){});
+    }else copyReport();
+  }
+  function sendGitHub(){
+    var title='Eagle TV problem report ('+deviceSummary()+')';
+    var url='https://github.com/Mario371/Eagle-tv/issues/new?title='+encodeURIComponent(title)+
+      '&body='+encodeURIComponent(reportText());
+    window.open(url,'_blank','noopener');
+  }
+
+  function setOpen(open){
+    panel.classList.toggle('open',open);
+    panel.setAttribute('aria-hidden',open?'false':'true');
+    openBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(open){lastFocus=document.activeElement;build();closeBtn.focus();}
+    else if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  openBtn.addEventListener('click',function(){setOpen(!panel.classList.contains('open'));});
+  closeBtn.addEventListener('click',function(){setOpen(false);});
+  document.addEventListener('eagle-lang-change',function(){build();});
+  /* Playback failures into the same small ring (channel name only,
+     never the stream link). */
+  try{
+    var v=document.getElementById('v');
+    if(v)v.addEventListener('error',function(){
+      if(window.__eagleDiagPush)window.__eagleDiagPush('playback error',
+        safe(function(){return currentItem?currentItem.name:'video';},'video'));
+    });
+    if(typeof tuneShowError==='function'){
+      var origTune=tuneShowError;
+      tuneShowError=function(message,nextItem){
+        try{
+          if(window.__eagleDiagPush)window.__eagleDiagPush('playback failed',
+            (safe(function(){return currentItem?currentItem.name:'';},'')+' — '+(message||'')).trim());
+        }catch(e){}
+        return origTune.apply(this,arguments);
+      };
+    }
+  }catch(e){}
+  build();
 })();
 </script>
 </body>

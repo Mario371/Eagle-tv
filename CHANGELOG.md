@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🩺 Diagnostics / Report a problem inside Settings (Ed approved):
+  plain checks for version, host, device/browser, screen, language,
+  connection, playlist and channel count, current tab/channel,
+  player state, HLS support, storage and last captured error;
+  Run checks tests the channel-list file, news headlines, presenter
+  voices and YouTube/Twitch search with ✓/✕ results. Safe fixes:
+  clear stuck search, reload channel list, reset channel marks
+  (with confirmation; favourites/settings kept) and reload Eagle
+  TV fresh. A report preview can be copied, shared, or opened as a
+  prefilled public GitHub issue the person submits themselves —
+  nothing is sent automatically, and no name, email, location,
+  favourites, search words, stream links or own-playlist details
+  are included. Last ~10 errors are kept on the device only with
+  links removed. All seven languages; main player only, Lite
+  untouched.
+
 - 🟣 Popular Twitch channels now start closed (Ed's photo: the
   list stayed open). It is a proper group header like every
   other group — press to open, and it opens while typing/
