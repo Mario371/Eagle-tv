@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Gemini Santa drawing adapted (Ed brought Gemini's
+  code to check): only the SVG drawing was borrowed — gold
+  Santa with white beard and sack in a red sleigh, pulled
+  by three gold reindeer with antlers, red harness collars
+  and tiny warm lights, with gentle bobbing, galloping and
+  glowing lights. No whole-page styles came with it: no
+  page reset, no starfield sky, no locked scrolling, and
+  every class and gradient is scoped to Eagle TV. About
+  240px wide on phones and up to 340px on wide screens,
+  still behind everything above Eagle Info, never over
+  the picture, buttons or text, and never catching taps.
+  Same season, 1 December to 4 January inclusive,
+  reduced-motion and Lite never get it, pauses when
+  hidden or fullscreen, slow crossing, disappears, then
+  returns the other way. Eagle Info, tabs, favourites,
+  own playlist TV only, radio clarity, removals, Preview
+  deleted, Podcasts, festive banner, snow and Quiz
+  unchanged, Sudoku stays gone. Diagnostics shows
+  build 162. Main player only, Lite untouched.
+
 - 🎅 Bigger, clearer Santa sleigh (Ed said the first one
   looked like an ant): replaced with a larger elegant gold
   silhouette — Santa in his sleigh with sack and gifts,
