@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 🏠 Home button by Settings: stops the channel, radio or
+  YouTube Live and returns straight to the first news standby
+  screen (Listen and standby music there) — no leaving the app
+  and coming back in. Premium gold pill, label in every language
+
 - ⚙️ Settings button by More: language, theme, zap mode,
   hide-failed, reset marks and Welcome preview now open in a
   panel under the player — no scrolling to the footer (the
