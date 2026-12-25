@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 🕐 Duplicate top clock removed (the time already shows
+  inside the screen): Settings now sits at the top where the
+  clock was, Home stays first in the player row, and Lite
+  moved into the More area — everything still reachable,
+  nothing else changed
+
 - ✨ Eagle TV Lite premium but light: gold-glass pill buttons and
   channel cards, decluttered — Normal picture, Contrast/Brightness
   steppers and Search/Clear buttons removed (Soft picture now
