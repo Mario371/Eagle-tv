@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🗑️ Diagnostics removed (Ed, build 176): the Settings
+  Diagnostics button still was not working on his phone,
+  so it is gone completely — button, panel, Run checks,
+  safe fixes, Copy/Share report, Send to GitHub, labels
+  in all 7 languages and the on-device error capture that
+  only fed it. Saved error list cleared on load. Settings
+  opens clean with no dead button. No tab pressed at
+  start, full-width festive banner and safe area,
+  Listen + Mute, zoom lock, Santa greeting banner,
+  Eagle Info, tabs above Settings/More, favourites inside
+  tabs, own playlist TV only, radio, removals, Preview
+  deleted, Podcasts and Quiz unchanged, Sudoku stays
+  gone. Main player only, Lite untouched.
+
 - 🩺 Diagnostics button fix (Ed, build 175): the Settings
   Diagnostics button had stopped responding on his phone.
   It was appended at the very bottom of Settings, under
