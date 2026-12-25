@@ -2,6 +2,25 @@
 
 ## Unreleased — feature freeze
 
+- 🎧 Listen and Music are one button now (Ed): the
+  standby button says Listen with music (all 7
+  languages) and one press starts the news presenters
+  and the exact drums together, drums at 65% ducking
+  to about 29% under the voice; pressing Stop stops
+  both. The separate Music button is gone, nothing
+  auto-starts on first open, the loudspeaker/earpiece
+  toggle stays beside it, and playing a channel stops
+  both. A small balance slider sits by the button —
+  Voice louder, Balanced, Music louder (all 7
+  languages), Balanced in the middle keeping today's
+  levels exactly — saved on the device and adjusting
+  presenter and drums live while playing. Santa
+  banner, Eagle Info, tabs, favourites, own playlist
+  TV only, radio clarity, removals, Preview deleted,
+  Podcasts, festive header, snow and Quiz unchanged,
+  Sudoku stays gone. Diagnostics shows build 164.
+  Main player only, Lite untouched.
+
 - 🎅 Santa now trails a greeting banner (Ed): a pretty
   red-and-gold ribbon waves gently behind the sleigh,
   attached by ropes, saying Merry Christmas & Happy
