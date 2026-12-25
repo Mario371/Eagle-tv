@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🎄🎆 Festive banner artwork bug fixed (Ed's phone photo:
+  giant 2026 fireworks filling the Christmas banner): the
+  New Year year/fireworks art was showing in Christmas mode
+  because a general festive-art rule overrode its hide rule,
+  and with no size limit it stretched across the banner.
+  Christmas mode now shows only the snowy Eagle TV title,
+  tree and Christmas greeting; New Year mode shows only the
+  title, year/fireworks and New Year greeting. Both remain
+  the same compact strip (264×42px phone, 380×64px larger
+  screens) with artwork locked inside. Dates, midnight
+  switch and seven languages unchanged; Diagnostics shows
+  build 146. Main player only, Lite untouched.
+
 - 🎄🎆 Festive/New Year banner made a compact phone strip
   (Ed: still big on his phone): on phones the banner is now a
   fixed 264×42px strip instead of stretching full-width, with
