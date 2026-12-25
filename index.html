@@ -829,7 +829,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
 <aside id="newsPanel" role="dialog" aria-labelledby="newsTitle" aria-hidden="true">
-  <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsListenBtn" class="eagleListenBtn" type="button" aria-pressed="false" aria-label="Listen to the news bulletin">Listen</button><button id="newsSpeakerBtn" class="eagleSpeakerBtn" type="button" aria-pressed="true" aria-label="Loudspeaker on — tap for earpiece" title="Loudspeaker / earpiece"></button><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
+  <div id="newsHead"><span id="newsPageNo">P100</span><div id="newsTitle">World News</div><span id="newsClock"></span><button id="newsListenBtn" class="eagleListenBtn" type="button" aria-pressed="false" aria-label="Listen to the news bulletin">Listen</button><button id="newsClose" type="button" aria-label="Close news">✕ Close</button></div>
   <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
   <div id="newsFoot"></div>
 </aside>
@@ -1800,7 +1800,7 @@ function play(ch,el,opts){
   opts=opts||{};
   if(window.__eaglePodcastPause)window.__eaglePodcastPause();
   /* TV/radio/YouTube are normal media: restore the playback
-     session so a presenter/music session (ambient/earpiece)
+     session so a presenter/music session (ambient)
      never silences or earpieces a channel. */
   if(window.__eagleMediaAudio)window.__eagleMediaAudio();
   const twLogin=twLoginOf(ch);
@@ -4628,13 +4628,13 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snSpeaker eagleSpeakerBtn" aria-pressed="true" aria-label="Loudspeaker on — tap for earpiece" title="Loudspeaker / earpiece">Loudspeaker</button><label class="snBalance"><span class="snBalanceLabels"><span class="snBalVoice">Voice louder</span><span class="snBalMid">Balanced</span><span class="snBalMusic">Music louder</span></span><input type="range" class="snBalSlider" min="-50" max="50" step="5" value="0" aria-label="Balanced"></label><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><label class="snBalance"><span class="snBalanceLabels"><span class="snBalVoice">Voice louder</span><span class="snBalMid">Balanced</span><span class="snBalMusic">Music louder</span></span><input type="range" class="snBalSlider" min="-50" max="50" step="5" value="0" aria-label="Balanced"></label><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
-      listenBtn=box.querySelector('.snListen'),speakerBtn=box.querySelector('.snSpeaker'),balSlider=box.querySelector('.snBalSlider'),balVoice=box.querySelector('.snBalVoice'),balMid=box.querySelector('.snBalMid'),balMusic=box.querySelector('.snBalMusic'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      listenBtn=box.querySelector('.snListen'),balSlider=box.querySelector('.snBalSlider'),balVoice=box.querySelector('.snBalVoice'),balMid=box.querySelector('.snBalMid'),balMusic=box.querySelector('.snBalMusic'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -4679,99 +4679,113 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      shards/standby-drums.txt (base64 of the MP3, decoded in the
      browser) and is fetched lazily / on idle, so the main page
      stays light. Off by default; browsers require a tap first. */
-  /* iPhone loudspeaker / earpiece + phone volume
-     (Ed, 2026-12-25, build 165): turning the phone sound
-     to zero still left the presenter talking. Cause: the
-     presenter and drums are plain <audio> elements, and
-     iOS does not govern media elements with the 'ambient'
-     session (that category is for Web Audio / sound
-     effects) — so 'ambient' left the side buttons
-     adjusting a different volume from the one the voice
-     was playing at. A saved Earpiece choice made it
-     worse: 'play-and-record' uses call volume, which
-     cannot be turned fully to zero.
-     Loudspeaker (default) now uses 'playback', the same
-     session as TV/radio: the side buttons set the media
-     volume, zero means silent, up means louder. Like
-     other media the user pressed play on, it is not
-     muted by the silent switch — volume zero or Stop
-     silences it.
-     Earpiece keeps 'play-and-record' for anyone who
-     wants the receiver, with a plain warning on the
-     button that call volume may not go fully to zero.
-     One-time reset (build 165): a previously saved
-     Earpiece choice is cleared back to Loudspeaker so
-     nobody is stuck in call volume; tapping Earpiece
-     again is a deliberate choice and is remembered.
-     Supported on newer iOS Safari; harmless where
-     unsupported. */
-  var SPEAKER_LABEL={en:['Loudspeaker','Earpiece'],sq:['Altoparlant','Dëgjuese'],
-    it:['Altoparlante','Auricolare'],de:['Lautsprecher','Hörer'],
-    fr:['Haut-parleur','Écouteur'],es:['Altavoz','Auricular'],tr:['Hoparlör','Ahize']};
-  var SPEAKER_NOTE={
-    en:['phone volume controls the voice','call volume — may not go fully to zero'],
-    sq:['volumi i telefonit kontrollon zërin','volum thirrjeje — mund të mos shkojë plotësisht në zero'],
-    it:['il volume del telefono controlla la voce','volume chiamata — potrebbe non arrivare a zero'],
-    de:['Telefonlautstärke steuert die Stimme','Anruflautstärke — geht evtl. nicht ganz auf null'],
-    fr:['le volume du téléphone contrôle la voix','volume d’appel — peut ne pas descendre à zéro'],
-    es:['el volumen del teléfono controla la voz','volumen de llamada — puede no llegar a cero'],
-    tr:['telefon sesi, sesi kontrol eder','arama sesi — tam sıfıra inmeyebilir']};
-  /* One-time build-165 reset of a saved Earpiece choice. */
-  try{
-    if(!localStorage.getItem('eagleAudioRouteV165')){
-      localStorage.setItem('eagleAudioRouteV165','1');
-      if(localStorage.getItem('eagleAudioRoute')==='earpiece')
-        localStorage.setItem('eagleAudioRoute','speaker');
-    }
-  }catch(e){}
-  function audioRoute(){
-    var r='';try{r=localStorage.getItem('eagleAudioRoute')||'';}catch(e){}
-    return r==='earpiece'?'earpiece':'speaker';
-  }
+  /* Presenter + drums obey the phone sound (Ed, build 166).
+     He could still hear the presenter with the phone sound
+     turned completely off. Reason: an <audio> element is
+     media playback on iOS — the silent switch and the
+     ringer volume do not govern it, whatever audioSession
+     type the page asks for (build 165 proved that on his
+     phone). Web Audio is the opposite: under the default
+     'ambient' session it follows the silent switch and the
+     phone volume, down to silent at zero. So the presenter
+     MP3s and the exact drums now play through one shared
+     AudioContext with gain nodes (balance + ducking), the
+     session is pinned to 'ambient' while they sound, and
+     there is no earpiece/call-volume route and no device
+     speechSynthesis fallback left to bypass the phone.
+     TV/radio/podcasts stay normal media ('playback'). */
+  try{localStorage.removeItem('eagleAudioRoute');
+      localStorage.removeItem('eagleAudioRouteV165');
+      localStorage.removeItem('eagleVoiceFemale');
+      localStorage.removeItem('eagleVoiceMale');}catch(e){}
   function setAudioSession(type){
     try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(e){}
   }
-  /* Presenter/music session for the chosen route. */
-  window.__eaglePlaybackAudio=function(){
-    setAudioSession(audioRoute()==='earpiece'?'play-and-record':'playback');
+  var actx=null,voiceGain=null,musicGain=null,voiceSrc=null,musicSrc=null;
+  var bufferCache={},bufferOrder=[];
+  function ensureCtx(){
+    if(!actx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return null;
+      try{actx=new AC();}catch(e){return null;}
+      voiceGain=actx.createGain();voiceGain.connect(actx.destination);
+      musicGain=actx.createGain();musicGain.gain.value=0;musicGain.connect(actx.destination);
+    }
+    setAudioSession('ambient');
+    if(actx.state==='suspended'){try{var rp=actx.resume();if(rp&&rp.catch)rp.catch(function(){});}catch(e){}}
+    return actx;
+  }
+  function decodeUrl(url){
+    if(bufferCache[url])return Promise.resolve(bufferCache[url]);
+    var ctx=ensureCtx();if(!ctx)return Promise.reject(new Error('no Web Audio'));
+    return fetch(url).then(function(r){
+      if(!r.ok)throw new Error('audio '+r.status);return r.arrayBuffer();
+    }).then(function(ab){
+      return new Promise(function(res,rej){
+        var done=false;
+        function ok(b){if(!done){done=true;res(b);}}
+        function bad(e){if(!done){done=true;rej(e||new Error('decode'));}}
+        try{var pr=ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.then)pr.then(ok,bad);}
+        catch(e){bad(e);}
+      });
+    }).then(function(buf){
+      bufferCache[url]=buf;bufferOrder.push(url);
+      while(bufferOrder.length>24){delete bufferCache[bufferOrder.shift()];}
+      return buf;
+    });
+  }
+  function decodeBytes(bytes){
+    var ctx=ensureCtx();if(!ctx)return Promise.reject(new Error('no Web Audio'));
+    return new Promise(function(res,rej){
+      var done=false;
+      function ok(b){if(!done){done=true;res(b);}}
+      function bad(e){if(!done){done=true;rej(e||new Error('decode'));}}
+      try{var pr=ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),ok,bad);
+        if(pr&&pr.then)pr.then(ok,bad);}catch(e){bad(e);}
+    });
+  }
+  /* Play one presenter MP3 through Web Audio. onFail fires
+     instead of any device-voice fallback: a missing MP3
+     skips the headline rather than bypassing phone sound. */
+  window.__eaglePlayVoice=function(url,onEnded,onFail){
+    var ctx=ensureCtx();if(!ctx){onFail();return;}
+    window.__eagleApplyVoiceVolume();
+    decodeUrl(url).then(function(buf){
+      if(!window.__eagleVoiceOn)return;
+      stopVoiceSrc();
+      var src=ctx.createBufferSource();src.buffer=buf;src.connect(voiceGain);
+      voiceSrc=src;
+      src.onended=function(){if(voiceSrc===src)voiceSrc=null;onEnded();};
+      try{src.start();}catch(e){if(voiceSrc===src)voiceSrc=null;onFail();}
+    }).catch(function(){onFail();});
   };
-  /* Normal media session for TV/radio/YouTube channels. */
+  function stopVoiceSrc(){
+    if(voiceSrc){var src=voiceSrc;voiceSrc=null;src.onended=null;
+      try{src.stop();}catch(e){}try{src.disconnect();}catch(e){}}
+  }
+  window.__eagleStopVoice=stopVoiceSrc;
+  window.__eagleApplyVoiceVolume=function(){
+    if(voiceGain&&actx){
+      var v=window.__eagleVoiceVolume?window.__eagleVoiceVolume():1;
+      try{voiceGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),actx.currentTime,0.05);}catch(e){}
+    }
+  };
+  window.__eagleAudioDiag=function(){
+    var sess='default';
+    try{if(navigator.audioSession&&navigator.audioSession.type)sess=navigator.audioSession.type;}catch(e){}
+    return 'loudspeaker · Web Audio · session '+sess+' · context '+(actx?actx.state:'not started')+' · no earpiece route';
+  };
+  /* Presenter/music session: ambient = silent switch and
+     phone volume govern voice and drums. */
+  window.__eaglePlaybackAudio=function(){setAudioSession('ambient');};
+  /* Normal media session for TV/radio/podcast channels. */
   window.__eagleMediaAudio=function(){setAudioSession('playback');};
   /* Back to media once nothing presenter-like is sounding. */
   window.__eagleRestoreMediaAudio=function(){
     if(musicOn||window.__eagleVoiceOn)return;
     setAudioSession('playback');
   };
-  function syncSpeakerBtns(){
-    var ear=audioRoute()==='earpiece';
-    var lang=window.__eagleLang||(window.__eagleUiLang&&window.__eagleUiLang());
-    var L=SPEAKER_LABEL[lang]||SPEAKER_LABEL.en;
-    var N=SPEAKER_NOTE[lang]||SPEAKER_NOTE.en;
-    Array.prototype.forEach.call(document.querySelectorAll('.eagleSpeakerBtn'),function(b){
-      b.setAttribute('aria-pressed',ear?'false':'true');
-      b.textContent=b.id==='newsSpeakerBtn'?'':(ear?L[1]:L[0]);
-      b.setAttribute('aria-label',ear?(L[1]+' ('+N[1]+') — tap for '+L[0].toLowerCase()):(L[0]+' ('+N[0]+') — tap for '+L[1].toLowerCase()));
-      b.title=(ear?L[1]:L[0])+' — '+(ear?N[1]:N[0]);
-    });
-  }
-  window.__eagleSyncSpeakerBtns=syncSpeakerBtns;
-  function toggleSpeaker(){
-    var next=audioRoute()==='earpiece'?'speaker':'earpiece';
-    try{localStorage.setItem('eagleAudioRoute',next);}catch(e){}
-    if(musicOn||window.__eagleVoiceOn)
-      window.__eaglePlaybackAudio();
-    syncSpeakerBtns();
-  }
-  if(speakerBtn)speakerBtn.addEventListener('click',function(e){
-    e.preventDefault();e.stopPropagation();toggleSpeaker();
-  });
-  var newsSpeakerBtn=document.getElementById('newsSpeakerBtn');
-  if(newsSpeakerBtn)newsSpeakerBtn.addEventListener('click',function(e){
-    e.preventDefault();e.stopPropagation();toggleSpeaker();
-  });
-  document.addEventListener('eagle-lang-change',syncSpeakerBtns);
-  syncSpeakerBtns();
-  var musicOn=false,ducked=false,musicAudio=null,musicUrl='',musicLoading=null,musicFade=null,musicWanted=false;
+  var musicOn=false,ducked=false,musicBuffer=null,musicLoading=null,musicWanted=false;
   /* Fixed music level (Ed, 2026-12-23): no volume slider —
      the phone volume controls voice and music together, with
      music sitting behind the voice at about 65% of full level,
@@ -4810,72 +4824,57 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     balance=Math.max(-50,Math.min(50,parseInt(balSlider.value,10)||0));
     try{localStorage.setItem('eagleListenBalance',String(balance));}catch(err){}
     syncBalance();
-    if(musicOn&&musicAudio&&!musicAudio.paused)fadeMusic(musicTarget(),250);
+    if(musicOn&&musicSrc)fadeMusic(musicTarget(),250);
     if(window.__eagleApplyVoiceVolume)window.__eagleApplyVoiceVolume();
   });
   document.addEventListener('eagle-lang-change',syncBalance);
   syncBalance();
   function musicTarget(){return Math.min(1,0.65*(ducked?0.45:1)*musicScale());}
-  function fadeMusic(to,ms,done){
-    if(musicFade){clearInterval(musicFade);musicFade=null;}
-    if(!musicAudio){if(done)done();return;}
-    var from=musicAudio.volume,steps=Math.max(1,Math.round((ms||300)/50)),n=0;
-    musicFade=setInterval(function(){
-      n++;try{musicAudio.volume=Math.max(0,Math.min(1,from+(to-from)*(n/steps)));}catch(e){}
-      if(n>=steps){clearInterval(musicFade);musicFade=null;if(done)done();}
-    },50);
-  }
-  function ensureMusicAudio(){
-    if(!musicAudio){
-      musicAudio=new Audio();musicAudio.loop=true;musicAudio.preload='auto';
-      musicAudio.setAttribute('playsinline','');
-      if(musicUrl)musicAudio.src=musicUrl;
-    }
-    return musicAudio;
+  function fadeMusic(to,ms){
+    if(!musicGain||!actx)return;
+    try{
+      var t=actx.currentTime;
+      musicGain.gain.cancelScheduledValues(t);
+      musicGain.gain.setValueAtTime(musicGain.gain.value,t);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0,Math.min(1,to)),t+Math.max(0.05,(ms||300)/1000));
+    }catch(e){}
   }
   function loadMusic(){
-    if(musicUrl)return Promise.resolve(musicUrl);
+    if(musicBuffer)return Promise.resolve(musicBuffer);
     if(musicLoading)return musicLoading;
     musicLoading=fetch('shards/standby-drums.txt').then(function(r){
       if(!r.ok)throw new Error('music '+r.status);return r.text();
     }).then(function(txt){
       var bin=atob(txt.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      musicUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
-      if(musicAudio&&!musicAudio.src)musicAudio.src=musicUrl;
-      return musicUrl;
-    }).catch(function(e){musicLoading=null;throw e;});
+      return decodeBytes(bytes);
+    }).then(function(buf){musicBuffer=buf;return buf;})
+    .catch(function(e){musicLoading=null;throw e;});
     return musicLoading;
   }
   function startMusic(){
     if(musicOn)return;
-    window.__eaglePlaybackAudio();
+    var ctx=ensureCtx();if(!ctx)return;
     musicOn=true;musicWanted=true;
-    var a=ensureMusicAudio();
-    /* Unlock the element inside the tap, so iOS lets it play
-       once the MP3 has decoded. */
-    try{var p0=a.play();if(p0&&p0.catch)p0.catch(function(){});}catch(e){}
-    loadMusic().then(function(){
-      if(!musicWanted)return;
-      if(!a.src)a.src=musicUrl;
-      a.volume=0;
-      var p=a.play();
-      if(p&&p.then)p.then(function(){if(musicWanted)fadeMusic(musicTarget(),800);})
-        .catch(function(){musicOn=false;musicWanted=false;});
-      else fadeMusic(musicTarget(),800);
+    loadMusic().then(function(buf){
+      if(!musicWanted||musicSrc)return;
+      var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+      src.connect(musicGain);musicSrc=src;
+      try{musicGain.gain.setValueAtTime(0,ctx.currentTime);}catch(e){}
+      try{src.start();}catch(e){musicSrc=null;musicOn=false;musicWanted=false;return;}
+      fadeMusic(musicTarget(),800);
     }).catch(function(){musicOn=false;musicWanted=false;});
   }
   function stopMusic(){
     musicWanted=false;
-    if(!musicOn&&!musicAudio){return;}
+    if(!musicOn&&!musicSrc){return;}
     musicOn=false;
-    if(musicAudio&&!musicAudio.paused){
-      fadeMusic(0,450,function(){
-        try{musicAudio.pause();musicAudio.currentTime=0;}catch(e){}
-        window.__eagleRestoreMediaAudio();
-      });
+    if(musicSrc){
+      var src=musicSrc;musicSrc=null;
+      fadeMusic(0,450);
+      setTimeout(function(){try{src.stop();}catch(e){}try{src.disconnect();}catch(e){}
+        window.__eagleRestoreMediaAudio();},480);
     }else{
-      if(musicAudio){try{musicAudio.pause();musicAudio.currentTime=0;}catch(e){}}
       setTimeout(function(){window.__eagleRestoreMediaAudio();},60);
     }
   }
@@ -4883,7 +4882,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   window.__eagleStartStandbyMusic=startMusic;
   window.__eagleDuckStandbyMusic=function(on){
     ducked=!!on;
-    if(musicOn&&musicAudio&&!musicAudio.paused)fadeMusic(musicTarget(),400);
+    if(musicOn&&musicSrc)fadeMusic(musicTarget(),400);
   };
   /* Warm the exact MP3 up on idle (not on Save-Data / slow links)
      so pressing Listen with music starts straight away.
@@ -5042,14 +5041,14 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   poster.addEventListener('click',function(e){
     var a=(e.target&&e.target.closest)?e.target.closest('a.snHeadline[href]'):null;
     if(a){e.stopPropagation();return;}
-    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snSpeaker,.snBalance,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
+    if(e.target&&e.target.closest&&e.target.closest('.snListen,.snBalance,.snHoro,.snHoroChange,.snSignPicker')){e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(musicOn&&musicAudio&&!musicAudio.paused){try{musicAudio.pause();}catch(e){}}}
-    else{if(musicOn&&musicAudio&&musicAudio.paused){var mp=musicAudio.play();if(mp&&mp.catch)mp.catch(function(){});}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
+    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(actx&&actx.state==='running'&&(musicOn||window.__eagleVoiceOn)){try{actx.suspend();}catch(e){}}}
+    else{if(actx&&actx.state==='suspended'&&(musicOn||window.__eagleVoiceOn)){setAudioSession('ambient');try{var mp=actx.resume();if(mp&&mp.catch)mp.catch(function(){});}catch(e){}}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
   });
   updateHoroBtn();
   load();
@@ -5060,13 +5059,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 /* 🔊 Listen: spoken news bulletin for anyone who cannot read the
    screen. The daily build pre-renders each headline as a neural
    MP3 (Sonia main, Ryan Sport/Technology) because device voices
-   sounded robotic; the player plays that MP3 first and only falls
-   back to the device's speechSynthesis voice when no MP3 exists.
+   sounded robotic and bypassed the phone sound; only that MP3
+   plays, through Web Audio (build 166), never a device voice.
    Reads headline and summary (source stays on screen), then next
    headline on its own. Standby music ducks under the voice; any
    channel stops it. */
 (function(){
-  var synth=window.speechSynthesis;
   var LABELS={en:["Listen","Stop listening","Listen to the news bulletin","Stop listening to the news","Source","🎙️ News voices ","♀ Female presenter","♂ Male presenter","Auto","Horoscope","Stop horoscope","Listen to your horoscope","Stop horoscope","Listen with music","Stop","Listen to the news with music","Stop listening and music"],
     sq:["Dëgjo","Ndalo dëgjimin","Dëgjo buletinin e lajmeve","Ndalo dëgjimin e lajmeve","Burimi","🎙️ Zërat e lajmeve ","♀ Prezantuesja","♂ Prezantuesi","Auto","Horoskopi","Ndalo horoskopin","Dëgjo horoskopin tënd","Ndalo horoskopin","Dëgjo me muzikë","Ndalo","Dëgjo lajmet me muzikë","Ndalo dëgjimin dhe muzikën"],
     it:["Ascolta","Ferma ascolto","Ascolta il notiziario","Ferma l'ascolto delle notizie","Fonte","🎙️ Voci notizie ","♀ Presentatrice","♂ Presentatore","Auto","Oroscopo","Ferma oroscopo","Ascolta il tuo oroscopo","Ferma oroscopo","Ascolta con musica","Ferma","Ascolta le notizie con musica","Ferma ascolto e musica"],
@@ -5099,111 +5097,21 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       b.setAttribute('aria-label',mine?L[12]:(pinned?L[11]+' ('+pinned+')':L[11]));
     });
   }
-  var FEMALE=/\bfemale\b|samantha|karen|moira|tessa|fiona|serena|kate|susan|hazel|sonia|libby|mia|aria|jenny|ana|zira|catherine|allison|ava|emma|joanna|salli|amy|nicole|alice|federica|elsa|isabella|anna|katja|amala|audrey|am\u00e9lie|amelie|virginie|denise|monica|paulina|elvira|yelda|emel|sevim/i;
-  var MALE=/\bmale\b|daniel|arthur|ryan|thomas|george|david|mark|guy|christopher|eric|brian|matthew|james|oliver|luca|cosimo|stefan|yannick|conrad|henri|jorge|diego|alvaro|\u00e1lvaro|cem|ahmet/i;
-  function genderOf(v){var n=String((v&&v.name)||'');if(FEMALE.test(n))return 'female';if(MALE.test(n))return 'male';return '';}
-  function allVoices(){try{return synth.getVoices()||[];}catch(e){return[];}}
-  function savedVoice(key){
-    var id='';try{id=localStorage.getItem(key)||'';}catch(e){}
-    if(!id)return null;
-    var vs=allVoices();
-    for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===id||vs[i].name===id)return vs[i];
-    return null;
-  }
-  function scoreVoice(v,gender,exclude){
-    var target=TARGET[window.__eagleLang]||"en-GB",prefix=target.split('-')[0];
-    var vl=String(v.lang||'').replace('_','-'),name=String(v.name||''),score=0;
-    if(vl.toLowerCase()===target.toLowerCase())score+=100;
-    else if(vl.toLowerCase().split('-')[0]===prefix)score+=60;
-    else if(prefix!=='en'&&vl.toLowerCase()==='en-gb')score+=10;
-    else return -1;
-    if(/natural|neural|enhanced|premium/i.test(name))score+=50;
-    if(/google/i.test(name))score+=40;
-    if(/microsoft/i.test(name)&&/natural|neural|online/i.test(name))score+=35;
-    if(/siri/i.test(name))score+=30;
-    if(v.localService)score+=5;
-    if(v.default)score+=2;
-    var g=genderOf(v);
-    if(gender&&g===gender)score+=80;
-    else if(gender&&g&&g!==gender)score-=80;
-    if(exclude&&v===exclude)score-=200;
-    return score;
-  }
-  function pickVoice(gender,exclude){
-    if(!synth)return null;
-    var manual=savedVoice(gender==='male'?'eagleVoiceMale':'eagleVoiceFemale');
-    if(manual)return manual;
-    var best=null,bestScore=-1;
-    allVoices().forEach(function(v){
-      var score=scoreVoice(v,gender,exclude);
-      if(score>bestScore){bestScore=score;best=v;}
-    });
-    return bestScore>=0?best:null;
-  }
-  /* Two presenters, like Ed's examples 3 (female, friendly) and 4
-     (male, warm): she reads the main headlines, he reads Sport,
-     and they alternate the other sections. If the device only has
-     one usable voice, both fall back to it (slight pitch change). */
-  function presenterFor(page){
-    if(page==='108'||page==='110')return 'male';
-    return 'female';
-  }
-  function voiceFor(page){
-    var gender=presenterFor(page);
-    var other=pickVoice(gender==='male'?'female':'male');
-    var mine=pickVoice(gender,other);
-    if(!mine)mine=other;
-    return {voice:mine,gender:gender,same:!!(mine&&other&&mine===other)};
-  }
-  function textFor(it){
-    var L=labels(),parts=[];
-    if(it.title)parts.push(String(it.title).trim());
-    if(it.summary){var sm=String(it.summary).trim();if(sm.length>260)sm=sm.slice(0,257).replace(/\s+\S*$/,'')+'…';parts.push(sm);}
-    /* Source stays on screen, never spoken (Ed, 2026-12-23). */
-    return parts.join('. ').replace(/\.\./g,'.');
-  }
-  var audioEl=null;
-  function stopAudio(){
-    if(audioEl){try{audioEl.pause();audioEl.removeAttribute('src');audioEl.load();}catch(e){}audioEl=null;}
-  }
-  window.__eagleApplyVoiceVolume=function(){
-    if(audioEl)try{audioEl.volume=window.__eagleVoiceVolume?window.__eagleVoiceVolume():1;}catch(e){}
-  };
+  function stopAudio(){if(window.__eagleStopVoice)window.__eagleStopVoice();}
   function speak(it,myGen,done,page){
-    /* Pre-rendered neural presenter MP3 first; device voice only
-       as fallback (missing file, load error or blocked play). */
-    if(it&&it.audio){
-      var finished=false;
-      function finish(){if(finished)return;finished=true;stopAudio();if(myGen===gen&&mode)done();}
-      function fallback(){if(finished)return;finished=true;stopAudio();speakDevice(it,myGen,done,page);}
-      try{
-        stopAudio();
-        if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
-        audioEl=new Audio('./'+it.audio);audioEl.volume=window.__eagleVoiceVolume?window.__eagleVoiceVolume():1;audioEl.muted=false;
-        audioEl.playsInline=true;audioEl.setAttribute('playsinline','');
-        audioEl.setAttribute('webkit-playsinline','');
-        audioEl.preload='auto';
-        audioEl.onended=finish;
-        audioEl.onerror=fallback;
-        var pr=audioEl.play();
-        if(pr&&pr.catch)pr.catch(fallback);
-        return;
-      }catch(e){fallback();return;}
+    /* Pre-rendered neural presenter MP3 through Web Audio
+       only (build 166): no device speechSynthesis fallback,
+       because that voice bypassed the phone sound. A
+       headline with no MP3, or one that fails to load, is
+       skipped quietly and the bulletin moves on. */
+    if(!it||!it.audio||!window.__eaglePlayVoice){
+      later(function(){done();},350,myGen);return;
     }
-    speakDevice(it,myGen,done,page);
-  }
-  function speakDevice(it,myGen,done,page){
-    if(!synth){if(myGen===gen&&mode)done();return;}
-    var u=new SpeechSynthesisUtterance(textFor(it));
-    var p=voiceFor(page||it._page||'101'),voice=p.voice;
-    if(voice){u.voice=voice;u.lang=voice.lang;}
-    else u.lang=TARGET[window.__eagleLang]||"en-GB";
-    u.rate=0.92;u.pitch=p.same?(p.gender==='male'?0.85:1.05):1;u.volume=window.__eagleVoiceVolume?window.__eagleVoiceVolume():1;
     var finished=false;
     function finish(){if(finished)return;finished=true;if(myGen===gen&&mode)done();}
-    u.onend=finish;
-    u.onerror=function(e){if(e&&(e.error==='interrupted'||e.error==='canceled'))return;finish();};
-    try{synth.speak(u);}catch(e){finish();}
+    window.__eaglePlayVoice('./'+it.audio,finish,function(){
+      if(finished)return;finished=true;later(function(){done();},350,myGen);
+    });
   }
   function later(fn,ms,myGen){gapTimer=setTimeout(function(){if(myGen===gen&&mode)fn();},ms);}
   function standbyStep(myGen){
@@ -5246,7 +5154,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
     stop(true);
     mode=m;window.__eagleVoiceOn=true;var myGen=++gen;
-    try{synth.cancel();}catch(e){}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);
     /* Listen with music (Ed, ?new=164): one standby button
        starts presenters and the exact drums together, drums
@@ -5263,7 +5170,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     gen++;clearTimeout(gapTimer);
     var was=mode;if(!keepMode)mode=null;
     stopAudio();
-    if(synth){try{synth.cancel();}catch(e){}}
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(false);
     if((was==='standby'||(was==='horoscope'&&horoFrom==='standby'))&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
     if(!keepMode){horoFrom=null;window.__eagleVoiceOn=false;
@@ -5290,80 +5196,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     isHoroscope:function(){return mode==='horoscope';},
     refreshLabels:function(){sync();}
   };
-  if(!synth){
-    /* No device voice: Listen still works from the pre-rendered
-       MP3s; only the fallback voice picker is skipped. */
-    var v0=document.getElementById('v');
-    if(v0){var onPlay0=function(){if((v0.currentSrc||v0.getAttribute('src'))&&mode)stop();};
-      v0.addEventListener('play',onPlay0);v0.addEventListener('playing',onPlay0);}
-    if(window.__eagleStopStandbyMusic){
-      var origStop0=window.__eagleStopStandbyMusic;
-      window.__eagleStopStandbyMusic=function(){if(mode)stop();origStop0();};
-    }
-    sync();
-    return;
-  }
-  /* 🎙️ Voice picker: every voice on this device, for each
-     presenter. Auto picks the best female/male voice for the
-     player language; a manual pick is remembered and previewed. */
-  var voiceLabel=null,voiceSels={};
-  function buildVoicePicker(){
-    var foot=document.querySelector('footer');if(!foot)return;
-    var L=labels();
-    if(!voiceLabel){
-      voiceLabel=document.createElement('label');voiceLabel.id='voicePicker';voiceLabel.style.marginLeft='8px';
-      voiceLabel.appendChild(document.createTextNode(L[5]));
-      ['female','male'].forEach(function(g){
-        var glab=document.createElement('span');glab.className='voiceGenderLabel';
-        glab.setAttribute('data-gender',g);glab.textContent=g==='female'?L[6]:L[7];
-        voiceLabel.appendChild(glab);
-        var sel=document.createElement('select');
-        sel.id=g==='female'?'voiceFemaleSel':'voiceMaleSel';
-        sel.setAttribute('aria-label',g==='female'?L[6]:L[7]);
-        sel.style.cssText='font-size:13px;padding:6px 9px;border-radius:999px;border:1px solid var(--controlBorder,#334);background:var(--surface2,rgba(255,255,255,.06));color:var(--text,#fff);cursor:pointer;max-width:190px;margin-left:4px';
-        sel.addEventListener('change',function(){
-          try{if(sel.value)localStorage.setItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale',sel.value);
-              else localStorage.removeItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale');}catch(e){}
-          if(!mode){ /* preview the chosen presenter */
-            try{synth.cancel();}catch(e){}
-            if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
-            var u=new SpeechSynthesisUtterance('Good evening, and welcome to Eagle TV News.');
-            var v=pickVoice(g);if(v){u.voice=v;u.lang=v.lang;}
-            u.rate=0.95;u.volume=1;try{synth.speak(u);}catch(e){}
-          }
-        });
-        voiceSels[g]=sel;voiceLabel.appendChild(sel);
-      });
-      foot.appendChild(voiceLabel);
-    }
-    voiceLabel.firstChild.textContent=L[5];
-    voiceLabel.querySelectorAll('.voiceGenderLabel').forEach(function(el){
-      el.textContent=el.getAttribute('data-gender')==='female'?L[6]:L[7];
-    });
-    var target=(TARGET[window.__eagleLang]||'en-GB').toLowerCase(),prefix=target.split('-')[0];
-    var vs=allVoices().slice().sort(function(a,b){
-      function rank(v){var vl=String(v.lang||'').replace('_','-').toLowerCase();
-        return vl===target?0:(vl.split('-')[0]===prefix?1:2);}
-      return rank(a)-rank(b)||String(a.name).localeCompare(String(b.name));
-    });
-    ['female','male'].forEach(function(g){
-      var sel=voiceSels[g];if(!sel)return;
-      sel.setAttribute('aria-label',g==='female'?L[6]:L[7]);
-      var saved='';try{saved=localStorage.getItem(g==='female'?'eagleVoiceFemale':'eagleVoiceMale')||'';}catch(e){}
-      sel.innerHTML='';
-      var auto=document.createElement('option');auto.value='';
-      auto.textContent=(g==='female'?'♀ ':'♂ ')+L[8];sel.appendChild(auto);
-      vs.forEach(function(v){
-        var op=document.createElement('option');op.value=v.voiceURI||v.name;
-        op.textContent=v.name+' ('+v.lang+')';sel.appendChild(op);
-      });
-      sel.value=saved;
-      if(sel.value!==saved)sel.value='';
-    });
-  }
-  buildVoicePicker();
-  if(synth.addEventListener)synth.addEventListener('voiceschanged',buildVoicePicker);
-  document.addEventListener('eagle-lang-change',buildVoicePicker);
   var v=document.getElementById('v');
   if(v){var onPlay=function(){if((v.currentSrc||v.getAttribute('src'))&&mode)stop();};
     v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
@@ -5372,11 +5204,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var origStop=window.__eagleStopStandbyMusic;
     window.__eagleStopStandbyMusic=function(){if(mode)stop();origStop();};
   }
-  document.addEventListener('visibilitychange',function(){
-    if(!mode)return;
-    if(audioEl){try{if(document.hidden)audioEl.pause();else audioEl.play();}catch(e){}}
-    if(synth){try{if(document.hidden)synth.pause();else synth.resume();}catch(e){}}
-  });
   sync();
 })();
 </script>
@@ -7771,13 +7598,13 @@ function quizEnd(){
 <script>
 (function(){
   var STR={
-  en:{btn:'🩺 Diagnostics',title:'Diagnostics',sub:'Check Eagle TV, try safe fixes, or make a report. Nothing is sent unless you press Copy, Share or Send to GitHub.',close:'✕ Close',summary:'This device',run:'▶ Run checks',running:'Checking…',fixes:'Safe fixes',clearSearch:'Clear stuck search',reloadList:'Reload channel list',resetMarks:'Reset channel marks',reloadFresh:'Reload Eagle TV fresh',report:'Report a problem',what:'What happened? (optional)',whatPh:'Example: Radio stopped, or the list was empty on my TV…',preview:'Report preview — check it before sending',copy:'Copy report',share:'Share report',github:'Send to GitHub ↗',privacy:'No name, email, location, favourites or your own playlist details are included. Search words and stream links are left out.',ghNote:'Send to GitHub opens a public report page. You need a free GitHub account and you press Submit there yourself — check the report first, because anyone can see it.',copied:'✓ Report copied.',copyFail:'Copy did not work here — press and hold the report text to copy it.',shared:'✓ Report shared.',confirmReset:'Clear “Didn’t play” channel marks on this device? Favourites, recent, pins and settings stay.',confirmOwn:'Reloading the channel list will replace your own playlist with Eagle TV channels. Continue?',doneSearch:'✓ Search cleared.',doneList:'Reloading the channel list…',doneMarks:'✓ Channel marks reset.',yes:'Yes',no:'No',none:'None',online:'Online',offline:'Offline',rows:{version:'Eagle TV version',host:'Link / host',device:'Device / browser',screen:'Screen',language:'Language',connection:'Connection',playlist:'Playlist loaded',channels:'Channels in list',own:'Own playlist loaded',tab:'Current tab',channel:'Current channel',player:'Player',search:'Search active',hls:'HLS support',storage:'Storage on device',lastError:'Last error'},checks:{playlist:'Channel list file',news:'News headlines',presenters:'Presenter voices',youtube:'YouTube search',twitch:'Twitch search'},checkOk:'working',checkBad:'not working just now',notRun:'Press Run checks to test the channel list, news, presenter voices and YouTube/Twitch search.'},
-  sq:{btn:'🩺 Diagnostika',title:'Diagnostika',sub:'Kontrollo Eagle TV, provo rregullime të sigurta, ose bëj një raport. Asgjë nuk dërgohet pa shtypur Kopjo, Ndaj ose Dërgo në GitHub.',close:'✕ Mbyll',summary:'Kjo pajisje',run:'▶ Bëj kontrollet',running:'Duke kontrolluar…',fixes:'Rregullime të sigurta',clearSearch:'Pastro kërkimin e bllokuar',reloadList:'Ringarko listën e kanaleve',resetMarks:'Rivendos shenjat e kanaleve',reloadFresh:'Ringarko Eagle TV freskët',report:'Raporto një problem',what:'Çfarë ndodhi? (opsionale)',whatPh:'Shembull: Radioja ndaloi, ose lista ishte bosh në TV…',preview:'Pamja e raportit — kontrolloje para dërgimit',copy:'Kopjo raportin',share:'Ndaj raportin',github:'Dërgo në GitHub ↗',privacy:'Nuk përfshihen emri, email-i, vendndodhja, të preferuarat apo lista jote. Fjalët e kërkimit dhe lidhjet e transmetimit lihen jashtë.',ghNote:'Dërgo në GitHub hap një faqe publike raporti. Duhet llogari falas GitHub dhe ti vetë shtyp Submit atje — kontrollo raportin më parë, sepse e shohin të gjithë.',copied:'✓ Raporti u kopjua.',copyFail:'Kopjimi nuk punoi këtu — mbaj shtypur tekstin e raportit për ta kopjuar.',shared:'✓ Raporti u nda.',confirmReset:'Të pastrohen shenjat “Nuk u luajt” në këtë pajisje? Të preferuarat, të fundit, shtetet e fiksuara dhe cilësimet mbeten.',confirmOwn:'Ringarkimi i listës do ta zëvendësojë listën tënde me kanalet e Eagle TV. Vazhdojmë?',doneSearch:'✓ Kërkimi u pastrua.',doneList:'Duke ringarkuar listën e kanaleve…',doneMarks:'✓ Shenjat e kanaleve u rivendosën.',yes:'Po',no:'Jo',none:'Asnjë',online:'Online',offline:'Offline',rows:{version:'Versioni i Eagle TV',host:'Lidhja / hosti',device:'Pajisja / shfletuesi',screen:'Ekrani',language:'Gjuha',connection:'Lidhja',playlist:'Lista u ngarkua',channels:'Kanale në listë',own:'Lista jote u ngarkua',tab:'Skeda aktuale',channel:'Kanali aktual',player:'Luajtësi',search:'Kërkim aktiv',hls:'Mbështetje HLS',storage:'Ruajtja në pajisje',lastError:'Gabimi i fundit'},checks:{playlist:'Skedari i listës së kanaleve',news:'Titujt e lajmeve',presenters:'Zërat e prezantuesve',youtube:'Kërkimi në YouTube',twitch:'Kërkimi në Twitch'},checkOk:'punon',checkBad:'nuk punon tani',notRun:'Shtyp Bëj kontrollet për të provuar listën, lajmet, zërat dhe kërkimin YouTube/Twitch.'},
-  it:{btn:'🩺 Diagnostica',title:'Diagnostica',sub:'Controlla Eagle TV, prova correzioni sicure o crea un rapporto. Niente viene inviato finché non premi Copia, Condividi o Invia a GitHub.',close:'✕ Chiudi',summary:'Questo dispositivo',run:'▶ Esegui controlli',running:'Controllo in corso…',fixes:'Correzioni sicure',clearSearch:'Cancella ricerca bloccata',reloadList:'Ricarica elenco canali',resetMarks:'Azzera segni canali',reloadFresh:'Ricarica Eagle TV',report:'Segnala un problema',what:'Cosa è successo? (facoltativo)',whatPh:'Esempio: la radio si è fermata, o la lista era vuota sulla TV…',preview:'Anteprima rapporto — controllala prima di inviare',copy:'Copia rapporto',share:'Condividi rapporto',github:'Invia a GitHub ↗',privacy:'Nessun nome, email, posizione, preferiti o dettagli della tua playlist. Parole cercate e link degli stream sono esclusi.',ghNote:'Invia a GitHub apre una pagina pubblica. Serve un account GitHub gratuito e premi tu Invia lì — controlla prima il rapporto, perché chiunque può vederlo.',copied:'✓ Rapporto copiato.',copyFail:'Copia non riuscita qui — tieni premuto il testo del rapporto per copiarlo.',shared:'✓ Rapporto condiviso.',confirmReset:'Cancellare i segni “Non riprodotto” su questo dispositivo? Preferiti, recenti, Paesi fissati e impostazioni restano.',confirmOwn:'Ricaricare l’elenco sostituirà la tua playlist con i canali Eagle TV. Continuare?',doneSearch:'✓ Ricerca cancellata.',doneList:'Ricaricamento elenco canali…',doneMarks:'✓ Segni canali azzerati.',yes:'Sì',no:'No',none:'Nessuno',online:'Online',offline:'Offline',rows:{version:'Versione Eagle TV',host:'Link / host',device:'Dispositivo / browser',screen:'Schermo',language:'Lingua',connection:'Connessione',playlist:'Playlist caricata',channels:'Canali in elenco',own:'Tua playlist caricata',tab:'Scheda attuale',channel:'Canale attuale',player:'Player',search:'Ricerca attiva',hls:'Supporto HLS',storage:'Memoria sul dispositivo',lastError:'Ultimo errore'},checks:{playlist:'File elenco canali',news:'Titoli delle notizie',presenters:'Voci dei presentatori',youtube:'Ricerca YouTube',twitch:'Ricerca Twitch'},checkOk:'funziona',checkBad:'non funziona ora',notRun:'Premi Esegui controlli per provare elenco, notizie, voci e ricerca YouTube/Twitch.'},
-  de:{btn:'🩺 Diagnose',title:'Diagnose',sub:'Eagle TV prüfen, sichere Fixes versuchen oder einen Bericht erstellen. Nichts wird gesendet, bis du Kopieren, Teilen oder An GitHub senden drückst.',close:'✕ Schließen',summary:'Dieses Gerät',run:'▶ Prüfungen starten',running:'Prüfe…',fixes:'Sichere Fixes',clearSearch:'Festhängende Suche löschen',reloadList:'Kanalliste neu laden',resetMarks:'Kanal-Markierungen zurücksetzen',reloadFresh:'Eagle TV frisch laden',report:'Problem melden',what:'Was ist passiert? (optional)',whatPh:'Beispiel: Radio stoppte, oder die Liste war auf dem TV leer…',preview:'Bericht-Vorschau — vor dem Senden prüfen',copy:'Bericht kopieren',share:'Bericht teilen',github:'An GitHub senden ↗',privacy:'Kein Name, keine E-Mail, kein Standort, keine Favoriten und keine Details deiner eigenen Playlist. Suchwörter und Stream-Links bleiben draußen.',ghNote:'An GitHub senden öffnet eine öffentliche Berichtsseite. Du brauchst ein kostenloses GitHub-Konto und drückst dort selbst auf Senden — prüfe den Bericht vorher, jeder kann ihn sehen.',copied:'✓ Bericht kopiert.',copyFail:'Kopieren ging hier nicht — Berichtstext lange drücken, um ihn zu kopieren.',shared:'✓ Bericht geteilt.',confirmReset:'„Nicht gespielt“-Markierungen auf diesem Gerät löschen? Favoriten, Zuletzt, Länder-Pins und Einstellungen bleiben.',confirmOwn:'Die Kanalliste neu zu laden ersetzt deine eigene Playlist durch Eagle-TV-Kanäle. Weiter?',doneSearch:'✓ Suche gelöscht.',doneList:'Kanalliste wird neu geladen…',doneMarks:'✓ Kanal-Markierungen zurückgesetzt.',yes:'Ja',no:'Nein',none:'Keiner',online:'Online',offline:'Offline',rows:{version:'Eagle-TV-Version',host:'Link / Host',device:'Gerät / Browser',screen:'Bildschirm',language:'Sprache',connection:'Verbindung',playlist:'Playlist geladen',channels:'Kanäle in der Liste',own:'Eigene Playlist geladen',tab:'Aktueller Tab',channel:'Aktueller Kanal',player:'Player',search:'Suche aktiv',hls:'HLS-Unterstützung',storage:'Speicher auf dem Gerät',lastError:'Letzter Fehler'},checks:{playlist:'Kanallisten-Datei',news:'Nachrichten-Schlagzeilen',presenters:'Sprecherstimmen',youtube:'YouTube-Suche',twitch:'Twitch-Suche'},checkOk:'funktioniert',checkBad:'funktioniert gerade nicht',notRun:'Drücke Prüfungen starten, um Liste, Nachrichten, Stimmen und YouTube-/Twitch-Suche zu testen.'},
-  fr:{btn:'🩺 Diagnostic',title:'Diagnostic',sub:'Vérifie Eagle TV, essaie des corrections sûres ou crée un rapport. Rien n’est envoyé avant Copier, Partager ou Envoyer à GitHub.',close:'✕ Fermer',summary:'Cet appareil',run:'▶ Lancer les vérifications',running:'Vérification…',fixes:'Corrections sûres',clearSearch:'Effacer la recherche bloquée',reloadList:'Recharger la liste des chaînes',resetMarks:'Réinitialiser les marques',reloadFresh:'Recharger Eagle TV',report:'Signaler un problème',what:'Que s’est-il passé ? (facultatif)',whatPh:'Exemple : la radio s’est arrêtée, ou la liste était vide sur la TV…',preview:'Aperçu du rapport — vérifie avant d’envoyer',copy:'Copier le rapport',share:'Partager le rapport',github:'Envoyer à GitHub ↗',privacy:'Aucun nom, email, lieu, favori ni détail de ta playlist. Les mots recherchés et les liens de flux sont exclus.',ghNote:'Envoyer à GitHub ouvre une page publique. Il faut un compte GitHub gratuit et tu appuies toi-même sur Envoyer là-bas — vérifie le rapport avant, tout le monde peut le voir.',copied:'✓ Rapport copié.',copyFail:'Copie impossible ici — appui long sur le texte du rapport pour le copier.',shared:'✓ Rapport partagé.',confirmReset:'Effacer les marques « Ne s’est pas lancé » sur cet appareil ? Favoris, récents, pays épinglés et réglages restent.',confirmOwn:'Recharger la liste remplacera ta playlist par les chaînes Eagle TV. Continuer ?',doneSearch:'✓ Recherche effacée.',doneList:'Rechargement de la liste…',doneMarks:'✓ Marques réinitialisées.',yes:'Oui',no:'Non',none:'Aucun',online:'En ligne',offline:'Hors ligne',rows:{version:'Version Eagle TV',host:'Lien / hébergeur',device:'Appareil / navigateur',screen:'Écran',language:'Langue',connection:'Connexion',playlist:'Playlist chargée',channels:'Chaînes dans la liste',own:'Ta playlist chargée',tab:'Onglet actuel',channel:'Chaîne actuelle',player:'Lecteur',search:'Recherche active',hls:'Support HLS',storage:'Stockage sur l’appareil',lastError:'Dernière erreur'},checks:{playlist:'Fichier de la liste',news:'Titres des actualités',presenters:'Voix des présentateurs',youtube:'Recherche YouTube',twitch:'Recherche Twitch'},checkOk:'fonctionne',checkBad:'ne fonctionne pas pour le moment',notRun:'Appuie sur Lancer les vérifications pour tester liste, actualités, voix et recherche YouTube/Twitch.'},
-  es:{btn:'🩺 Diagnóstico',title:'Diagnóstico',sub:'Comprueba Eagle TV, prueba arreglos seguros o crea un informe. Nada se envía hasta pulsar Copiar, Compartir o Enviar a GitHub.',close:'✕ Cerrar',summary:'Este dispositivo',run:'▶ Ejecutar comprobaciones',running:'Comprobando…',fixes:'Arreglos seguros',clearSearch:'Borrar búsqueda bloqueada',reloadList:'Recargar lista de canales',resetMarks:'Restablecer marcas',reloadFresh:'Recargar Eagle TV',report:'Informar de un problema',what:'¿Qué pasó? (opcional)',whatPh:'Ejemplo: la radio se paró, o la lista estaba vacía en la TV…',preview:'Vista del informe — revísalo antes de enviar',copy:'Copiar informe',share:'Compartir informe',github:'Enviar a GitHub ↗',privacy:'Sin nombre, email, ubicación, favoritos ni detalles de tu lista. Las palabras buscadas y enlaces de stream quedan fuera.',ghNote:'Enviar a GitHub abre una página pública. Necesitas una cuenta gratuita de GitHub y pulsas tú Enviar allí — revisa el informe antes, cualquiera puede verlo.',copied:'✓ Informe copiado.',copyFail:'Copiar no funcionó aquí — mantén pulsado el texto del informe para copiarlo.',shared:'✓ Informe compartido.',confirmReset:'¿Borrar las marcas «No se reprodujo» en este dispositivo? Favoritos, recientes, países fijados y ajustes se quedan.',confirmOwn:'Recargar la lista sustituirá tu lista por los canales de Eagle TV. ¿Continuar?',doneSearch:'✓ Búsqueda borrada.',doneList:'Recargando la lista de canales…',doneMarks:'✓ Marcas restablecidas.',yes:'Sí',no:'No',none:'Ninguno',online:'En línea',offline:'Sin conexión',rows:{version:'Versión de Eagle TV',host:'Enlace / host',device:'Dispositivo / navegador',screen:'Pantalla',language:'Idioma',connection:'Conexión',playlist:'Lista cargada',channels:'Canales en la lista',own:'Tu lista cargada',tab:'Pestaña actual',channel:'Canal actual',player:'Reproductor',search:'Búsqueda activa',hls:'Soporte HLS',storage:'Almacenamiento en el dispositivo',lastError:'Último error'},checks:{playlist:'Archivo de la lista',news:'Titulares de noticias',presenters:'Voces de presentadores',youtube:'Búsqueda de YouTube',twitch:'Búsqueda de Twitch'},checkOk:'funciona',checkBad:'no funciona ahora',notRun:'Pulsa Ejecutar comprobaciones para probar lista, noticias, voces y búsqueda YouTube/Twitch.'},
-  tr:{btn:'🩺 Tanı',title:'Tanı',sub:'Eagle TV’yi kontrol et, güvenli düzeltmeleri dene veya rapor oluştur. Kopyala, Paylaş veya GitHub’a gönder’e basmadan hiçbir şey gönderilmez.',close:'✕ Kapat',summary:'Bu cihaz',run:'▶ Kontrolleri çalıştır',running:'Kontrol ediliyor…',fixes:'Güvenli düzeltmeler',clearSearch:'Takılı aramayı temizle',reloadList:'Kanal listesini yenile',resetMarks:'Kanal işaretlerini sıfırla',reloadFresh:'Eagle TV’yi taze yükle',report:'Sorun bildir',what:'Ne oldu? (isteğe bağlı)',whatPh:'Örnek: Radyo durdu veya TV’de liste boştu…',preview:'Rapor önizlemesi — göndermeden önce kontrol et',copy:'Raporu kopyala',share:'Raporu paylaş',github:'GitHub’a gönder ↗',privacy:'Ad, e-posta, konum, favoriler veya kendi listenin ayrıntıları yok. Arama kelimeleri ve yayın bağlantıları dışarıda bırakılır.',ghNote:'GitHub’a gönder herkese açık bir sayfa açar. Ücretsiz GitHub hesabı gerekir ve Gönder’e orada kendin basarsın — raporu önce kontrol et, herkes görebilir.',copied:'✓ Rapor kopyalandı.',copyFail:'Kopyalama burada çalışmadı — rapor metnine basılı tutarak kopyala.',shared:'✓ Rapor paylaşıldı.',confirmReset:'Bu cihazdaki “Çalmadı” işaretleri silinsin mi? Favoriler, son izlenenler, sabit ülkeler ve ayarlar kalır.',confirmOwn:'Listeyi yenilemek kendi listeni Eagle TV kanallarıyla değiştirir. Devam?',doneSearch:'✓ Arama temizlendi.',doneList:'Kanal listesi yenileniyor…',doneMarks:'✓ Kanal işaretleri sıfırlandı.',yes:'Evet',no:'Hayır',none:'Yok',online:'Çevrimiçi',offline:'Çevrimdışı',rows:{version:'Eagle TV sürümü',host:'Bağlantı / host',device:'Cihaz / tarayıcı',screen:'Ekran',language:'Dil',connection:'Bağlantı',playlist:'Liste yüklendi',channels:'Listedeki kanallar',own:'Kendi listen yüklendi',tab:'Geçerli sekme',channel:'Geçerli kanal',player:'Oynatıcı',search:'Arama aktif',hls:'HLS desteği',storage:'Cihazda depolama',lastError:'Son hata'},checks:{playlist:'Kanal listesi dosyası',news:'Haber başlıkları',presenters:'Sunucu sesleri',youtube:'YouTube arama',twitch:'Twitch arama'},checkOk:'çalışıyor',checkBad:'şu an çalışmıyor',notRun:'Liste, haberler, sesler ve YouTube/Twitch aramasını denemek için Kontrolleri çalıştır’a bas.'}
+  en:{btn:'🩺 Diagnostics',title:'Diagnostics',sub:'Check Eagle TV, try safe fixes, or make a report. Nothing is sent unless you press Copy, Share or Send to GitHub.',close:'✕ Close',summary:'This device',run:'▶ Run checks',running:'Checking…',fixes:'Safe fixes',clearSearch:'Clear stuck search',reloadList:'Reload channel list',resetMarks:'Reset channel marks',reloadFresh:'Reload Eagle TV fresh',report:'Report a problem',what:'What happened? (optional)',whatPh:'Example: Radio stopped, or the list was empty on my TV…',preview:'Report preview — check it before sending',copy:'Copy report',share:'Share report',github:'Send to GitHub ↗',privacy:'No name, email, location, favourites or your own playlist details are included. Search words and stream links are left out.',ghNote:'Send to GitHub opens a public report page. You need a free GitHub account and you press Submit there yourself — check the report first, because anyone can see it.',copied:'✓ Report copied.',copyFail:'Copy did not work here — press and hold the report text to copy it.',shared:'✓ Report shared.',confirmReset:'Clear “Didn’t play” channel marks on this device? Favourites, recent, pins and settings stay.',confirmOwn:'Reloading the channel list will replace your own playlist with Eagle TV channels. Continue?',doneSearch:'✓ Search cleared.',doneList:'Reloading the channel list…',doneMarks:'✓ Channel marks reset.',yes:'Yes',no:'No',none:'None',online:'Online',offline:'Offline',rows:{version:'Eagle TV version',host:'Link / host',device:'Device / browser',screen:'Screen',language:'Language',connection:'Connection',playlist:'Playlist loaded',channels:'Channels in list',own:'Own playlist loaded',tab:'Current tab',channel:'Current channel',player:'Player',search:'Search active',hls:'HLS support',storage:'Storage on device',lastError:'Last error',audio:'Audio route'},checks:{playlist:'Channel list file',news:'News headlines',presenters:'Presenter voices',youtube:'YouTube search',twitch:'Twitch search'},checkOk:'working',checkBad:'not working just now',notRun:'Press Run checks to test the channel list, news, presenter voices and YouTube/Twitch search.'},
+  sq:{btn:'🩺 Diagnostika',title:'Diagnostika',sub:'Kontrollo Eagle TV, provo rregullime të sigurta, ose bëj një raport. Asgjë nuk dërgohet pa shtypur Kopjo, Ndaj ose Dërgo në GitHub.',close:'✕ Mbyll',summary:'Kjo pajisje',run:'▶ Bëj kontrollet',running:'Duke kontrolluar…',fixes:'Rregullime të sigurta',clearSearch:'Pastro kërkimin e bllokuar',reloadList:'Ringarko listën e kanaleve',resetMarks:'Rivendos shenjat e kanaleve',reloadFresh:'Ringarko Eagle TV freskët',report:'Raporto një problem',what:'Çfarë ndodhi? (opsionale)',whatPh:'Shembull: Radioja ndaloi, ose lista ishte bosh në TV…',preview:'Pamja e raportit — kontrolloje para dërgimit',copy:'Kopjo raportin',share:'Ndaj raportin',github:'Dërgo në GitHub ↗',privacy:'Nuk përfshihen emri, email-i, vendndodhja, të preferuarat apo lista jote. Fjalët e kërkimit dhe lidhjet e transmetimit lihen jashtë.',ghNote:'Dërgo në GitHub hap një faqe publike raporti. Duhet llogari falas GitHub dhe ti vetë shtyp Submit atje — kontrollo raportin më parë, sepse e shohin të gjithë.',copied:'✓ Raporti u kopjua.',copyFail:'Kopjimi nuk punoi këtu — mbaj shtypur tekstin e raportit për ta kopjuar.',shared:'✓ Raporti u nda.',confirmReset:'Të pastrohen shenjat “Nuk u luajt” në këtë pajisje? Të preferuarat, të fundit, shtetet e fiksuara dhe cilësimet mbeten.',confirmOwn:'Ringarkimi i listës do ta zëvendësojë listën tënde me kanalet e Eagle TV. Vazhdojmë?',doneSearch:'✓ Kërkimi u pastrua.',doneList:'Duke ringarkuar listën e kanaleve…',doneMarks:'✓ Shenjat e kanaleve u rivendosën.',yes:'Po',no:'Jo',none:'Asnjë',online:'Online',offline:'Offline',rows:{version:'Versioni i Eagle TV',host:'Lidhja / hosti',device:'Pajisja / shfletuesi',screen:'Ekrani',language:'Gjuha',connection:'Lidhja',playlist:'Lista u ngarkua',channels:'Kanale në listë',own:'Lista jote u ngarkua',tab:'Skeda aktuale',channel:'Kanali aktual',player:'Luajtësi',search:'Kërkim aktiv',hls:'Mbështetje HLS',storage:'Ruajtja në pajisje',lastError:'Gabimi i fundit',audio:'Rruga e audios'},checks:{playlist:'Skedari i listës së kanaleve',news:'Titujt e lajmeve',presenters:'Zërat e prezantuesve',youtube:'Kërkimi në YouTube',twitch:'Kërkimi në Twitch'},checkOk:'punon',checkBad:'nuk punon tani',notRun:'Shtyp Bëj kontrollet për të provuar listën, lajmet, zërat dhe kërkimin YouTube/Twitch.'},
+  it:{btn:'🩺 Diagnostica',title:'Diagnostica',sub:'Controlla Eagle TV, prova correzioni sicure o crea un rapporto. Niente viene inviato finché non premi Copia, Condividi o Invia a GitHub.',close:'✕ Chiudi',summary:'Questo dispositivo',run:'▶ Esegui controlli',running:'Controllo in corso…',fixes:'Correzioni sicure',clearSearch:'Cancella ricerca bloccata',reloadList:'Ricarica elenco canali',resetMarks:'Azzera segni canali',reloadFresh:'Ricarica Eagle TV',report:'Segnala un problema',what:'Cosa è successo? (facoltativo)',whatPh:'Esempio: la radio si è fermata, o la lista era vuota sulla TV…',preview:'Anteprima rapporto — controllala prima di inviare',copy:'Copia rapporto',share:'Condividi rapporto',github:'Invia a GitHub ↗',privacy:'Nessun nome, email, posizione, preferiti o dettagli della tua playlist. Parole cercate e link degli stream sono esclusi.',ghNote:'Invia a GitHub apre una pagina pubblica. Serve un account GitHub gratuito e premi tu Invia lì — controlla prima il rapporto, perché chiunque può vederlo.',copied:'✓ Rapporto copiato.',copyFail:'Copia non riuscita qui — tieni premuto il testo del rapporto per copiarlo.',shared:'✓ Rapporto condiviso.',confirmReset:'Cancellare i segni “Non riprodotto” su questo dispositivo? Preferiti, recenti, Paesi fissati e impostazioni restano.',confirmOwn:'Ricaricare l’elenco sostituirà la tua playlist con i canali Eagle TV. Continuare?',doneSearch:'✓ Ricerca cancellata.',doneList:'Ricaricamento elenco canali…',doneMarks:'✓ Segni canali azzerati.',yes:'Sì',no:'No',none:'Nessuno',online:'Online',offline:'Offline',rows:{version:'Versione Eagle TV',host:'Link / host',device:'Dispositivo / browser',screen:'Schermo',language:'Lingua',connection:'Connessione',playlist:'Playlist caricata',channels:'Canali in elenco',own:'Tua playlist caricata',tab:'Scheda attuale',channel:'Canale attuale',player:'Player',search:'Ricerca attiva',hls:'Supporto HLS',storage:'Memoria sul dispositivo',lastError:'Ultimo errore',audio:'Percorso audio'},checks:{playlist:'File elenco canali',news:'Titoli delle notizie',presenters:'Voci dei presentatori',youtube:'Ricerca YouTube',twitch:'Ricerca Twitch'},checkOk:'funziona',checkBad:'non funziona ora',notRun:'Premi Esegui controlli per provare elenco, notizie, voci e ricerca YouTube/Twitch.'},
+  de:{btn:'🩺 Diagnose',title:'Diagnose',sub:'Eagle TV prüfen, sichere Fixes versuchen oder einen Bericht erstellen. Nichts wird gesendet, bis du Kopieren, Teilen oder An GitHub senden drückst.',close:'✕ Schließen',summary:'Dieses Gerät',run:'▶ Prüfungen starten',running:'Prüfe…',fixes:'Sichere Fixes',clearSearch:'Festhängende Suche löschen',reloadList:'Kanalliste neu laden',resetMarks:'Kanal-Markierungen zurücksetzen',reloadFresh:'Eagle TV frisch laden',report:'Problem melden',what:'Was ist passiert? (optional)',whatPh:'Beispiel: Radio stoppte, oder die Liste war auf dem TV leer…',preview:'Bericht-Vorschau — vor dem Senden prüfen',copy:'Bericht kopieren',share:'Bericht teilen',github:'An GitHub senden ↗',privacy:'Kein Name, keine E-Mail, kein Standort, keine Favoriten und keine Details deiner eigenen Playlist. Suchwörter und Stream-Links bleiben draußen.',ghNote:'An GitHub senden öffnet eine öffentliche Berichtsseite. Du brauchst ein kostenloses GitHub-Konto und drückst dort selbst auf Senden — prüfe den Bericht vorher, jeder kann ihn sehen.',copied:'✓ Bericht kopiert.',copyFail:'Kopieren ging hier nicht — Berichtstext lange drücken, um ihn zu kopieren.',shared:'✓ Bericht geteilt.',confirmReset:'„Nicht gespielt“-Markierungen auf diesem Gerät löschen? Favoriten, Zuletzt, Länder-Pins und Einstellungen bleiben.',confirmOwn:'Die Kanalliste neu zu laden ersetzt deine eigene Playlist durch Eagle-TV-Kanäle. Weiter?',doneSearch:'✓ Suche gelöscht.',doneList:'Kanalliste wird neu geladen…',doneMarks:'✓ Kanal-Markierungen zurückgesetzt.',yes:'Ja',no:'Nein',none:'Keiner',online:'Online',offline:'Offline',rows:{version:'Eagle-TV-Version',host:'Link / Host',device:'Gerät / Browser',screen:'Bildschirm',language:'Sprache',connection:'Verbindung',playlist:'Playlist geladen',channels:'Kanäle in der Liste',own:'Eigene Playlist geladen',tab:'Aktueller Tab',channel:'Aktueller Kanal',player:'Player',search:'Suche aktiv',hls:'HLS-Unterstützung',storage:'Speicher auf dem Gerät',lastError:'Letzter Fehler',audio:'Audioweg'},checks:{playlist:'Kanallisten-Datei',news:'Nachrichten-Schlagzeilen',presenters:'Sprecherstimmen',youtube:'YouTube-Suche',twitch:'Twitch-Suche'},checkOk:'funktioniert',checkBad:'funktioniert gerade nicht',notRun:'Drücke Prüfungen starten, um Liste, Nachrichten, Stimmen und YouTube-/Twitch-Suche zu testen.'},
+  fr:{btn:'🩺 Diagnostic',title:'Diagnostic',sub:'Vérifie Eagle TV, essaie des corrections sûres ou crée un rapport. Rien n’est envoyé avant Copier, Partager ou Envoyer à GitHub.',close:'✕ Fermer',summary:'Cet appareil',run:'▶ Lancer les vérifications',running:'Vérification…',fixes:'Corrections sûres',clearSearch:'Effacer la recherche bloquée',reloadList:'Recharger la liste des chaînes',resetMarks:'Réinitialiser les marques',reloadFresh:'Recharger Eagle TV',report:'Signaler un problème',what:'Que s’est-il passé ? (facultatif)',whatPh:'Exemple : la radio s’est arrêtée, ou la liste était vide sur la TV…',preview:'Aperçu du rapport — vérifie avant d’envoyer',copy:'Copier le rapport',share:'Partager le rapport',github:'Envoyer à GitHub ↗',privacy:'Aucun nom, email, lieu, favori ni détail de ta playlist. Les mots recherchés et les liens de flux sont exclus.',ghNote:'Envoyer à GitHub ouvre une page publique. Il faut un compte GitHub gratuit et tu appuies toi-même sur Envoyer là-bas — vérifie le rapport avant, tout le monde peut le voir.',copied:'✓ Rapport copié.',copyFail:'Copie impossible ici — appui long sur le texte du rapport pour le copier.',shared:'✓ Rapport partagé.',confirmReset:'Effacer les marques « Ne s’est pas lancé » sur cet appareil ? Favoris, récents, pays épinglés et réglages restent.',confirmOwn:'Recharger la liste remplacera ta playlist par les chaînes Eagle TV. Continuer ?',doneSearch:'✓ Recherche effacée.',doneList:'Rechargement de la liste…',doneMarks:'✓ Marques réinitialisées.',yes:'Oui',no:'Non',none:'Aucun',online:'En ligne',offline:'Hors ligne',rows:{version:'Version Eagle TV',host:'Lien / hébergeur',device:'Appareil / navigateur',screen:'Écran',language:'Langue',connection:'Connexion',playlist:'Playlist chargée',channels:'Chaînes dans la liste',own:'Ta playlist chargée',tab:'Onglet actuel',channel:'Chaîne actuelle',player:'Lecteur',search:'Recherche active',hls:'Support HLS',storage:'Stockage sur l’appareil',lastError:'Dernière erreur',audio:'Sortie audio'},checks:{playlist:'Fichier de la liste',news:'Titres des actualités',presenters:'Voix des présentateurs',youtube:'Recherche YouTube',twitch:'Recherche Twitch'},checkOk:'fonctionne',checkBad:'ne fonctionne pas pour le moment',notRun:'Appuie sur Lancer les vérifications pour tester liste, actualités, voix et recherche YouTube/Twitch.'},
+  es:{btn:'🩺 Diagnóstico',title:'Diagnóstico',sub:'Comprueba Eagle TV, prueba arreglos seguros o crea un informe. Nada se envía hasta pulsar Copiar, Compartir o Enviar a GitHub.',close:'✕ Cerrar',summary:'Este dispositivo',run:'▶ Ejecutar comprobaciones',running:'Comprobando…',fixes:'Arreglos seguros',clearSearch:'Borrar búsqueda bloqueada',reloadList:'Recargar lista de canales',resetMarks:'Restablecer marcas',reloadFresh:'Recargar Eagle TV',report:'Informar de un problema',what:'¿Qué pasó? (opcional)',whatPh:'Ejemplo: la radio se paró, o la lista estaba vacía en la TV…',preview:'Vista del informe — revísalo antes de enviar',copy:'Copiar informe',share:'Compartir informe',github:'Enviar a GitHub ↗',privacy:'Sin nombre, email, ubicación, favoritos ni detalles de tu lista. Las palabras buscadas y enlaces de stream quedan fuera.',ghNote:'Enviar a GitHub abre una página pública. Necesitas una cuenta gratuita de GitHub y pulsas tú Enviar allí — revisa el informe antes, cualquiera puede verlo.',copied:'✓ Informe copiado.',copyFail:'Copiar no funcionó aquí — mantén pulsado el texto del informe para copiarlo.',shared:'✓ Informe compartido.',confirmReset:'¿Borrar las marcas «No se reprodujo» en este dispositivo? Favoritos, recientes, países fijados y ajustes se quedan.',confirmOwn:'Recargar la lista sustituirá tu lista por los canales de Eagle TV. ¿Continuar?',doneSearch:'✓ Búsqueda borrada.',doneList:'Recargando la lista de canales…',doneMarks:'✓ Marcas restablecidas.',yes:'Sí',no:'No',none:'Ninguno',online:'En línea',offline:'Sin conexión',rows:{version:'Versión de Eagle TV',host:'Enlace / host',device:'Dispositivo / navegador',screen:'Pantalla',language:'Idioma',connection:'Conexión',playlist:'Lista cargada',channels:'Canales en la lista',own:'Tu lista cargada',tab:'Pestaña actual',channel:'Canal actual',player:'Reproductor',search:'Búsqueda activa',hls:'Soporte HLS',storage:'Almacenamiento en el dispositivo',lastError:'Último error',audio:'Ruta de audio'},checks:{playlist:'Archivo de la lista',news:'Titulares de noticias',presenters:'Voces de presentadores',youtube:'Búsqueda de YouTube',twitch:'Búsqueda de Twitch'},checkOk:'funciona',checkBad:'no funciona ahora',notRun:'Pulsa Ejecutar comprobaciones para probar lista, noticias, voces y búsqueda YouTube/Twitch.'},
+  tr:{btn:'🩺 Tanı',title:'Tanı',sub:'Eagle TV’yi kontrol et, güvenli düzeltmeleri dene veya rapor oluştur. Kopyala, Paylaş veya GitHub’a gönder’e basmadan hiçbir şey gönderilmez.',close:'✕ Kapat',summary:'Bu cihaz',run:'▶ Kontrolleri çalıştır',running:'Kontrol ediliyor…',fixes:'Güvenli düzeltmeler',clearSearch:'Takılı aramayı temizle',reloadList:'Kanal listesini yenile',resetMarks:'Kanal işaretlerini sıfırla',reloadFresh:'Eagle TV’yi taze yükle',report:'Sorun bildir',what:'Ne oldu? (isteğe bağlı)',whatPh:'Örnek: Radyo durdu veya TV’de liste boştu…',preview:'Rapor önizlemesi — göndermeden önce kontrol et',copy:'Raporu kopyala',share:'Raporu paylaş',github:'GitHub’a gönder ↗',privacy:'Ad, e-posta, konum, favoriler veya kendi listenin ayrıntıları yok. Arama kelimeleri ve yayın bağlantıları dışarıda bırakılır.',ghNote:'GitHub’a gönder herkese açık bir sayfa açar. Ücretsiz GitHub hesabı gerekir ve Gönder’e orada kendin basarsın — raporu önce kontrol et, herkes görebilir.',copied:'✓ Rapor kopyalandı.',copyFail:'Kopyalama burada çalışmadı — rapor metnine basılı tutarak kopyala.',shared:'✓ Rapor paylaşıldı.',confirmReset:'Bu cihazdaki “Çalmadı” işaretleri silinsin mi? Favoriler, son izlenenler, sabit ülkeler ve ayarlar kalır.',confirmOwn:'Listeyi yenilemek kendi listeni Eagle TV kanallarıyla değiştirir. Devam?',doneSearch:'✓ Arama temizlendi.',doneList:'Kanal listesi yenileniyor…',doneMarks:'✓ Kanal işaretleri sıfırlandı.',yes:'Evet',no:'Hayır',none:'Yok',online:'Çevrimiçi',offline:'Çevrimdışı',rows:{version:'Eagle TV sürümü',host:'Bağlantı / host',device:'Cihaz / tarayıcı',screen:'Ekran',language:'Dil',connection:'Bağlantı',playlist:'Liste yüklendi',channels:'Listedeki kanallar',own:'Kendi listen yüklendi',tab:'Geçerli sekme',channel:'Geçerli kanal',player:'Oynatıcı',search:'Arama aktif',hls:'HLS desteği',storage:'Cihazda depolama',lastError:'Son hata',audio:'Ses yolu'},checks:{playlist:'Kanal listesi dosyası',news:'Haber başlıkları',presenters:'Sunucu sesleri',youtube:'YouTube arama',twitch:'Twitch arama'},checkOk:'çalışıyor',checkBad:'şu an çalışmıyor',notRun:'Liste, haberler, sesler ve YouTube/Twitch aramasını denemek için Kontrolleri çalıştır’a bas.'}
   };
   function lang(){try{return (window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||'en';}catch(e){return 'en';}}
   function t(){return STR[lang()]||STR.en;}
@@ -7897,7 +7724,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 165'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 166'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -7912,6 +7739,7 @@ function quizEnd(){
       [d.rows.search,searchLen>0?(d.yes+' ('+searchLen+' chars, words not included)'):d.no],
       [d.rows.hls,hlsSummary()],
       [d.rows.storage,storageOk()?d.yes:d.no],
+      [d.rows.audio,safe(function(){return window.__eagleAudioDiag?window.__eagleAudioDiag():'unknown';},'unknown')],
       [d.rows.lastError,last?(last.t+' · '+last.kind+': '+last.msg):d.none]
     ];
   }
@@ -8494,7 +8322,7 @@ function quizEnd(){
     var frame=document.getElementById('ytFrame');
     if(frame)frame.remove();
     if(window.__eagleStopStandbyMusic)try{window.__eagleStopStandbyMusic();}catch(e){}
-    if(window.__eaglePlaybackAudio)try{window.__eaglePlaybackAudio();}catch(e){}
+    if(window.__eagleMediaAudio)try{window.__eagleMediaAudio();}catch(e){}
   }
   function playEpisode(show,ep){
     stopOtherMedia();

@@ -2,6 +2,25 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Presenter and drums follow the phone sound properly
+  (Ed, build 166): he could still hear the presenter with
+  the phone sound turned completely off, because an audio
+  element is media playback on iPhone and the silent switch
+  does not govern it. The presenter MP3s and the exact
+  drums now play through Web Audio under the ambient
+  session, which the silent switch and phone volume do
+  govern, down to silent at zero. The earpiece button and
+  call-volume route are removed completely, saved earpiece
+  choices are cleared, and the device-voice fallback and
+  its voice picker are gone so nothing can bypass the
+  phone sound; a headline with no presenter MP3 is skipped
+  quietly. Listen with music, the balance slider, Santa
+  banner, Eagle Info, tabs, favourites, own playlist TV
+  only, radio clarity, removals, Preview deleted, Podcasts,
+  festive header, snow and Quiz unchanged, Sudoku stays
+  gone. Diagnostics shows build 166 and the audio route.
+  Main player only, Lite untouched.
+
 - 🔊 Presenter voice obeys the phone volume (Ed):
   turning the phone sound to zero still left the
   presenter talking. The presenter and drums are plain
