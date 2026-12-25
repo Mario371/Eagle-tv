@@ -1469,6 +1469,7 @@ function goHome(){
   window.scrollTo({top:0,behavior:scrollBehavior()});
 }
 window.__eagleGoHome=goHome;
+window.__eaglePlay=play;
 (function(){const b=document.getElementById('homeBtn');if(b)b.addEventListener('click',goHome);})();
 function play(ch,el,opts){
   opts=opts||{};
@@ -1493,7 +1494,7 @@ function play(ch,el,opts){
     f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:#000';
     document.getElementById('playerWrap').appendChild(f);
     now.textContent="▶ "+ch.name;
-    document.getElementById('playerMsg').textContent="Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.";
+    document.getElementById('playerMsg').textContent=ch.url.indexOf('live_stream')>=0?"Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.":"Playing in YouTube's own player, inside Eagle TV.";
     window.scrollTo({top:0,behavior:scrollBehavior()});
     return;
   }
@@ -5497,7 +5498,23 @@ document.addEventListener('keydown',function(e){
     '#ytSearchBox .ytChecked{flex:1 1 100%;font:600 12px system-ui,sans-serif;opacity:.7}'+
     '.ytLiveBadge{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font:800 11px system-ui,sans-serif;letter-spacing:.04em}'+
     '.ytLiveBadge.live{background:#C8333A;color:#fff}'+
-    '.ytLiveBadge.off{background:rgba(148,163,184,.25);color:var(--text,#fff);opacity:.75}';
+    '.ytLiveBadge.off{background:rgba(148,163,184,.25);color:var(--text,#fff);opacity:.75}'+
+    '#ytResults{display:none;margin:10px 20px 4px}'+
+    '#ytResults.on{display:block}'+
+    '#ytResults .ytResHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}'+
+    '#ytResults .ytResHead b{flex:1 1 auto;font:800 16px system-ui,sans-serif;color:var(--text,#fff)}'+
+    '#ytResults .ytResHead button{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 14px system-ui,sans-serif;cursor:pointer}'+
+    '#ytResults .ytResNote{font:600 14px system-ui,sans-serif;opacity:.85;color:var(--text,#fff);margin:6px 0 10px}'+
+    '#ytResults .ytGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'+
+    '#ytResults .ytCard{text-align:left;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);border-radius:16px;overflow:hidden;padding:0;cursor:pointer;font-family:system-ui,sans-serif}'+
+    '#ytResults .ytCard:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
+    '#ytResults .ytThumb{position:relative;display:block;aspect-ratio:16/9;background:#000}'+
+    '#ytResults .ytThumb img{width:100%;height:100%;object-fit:cover;display:block}'+
+    '#ytResults .ytTag{position:absolute;left:8px;bottom:8px;padding:2px 9px;border-radius:999px;font:800 11px system-ui,sans-serif;background:rgba(0,0,0,.75);color:#fff}'+
+    '#ytResults .ytTag.live{background:#C8333A}'+
+    '#ytResults .ytCardBody{display:block;padding:10px 12px 12px}'+
+    '#ytResults .ytTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 15px/1.35 system-ui,sans-serif}'+
+    '#ytResults .ytChan{display:block;margin-top:5px;font:600 13px system-ui,sans-serif;opacity:.75}';
   document.head.appendChild(style);
   var bar=document.createElement('div');
   bar.id='eagleTabs';bar.setAttribute('role','tablist');
@@ -5520,19 +5537,20 @@ document.addEventListener('keydown',function(e){
     if(el&&bar.parentNode)bar.parentNode.insertBefore(el,bar.nextSibling);
   });
   /* YouTube search (Ed, 2026-12-25): a search box inside the
-     YouTube tab that opens YouTube's own results (all videos, or
-     live-only) in a new tab — Eagle TV never extracts anything.
+     YouTube tab; results show inside Eagle TV and play in the
+     Eagle screen through YouTube's own embedded player — Eagle
+     TV never extracts anything (see ytSearch below).
      Live badges: shards/news.json youtubeLive is refreshed by the
      builder every 3 hours with the news; cards are marked
      ● LIVE NOW or Not live now when the check knows. */
   var YT_STR={
-    en:{ph:'Search YouTube…',go:'Search',liveOnly:'Live only',liveNow:'● LIVE NOW',notLive:'Not live now',checked:'Live check updated {t} — refreshes every 3 hours'},
-    sq:{ph:'Kërko në YouTube…',go:'Kërko',liveOnly:'Vetëm live',liveNow:'● LIVE TANI',notLive:'Jo live tani',checked:'Kontrolli live u përditësua {t} — rifreskohet çdo 3 orë'},
-    it:{ph:'Cerca su YouTube…',go:'Cerca',liveOnly:'Solo live',liveNow:'● LIVE ORA',notLive:'Non live ora',checked:'Controllo live aggiornato {t} — si aggiorna ogni 3 ore'},
-    de:{ph:'YouTube durchsuchen…',go:'Suchen',liveOnly:'Nur live',liveNow:'● JETZT LIVE',notLive:'Jetzt nicht live',checked:'Live-Prüfung aktualisiert {t} — alle 3 Stunden neu'},
-    fr:{ph:'Rechercher sur YouTube…',go:'Chercher',liveOnly:'Direct seulement',liveNow:'● EN DIRECT',notLive:'Pas en direct',checked:'Vérification direct mise à jour {t} — toutes les 3 heures'},
-    es:{ph:'Buscar en YouTube…',go:'Buscar',liveOnly:'Solo en vivo',liveNow:'● EN VIVO',notLive:'No está en vivo',checked:'Comprobación en vivo actualizada {t} — cada 3 horas'},
-    tr:{ph:'YouTube\'da ara…',go:'Ara',liveOnly:'Yalnızca canlı',liveNow:'● ŞU AN CANLI',notLive:'Şu an canlı değil',checked:'Canlı kontrolü {t} güncellendi — 3 saatte bir yenilenir'}};
+    en:{ph:'Search YouTube…',go:'Search',liveOnly:'Live only',liveNow:'● LIVE NOW',notLive:'Not live now',checked:'Live check updated {t} — refreshes every 3 hours',searching:'Searching YouTube…',resultsFor:'Results for “{q}”',clearRes:'Clear',noRes:'No results found — try different words.',failRes:'Search could not load here just now. You can try again, or open these results on YouTube.',openYt:'Open on YouTube ↗',playsHere:'Tap a result — it plays here in Eagle TV, in YouTube’s own player.'},
+    sq:{ph:'Kërko në YouTube…',go:'Kërko',liveOnly:'Vetëm live',liveNow:'● LIVE TANI',notLive:'Jo live tani',checked:'Kontrolli live u përditësua {t} — rifreskohet çdo 3 orë',searching:'Duke kërkuar në YouTube…',resultsFor:'Rezultate për “{q}”',clearRes:'Pastro',noRes:'Nuk u gjet asgjë — provo fjalë të tjera.',failRes:'Kërkimi nuk u ngarkua këtu tani. Provo përsëri, ose hap rezultatet në YouTube.',openYt:'Hap në YouTube ↗',playsHere:'Prek një rezultat — luhet këtu në Eagle TV, në player-in e YouTube.'},
+    it:{ph:'Cerca su YouTube…',go:'Cerca',liveOnly:'Solo live',liveNow:'● LIVE ORA',notLive:'Non live ora',checked:'Controllo live aggiornato {t} — si aggiorna ogni 3 ore',searching:'Ricerca su YouTube…',resultsFor:'Risultati per “{q}”',clearRes:'Cancella',noRes:'Nessun risultato — prova altre parole.',failRes:'La ricerca non si è caricata qui ora. Riprova, oppure apri i risultati su YouTube.',openYt:'Apri su YouTube ↗',playsHere:'Tocca un risultato — si riproduce qui in Eagle TV, nel player di YouTube.'},
+    de:{ph:'YouTube durchsuchen…',go:'Suchen',liveOnly:'Nur live',liveNow:'● JETZT LIVE',notLive:'Jetzt nicht live',checked:'Live-Prüfung aktualisiert {t} — alle 3 Stunden neu',searching:'YouTube wird durchsucht…',resultsFor:'Ergebnisse für „{q}“',clearRes:'Löschen',noRes:'Keine Ergebnisse — versuch andere Wörter.',failRes:'Die Suche konnte hier gerade nicht laden. Versuch es noch einmal oder öffne die Ergebnisse auf YouTube.',openYt:'Auf YouTube öffnen ↗',playsHere:'Tippe auf ein Ergebnis — es spielt hier in Eagle TV, im YouTube-Player.'},
+    fr:{ph:'Rechercher sur YouTube…',go:'Chercher',liveOnly:'Direct seulement',liveNow:'● EN DIRECT',notLive:'Pas en direct',checked:'Vérification direct mise à jour {t} — toutes les 3 heures',searching:'Recherche sur YouTube…',resultsFor:'Résultats pour « {q} »',clearRes:'Effacer',noRes:'Aucun résultat — essaie d’autres mots.',failRes:'La recherche n’a pas pu charger ici pour le moment. Réessaie, ou ouvre ces résultats sur YouTube.',openYt:'Ouvrir sur YouTube ↗',playsHere:'Touche un résultat — il se lit ici dans Eagle TV, dans le lecteur YouTube.'},
+    es:{ph:'Buscar en YouTube…',go:'Buscar',liveOnly:'Solo en vivo',liveNow:'● EN VIVO',notLive:'No está en vivo',checked:'Comprobación en vivo actualizada {t} — cada 3 horas',searching:'Buscando en YouTube…',resultsFor:'Resultados para «{q}»',clearRes:'Borrar',noRes:'Sin resultados — prueba otras palabras.',failRes:'La búsqueda no pudo cargar aquí ahora. Inténtalo otra vez, o abre estos resultados en YouTube.',openYt:'Abrir en YouTube ↗',playsHere:'Toca un resultado — se reproduce aquí en Eagle TV, en el reproductor de YouTube.'},
+    tr:{ph:'YouTube\'da ara…',go:'Ara',liveOnly:'Yalnızca canlı',liveNow:'● ŞU AN CANLI',notLive:'Şu an canlı değil',checked:'Canlı kontrolü {t} güncellendi — 3 saatte bir yenilenir',searching:'YouTube’da aranıyor…',resultsFor:'“{q}” için sonuçlar',clearRes:'Temizle',noRes:'Sonuç bulunamadı — başka kelimeler dene.',failRes:'Arama şu an burada yüklenemedi. Tekrar dene veya sonuçları YouTube’da aç.',openYt:'YouTube’da aç ↗',playsHere:'Bir sonuca dokun — burada, Eagle TV içinde, YouTube oynatıcısında oynar.'}};
   var ytBox=document.createElement('form');
   ytBox.id='ytSearchBox';
   ytBox.innerHTML='<input type="search" id="ytSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
@@ -5540,15 +5558,183 @@ document.addEventListener('keydown',function(e){
     '<button type="button" class="ytLiveOnly" id="ytSearchLive"></button>'+
     '<span class="ytChecked" id="ytChecked"></span>';
   browse.parentNode.insertBefore(ytBox,browse);
-  function ytOpen(liveOnly){
-    var q=document.getElementById('ytSearchInput').value.trim();
-    if(!q){document.getElementById('ytSearchInput').focus();return;}
-    var url='https://www.youtube.com/results?search_query='+encodeURIComponent(q)+
-      (liveOnly?'&sp=EgJAAQ%3D%3D':'');
-    window.open(url,'_blank','noopener');
+  /* Search INSIDE Eagle TV (Ed, 2026-12-25): results show here in
+     the YouTube tab and a tap plays the video in the Eagle screen
+     through YouTube's own embedded player — never extracted, no
+     API key in the page. Results come from Eagle TV's own
+     /api/ytsearch (Cloudflare function; the backups call the same
+     endpoint cross-origin), then public Invidious instances as a
+     fallback. Only if every source fails do we honestly offer
+     opening YouTube itself. Pasting a YouTube link also plays
+     here. */
+  var ytResBox=document.createElement('div');
+  ytResBox.id='ytResults';
+  browse.parentNode.insertBefore(ytResBox,browse);
+  var ytLast=null; /* {q,liveOnly,state,results} for language re-render */
+  function ytStr(){return YT_STR[lang()]||YT_STR.en;}
+  function ytVideoIdFrom(text){
+    var m=String(text||'').match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m?m[1]:null;
   }
-  ytBox.addEventListener('submit',function(e){e.preventDefault();ytOpen(false);});
-  document.getElementById('ytSearchLive').addEventListener('click',function(){ytOpen(true);});
+  function ytPlayVideo(r){
+    var ch={name:r.title,grp:'▶ YouTube Live',
+      url:'https://www.youtube.com/embed/'+r.id+'?autoplay=1&playsinline=1&rel=0',
+      logo:r.thumb||'',tvgId:'',tvgName:'',backups:[],source:'unknown',
+      backupSources:[],verified:true,category:'general',youtube:r.id};
+    if(window.__eaglePlay)window.__eaglePlay(ch,null);
+  }
+  function ytRender(){
+    if(!ytLast){ytResBox.classList.remove('on');ytResBox.innerHTML='';return;}
+    var str=ytStr();
+    ytResBox.classList.toggle('on',mode==='youtube');
+    ytResBox.innerHTML='';
+    var head=document.createElement('div');head.className='ytResHead';
+    var b=document.createElement('b');
+    b.textContent=ytLast.state==='searching'?str.searching
+      :str.resultsFor.replace('{q}',ytLast.q);
+    head.appendChild(b);
+    var clear=document.createElement('button');clear.type='button';
+    clear.textContent=str.clearRes;
+    clear.addEventListener('click',function(){
+      ytLast=null;ytRender();
+      var inp=document.getElementById('ytSearchInput');if(inp)inp.focus();
+    });
+    head.appendChild(clear);
+    ytResBox.appendChild(head);
+    if(ytLast.state==='searching')return;
+    var note=document.createElement('p');note.className='ytResNote';
+    if(ytLast.state==='ok'&&ytLast.results.length){
+      note.textContent=str.playsHere;ytResBox.appendChild(note);
+      var grid=document.createElement('div');grid.className='ytGrid';
+      ytLast.results.forEach(function(r){
+        var card=document.createElement('button');card.type='button';card.className='ytCard';
+        card.setAttribute('aria-label',r.title);
+        var th=document.createElement('span');th.className='ytThumb';
+        var img=document.createElement('img');img.loading='lazy';img.alt='';
+        img.referrerPolicy='no-referrer';
+        img.src=r.thumb||('https://i.ytimg.com/vi/'+r.id+'/hqdefault.jpg');
+        img.onerror=function(){img.remove();};
+        th.appendChild(img);
+        if(r.live||r.duration){
+          var tag=document.createElement('span');
+          tag.className='ytTag'+(r.live?' live':'');
+          tag.textContent=r.live?str.liveNow:r.duration;
+          th.appendChild(tag);
+        }
+        card.appendChild(th);
+        var body=document.createElement('span');body.className='ytCardBody';
+        var t=document.createElement('span');t.className='ytTitle';t.textContent=r.title;
+        body.appendChild(t);
+        if(r.channel){
+          var c=document.createElement('span');c.className='ytChan';c.textContent=r.channel;
+          body.appendChild(c);
+        }
+        card.appendChild(body);
+        card.addEventListener('click',function(){ytPlayVideo(r);});
+        grid.appendChild(card);
+      });
+      ytResBox.appendChild(grid);
+      return;
+    }
+    note.textContent=ytLast.state==='none'?str.noRes:str.failRes;
+    ytResBox.appendChild(note);
+    if(ytLast.state==='fail'){
+      var open=document.createElement('button');open.type='button';
+      open.textContent=str.openYt;
+      open.style.cssText='min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #FF0000;background:#FF0000;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer';
+      open.addEventListener('click',function(){
+        window.open('https://www.youtube.com/results?search_query='+
+          encodeURIComponent(ytLast.q)+(ytLast.liveOnly?'&sp=EgJAAQ%3D%3D':''),
+          '_blank','noopener');
+      });
+      ytResBox.appendChild(open);
+    }
+  }
+  function ytFetchJson(url,ms){
+    return new Promise(function(resolve,reject){
+      var ctrl=('AbortController' in window)?new AbortController():null;
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(new Error('timeout'));},ms||12000);
+      fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+        clearTimeout(timer);
+        if(!r.ok)throw new Error('http '+r.status);
+        return r.json();
+      }).then(resolve).catch(function(e){clearTimeout(timer);reject(e);});
+    });
+  }
+  function ytFromEagleApi(q,liveOnly){
+    var path='/api/ytsearch?q='+encodeURIComponent(q)+(liveOnly?'&live=1':'');
+    var urls=[path];
+    if(location.hostname!=='eagle-tv.pages.dev')
+      urls.push('https://eagle-tv.pages.dev'+path);
+    var chain=Promise.reject(new Error('start'));
+    urls.forEach(function(u){
+      chain=chain.catch(function(){
+        return ytFetchJson(u,14000).then(function(d){
+          if(!d||!d.results||!d.results.length)throw new Error('empty');
+          return d.results;
+        });
+      });
+    });
+    return chain;
+  }
+  function ytFromInvidious(q,liveOnly){
+    var bases=['https://yt.chocolatemoo53.com','https://invidious.tiekoetter.com',
+               'https://inv.nadeko.net','https://invidious.nerdvpn.de'];
+    var tries=bases.map(function(base){
+      var u=base+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video'+
+        (liveOnly?'&features=live':'');
+      return ytFetchJson(u,9000).then(function(d){
+        if(!Array.isArray(d))throw new Error('bad');
+        var out=d.filter(function(x){return x&&x.type==='video'&&x.videoId;})
+          .slice(0,24).map(function(x){
+            var thumbs=x.videoThumbnails||[];
+            return {id:x.videoId,title:x.title||'YouTube video',
+              channel:x.author||'',live:!!x.liveNow,
+              duration:x.liveNow?'':(x.lengthSeconds?
+                Math.floor(x.lengthSeconds/60)+':'+
+                ('0'+(x.lengthSeconds%60)).slice(-2):''),
+              thumb:thumbs.length?thumbs[thumbs.length-1].url:''};
+          });
+        if(liveOnly)out=out.filter(function(r){return r.live;});
+        if(!out.length)throw new Error('empty');
+        return out;
+      });
+    });
+    if(Promise.any)return Promise.any(tries);
+    return tries.reduce(function(p,t){return p.catch(function(){return t;});},
+      Promise.reject(new Error('start')));
+  }
+  function ytSearch(liveOnly){
+    var inp=document.getElementById('ytSearchInput');
+    var q=inp.value.trim();
+    if(!q){inp.focus();return;}
+    var pastedId=ytVideoIdFrom(q);
+    if(pastedId){
+      ytLast=null;ytRender();
+      ytFetchJson('https://www.youtube.com/oembed?format=json&url='+
+        encodeURIComponent('https://www.youtube.com/watch?v='+pastedId),8000)
+        .then(function(d){
+          ytPlayVideo({id:pastedId,title:d.title||'YouTube video',
+            channel:d.author_name||'',thumb:d.thumbnail_url||''});
+        }).catch(function(){
+          ytPlayVideo({id:pastedId,title:'YouTube video',channel:'',thumb:''});
+        });
+      return;
+    }
+    ytLast={q:q,liveOnly:!!liveOnly,state:'searching',results:[]};
+    ytRender();
+    ytFromEagleApi(q,liveOnly)
+      .catch(function(){return ytFromInvidious(q,liveOnly);})
+      .then(function(results){
+        if(!ytLast||ytLast.q!==q)return;
+        ytLast.state=results.length?'ok':'none';ytLast.results=results;ytRender();
+      }).catch(function(){
+        if(!ytLast||ytLast.q!==q)return;
+        ytLast.state='fail';ytLast.results=[];ytRender();
+      });
+  }
+  ytBox.addEventListener('submit',function(e){e.preventDefault();ytSearch(false);});
+  document.getElementById('ytSearchLive').addEventListener('click',function(){ytSearch(true);});
   var ytLiveMap=null,ytCheckedAt=null;
   function ytNameToId(){
     var m={},src=window.__eagleYouTubeLive||[];
@@ -5612,6 +5798,7 @@ document.addEventListener('keydown',function(e){
     if(inp){inp.placeholder=str.ph;inp.setAttribute('aria-label',str.ph);}
     var go=document.getElementById('ytSearchGo');if(go)go.textContent=str.go;
     var lo=document.getElementById('ytSearchLive');if(lo)lo.textContent=str.liveOnly;
+    if(ytLast)ytRender();
   }
   function headText(el){return el&&el.firstChild?String(el.firstChild.textContent||''):'';}
   function searching(){
@@ -5644,6 +5831,7 @@ document.addEventListener('keydown',function(e){
     }
     browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'))?'none':'';
     ytBox.classList.toggle('on',mode==='youtube'&&!seek);
+    if(ytLast)ytResBox.classList.toggle('on',mode==='youtube'&&!seek);
     badgeYt();
   }
   function setMode(m){

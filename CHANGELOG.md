@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- ▶ YouTube search now stays inside Eagle TV: type in the
+  YouTube tab (Search, or Live only) and the results show right
+  there — tap one and it plays in the Eagle screen through
+  YouTube's own embedded player, never extracted and with no
+  API key in the page. Pasting a YouTube link plays here too.
+  Results come from Eagle TV's own search endpoint on Cloudflare
+  (the backup links use the same endpoint), with public
+  Invidious instances as a fallback; only if every source fails
+  does it offer opening YouTube itself. In every language
+
 - 📻 Premium radio player: navy/gold glass footer inside the
   radio picture with the station logo in a gold ring, station
   name with country and theme, a gold waveform equalizer,
