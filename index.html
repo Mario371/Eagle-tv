@@ -295,27 +295,50 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 .horoReading{scroll-margin-top:12px}
 @media(max-width:640px){.newsItem h3{font-size:17px}#newsTitle{font-size:17px}#newsBody{padding:12px 14px calc(140px + env(safe-area-inset-bottom))}.signGrid{grid-template-columns:1fr 1fr;gap:7px}.signGrid button{padding:10px;font-size:15px}.horoText{font-size:17px}}
 
-/* 📻 Radio footer bar at bottom of the radio image/player (adapted from Ed's snippet, Eagle TV gold/red) */
-#radioFooter{position:absolute;bottom:0;left:0;right:0;min-height:92px;box-sizing:border-box;background:rgba(5,8,20,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:3px solid #f5c542;box-shadow:0 -4px 25px rgba(245,197,66,.25);color:#fff;display:none;align-items:center;justify-content:space-around;gap:18px;padding:12px 22px;z-index:4}
+/* 📻 Premium radio player (Ed, 2026-12-25): navy/gold glass footer
+   inside the radio picture — station logo, name + country/theme,
+   waveform equalizer, prev/play/next, favourite, sleep and volume.
+   Same player element underneath; nothing over a playing TV channel. */
+#radioFooter{position:absolute;bottom:0;left:0;right:0;box-sizing:border-box;background:linear-gradient(180deg,rgba(11,15,25,.55),rgba(11,15,25,.94) 38%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(229,184,75,.65);box-shadow:0 -10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(229,184,75,.25);color:#F1F5F9;display:none;align-items:center;gap:16px;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));z-index:4}
 #radioFooter.show{display:flex}
-.rf-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 300px}
-.rf-icon{font-size:40px;color:#f5c542;line-height:1}
-.rf-brand strong{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.rf-brand small{display:block;color:#f5c542;margin-top:4px;font-size:12px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.rf-controls{display:flex;align-items:center;gap:16px;flex:none}
-#rfPlay{width:52px;height:52px;flex:none;border:2px solid #f5c542;border-radius:50%;background:transparent;color:#f5c542;font-size:20px;cursor:pointer;padding:0}
-.rf-live{color:#ff4d5e;font-weight:800;font-size:13px;letter-spacing:.1em;white-space:nowrap}
-.rf-live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2438;margin-right:6px;box-shadow:0 0 10px #ff2438;animation:rfPulse 1.4s ease-in-out infinite}
+.rf-brand{display:flex;align-items:center;gap:13px;min-width:0;flex:0 1 320px}
+.rf-logoWrap{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:50%;border:2px solid #E5B84B;background:radial-gradient(circle at 35% 30%,#1d2a4d,#0B0F19 72%);box-shadow:0 0 0 4px rgba(229,184,75,.14),0 6px 18px rgba(0,0,0,.5);display:grid;place-items:center;overflow:hidden}
+.rf-logoWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:7px;box-sizing:border-box;background:#fff}
+.rf-icon{font-size:26px;color:#E5B84B;line-height:1}
+.rf-brand strong{display:block;font-size:18px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.rf-brand small{display:flex;align-items:center;gap:7px;color:#E5B84B;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;text-transform:uppercase}
+.rf-live{display:inline-flex;align-items:center;color:#ff5b6a;font-weight:800;letter-spacing:.12em}
+.rf-live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2438;margin-right:5px;box-shadow:0 0 10px #ff2438;animation:rfPulse 1.4s ease-in-out infinite}
 @keyframes rfPulse{0%,100%{opacity:1}50%{opacity:.35}}
-#rfEq{height:62px;display:flex;align-items:flex-end;gap:4px;flex:1 1 auto;justify-content:center;min-width:0;overflow:hidden}
-#rfEq span{display:block;width:7px;height:52px;border-radius:3px 3px 0 0;background:linear-gradient(to top,#c8102e,#f5c542);box-shadow:0 0 8px rgba(245,197,66,.55);transform-origin:50% 100%;animation:eqBounce .65s ease-in-out infinite alternate}
-@keyframes eqBounce{from{transform:scaleY(.14)}to{transform:scaleY(1)}}
-#rfEq.paused span{animation-play-state:paused;transform:scaleY(.09)}
-.rf-volume{display:flex;align-items:center;gap:9px;flex:none;font-size:19px}
-#rfVolume{width:92px;min-width:0;flex:none;padding:0;accent-color:#f5c542}
-#rfSleep{flex:none;padding:8px 11px;border:1px solid #f5c542;border-radius:999px;background:transparent;color:#f5c542;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
-#rfSleep.on{background:#f5c542;color:#121a3a}
-@media(max-width:650px){#radioFooter{padding:10px 12px;gap:8px;min-height:78px}.rf-brand{flex:0 1 96px;gap:7px}.rf-icon{font-size:23px}.rf-brand strong{font-size:12px;max-width:68px}.rf-brand small{display:none}.rf-live{display:none}.rf-controls{gap:8px}#rfPlay{width:42px;height:42px;font-size:16px}#rfSleep{padding:7px 8px;font-size:12px}#rfEq{height:42px;gap:2px}#rfEq span{width:3px;height:38px}.rf-volume{gap:4px;font-size:15px}#rfVolume{width:40px}}
+#rfEq{height:56px;display:flex;align-items:center;gap:3px;flex:1 1 auto;justify-content:center;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#rfEq span{display:block;width:4px;height:48px;border-radius:99px;background:linear-gradient(to top,rgba(229,184,75,.25),#E5B84B 55%,#fff3cf);box-shadow:0 0 7px rgba(229,184,75,.45);transform-origin:50% 50%;animation:eqBounce .65s ease-in-out infinite alternate}
+@keyframes eqBounce{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+#rfEq.paused span{animation-play-state:paused;transform:scaleY(.1)}
+.rf-controls{display:flex;align-items:center;gap:10px;flex:none}
+.rf-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(229,184,75,.55);background:rgba(20,27,45,.85);color:#E5B84B;font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center;transition:transform .15s,background .15s}
+.rf-btn:hover{border-color:#E5B84B;transform:translateY(-1px)}
+.rf-btn:focus-visible,#rfPlay:focus-visible,#rfSleep:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+#rfPlay{width:60px;height:60px;flex:none;border:2px solid #E5B84B;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d365,#E5B84B 68%);color:#0B0F19;font-size:22px;font-weight:900;cursor:pointer;padding:0;box-shadow:0 8px 22px rgba(229,184,75,.35);display:grid;place-items:center;transition:transform .15s}
+#rfPlay:hover{transform:scale(1.05)}
+#rfFav.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
+.rf-side{display:flex;align-items:center;gap:10px;flex:none}
+#rfSleep{flex:none;padding:9px 13px;border:1px solid rgba(229,184,75,.55);border-radius:999px;background:rgba(20,27,45,.85);color:#E5B84B;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+#rfSleep.on{background:#E5B84B;color:#0B0F19;border-color:#E5B84B}
+.rf-volume{display:flex;align-items:center;gap:8px;flex:none;font-size:17px;color:#E5B84B}
+#rfVolume{width:88px;min-width:0;flex:none;padding:0;accent-color:#E5B84B;cursor:pointer}
+@media(max-width:760px){
+  #radioFooter{flex-wrap:wrap;gap:8px 10px;padding:11px 12px calc(11px + env(safe-area-inset-bottom,0px))}
+  .rf-brand{flex:1 1 58%;gap:10px}
+  .rf-logoWrap{width:46px;height:46px}.rf-icon{font-size:21px}
+  .rf-brand strong{font-size:15px;max-width:42vw}.rf-brand small{font-size:10px;max-width:42vw}
+  .rf-side{margin-left:auto}
+  #rfEq{order:3;flex:1 1 90px;height:38px}#rfEq span{height:34px;width:3px}
+  .rf-controls{order:2;gap:8px}
+  #rfPlay{width:52px;height:52px;font-size:19px}.rf-btn{width:40px;height:40px}
+  .rf-volume{order:4}#rfVolume{width:52px}
+  #rfSleep{padding:8px 10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#rfEq span,.rf-live i{animation:none}#rfEq span{transform:scaleY(.45)}}
 
 /* 📍 Mini now-playing bar: only while the main player is scrolled out of view */
 #miniNow{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(18,26,58,.96);border:1px solid #f5c542;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -599,10 +622,10 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 
 </div><div id="eagleMark" title="Eagle TV" style="position:absolute;top:12px;right:12px;z-index:3;width:54px;height:54px;border-radius:12px;overflow:hidden;opacity:.92;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACAAIADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxbxB4g1LxRq1zq2rXcl1d3Dl2d2zj/ZA7AdABWfRRXuJW0R54UUUUAFFFFABRRRQAUUUUAFFFFABRRRQKwVoeH/EGpeF9XttW0m7ltbu3cOro2M+qn1B6EGs+ihq4wooooAKKKKACiiigAoopM0ALRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAAMZGeB3re0y18PSY8+6mL/wB2UeWv6f41W0rw7d6liQjyID/y0YdfoO9dTY+HtPsMFYRLIP45fmP5dBXj5jjqUFyKbv8A3f1Z9nw5kOLqyVeVGLg+s0/wSevz0HwaRpaoGhtLd1PRsbs/ian/ALPs8YNpb4/65ipwMDAGBS18xKtUbu5P7z9Tp4KhCNlTivRJFGXQtNnHzWUP1Qbf5Vm3Xg60kBNtNJC3o3zD/GtK60e1ufmG+CT+/CxU/pwaxJBr2lwyXJuQ8EZ+7MQWK5wDj/69ejhalWX8KtZ9n+m585m2HwkP96wfNHX3oWukt2/ha+9mZfeG9Qsst5XnIP4ouf061lkYODwRXaad4rtLrCXP+jSep5Q/j2/GqfiuXTri2R4ZYXuQ3/LMgkr3yRXr4fG4j2io16er6o+NzLIsueGljMvxCaWvK3r6dHfya17nL0UUV658bcKKKKACiiigYVqaU2lWmLi9Z55BysKpkL9c8E1l1teG9FXUpmmuFJto+MdN7elcuMlCNJym2l5b+h6uS0q1XFwhQgpSe3Nql5v087+lzS/4S2S5fyrHTpJW7ZP9BV2BNcu/muJoLJD/AAxpuf8AXgVpwW8NqgjgiSJfRRiqV1rMUc4tbVDdXR/gQ8L7se1fLe0jN8uHpJeb1/PRH6v9Wq0IqpmWKb8o+6m+y5fek/T7i1DbLAMtLLK396Rs/wD1hU9Vra3lH726kEkx7KMInso/qeakW4SSZ4k+Yx/fI6KfT61xTTbetz26Moxgk1y32XX5+f3ktQ3lvDd2skM/+qYfMc4x75qSSRYkaR22qoJJ9BXGz61Dql//AKfJLFYpysSD7/1rpwWFqVpOUdFHW/X5eZ5udZtQwUFSqpNz0SbsrdXJ9F3/AARLNpmnPEbPTVkvbpmGZsnbEPcjit7S9EttMh2hVklYYeRh9729hVaDxJo0MaxxOYkHRREQBViPxHpUpwLtVP8AtKR/MV14meLnHk5ZW873f9djycso5RRq+29pTc7WVmkkvK7bb7yevotCvqHhWyuwWgH2aU/3fun6j/CuPvLOawuHt512uv5Eeor0eKaOdd8UiSL6qciuY8axoHtJBjeQyn3Ax/ia3yrHVfaqhUd0+/Q8/i3IsIsI8dh4qLVr22abt6X13RzNFFFfSn5gFFFFAEtrbSXlzHbxDLyNtHt713L3Nh4eso4XkChF+VByznucVxVjfyaezyQBRKy7Q5GSg7496jXzL26QO7PJK4UsxySSa87GYR4mS53aC/E+lybOIZbSk6EOatPS72iu3m2/RbHQHUdT8RzGCzBtrYffYHoPc/0Fb+m6Xb6XB5cC8n7znqxqe2tobOFYYECIvQD+dY/iLX/sCm1tWBuWHzMP+WY/xr59zlipLD4eNo9v1Z+hxoUsqpPMMxqc9Xv2/uwXT+m7Il1TVpDcLpunkNdyHDP2iHc/WtC2t4dNtBGGwkYLM7dSepY1neG9JNjbm4nB+0zjJz1VfT69zSaxcG8vrfSIj/rCHnI7IOcfjSnThKfsKT91at97bv5dP+CXQxFWnReYYpfvJ2UI9r/DH1e8n/ka0EnnQpIV2hxuAPYHpVfU7qHT7OS5kjRto4Uj7x7CjUrr7NHAinDTTJGPpnn9BWP41lYW9rEPus7MfwH/ANes8Jh/a1oJ6Jt/cjozfMfqmDrTjrOCX3y0X+Zy0873MzzSEF3OTgYFMoor7VJJWR+Gyk5Nyk7tmr4ZuTbaopMmyIq3mZOBgDOTUevap/al8ZEyIUG2MH09fxrOorD6tD23t+trHof2nW+pLAp+5zcz/DT06+oUUUV0HnBRRRQAVf0CPzdZtVxnD7vyGaoVc0m9XTr1bplLbFbavqSMCscQpOlJR3szsy6UIYulKq7RUk36J6nW6/ra6XD5cRBuZB8o/uj1NYXhjThqN691cNvWEhiG5LMemax7m5lu53nmbdI5yTW34NuPLv5YCeJY8j6j/wCsTXlywjwmDn7P4rav8/wPq6ecLN85ouuv3Sdox/Jvzbtf7jqr67SxtZbmT7qDOPU9hWF4UikuZrrU5/meRtgP6n+gqDxjqG6WOxQ8J88n17D8v51P4R1NGhOnvtV1yyf7Y6n8a8+GGnTwMqkVrLf/AA/1+B9FWzSjic+p4acvdp3t2c2v02Xn6kuszb9e0u2HRWDkfU//AFqb4zgL2UEw/wCWchB/Ef8A1qy/EF5JbeIjPERvh2bcjI6f/XrYg1Wz8RWMlnIRBcSLjYx43diD35rZUp0VQrxV4pa/Pf8AM5JYuhjZY7ATlapOT5b7PlSSV+947HGUU6WJ4JWikUq6EqwPY02vpE76o/MmmnZ7hRRRQIKKKKACiiigAooooAKsaddmwvobkZIjbJA7jv8ApVeiplFSi4vZmlKrKlONSDs0016olu7l7y6luH+9IxamRSvBKssbFXQ5UjsabRQopR5egpVZym6jfvXvfz7ljULxtQu3uWUKz4yB0yAB/Sq9FFEYqKUVsgq1ZVZupN3bd36sdJI8rbpGLt0yTk02iiqSsS227sKKKKBBRRRQAUVoa/oGpeGNWudJ1a0ltbu3coyOuM47g9weoIrPoTuAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUVoaBoGpeJ9WttK0m0luru4cIqIucZ7n0A6kmhuwH//2Q==" alt="Eagle TV" style="width:100%;height:100%;object-fit:cover;display:block;animation:eagleRoll 12s linear infinite"></div>
 <div id="radioFooter" aria-label="Radio player">
-  <div class="rf-brand"><span class="rf-icon" aria-hidden="true">◉</span><div><strong id="rfName">Radio</strong><small id="rfSub">LIVE RADIO</small></div></div>
-  <div class="rf-controls"><button id="rfPlay" type="button" aria-label="Pause radio">❚❚</button><span class="rf-live"><i></i>LIVE</span><button id="rfSleep" type="button" aria-label="Radio sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Off</button></div>
-  <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span></div>
-  <div class="rf-volume"><span aria-hidden="true">🔊</span><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div>
+  <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><span class="rf-icon">📻</span><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small></div></div>
+  <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span><span style="animation-duration:0.86s;animation-delay:-0.32s"></span><span style="animation-duration:0.73s;animation-delay:-0.01s"></span><span style="animation-duration:0.60s;animation-delay:-0.30s"></span><span style="animation-duration:0.97s;animation-delay:-0.59s"></span><span style="animation-duration:0.84s;animation-delay:-0.28s"></span><span style="animation-duration:0.71s;animation-delay:-0.57s"></span><span style="animation-duration:0.58s;animation-delay:-0.26s"></span><span style="animation-duration:0.95s;animation-delay:-0.55s"></span></div>
+  <div class="rf-controls"><button id="rfPrev" class="rf-btn" type="button" aria-label="Previous station" title="Previous station">⏮</button><button id="rfPlay" type="button" aria-label="Pause radio">❚❚</button><button id="rfNext" class="rf-btn" type="button" aria-label="Next station" title="Next station">⏭</button></div>
+  <div class="rf-side"><button id="rfFav" class="rf-btn" type="button" aria-label="Add to favourites" aria-pressed="false" title="Favourite">☆</button><button id="rfSleep" type="button" aria-label="Radio sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Off</button><div class="rf-volume"><span aria-hidden="true">🔊</span><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div></div>
 </div>
 <div id="tuneOverlay" role="status" aria-live="polite"><div class="tuneBox"><div class="tuneRing" aria-hidden="true"></div><div id="tuneText">🦅 Tuning in…</div></div></div>
 <div id="numJump" role="status" aria-live="polite" aria-hidden="true"><div id="numJumpDigits"></div><div id="numJumpGroup"></div></div>
@@ -715,6 +738,19 @@ let channels=[],group="All",hls=null;
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
 const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep'),tvSleepBtn=document.getElementById('tvSleepBtn');
+const rfLogo=document.getElementById('rfLogo'),rfPrev=document.getElementById('rfPrev'),rfNext=document.getElementById('rfNext'),rfFav=document.getElementById('rfFav');
+function rfFavSync(){
+  if(!rfFav)return;
+  const on=!!(currentItem&&typeof isFav==='function'&&isFav(currentItem));
+  rfFav.textContent=on?"⭐":"☆";
+  rfFav.classList.toggle('on',on);
+  rfFav.setAttribute('aria-pressed',on?'true':'false');
+  rfFav.setAttribute('aria-label',on?'Remove from favourites':'Add to favourites');
+}
+if(rfPrev)rfPrev.onclick=()=>{if(typeof mediaZap==='function')mediaZap(-1);};
+if(rfNext)rfNext.onclick=()=>{if(typeof mediaZap==='function')mediaZap(1);};
+if(rfFav)rfFav.onclick=()=>{if(currentItem&&typeof toggleFav==='function'){toggleFav(currentItem);rfFavSync();}};
+if(rfLogo)rfLogo.onerror=()=>{rfLogo.hidden=true;rfLogo.removeAttribute('src');};
 let currentIsRadio=false,currentItem=null,previousItem=null;
 function rfSync(){
   const playing=!v.paused&&!v.ended;
@@ -733,8 +769,19 @@ function rfShow(ch,isRadio){
   now.style.display=isRadio?"none":"";
   if(isRadio){
     rfName.textContent=ch.name.replace(/^📻\s*/,"");
-    const g=(ch.grp||"").replace(/^📻\s*/,"").trim();
-    rfSub.textContent=g?g.toUpperCase():"LIVE RADIO";
+    const g=(ch.grp||"").replace(/^📻\s*Radio\s*/,"").trim();
+    let theme="";
+    try{
+      const key=(typeof radioThemeOf==='function')?radioThemeOf(ch):"";
+      if(key&&key!=="more"&&typeof radioThemeLabel==='function')
+        theme=radioThemeLabel(key).replace(/^\S+\s*/,"");
+    }catch(e){}
+    rfSub.textContent=[g,theme].filter(Boolean).join(" · ")||"LIVE RADIO";
+    if(rfLogo){
+      if(ch.logo&&/^https:\/\//i.test(ch.logo)){rfLogo.src=ch.logo;rfLogo.hidden=false;}
+      else{rfLogo.hidden=true;rfLogo.removeAttribute('src');}
+    }
+    rfFavSync();
     rfSync();
   }
 }

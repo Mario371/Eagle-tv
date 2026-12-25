@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Premium radio player: navy/gold glass footer inside the
+  radio picture with the station logo in a gold ring, station
+  name with country and theme, a gold waveform equalizer,
+  previous/play/next, favourite star, sleep timer and volume —
+  tidy two rows on a phone, one row on bigger screens
+
 - 📻 Radio themes: in the Radio tab, Categories now groups the
   stations we already have by theme/mood — Chill & Ambient,
   Jazz & Blues, Classical, Sport, News & Talk, Dance &
