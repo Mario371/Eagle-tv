@@ -2,6 +2,28 @@
 
 ## Unreleased — feature freeze
 
+- 🔊 Presenter voice obeys the phone volume (Ed):
+  turning the phone sound to zero still left the
+  presenter talking. The presenter and drums are plain
+  audio elements, which iOS does not govern with the
+  old ambient session, so the side buttons were
+  adjusting a different volume from the voice; a saved
+  Earpiece choice also used call volume, which cannot
+  go fully to zero. Loudspeaker (the default) now uses
+  the same playback session as TV and radio, so the
+  phone volume buttons turn voice and music down to
+  silent at zero and back up again. A previously saved
+  Earpiece choice is reset once to Loudspeaker, and
+  the Earpiece button now warns plainly, in all 7
+  languages, that call volume may not go fully to
+  zero; tapping Earpiece again is remembered as
+  before. Balance slider, Listen with music, Santa
+  banner, Eagle Info, tabs, favourites, own playlist
+  TV only, radio clarity, removals, Preview deleted,
+  Podcasts, festive header, snow and Quiz unchanged,
+  Sudoku stays gone. Diagnostics shows build 165.
+  Main player only, Lite untouched.
+
 - 🎧 Listen and Music are one button now (Ed): the
   standby button says Listen with music (all 7
   languages) and one press starts the news presenters
