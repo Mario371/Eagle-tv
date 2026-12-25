@@ -89,24 +89,42 @@ header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap
 .brand{flex:1 1 auto;min-width:0}
 h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:900;font-size:42px;line-height:1.05;color:#f5c542;letter-spacing:.01em;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .sub{margin-top:5px;color:#fff;font-weight:700;font-size:12px;letter-spacing:.16em;line-height:1.5}
-/* 🎄 Festive header (1 Dec–2 Jan): snow caps on the title, a small
-   tree and a greeting. Static (no animation), never over the picture. */
-.brandTitle{display:flex;align-items:flex-end;gap:10px;position:relative;width:fit-content;max-width:100%}
-.brandTitle h1,.sideBrand{position:relative}
-.snowCap{display:none;position:absolute;left:1px;top:-8px;width:min(215px,74%);height:11px;border-radius:999px;background:#fff;opacity:.97;pointer-events:none;box-shadow:30px 2px 0 -2px #fff,64px -1px 0 -1px #fff,102px 2px 0 -3px #fff,140px 0 0 -2px #fff,174px 2px 0 -4px #fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.festiveTree{display:none;width:30px;height:40px;flex:0 0 auto;margin-bottom:1px}
-.festiveGreeting{display:none;margin-top:5px;color:#f7e7b0;font:700 13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.02em}
-body.eagleFestive .snowCap{display:block}
-body.eagleFestive .festiveTree{display:block}
-body.eagleFestive header .festiveGreeting{display:block}
-body.eagleFestive header{padding-top:calc(24px + env(safe-area-inset-top,0px))}
-#eagleSide .festiveGreeting{display:none!important}
-body.eagleFestive.eagleCinemaLayout #eagleSide .festiveGreeting{display:block!important;margin:2px 4px 12px;font-size:12px}
-#eagleSide .sideSnowCap{width:128px;height:9px;top:-6px;box-shadow:20px 1px 0 -2px #fff,44px -1px 0 -1px #fff,70px 1px 0 -3px #fff,96px 0 0 -2px #fff}
-#eagleSide .brandTitle{gap:6px}#eagleSide .sideBrand{font-size:23px}#eagleSide .festiveTree{width:20px;height:27px}
-html[data-lite="1"] .snowCap,html[data-lite="1"] .festiveTree,html[data-lite="1"] .festiveGreeting{display:none!important}
-@media(max-width:560px){.snowCap{width:112px;box-shadow:22px 1px 0 -2px #fff,46px -1px 0 -1px #fff,72px 1px 0 -3px #fff,96px 0 0 -2px #fff}.festiveTree{width:24px;height:32px}.festiveGreeting{font-size:12px}body.eagleFestive header{padding-top:calc(21px + env(safe-area-inset-top,0px))}}
-@media (prefers-reduced-motion:reduce){.snowCap,.festiveTree,.festiveGreeting{animation:none!important;transition:none!important}}
+/* 🎄 Festive banner (1 Dec–2 Jan): wide premium navy banner like
+   Ed's approved picture — big gold 3D-style Eagle TV letters with
+   thick snow caps, detailed decorated tree on the right, elegant
+   script greeting, tagline below, snowflakes + snow ground.
+   Static (no animation), never over the picture. In Cinema it sits
+   across the top of the centre/player column (not tiny in the left
+   menu); phone Broadcast is full-width; sidebar brand hides while
+   festive so the title never appears twice. */
+.festiveArt{display:none}
+.festiveGreeting{display:none}
+body.eagleFestive header{display:block;padding:12px 20px 8px}
+body.eagleFestive .brand{flex:none;width:100%}
+body.eagleFestive .festiveBanner{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(245,197,66,.35);background:radial-gradient(ellipse 70% 90% at 30% 0%,#1b2a5e 0%,#0d1533 55%,#070d24 100%);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);padding:14px 176px 28px 34px;min-height:232px}
+body.eagleFestive .festiveBanner:before{content:"❄        ❄           ❄      ❄          ❄";position:absolute;top:8px;left:26px;right:170px;color:rgba(170,200,255,.28);font-size:26px;letter-spacing:34px;white-space:nowrap;overflow:hidden;pointer-events:none}
+body.eagleFestive .festiveBanner:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-34px;height:64px;background:radial-gradient(ellipse 55% 100% at 22% 100%,rgba(255,255,255,.95),rgba(210,228,255,.55) 55%,transparent 72%),radial-gradient(ellipse 60% 100% at 78% 100%,rgba(255,255,255,.9),rgba(210,228,255,.45) 55%,transparent 72%);pointer-events:none}
+body.eagleFestive .festiveBanner h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.eagleFestive .festiveArt{display:block;position:relative;z-index:2}
+body.eagleFestive .festiveTitleArt{width:min(580px,100%);height:auto}
+body.eagleFestive .festiveTreeArt{position:absolute;right:24px;bottom:4px;width:142px;height:auto;z-index:2;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+body.eagleFestive header .festiveGreeting{display:block;position:relative;z-index:2;margin-top:2px;color:#f7e3a1;font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive;font-size:clamp(28px,3vw,40px);line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+body.eagleFestive .festiveBanner .sub{position:relative;z-index:2;margin-top:6px;color:#fff;font-size:13px;letter-spacing:.3em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+body.eagleFestive .headerActions{margin:8px 0 0 auto;justify-content:flex-end}
+body.eagleFestive #eagleSide .brandTitle,body.eagleFestive #eagleSide .festiveGreeting,body.eagleFestive #eagleSide .sideSub{display:none!important}
+html[data-lite="1"] .festiveArt,html[data-lite="1"] .festiveGreeting{display:none!important}
+html[data-lite="1"] body.eagleFestive .festiveBanner{background:none;border:0;box-shadow:none;padding:0;min-height:0}
+html[data-lite="1"] body.eagleFestive .festiveBanner h1{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+@media(max-width:760px){
+ body.eagleFestive header{padding:10px 12px 6px}
+ body.eagleFestive .festiveBanner{padding:12px 104px 26px 16px;min-height:164px;border-radius:16px}
+ body.eagleFestive .festiveBanner:before{font-size:18px;letter-spacing:18px;right:90px}
+ body.eagleFestive .festiveTreeArt{right:8px;width:92px}
+ body.eagleFestive header .festiveGreeting{font-size:27px}
+ body.eagleFestive .festiveBanner .sub{font-size:9px;letter-spacing:.18em}
+ body.eagleFestive .headerActions{width:100%;justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){.festiveArt,.festiveGreeting{animation:none!important;transition:none!important}}
 @media(max-width:560px){header{padding:14px 16px}h1{font-size:34px}.sub{font-size:10px;letter-spacing:.12em}header a{font-size:14px;padding:8px 12px!important}}
 .headerActions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
 #eagleClock{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;font-size:1rem;font-weight:800;letter-spacing:.03em;color:#f4f6fb;background:transparent;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;user-select:none;white-space:nowrap;min-width:104px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.55)}
@@ -715,7 +733,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 </script>
 </head>
 <body>
-<header><div class="brand"><div class="brandTitle"><h1>Eagle TV<span class="snowCap" aria-hidden="true"></span></h1><svg class="festiveTree" viewBox="0 0 30 40" aria-hidden="true" focusable="false"><path d="M15 1l1.8 3.7L21 5.3l-3 3 .7 4.2L15 10.6l-3.7 1.9L12 8.3l-3-3 4.2-.6z" fill="#f5c542"/><path d="M15 7l7 10H8z" fill="#1d6b45"/><path d="M15 13l9 12H6z" fill="#175c3a"/><path d="M15 20l11 13H4z" fill="#124c30"/><path d="M9 16.5c2 .8 4 .8 6 0M7 24c2.7 1 5.3 1 8 0M5.5 31c3.2 1.1 6.3 1.1 9.5 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="12" cy="20" r="1.5" fill="#c8333a"/><circle cx="19" cy="26" r="1.5" fill="#f5c542"/><circle cx="11" cy="29" r="1.5" fill="#f5c542"/><rect x="13" y="33" width="4" height="5" rx="1" fill="#7a4a21"/></svg></div><div class="festiveGreeting"><span class="festiveGreetingText">Merry Christmas &amp; Happy Holidays</span></div><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="homeBtn" type="button" title="Home: stop the channel and return to the news standby screen">Home</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
+<header><div class="brand"><div class="festiveBanner"><h1>Eagle TV</h1><svg class="festiveArt festiveTitleArt" viewBox="0 0 640 158" aria-hidden="true" focusable="false"><defs><linearGradient id="festGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0b3"/><stop offset="38%" stop-color="#f5c542"/><stop offset="72%" stop-color="#c9930a"/><stop offset="100%" stop-color="#8a5a00"/></linearGradient><filter id="festShadow" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".65"/></filter><clipPath id="festSnow"><rect x="0" y="30" width="640" height="27"/><circle cx="52" cy="48" r="10"/><circle cx="92" cy="47" r="7"/><circle cx="300" cy="47" r="9"/><circle cx="448" cy="48" r="10"/><circle cx="492" cy="47" r="8"/><circle cx="552" cy="48" r="10"/><circle cx="596" cy="47" r="7"/><rect x="0" y="58" width="430" height="27"/><circle cx="150" cy="86" r="9"/><circle cx="196" cy="85" r="7"/><circle cx="238" cy="86" r="10"/><circle cx="282" cy="85" r="7"/><circle cx="348" cy="86" r="9"/><circle cx="392" cy="85" r="7"/></clipPath></defs><text x="6" y="138" font-family="'Playfair Display',Georgia,'Times New Roman',serif" font-weight="900" font-size="124" letter-spacing="1" fill="#6b4500">Eagle TV</text><text x="4" y="134" font-family="'Playfair Display',Georgia,'Times New Roman',serif" font-weight="900" font-size="124" letter-spacing="1" fill="url(#festGold)" filter="url(#festShadow)">Eagle TV</text><text x="4" y="134" dy="-7" font-family="'Playfair Display',Georgia,'Times New Roman',serif" font-weight="900" font-size="124" letter-spacing="1" fill="#ffffff" clip-path="url(#festSnow)">Eagle TV</text><g fill="#fff" opacity=".95"><circle cx="30" cy="22" r="3"/><circle cx="170" cy="14" r="2.5"/><circle cx="330" cy="20" r="3"/><circle cx="470" cy="12" r="2.5"/><circle cx="610" cy="24" r="3"/><circle cx="250" cy="34" r="2"/><circle cx="530" cy="36" r="2"/></g></svg><svg class="festiveArt festiveTreeArt" viewBox="0 0 160 220" aria-hidden="true" focusable="false"><defs><radialGradient id="festGlow" cx="50%" cy="42%" r="55%"><stop offset="0%" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="festPine" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e8b57"/><stop offset="100%" stop-color="#0f4d2c"/></linearGradient></defs><ellipse cx="80" cy="105" rx="78" ry="105" fill="url(#festGlow)"/><polygon points="80,2 86,18 103,19 90,29 94,46 80,36 66,46 70,29 57,19 74,18" fill="#f5c542" stroke="#b8860b" stroke-width="1.5"/><path d="M80 34 L112 82 Q80 70 48 82 Z" fill="url(#festPine)"/><path d="M80 62 L124 122 Q80 108 36 122 Z" fill="url(#festPine)"/><path d="M80 94 L136 166 Q80 150 24 166 Z" fill="url(#festPine)"/><path d="M50 80 Q80 68 110 80 M38 120 Q80 106 122 120 M26 164 Q80 148 134 164" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".92"/><path d="M56 66 Q80 80 104 66 M44 104 Q80 122 116 104 M34 144 Q80 164 126 144" stroke="#f5c542" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/><g><circle cx="68" cy="72" r="5" fill="#e53935"/><circle cx="94" cy="80" r="5" fill="#fbc02d"/><circle cx="58" cy="108" r="5.5" fill="#29b6f6"/><circle cx="86" cy="116" r="5.5" fill="#e53935"/><circle cx="108" cy="126" r="5" fill="#f5c542"/><circle cx="48" cy="146" r="6" fill="#f5c542"/><circle cx="78" cy="152" r="6" fill="#29b6f6"/><circle cx="110" cy="154" r="6" fill="#e53935"/><circle cx="64" cy="132" r="3" fill="#fff3b0"/><circle cx="98" cy="96" r="3" fill="#fff3b0"/><circle cx="40" cy="128" r="3" fill="#fff3b0"/><circle cx="122" cy="146" r="3" fill="#fff3b0"/></g><rect x="72" y="166" width="16" height="18" rx="2" fill="#7a4a21"/><g><rect x="30" y="188" width="34" height="26" rx="3" fill="#1d3a8a"/><rect x="44" y="188" width="6" height="26" fill="#f5c542"/><rect x="30" y="198" width="34" height="5" fill="#f5c542"/><rect x="96" y="192" width="32" height="24" rx="3" fill="#b71c1c"/><rect x="109" y="192" width="6" height="24" fill="#f5c542"/><rect x="96" y="201" width="32" height="5" fill="#f5c542"/><rect x="66" y="198" width="24" height="18" rx="3" fill="#c9930a"/><rect x="75" y="198" width="5" height="18" fill="#7a1f1f"/></g><path d="M24 190 Q80 178 136 190" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/></svg><div class="festiveGreeting"><span class="festiveGreetingText">Merry Christmas &amp; Happy Holidays</span></div><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div></div><div class="headerActions"><button id="homeBtn" type="button" title="Home: stop the channel and return to the news standby screen">Home</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
 <script>
 /* 🎄 Festive header season: 1 December–2 January inclusive, local
    date. The background snow keeps its own 1 Dec–6 Jan rule. */
@@ -7936,6 +7954,9 @@ function quizEnd(){
       'body.eagleCinemaLayout{padding-left:212px;padding-right:372px}'+
       'body.eagleCinemaLayout header{justify-content:flex-end;padding:10px 20px 2px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
+      'body.eagleFestive.eagleCinemaLayout header{display:block;padding:10px 0 4px}'+
+      'body.eagleFestive.eagleCinemaLayout header .brand{display:block}'+
+      'body.eagleFestive.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 470px)}'+
       'body.eagleCinemaLayout #eagleTabs,body.eagleCinemaLayout #eagleLogoRow{display:none!important}'+
       'body.eagleCinemaLayout #playerWrap{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
       'body.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 252px)}'+

@@ -2,19 +2,24 @@
 
 ## Unreleased — feature freeze
 
-- 🎄 Festive header (Ed's idea): little white snow caps on the
-  Eagle TV title, a small Christmas tree and a "Merry Christmas
-  & Happy Holidays" greeting at the top, in all seven UI
-  languages following the device/Settings language. Shows
+- 🎄 Festive banner (Ed's idea, rebuilt to match his approved
+  picture): wide premium navy banner with big gold 3D-style
+  Eagle TV letters under thick white snow caps, a detailed
+  decorated Christmas tree (star, baubles, lights, snow, gifts)
+  on the right, elegant script "Merry Christmas & Happy
+  Holidays" in all seven UI languages, FREE TV & RADIO FROM
+  AROUND THE WORLD below, snowflakes and a snow ground. Shows
   automatically 1 December–2 January inclusive (local date),
   then hides itself from 3 January; the background snow keeps
-  its own 1 Dec–6 Jan rule behind all content. Phone Broadcast
-  shows it in the header; wide Cinema shows it in the left menu
-  instead (header brand is hidden there), so it never appears
-  twice and Home/Support stay uncrowded. Static, no animation,
-  nothing over the playing picture, no extra button. Cinema/
-  Broadcast/Lite, Twitch search-only, Quiz, Diagnostics and
-  daily updates preserved; main player only, Lite untouched.
+  its own 1 Dec–6 Jan rule behind all content. Wide Cinema
+  shows the banner across the top of the centre/player column
+  (not tiny in the left menu; sidebar brand hides so the title
+  never appears twice, player height adjusts), phone Broadcast
+  is full-width, Home/Support sit in their own row below.
+  Static, no animation, nothing over the playing picture, no
+  extra button. Cinema/Broadcast/Lite, Twitch search-only,
+  Quiz, Diagnostics and daily updates preserved; main player
+  only, Lite untouched.
 
 - 🟣 Popular Twitch list removed entirely (Ed's photo showed it
   twice on the phone Twitch tab, and he does not want it at
