@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🔍 No page zoom (Ed, build 168): his photo showed the
+  page pinch-zoomed into a broken layout, and he does not
+  want to zoom in or out. The viewport now locks scale
+  (maximum-scale=1, user-scalable=no), touch-action allows
+  vertical scrolling and slider movement only, iOS pinch
+  gestures and multi-touch moves are stopped, double-tap
+  zoom is prevented outside controls, and horizontal
+  overflow is clipped. Sliders, buttons, vertical scroll
+  and video fullscreen keep working. Listen volume and
+  balance, Santa banner, Eagle Info, tabs, favourites,
+  own playlist TV only, radio clarity, removals, Preview
+  deleted, Podcasts, festive header, snow and Quiz
+  unchanged, Sudoku stays gone. Diagnostics shows
+  build 168. Main player only, Lite untouched.
+
 - 🔊 Listen master Volume slider with true mute (Ed,
   build 167): he still could not mute the presenter
   completely with the phone, so a small Volume slider

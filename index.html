@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Eagle TV — Free TV Channels & Radio From Around the World</title>
 <meta name="description" content="Eagle TV: watch free public TV channels and listen to free radio stations from around the world — Albanian, Kosovo, Italy, UK, Montenegro and 180+ countries. No subscription, no account. Playlist updates daily.">
 <meta name="keywords" content="free TV, free IPTV playlist, M3U playlist, Albanian TV, Kosovo TV, Italian TV, UK TV, Montenegro TV, free radio stations, Eagle TV">
@@ -21,6 +21,29 @@
 <meta name="twitter:image" content="https://eagle-tv.pages.dev/og-image.png">
 <link rel="canonical" href="https://eagle-tv.pages.dev/">
 <meta name="theme-color" content="#0b1020">
+<script>
+/* No page zoom (Ed, build 168): iOS Safari ignores user-scalable=no
+   in some cases, so also stop pinch gestures and multi-touch moves.
+   Single-finger vertical scrolling and sliders are untouched. */
+(function(){
+  function stop(e){ if(e.cancelable) e.preventDefault(); }
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){
+    if(e.touches && e.touches.length>1) stop(e);
+  },{passive:false});
+  var lastTouchEnd=0;
+  document.addEventListener('touchend',function(e){
+    var now=Date.now();
+    var t=e.target;
+    var interactive=t && t.closest && t.closest('input,textarea,select,button,a,summary,video,label');
+    if(now-lastTouchEnd<=300 && !interactive) stop(e);
+    lastTouchEnd=now;
+  },{passive:false});
+})();
+</script>
+
 <script>
 /* 🎨 Theme: apply the saved choice before first paint (no flash).
    Classic Gold is the default and stays visually unchanged. */
@@ -84,6 +107,15 @@ window.__eagleHlsFallback=function(){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js" integrity="sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2" crossorigin="anonymous" onload="window.__eagleHlsDone()" onerror="window.__eagleHlsFallback()"></script>
 <style>
+/* No page zoom (Ed, build 168): pinch/double-tap must not zoom the
+   page into the broken layout in his photo. Vertical scrolling,
+   sliders, buttons and video fullscreen keep working. */
+html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+body{touch-action:pan-y}
+button,a,summary,label,select{touch-action:manipulation}
+input[type="range"]{touch-action:pan-x}
+input,textarea{touch-action:manipulation}
+video{touch-action:manipulation}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#fff}
 header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{flex:1 1 auto;min-width:0}
@@ -7781,7 +7813,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 167'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 168'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
