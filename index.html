@@ -2067,7 +2067,7 @@ function orderedGroups(){
 }
 /* YouTube has no curated official list (Ed, 2026-12-25: mostly
    dead, he would rather search himself): the YouTube Live tab is
-   search + Live only + pasted-link play only, through YouTube's
+   search + pasted-link play only, through YouTube's
    own embedded player. Saved YouTube favourites and recently
    watched still play from their saved entries. */
 /* Twitch has no curated popular list (Ed, 2026-12-25): the
@@ -2296,7 +2296,13 @@ function loadText(text,label){
   }catch(e){
     try{renderFallback();}catch(_){}
   }
-  now.textContent=channels.length.toLocaleString("en-GB")+" channels";
+  /* No channel-count display (Ed): the line goes back to the
+     translated "Select a channel" (from the standby poster),
+     unless a channel/video is already playing. */
+  if(!/^\s*▶/.test(now.textContent||"")){
+    const sub=document.getElementById("pppSub");
+    now.textContent=(sub&&sub.textContent.trim())||"Select a channel";
+  }
   try{resolveSharedLink();}catch(e){}
   if(label){
     document.getElementById('ownStatus').textContent=label+": "+channels.length.toLocaleString("en-GB")+" channels loaded.";
@@ -5707,6 +5713,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleTabs button.tabClosed{background:transparent;border:2px solid #E5B84B;color:var(--text,#fff);font-weight:800}'+
     'body.eagleTabClosed .controls,body.eagleTabClosed #installHint,body.eagleTabClosed #browseToggle,body.eagleTabClosed #podPanel,body.eagleTabClosed #topSections,body.eagleTabClosed #list,body.eagleTabClosed #ytSearchBox,body.eagleTabClosed #ytResults,body.eagleTabClosed #twSearchBox,body.eagleTabClosed #twResults,body.eagleTabClosed #cinemaRail{display:none!important}'+
     'body.eagleCinemaLayout.eagleTabClosed{padding-right:0}'+
+    /* Ed's photo: YouTube/Twitch are search-only, so the main
+       channel controls (Search channels, Surprise me, own
+       playlist), install hint, browse toggle and channel list
+       hide while those tabs are open — only that tab's search
+       and results show, with no empty gap. Same in the Cinema
+       right rail, where these nodes live. TV/Radio/Favourites
+       keep their normal controls. */
+    'body.eagleSearchTab .controls,body.eagleSearchTab #installHint,body.eagleSearchTab #browseToggle,body.eagleSearchTab #topSections,body.eagleSearchTab #list{display:none!important}'+
+    'body.eagleSearchTabNoNow #now{display:none!important}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
     '#eagleTabs button[data-tab="youtube"],#eagleTabs button[data-tab="twitch"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
     '.twLogo{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#9146FF;color:#fff;font:900 15px system-ui;flex:0 0 auto}'+
@@ -5739,7 +5754,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#twResults .twCardBody{display:block;padding:10px 12px 12px}'+
     '#twResults .twTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 15px/1.35 system-ui,sans-serif}'+
     '#twResults .twChan{display:block;margin-top:5px;font:600 13px system-ui,sans-serif;opacity:.75}'+
-    '#ytSearchBox button.ytLiveOnly{background:transparent;color:var(--text,#fff);border-color:var(--border,#24305a)}'+
     '#ytSearchBox .ytNoteLine{flex:1 1 100%;font:600 12px system-ui,sans-serif;opacity:.7}'+
     '#ytResults{display:none;margin:10px 20px 4px}'+
     '#ytResults.on{display:block}'+
@@ -5784,18 +5798,17 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      TV never extracts anything (see ytSearch below).
      No curated official list: search results only, like Twitch. */
   var YT_STR={
-    en:{ph:'Search YouTube…',go:'Search',liveOnly:'Live only',liveNow:'● LIVE NOW',searching:'Searching YouTube…',resultsFor:'Results for “{q}”',clearRes:'Clear',noRes:'No results found — try different words.',failRes:'Search could not load here just now. You can try again, or open these results on YouTube.',openYt:'Open on YouTube ↗',playsHere:'Tap a result — it plays here in Eagle TV, in YouTube’s own player.'},
-    sq:{ph:'Kërko në YouTube…',go:'Kërko',liveOnly:'Vetëm live',liveNow:'● LIVE TANI',searching:'Duke kërkuar në YouTube…',resultsFor:'Rezultate për “{q}”',clearRes:'Pastro',noRes:'Nuk u gjet asgjë — provo fjalë të tjera.',failRes:'Kërkimi nuk u ngarkua këtu tani. Provo përsëri, ose hap rezultatet në YouTube.',openYt:'Hap në YouTube ↗',playsHere:'Prek një rezultat — luhet këtu në Eagle TV, në player-in e YouTube.'},
-    it:{ph:'Cerca su YouTube…',go:'Cerca',liveOnly:'Solo live',liveNow:'● LIVE ORA',searching:'Ricerca su YouTube…',resultsFor:'Risultati per “{q}”',clearRes:'Cancella',noRes:'Nessun risultato — prova altre parole.',failRes:'La ricerca non si è caricata qui ora. Riprova, oppure apri i risultati su YouTube.',openYt:'Apri su YouTube ↗',playsHere:'Tocca un risultato — si riproduce qui in Eagle TV, nel player di YouTube.'},
-    de:{ph:'YouTube durchsuchen…',go:'Suchen',liveOnly:'Nur live',liveNow:'● JETZT LIVE',searching:'YouTube wird durchsucht…',resultsFor:'Ergebnisse für „{q}“',clearRes:'Löschen',noRes:'Keine Ergebnisse — versuch andere Wörter.',failRes:'Die Suche konnte hier gerade nicht laden. Versuch es noch einmal oder öffne die Ergebnisse auf YouTube.',openYt:'Auf YouTube öffnen ↗',playsHere:'Tippe auf ein Ergebnis — es spielt hier in Eagle TV, im YouTube-Player.'},
-    fr:{ph:'Rechercher sur YouTube…',go:'Chercher',liveOnly:'Direct seulement',liveNow:'● EN DIRECT',searching:'Recherche sur YouTube…',resultsFor:'Résultats pour « {q} »',clearRes:'Effacer',noRes:'Aucun résultat — essaie d’autres mots.',failRes:'La recherche n’a pas pu charger ici pour le moment. Réessaie, ou ouvre ces résultats sur YouTube.',openYt:'Ouvrir sur YouTube ↗',playsHere:'Touche un résultat — il se lit ici dans Eagle TV, dans le lecteur YouTube.'},
-    es:{ph:'Buscar en YouTube…',go:'Buscar',liveOnly:'Solo en vivo',liveNow:'● EN VIVO',searching:'Buscando en YouTube…',resultsFor:'Resultados para «{q}»',clearRes:'Borrar',noRes:'Sin resultados — prueba otras palabras.',failRes:'La búsqueda no pudo cargar aquí ahora. Inténtalo otra vez, o abre estos resultados en YouTube.',openYt:'Abrir en YouTube ↗',playsHere:'Toca un resultado — se reproduce aquí en Eagle TV, en el reproductor de YouTube.'},
-    tr:{ph:'YouTube\'da ara…',go:'Ara',liveOnly:'Yalnızca canlı',liveNow:'● ŞU AN CANLI',searching:'YouTube’da aranıyor…',resultsFor:'“{q}” için sonuçlar',clearRes:'Temizle',noRes:'Sonuç bulunamadı — başka kelimeler dene.',failRes:'Arama şu an burada yüklenemedi. Tekrar dene veya sonuçları YouTube’da aç.',openYt:'YouTube’da aç ↗',playsHere:'Bir sonuca dokun — burada, Eagle TV içinde, YouTube oynatıcısında oynar.'}};
+    en:{ph:'Search YouTube…',go:'Search',liveNow:'● LIVE NOW',searching:'Searching YouTube…',resultsFor:'Results for “{q}”',clearRes:'Clear',noRes:'No results found — try different words.',failRes:'Search could not load here just now. You can try again, or open these results on YouTube.',openYt:'Open on YouTube ↗',playsHere:'Tap a result — it plays here in Eagle TV, in YouTube’s own player.'},
+    sq:{ph:'Kërko në YouTube…',go:'Kërko',liveNow:'● LIVE TANI',searching:'Duke kërkuar në YouTube…',resultsFor:'Rezultate për “{q}”',clearRes:'Pastro',noRes:'Nuk u gjet asgjë — provo fjalë të tjera.',failRes:'Kërkimi nuk u ngarkua këtu tani. Provo përsëri, ose hap rezultatet në YouTube.',openYt:'Hap në YouTube ↗',playsHere:'Prek një rezultat — luhet këtu në Eagle TV, në player-in e YouTube.'},
+    it:{ph:'Cerca su YouTube…',go:'Cerca',liveNow:'● LIVE ORA',searching:'Ricerca su YouTube…',resultsFor:'Risultati per “{q}”',clearRes:'Cancella',noRes:'Nessun risultato — prova altre parole.',failRes:'La ricerca non si è caricata qui ora. Riprova, oppure apri i risultati su YouTube.',openYt:'Apri su YouTube ↗',playsHere:'Tocca un risultato — si riproduce qui in Eagle TV, nel player di YouTube.'},
+    de:{ph:'YouTube durchsuchen…',go:'Suchen',liveNow:'● JETZT LIVE',searching:'YouTube wird durchsucht…',resultsFor:'Ergebnisse für „{q}“',clearRes:'Löschen',noRes:'Keine Ergebnisse — versuch andere Wörter.',failRes:'Die Suche konnte hier gerade nicht laden. Versuch es noch einmal oder öffne die Ergebnisse auf YouTube.',openYt:'Auf YouTube öffnen ↗',playsHere:'Tippe auf ein Ergebnis — es spielt hier in Eagle TV, im YouTube-Player.'},
+    fr:{ph:'Rechercher sur YouTube…',go:'Chercher',liveNow:'● EN DIRECT',searching:'Recherche sur YouTube…',resultsFor:'Résultats pour « {q} »',clearRes:'Effacer',noRes:'Aucun résultat — essaie d’autres mots.',failRes:'La recherche n’a pas pu charger ici pour le moment. Réessaie, ou ouvre ces résultats sur YouTube.',openYt:'Ouvrir sur YouTube ↗',playsHere:'Touche un résultat — il se lit ici dans Eagle TV, dans le lecteur YouTube.'},
+    es:{ph:'Buscar en YouTube…',go:'Buscar',liveNow:'● EN VIVO',searching:'Buscando en YouTube…',resultsFor:'Resultados para «{q}»',clearRes:'Borrar',noRes:'Sin resultados — prueba otras palabras.',failRes:'La búsqueda no pudo cargar aquí ahora. Inténtalo otra vez, o abre estos resultados en YouTube.',openYt:'Abrir en YouTube ↗',playsHere:'Toca un resultado — se reproduce aquí en Eagle TV, en el reproductor de YouTube.'},
+    tr:{ph:'YouTube\'da ara…',go:'Ara',liveNow:'● ŞU AN CANLI',searching:'YouTube’da aranıyor…',resultsFor:'“{q}” için sonuçlar',clearRes:'Temizle',noRes:'Sonuç bulunamadı — başka kelimeler dene.',failRes:'Arama şu an burada yüklenemedi. Tekrar dene veya sonuçları YouTube’da aç.',openYt:'YouTube’da aç ↗',playsHere:'Bir sonuca dokun — burada, Eagle TV içinde, YouTube oynatıcısında oynar.'}};
   var ytBox=document.createElement('form');
   ytBox.id='ytSearchBox';
   ytBox.innerHTML='<input type="search" id="ytSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
     '<button type="submit" id="ytSearchGo"></button>'+
-    '<button type="button" class="ytLiveOnly" id="ytSearchLive"></button>'+
     '<span class="ytNoteLine" id="ytAdsNote"></span>';
   browse.parentNode.insertBefore(ytBox,browse);
   /* Search INSIDE Eagle TV (Ed, 2026-12-25): results show here in
@@ -5810,7 +5823,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var ytResBox=document.createElement('div');
   ytResBox.id='ytResults';
   browse.parentNode.insertBefore(ytResBox,browse);
-  var ytLast=null; /* {q,liveOnly,state,results} for language re-render */
+  var ytLast=null; /* {q,state,results} for language re-render */
   function ytStr(){return YT_STR[lang()]||YT_STR.en;}
   function ytVideoIdFrom(text){
     var m=String(text||'').match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
@@ -5884,7 +5897,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       open.style.cssText='min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #FF0000;background:#FF0000;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer';
       open.addEventListener('click',function(){
         window.open('https://www.youtube.com/results?search_query='+
-          encodeURIComponent(ytLast.q)+(ytLast.liveOnly?'&sp=EgJAAQ%3D%3D':''),
+          encodeURIComponent(ytLast.q),
           '_blank','noopener');
       });
       ytResBox.appendChild(open);
@@ -5901,8 +5914,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       }).then(resolve).catch(function(e){clearTimeout(timer);reject(e);});
     });
   }
-  function ytFromEagleApi(q,liveOnly){
-    var path='/api/ytsearch?q='+encodeURIComponent(q)+(liveOnly?'&live=1':'');
+  function ytFromEagleApi(q){
+    var path='/api/ytsearch?q='+encodeURIComponent(q);
     var urls=[path];
     if(location.hostname!=='eagle-tv.pages.dev')
       urls.push('https://eagle-tv.pages.dev'+path);
@@ -5917,12 +5930,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     });
     return chain;
   }
-  function ytFromInvidious(q,liveOnly){
+  function ytFromInvidious(q){
     var bases=['https://yt.chocolatemoo53.com','https://invidious.tiekoetter.com',
                'https://inv.nadeko.net','https://invidious.nerdvpn.de'];
     var tries=bases.map(function(base){
-      var u=base+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video'+
-        (liveOnly?'&features=live':'');
+      var u=base+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video';
       return ytFetchJson(u,9000).then(function(d){
         if(!Array.isArray(d))throw new Error('bad');
         var out=d.filter(function(x){return x&&x.type==='video'&&x.videoId;})
@@ -5935,7 +5947,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
                 ('0'+(x.lengthSeconds%60)).slice(-2):''),
               thumb:thumbs.length?thumbs[thumbs.length-1].url:''};
           });
-        if(liveOnly)out=out.filter(function(r){return r.live;});
         if(!out.length)throw new Error('empty');
         return out;
       });
@@ -5944,7 +5955,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return tries.reduce(function(p,t){return p.catch(function(){return t;});},
       Promise.reject(new Error('start')));
   }
-  function ytSearch(liveOnly){
+  function ytSearch(){
     var inp=document.getElementById('ytSearchInput');
     var q=inp.value.trim();
     if(!q){inp.focus();return;}
@@ -5966,10 +5977,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         }).catch(function(){});
       return;
     }
-    ytLast={q:q,liveOnly:!!liveOnly,state:'searching',results:[]};
+    ytLast={q:q,state:'searching',results:[]};
     ytRender();
-    ytFromEagleApi(q,liveOnly)
-      .catch(function(){return ytFromInvidious(q,liveOnly);})
+    ytFromEagleApi(q)
+      .catch(function(){return ytFromInvidious(q);})
       .then(function(results){
         if(!ytLast||ytLast.q!==q)return;
         ytLast.state=results.length?'ok':'none';ytLast.results=results;ytRender();
@@ -5978,8 +5989,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         ytLast.state='fail';ytLast.results=[];ytRender();
       });
   }
-  ytBox.addEventListener('submit',function(e){e.preventDefault();ytSearch(false);});
-  document.getElementById('ytSearchLive').addEventListener('click',function(){ytSearch(true);});
+  ytBox.addEventListener('submit',function(e){e.preventDefault();ytSearch();});
   /* 🟣 Twitch search (Ed, 2026-12-25): type anything — real Twitch
      results show here like YouTube, tap plays in Twitch's own
      player. Results come from Eagle's /api/twsearch (Cloudflare
@@ -6170,7 +6180,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var inp=document.getElementById('ytSearchInput');
     if(inp){inp.placeholder=str.ph;inp.setAttribute('aria-label',str.ph);}
     var go=document.getElementById('ytSearchGo');if(go)go.textContent=str.go;
-    var lo=document.getElementById('ytSearchLive');if(lo)lo.textContent=str.liveOnly;
     var tws=twStr();
     var twInp=document.getElementById('twSearchInput');
     if(twInp){twInp.placeholder=tws.ph;twInp.setAttribute('aria-label',tws.ph);}
@@ -6187,8 +6196,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var q=document.getElementById('q');
     return !!(q&&q.value.trim());
   }
+  function syncSearchTab(){
+    /* YouTube/Twitch open = search-only: hide the main channel
+       controls/list (CSS above). The #now line hides too unless
+       it is a playing title (▶ …), so no count/select clutter
+       sits above Search YouTube/Twitch. A main-channel search
+       in progress (seek) keeps the old cross-tab behaviour. */
+    var searchTab=tabOpen&&!searching()&&(mode==='youtube'||mode==='twitch');
+    document.body.classList.toggle('eagleSearchTab',searchTab);
+    var nowEl=document.getElementById('now');
+    document.body.classList.toggle('eagleSearchTabNoNow',
+      searchTab&&!(nowEl&&/^\s*▶/.test(nowEl.textContent||'')));
+  }
   function apply(){
     document.body.classList.toggle('eagleTabClosed',!tabOpen);
+    syncSearchTab();
     syncLabels();
     var seek=searching();
     Array.prototype.forEach.call(list.children,function(col){
@@ -6263,6 +6285,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var obs=new MutationObserver(function(){apply();});
   obs.observe(list,{childList:true});
   obs.observe(top,{childList:true});
+  var nowWatch=document.getElementById('now');
+  if(nowWatch)new MutationObserver(syncSearchTab)
+    .observe(nowWatch,{childList:true,characterData:true,subtree:true});
   var q=document.getElementById('q');
   if(q)q.addEventListener('input',function(){apply();});
   var langSel=document.getElementById('langSel');
@@ -7679,7 +7704,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 153'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 154'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],

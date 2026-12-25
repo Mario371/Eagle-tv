@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 YouTube/Twitch tabs decluttered (Ed's phone photo:
+  YouTube Live was open but 12,811 channels, Search
+  channels, Surprise me and Use your own playlist still
+  sat above Search YouTube): while the YouTube Live or
+  Twitch tab is open, the main channel controls, install
+  hint, Countries/Categories toggle and channel list hide
+  — only that tab's search and results show, with no
+  empty gap, on phone and in the Cinema right rail.
+  TV/Radio/Favourites keep their normal controls and
+  list, switching back restores them, and pressing the
+  active tab still hides/shows its panel. The big
+  channel-count display (12,811 channels) is removed
+  altogether — the line now reads Select a channel
+  until something plays, and hides in the search tabs
+  unless a playing title is showing. The YouTube
+  Live only toggle is removed too; YouTube search,
+  results, pasted-link play and Twitch search work as
+  before. Diagnostics shows build 154. Main player
+  only, Lite untouched.
+
 - 👋 Welcome Preview removed (Ed: it started/appeared on
   another iPhone without anything being pressed): the
   first-visit Welcome card, its Preview button and presenter
