@@ -599,6 +599,16 @@ header .brand{flex:0 0 auto}
 #channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
 #channelSummary{display:block;max-width:1440px;margin:0 auto 12px;padding:0 20px;color:var(--textMuted,#aeb8cc);font-size:15px;font-weight:700}
 #channelFilters[hidden],#topSections[hidden],#list[hidden],#browseToggle[hidden]{display:none!important}
+#eagleInfoStrip{width:calc(100% - 40px);max-width:1440px;margin:10px auto 16px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+#eagleInfoStrip[hidden]{display:none}
+#eagleInfoTitle{margin:0 0 10px;color:var(--text);font-size:18px;font-weight:900}
+#eagleInfoCarousel{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin}
+.eagleInfoTile{flex:0 0 152px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:96px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;scroll-snap-align:start}
+.eagleInfoTile:hover,.eagleInfoTile:focus-visible{border-color:var(--accent);outline-color:var(--focus)}
+.eagleInfoLogo{display:grid;place-items:center;width:100%;height:44px}
+.eagleInfoLogo img{max-width:100%;max-height:44px;object-fit:contain}
+.eagleInfoFallback{font-size:26px}
+.eagleInfoName{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12px;font-weight:800}
 #returnHomeBtn{position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:1300;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:var(--accent,#f5c542);color:var(--accentText,#111827);font:inherit;font-weight:850;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
 #returnHomeBtn[hidden]{display:none}
 #returnHomeBtn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -642,6 +652,8 @@ header .brand{flex:0 0 auto}
   #channelFilters button{flex:0 0 auto;min-height:48px;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid #3a4a86;font-size:17px;font-weight:800}
   #channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
   #channelSummary{width:calc(100% - 24px);margin:0 auto 14px;padding:0;color:var(--textMuted,#aeb8cc);font-size:16px;font-weight:700}
+  #eagleInfoStrip{width:calc(100% - 24px);margin:8px auto 12px;padding:10px}
+  .eagleInfoTile{flex-basis:124px;min-height:88px;padding:8px}
   #welcomeCard{inset:auto 8px 8px!important;width:min(300px,calc(100vw - 32px))}
   #welcomeCard .wcInner{max-height:45vh;padding:12px}
   #welcomeCard .wcHead{font-size:12px}
@@ -744,6 +756,10 @@ header .brand{flex:0 0 auto}
 </div>
 <style>@keyframes eagleRoll{0%,82%{transform:rotate(0deg)}88%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}</style>
 <div id="now">Select a channel</div>
+<section id="eagleInfoStrip" aria-labelledby="eagleInfoTitle" hidden>
+  <h2 id="eagleInfoTitle">📰 Eagle TV Info</h2>
+  <div id="eagleInfoCarousel" role="group" aria-label="News TV channels"></div>
+</section>
 <div id="epgNow" aria-live="polite"></div>
 <div id="signalPill" role="status" aria-label="Live signal information"><span id="signalDot" class="amber" aria-hidden="true"></span><span id="signalText">Signal…</span></div>
 <div id="connectionStatus" role="status" aria-live="polite"></div>
@@ -784,7 +800,6 @@ header .brand{flex:0 0 auto}
   <button type="button" data-channel-filter="all" aria-pressed="true">All</button>
   <button type="button" data-channel-filter="tv" aria-pressed="false">TV</button>
   <button type="button" data-channel-filter="radio" aria-pressed="false">Radio</button>
-  <button type="button" data-channel-filter="news" aria-pressed="false">📰 Eagle TV Info</button>
   <button type="button" data-channel-filter="favorites" aria-pressed="false">⭐ Favourites</button>
 </div>
 <div id="channelSummary" role="status" aria-live="polite">Loading channels…</div>
@@ -958,7 +973,7 @@ const shareIdCache=new WeakMap();
 let liteMode=window.__eagleLite===true||document.documentElement.getAttribute('data-lite')==='1';
 const LITE_CARD_CAP=60,LITE_SEARCH_BUDGET=180;
 let channels=[],group="All",hls=null,channelFilter="all";
-try{const savedFilter=localStorage.getItem("eagleTvChannelFilter");if(["all","tv","radio","favorites","news"].includes(savedFilter))channelFilter=savedFilter;}catch(e){}
+try{const savedFilter=localStorage.getItem("eagleTvChannelFilter");if(["all","tv","radio","favorites"].includes(savedFilter))channelFilter=savedFilter;}catch(e){}
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
 const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep'),tvSleepBtn=document.getElementById('tvSleepBtn');
@@ -1261,7 +1276,7 @@ function renderTop(){
   const wrap=document.getElementById('topSections');if(!wrap)return;
   const q=(document.getElementById('q').value||"").toLowerCase().trim();
   wrap.innerHTML="";
-  wrap.hidden=channelFilter==="tv"||channelFilter==="radio"||channelFilter==="news";
+  wrap.hidden=channelFilter==="tv"||channelFilter==="radio";
   if(wrap.hidden)return;
   const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true);
   if(fav)wrap.appendChild(fav);
@@ -1274,11 +1289,38 @@ function renderTop(){
 function isNewsChannel(c){
   return !(c.grp||"").startsWith("📻")&&!String(c.name||"").startsWith("📻")&&(c.category||"").split("|").includes("news");
 }
+let eagleInfoSignature="";
+function renderEagleInfo(){
+  const section=document.getElementById('eagleInfoStrip'),carousel=document.getElementById('eagleInfoCarousel');
+  if(!section||!carousel)return;
+  const items=channels.filter(isNewsChannel).slice(0,16);
+  section.hidden=!items.length;
+  const signature=items.map(c=>c.name+"|"+c.url).join("\n");
+  if(signature===eagleInfoSignature)return;
+  eagleInfoSignature=signature;
+  if(!items.length){carousel.innerHTML="";return;}
+  carousel.innerHTML="";
+  items.forEach(c=>{
+    const tile=document.createElement('button');tile.type='button';tile.className='eagleInfoTile';
+    tile.setAttribute('aria-label','Play '+c.name+' from '+c.grp);tile.title=c.name+' — '+c.grp;
+    const logoWrap=document.createElement('span');logoWrap.className='eagleInfoLogo';
+    const fallback=document.createElement('span');fallback.className='eagleInfoFallback';fallback.textContent='📰';
+    logoWrap.appendChild(fallback);
+    if(c.logo&&/^https?:\/\//i.test(c.logo)){
+      const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+      img.onload=()=>{fallback.hidden=true;};img.onerror=()=>img.remove();img.src=c.logo;logoWrap.appendChild(img);
+    }
+    const name=document.createElement('span');name.className='eagleInfoName';name.textContent=c.name;
+    tile.appendChild(logoWrap);tile.appendChild(name);
+    tile.addEventListener('click',()=>play(c,null));
+    carousel.appendChild(tile);
+  });
+}
 function channelSummarySync(){
   const summary=document.getElementById('channelSummary');if(!summary)return;
   const items=channelFilter==="favorites"?favourites:channels.filter(c=>{
     const radio=(c.grp||"").startsWith("📻")||String(c.name||"").startsWith("📻");
-    return channelFilter==="all"||(channelFilter==="radio"&&radio)||(channelFilter==="tv"&&!radio)||(channelFilter==="news"&&isNewsChannel(c));
+    return channelFilter==="all"||(channelFilter==="radio"&&radio)||(channelFilter==="tv"&&!radio);
   });
   const countries=new Set(items.map(c=>String(c.grp||"").replace(/^📻\s*/,"").trim()).filter(g=>g&&g!=="▶ YouTube Live"));
   const copy=window.__eagleChannelFilterCopy||{};
@@ -2006,6 +2048,7 @@ const CATEGORY_ICONS={general:"📺",news:"📰",sports:"⚽",movies:"🎬",seri
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
   channelSummarySync();
+  renderEagleInfo();
   const favoritesOnly=channelFilter==="favorites";
   const browseToggle=document.getElementById('browseToggle');
   if(browseToggle)browseToggle.hidden=favoritesOnly;
@@ -2023,12 +2066,11 @@ function render(){
   const hasSharedLink=!!(location.hash&&location.hash.includes('channel='));
   const restoreGroup=(!q&&!countryMemoryRestored&&!hasSharedLink&&lastGroup&&byGroup.has(lastGroup))?lastGroup:null;
   let liteSearchBudget=LITE_SEARCH_BUDGET;
-  const newsOnly=channelFilter==="news";
   const catMap=new Map();
   if(browseMode==="categories"){
     channels.forEach(c=>{
-      if(isRadio(c.grp||"")||(newsOnly&&!isNewsChannel(c)))return;
-      const cats=newsOnly?["news"]:(c.category||"").split("|").filter(Boolean);
+      if(isRadio(c.grp||""))return;
+      const cats=(c.category||"").split("|").filter(Boolean);
       (cats.length?cats:["general"]).forEach(cat=>{
         const label=(CATEGORY_ICONS[cat]||"📺")+" "+cat.charAt(0).toUpperCase()+cat.slice(1);
         if(!catMap.has(label))catMap.set(label,[]);
@@ -2039,18 +2081,14 @@ function render(){
   const countryGroups=orderWithPins(orderedGroups().filter(g=>!isRadio(g)));
   const tvGroups=browseMode==="categories"
     ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
-    : newsOnly
-      ? countryGroups.filter(g=>(byGroup.get(g)||[]).some(isNewsChannel))
-      : countryGroups;
-  const groupSections=newsOnly
-    ?[["📰 Eagle TV Info",tvGroups]]
-    :channelFilter==="tv"
+    :countryGroups;
+  const groupSections=channelFilter==="tv"
     ?[["📺 TV Channels",tvGroups]]
     :channelFilter==="radio"
       ?[["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]]
       :[["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]];
   groupSections.forEach(([title,gs])=>{
-    const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];const items=newsOnly&&!catMap.has(g)?ig.filter(isNewsChannel):ig;return !q||items.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
+    const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
     const h=document.createElement('div');h.textContent=title;
@@ -2058,8 +2096,7 @@ function render(){
     col.appendChild(h);list.appendChild(col);
     const colAppend=el=>col.appendChild(el);
     visible.forEach(g=>{
-    const rawGroup=catMap.get(g)||byGroup.get(g)||[];
-    const inGroup=newsOnly&&!catMap.has(g)?rawGroup.filter(isNewsChannel):rawGroup;
+    const inGroup=catMap.get(g)||byGroup.get(g)||[];
     const matches=q?inGroup.filter(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)):inGroup;
     const numberOf=new Map(inGroup.map((c,i)=>[c,i+1]));
     if(q&&!matches.length)return;
@@ -5369,14 +5406,14 @@ function applyStatic(){
    b.setAttribute("aria-label",on?d.stopListenAria:d.listenAria);});
  window.__eagleI18n=d;
  var filterCopy={
-  en:{labels:{all:"All",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"},
-  sq:{labels:{all:"Të gjitha",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Të preferuarat"},group:"Filtro kanalet",loaded:"U ngarkuan {channels} kanale nga {countries} shtete",loadedSingle:"U ngarkua {channels} kanal nga {countries} shtet",favorites:"{count} kanale të preferuara",favoriteSingle:"{count} kanal i preferuar"},
-  it:{labels:{all:"Tutti",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Preferiti"},group:"Filtra canali",loaded:"Caricati {channels} canali da {countries} paesi",loadedSingle:"Caricato {channels} canale da {countries} paese",favorites:"{count} preferiti salvati",favoriteSingle:"{count} preferito salvato"},
-  de:{labels:{all:"Alle",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Favoriten"},group:"Kanäle filtern",loaded:"{channels} Kanäle aus {countries} Ländern geladen",loadedSingle:"{channels} Kanal aus {countries} Land geladen",favorites:"{count} gespeicherte Favoriten",favoriteSingle:"{count} gespeicherter Favorit"},
-  fr:{labels:{all:"Tout",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Favoris"},group:"Filtrer les chaînes",loaded:"{channels} chaînes chargées depuis {countries} pays",loadedSingle:"{channels} chaîne chargée depuis {countries} pays",favorites:"{count} favoris enregistrés",favoriteSingle:"{count} favori enregistré"},
-  es:{labels:{all:"Todo",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Favoritos"},group:"Filtrar canales",loaded:"Se cargaron {channels} canales de {countries} países",loadedSingle:"Se cargó {channels} canal de {countries} país",favorites:"{count} favoritos guardados",favoriteSingle:"{count} favorito guardado"},
-  tr:{labels:{all:"Tümü",tv:"TV",radio:"Radyo",news:"📰 Eagle TV Info",favorites:"⭐ Favoriler"},group:"Kanalları filtrele",loaded:"{countries} ülkeden {channels} kanal yüklendi",loadedSingle:"{countries} ülkeden {channels} kanal yüklendi",favorites:"{count} kayıtlı favori",favoriteSingle:"{count} kayıtlı favori"}
- }[lang]||{labels:{all:"All",tv:"TV",radio:"Radio",news:"📰 Eagle TV Info",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"};
+  en:{labels:{all:"All",tv:"TV",radio:"Radio",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"},
+  sq:{labels:{all:"Të gjitha",tv:"TV",radio:"Radio",favorites:"⭐ Të preferuarat"},group:"Filtro kanalet",loaded:"U ngarkuan {channels} kanale nga {countries} shtete",loadedSingle:"U ngarkua {channels} kanal nga {countries} shtet",favorites:"{count} kanale të preferuara",favoriteSingle:"{count} kanal i preferuar"},
+  it:{labels:{all:"Tutti",tv:"TV",radio:"Radio",favorites:"⭐ Preferiti"},group:"Filtra canali",loaded:"Caricati {channels} canali da {countries} paesi",loadedSingle:"Caricato {channels} canale da {countries} paese",favorites:"{count} preferiti salvati",favoriteSingle:"{count} preferito salvato"},
+  de:{labels:{all:"Alle",tv:"TV",radio:"Radio",favorites:"⭐ Favoriten"},group:"Kanäle filtern",loaded:"{channels} Kanäle aus {countries} Ländern geladen",loadedSingle:"{channels} Kanal aus {countries} Land geladen",favorites:"{count} gespeicherte Favoriten",favoriteSingle:"{count} gespeicherter Favorit"},
+  fr:{labels:{all:"Tout",tv:"TV",radio:"Radio",favorites:"⭐ Favoris"},group:"Filtrer les chaînes",loaded:"{channels} chaînes chargées depuis {countries} pays",loadedSingle:"{channels} chaîne chargée depuis {countries} pays",favorites:"{count} favoris enregistrés",favoriteSingle:"{count} favori enregistré"},
+  es:{labels:{all:"Todo",tv:"TV",radio:"Radio",favorites:"⭐ Favoritos"},group:"Filtrar canales",loaded:"Se cargaron {channels} canales de {countries} países",loadedSingle:"Se cargó {channels} canal de {countries} país",favorites:"{count} favoritos guardados",favoriteSingle:"{count} favorito guardado"},
+  tr:{labels:{all:"Tümü",tv:"TV",radio:"Radyo",favorites:"⭐ Favoriler"},group:"Kanalları filtrele",loaded:"{countries} ülkeden {channels} kanal yüklendi",loadedSingle:"{countries} ülkeden {channels} kanal yüklendi",favorites:"{count} kayıtlı favori",favoriteSingle:"{count} kayıtlı favori"}
+ }[lang]||{labels:{all:"All",tv:"TV",radio:"Radio",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"};
  window.__eagleChannelFilterCopy=filterCopy;
  var filterGroup=byId("channelFilters");if(filterGroup)filterGroup.setAttribute("aria-label",filterCopy.group);
  if(typeof window.channelFilterSync==="function")window.channelFilterSync();
