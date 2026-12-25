@@ -5387,7 +5387,16 @@ document.addEventListener('keydown',function(e){
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
     '#eagleTabs button[data-tab="youtube"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
     '.ytLogo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:21px;border-radius:6px;background:#FF0000;flex:0 0 auto}'+
-    '.ytLogo::after{content:"";width:0;height:0;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}';
+    '.ytLogo::after{content:"";width:0;height:0;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}'+
+    '#ytSearchBox{display:none;gap:8px;margin:12px 20px 2px;flex-wrap:wrap;align-items:center}'+
+    '#ytSearchBox.on{display:flex}'+
+    '#ytSearchBox input{flex:1 1 200px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:600 16px system-ui,sans-serif}'+
+    '#ytSearchBox button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid #FF0000;background:#FF0000;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}'+
+    '#ytSearchBox button.ytLiveOnly{background:transparent;color:var(--text,#fff);border-color:var(--border,#24305a)}'+
+    '#ytSearchBox .ytChecked{flex:1 1 100%;font:600 12px system-ui,sans-serif;opacity:.7}'+
+    '.ytLiveBadge{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font:800 11px system-ui,sans-serif;letter-spacing:.04em}'+
+    '.ytLiveBadge.live{background:#C8333A;color:#fff}'+
+    '.ytLiveBadge.off{background:rgba(148,163,184,.25);color:var(--text,#fff);opacity:.75}';
   document.head.appendChild(style);
   var bar=document.createElement('div');
   bar.id='eagleTabs';bar.setAttribute('role','tablist');
@@ -5409,6 +5418,78 @@ document.addEventListener('keydown',function(e){
     var el=document.getElementById(id);
     if(el&&bar.parentNode)bar.parentNode.insertBefore(el,bar.nextSibling);
   });
+  /* YouTube search (Ed, 2026-12-25): a search box inside the
+     YouTube tab that opens YouTube's own results (all videos, or
+     live-only) in a new tab — Eagle TV never extracts anything.
+     Live badges: shards/news.json youtubeLive is refreshed by the
+     builder every 3 hours with the news; cards are marked
+     ● LIVE NOW or Not live now when the check knows. */
+  var YT_STR={
+    en:{ph:'Search YouTube…',go:'Search',liveOnly:'Live only',liveNow:'● LIVE NOW',notLive:'Not live now',checked:'Live check updated {t} — refreshes every 3 hours'},
+    sq:{ph:'Kërko në YouTube…',go:'Kërko',liveOnly:'Vetëm live',liveNow:'● LIVE TANI',notLive:'Jo live tani',checked:'Kontrolli live u përditësua {t} — rifreskohet çdo 3 orë'},
+    it:{ph:'Cerca su YouTube…',go:'Cerca',liveOnly:'Solo live',liveNow:'● LIVE ORA',notLive:'Non live ora',checked:'Controllo live aggiornato {t} — si aggiorna ogni 3 ore'},
+    de:{ph:'YouTube durchsuchen…',go:'Suchen',liveOnly:'Nur live',liveNow:'● JETZT LIVE',notLive:'Jetzt nicht live',checked:'Live-Prüfung aktualisiert {t} — alle 3 Stunden neu'},
+    fr:{ph:'Rechercher sur YouTube…',go:'Chercher',liveOnly:'Direct seulement',liveNow:'● EN DIRECT',notLive:'Pas en direct',checked:'Vérification direct mise à jour {t} — toutes les 3 heures'},
+    es:{ph:'Buscar en YouTube…',go:'Buscar',liveOnly:'Solo en vivo',liveNow:'● EN VIVO',notLive:'No está en vivo',checked:'Comprobación en vivo actualizada {t} — cada 3 horas'},
+    tr:{ph:'YouTube\'da ara…',go:'Ara',liveOnly:'Yalnızca canlı',liveNow:'● ŞU AN CANLI',notLive:'Şu an canlı değil',checked:'Canlı kontrolü {t} güncellendi — 3 saatte bir yenilenir'}};
+  var ytBox=document.createElement('form');
+  ytBox.id='ytSearchBox';
+  ytBox.innerHTML='<input type="search" id="ytSearchInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+    '<button type="submit" id="ytSearchGo"></button>'+
+    '<button type="button" class="ytLiveOnly" id="ytSearchLive"></button>'+
+    '<span class="ytChecked" id="ytChecked"></span>';
+  browse.parentNode.insertBefore(ytBox,browse);
+  function ytOpen(liveOnly){
+    var q=document.getElementById('ytSearchInput').value.trim();
+    if(!q){document.getElementById('ytSearchInput').focus();return;}
+    var url='https://www.youtube.com/results?search_query='+encodeURIComponent(q)+
+      (liveOnly?'&sp=EgJAAQ%3D%3D':'');
+    window.open(url,'_blank','noopener');
+  }
+  ytBox.addEventListener('submit',function(e){e.preventDefault();ytOpen(false);});
+  document.getElementById('ytSearchLive').addEventListener('click',function(){ytOpen(true);});
+  var ytLiveMap=null,ytCheckedAt=null;
+  function ytNameToId(){
+    var m={},src=window.__eagleYouTubeLive||[];
+    src.forEach(function(c){if(c&&c.youtube)m[c.name]=c.youtube;});
+    return m;
+  }
+  function badgeYt(){
+    if(!ytLiveMap)return;
+    var str=YT_STR[lang()]||YT_STR.en,ids=ytNameToId();
+    var cards=[];
+    Array.prototype.forEach.call(list.children,function(col){
+      if(headText(col).indexOf('YouTube')>=0)
+        cards=cards.concat(Array.prototype.slice.call(col.querySelectorAll('.ch')));
+    });
+    cards=cards.concat(Array.prototype.slice.call(top.querySelectorAll('.ch')));
+    cards.forEach(function(card){
+      var nameEl=card.querySelector('.chName');if(!nameEl)return;
+      var id=ids[nameEl.textContent.trim()];if(!id||!(id in ytLiveMap))return;
+      var on=!!ytLiveMap[id],main=card.querySelector('.chMain')||card;
+      var badge=card.querySelector('.ytLiveBadge');
+      if(!badge){badge=document.createElement('span');main.appendChild(badge);}
+      var cls='ytLiveBadge '+(on?'live':'off'),txt=on?str.liveNow:str.notLive;
+      if(badge.className!==cls)badge.className=cls;
+      if(badge.textContent!==txt)badge.textContent=txt;
+    });
+    var note=document.getElementById('ytChecked');
+    if(note&&ytCheckedAt){
+      var t=new Date(ytCheckedAt);
+      note.textContent=isNaN(t)?'':str.checked.replace('{t}',
+        t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    }
+  }
+  function loadYtLive(){
+    fetch('shards/news.json?v='+Math.floor(Date.now()/900000))
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        var yt=d&&d.youtubeLive;
+        if(yt&&yt.live){ytLiveMap=yt.live;ytCheckedAt=yt.checked||null;badgeYt();}
+      }).catch(function(){});
+  }
+  loadYtLive();
+  setInterval(loadYtLive,900000);
   function lang(){
     try{var l=localStorage.getItem('eagleTvLang');
       if(l&&LABELS[l])return l;}catch(e){}
@@ -5425,6 +5506,11 @@ document.addEventListener('keydown',function(e){
       b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
       b.setAttribute('aria-selected',b.dataset.tab===mode?'true':'false');
     });
+    var str=YT_STR[lang()]||YT_STR.en;
+    var inp=document.getElementById('ytSearchInput');
+    if(inp){inp.placeholder=str.ph;inp.setAttribute('aria-label',str.ph);}
+    var go=document.getElementById('ytSearchGo');if(go)go.textContent=str.go;
+    var lo=document.getElementById('ytSearchLive');if(lo)lo.textContent=str.liveOnly;
   }
   function headText(el){return el&&el.firstChild?String(el.firstChild.textContent||''):'';}
   function searching(){
@@ -5456,6 +5542,8 @@ document.addEventListener('keydown',function(e){
       Array.prototype.forEach.call(top.children,function(sec){sec.open=true;});
     }
     browse.style.display=(!seek&&(mode==='fav'||mode==='youtube'))?'none':'';
+    ytBox.classList.toggle('on',mode==='youtube'&&!seek);
+    badgeYt();
   }
   function setMode(m){
     mode=m;
@@ -5468,6 +5556,10 @@ document.addEventListener('keydown',function(e){
   obs.observe(top,{childList:true});
   var q=document.getElementById('q');
   if(q)q.addEventListener('input',function(){apply();});
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#list summary'))
+      setTimeout(badgeYt,60);
+  });
   var langSel=document.getElementById('langSel');
   if(langSel)langSel.addEventListener('change',function(){setTimeout(syncLabels,50);});
   /* One open group at a time when the user taps a summary. */

@@ -2536,11 +2536,116 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     except Exception as exc:
         print(f"News update failed ({exc}) — playlist already published", file=sys.stderr)
     try:
+        update_youtube_live(base_dir)
+    except Exception as exc:
+        print(f"YouTube live check failed ({exc}) — playlist already published",
+              file=sys.stderr)
+    try:
         render_news_audio(base_dir)
     except Exception as exc:
         print(f"News audio failed ({exc}) — device voice fallback", file=sys.stderr)
     print(format_sanity_summary(stats, schemes, epg_results))
     return stats
+
+
+# ▶ YouTube Live status (Ed, 2026-12-25): the 17 official broadcaster
+# channels in the player's YouTube tab. Checked with the news every
+# 3 hours so cards can be marked ● LIVE NOW / Not live now instead of
+# people tapping channels that are off air. A channel's /live page
+# carries "isLive":true only while it is actually broadcasting.
+# Unknown (consent wall, network) keeps the previous status; failure
+# never breaks the playlist or news.
+YOUTUBE_LIVE_IDS = [
+    "UCyny-dfYPbE-CjAkzkZqF8A",  # Top Channel / Top News
+    "UCQFOH34LO3V_SEIVRs-ZNqw",  # TV Klan
+    "UCpiewjt_Bvzkebn6l1hwWOg",  # RTSH
+    "UCrhOdWxeea0IF_H7jV4y7tQ",  # Syri TV
+    "UCm7xhcX-x1Yi3E0WYy4RiZQ",  # TËVË 1
+    "UCSrZ3UV4jOidv8ppoVuvW9Q",  # Euronews
+    "UCoMdktPbSTixAyNGwb-UYkQ",  # Sky News
+    "UCCCPCZNChQdGa9EkATeye4g",  # FRANCE 24
+    "UCknLrEdhRCp1aegoMqRaCZg",  # DW News
+    "UCNye-wNBqNL5ZzHSJj3l8Bg",  # Al Jazeera English
+    "UCBi2mrWuNuyYy4gbM6fU18Q",  # ABC News
+    "UCeY0bbntWzzVIaj2z3QigXg",  # NBC News
+    "UC0vn8ISa4LKMunLbzaXLnOQ",  # GB News
+    "UCTrQ7HXWRRxr7OsOtodr2_w",  # Channel 4 News
+    "UCLA_DiR1FfKNvjuUpBHmylQ",  # NASA
+    "UCSJ4gkVC6NrvII8umztf0Ow",  # Lofi Girl
+]
+
+
+def fetch_youtube_live_page(channel_id):
+    req = urllib.request.Request(
+        f"https://www.youtube.com/channel/{channel_id}/live",
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                          "AppleWebKit/537.36 (KHTML, like Gecko) "
+                          "Chrome/124.0 Safari/537.36",
+            "Accept-Language": "en-GB,en;q=0.9",
+            "Cookie": "CONSENT=YES+cb; SOCS=CAI",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return resp.read().decode("utf-8", "ignore")
+
+
+def youtube_live_status(html_text):
+    """True = broadcasting now, False = page loaded, not live,
+    None = could not tell (consent wall / odd page)."""
+    if not html_text or "consent.youtube" in html_text:
+        return None
+    if '"isLive":true' in html_text or '"isLiveNow":true' in html_text:
+        return True
+    if "ytInitialData" in html_text or "ytInitialPlayerResponse" in html_text:
+        return False
+    return None
+
+
+def update_youtube_live(base_dir, fetcher=fetch_youtube_live_page, now=None):
+    """Merge live statuses into shards/news.json as "youtubeLive"
+    (that shard is already committed by both workflow jobs, so no
+    workflow change is needed). Never raises; keeps previous
+    statuses for channels that could not be checked this time."""
+    out = Path(base_dir) / "shards" / "news.json"
+    payload = {}
+    previous = {}
+    try:
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        previous = payload.get("youtubeLive", {}).get("live", {})
+    except Exception:
+        payload, previous = {}, {}
+    live = dict(previous)
+    known = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        pages = pool.map(
+            lambda cid: (cid, _safe_fetch(fetcher, cid)), YOUTUBE_LIVE_IDS
+        )
+        for cid, page in pages:
+            status = youtube_live_status(page) if page else None
+            if status is not None:
+                live[cid] = status
+                known += 1
+    if not known and previous:
+        print("YouTube live check: nothing could be checked — previous kept")
+        return previous
+    checked = (now or datetime.now(timezone.utc)).isoformat()
+    payload["youtubeLive"] = {"checked": checked, "live": live}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_text(
+        out, json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    )
+    on = sum(1 for v in live.values() if v)
+    print(f"YouTube live check: {on}/{len(live)} live ({known} checked) "
+          f"-> shards/news.json")
+    return live
+
+
+def _safe_fetch(fetcher, channel_id):
+    try:
+        return fetcher(channel_id)
+    except Exception:
+        return None
 
 
 def update_news_only(base_dir=None):
@@ -2552,6 +2657,10 @@ def update_news_only(base_dir=None):
         update_all_news(base_dir)
     except Exception as exc:
         print(f"News update failed ({exc}) — previous headlines kept", file=sys.stderr)
+    try:
+        update_youtube_live(base_dir)
+    except Exception as exc:
+        print(f"YouTube live check failed ({exc}) — previous kept", file=sys.stderr)
     try:
         render_news_audio(base_dir)
     except Exception as exc:

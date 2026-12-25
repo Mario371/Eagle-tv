@@ -18,6 +18,11 @@
   inside the Favourites tab only, both open when you press it.
   The YouTube tab shows the YouTube play logo + Live instead
   of writing YouTube Live (full name kept for screen readers)
+  The YouTube tab has its own search box (search all of
+  YouTube, or live-only results, opening YouTube's own
+  results page), and the 17 live channels are checked
+  every 3 hours with the news and marked ● LIVE NOW /
+  Not live now on their cards
 
 - 🎮 Quiz + Sudoku in the More row: premium gold-glass panels
   that open over the page without stopping playback. Quiz is
