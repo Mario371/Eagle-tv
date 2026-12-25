@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🎆 New Year banner switch (Ed's idea): the half-size festive
+  banner stays Merry Christmas & Happy Holidays with the tree
+  through 31 December, then at midnight 1 January it switches —
+  without reloading an open page — to the same banner with the
+  tree replaced by the big new year (dynamic, e.g. 2027),
+  static fireworks and confetti, and "Happy New Year {year}"
+  in all seven UI languages through 2 January. From 3 January
+  the banner hides and the normal header returns; background
+  snow keeps its 1 Dec–6 Jan rule. Same half size on Cinema,
+  phone and mid widths, nothing over the picture, reduced-
+  motion safe. Main player only, Lite untouched.
+
 - 🎄 Festive banner resized to about half (Ed: too big, same
   design smaller): banner height, title, tree, greeting, tagline
   and padding roughly halved on Cinema, phone and mid widths
