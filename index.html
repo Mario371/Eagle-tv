@@ -4068,6 +4068,7 @@ body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-ful
   var tools=document.getElementById('playerTools'),more=document.getElementById('moreBtn');
   var ownToggle=document.getElementById('ownToggle'),ownDrawer=document.getElementById('ownDrawer');
   function setMore(open){if(!tools||!more)return;tools.classList.toggle('more-open',!!open);more.setAttribute('aria-expanded',open?'true':'false');more.textContent=open?'Less':'More';}
+  setMore(false); /* Ed (build 181): never start with Less pressed */
   if(more)more.addEventListener('click',function(){setMore(!tools.classList.contains('more-open'));});
   function setOwn(open,focus){if(!ownDrawer||!ownToggle)return;ownDrawer.hidden=!open;ownDrawer.classList.toggle('open',!!open);ownToggle.setAttribute('aria-expanded',open?'true':'false');ownToggle.textContent=open?'📂 Hide your playlist':'📂 Use your own playlist';if(open&&focus){var i=document.getElementById('own');if(i)i.focus();}}
   if(ownToggle)ownToggle.addEventListener('click',function(){setOwn(ownDrawer.hidden,true);});
@@ -7107,6 +7108,29 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     try{btn.click();}catch(e){}
     setTimeout(repair,50);
   }
+  /* Ed (build 181): fresh load / PWA resume starts clean —
+     More closed (label More, unpressed), Settings, News and
+     Guide closed. The watchdog repair itself never opens
+     More; only a real tap (or its dead-button fallback after
+     a real tap) toggles it. Tabs are left to their own
+     start logic so a shared #channel= link still opens. */
+  function closeAtStart(){
+    try{
+      var tools=$('playerTools'),more=$('moreBtn');
+      if(tools)tools.classList.remove('more-open');
+      if(more){more.setAttribute('aria-expanded','false');
+        if(more.textContent==='Less')more.textContent='More';}
+      var sp=$('settingsPanel'),sb=$('settingsBtn');
+      if(sp)sp.hidden=true;
+      if(sb)sb.setAttribute('aria-expanded','false');
+      [['newsPanel','newsBtn'],['guidePanel','guideBtn']].forEach(function(pair){
+        var panel=$(pair[0]),btn=$(pair[1]);
+        if(panel)panel.classList.remove('open');
+        if(btn)btn.setAttribute('aria-pressed','false');
+      });
+    }catch(e){}
+    repair();
+  }
   document.addEventListener('click',function(e){
     repair();
     var t=e.target;
@@ -7123,7 +7147,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   window.addEventListener('unhandledrejection',function(){setTimeout(repair,50);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)repair();});
   setInterval(function(){if(!document.hidden)repair();},4000);
-  repair();setTimeout(repair,600);setTimeout(repair,2000);
+  closeAtStart();setTimeout(repair,600);setTimeout(repair,2000);
+  window.addEventListener('pageshow',function(e){if(e.persisted)closeAtStart();});
   window.__eagleWatchdogRepair=repair;
 })();
 </script>

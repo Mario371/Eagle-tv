@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ More starts unpressed (Ed, build 181): starting the
+  app could show the Less button already pressed with the
+  More row open. Fresh load (and PWA resume) now starts
+  clean — More closed with its More label unpressed,
+  Settings, News and Guide closed, and no tab pressed
+  (a shared #channel= link still opens its tab). The
+  self-healing watchdog repair never opens More; only a
+  real tap toggles it. Self-healing, removals, banner,
+  Listen + Mute, zoom lock, Santa, Eagle Info, tabs,
+  favourites, own playlist TV only, radio, Preview
+  deleted, Podcasts and playlist unchanged. Main player
+  only, Lite untouched.
+
 - 🛡️ Self-healing button watchdog (Ed, build 180): an
   invisible watchdog now checks the key buttons (TV,
   Radio, Twitch, YouTube, Settings, More, News, Guide,
