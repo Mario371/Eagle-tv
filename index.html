@@ -596,7 +596,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </style>
 </head>
 <body>
-<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
+<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="homeBtn" type="button" title="Home: stop the channel and return to the news standby screen">Home</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
 <div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
 /* ⚡ Show the true Lite state immediately, before the main script loads. */
@@ -624,7 +624,7 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 <div id="continueBar"><button id="continueBtn" type="button"></button><button id="continueDismiss" type="button" aria-label="Dismiss continue watching">✕</button></div>
 
 <div id="shareToast" role="status" aria-live="polite"></div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="homeBtn" type="button" title="Home: stop the channel and return to the news standby screen">Home</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="youtubeBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Official YouTube Live channels">YouTube Live</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button class="util" id="youtubeBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Official YouTube Live channels">YouTube Live</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -4108,10 +4108,11 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     setTimeout(function(){idx=(idx+1)%items.length;render();body.classList.remove('fade');},460);
   }
 
-  /* Quiet standby music: Ed's chosen drums groove (example 1),
-     recreated with WebAudio — kick, snare, hats and shaker over warm
-     bass and soft chords, so there is no audio file and no licence
-     to worry about. Off by default; browsers require a tap first. */
+  /* Quiet standby music: Ed's chosen drums groove (example 1) —
+     the exact MP3 he picked, not a recreation. It ships as
+     shards/standby-drums.txt (base64 of the MP3, decoded in the
+     browser) and is fetched lazily / on idle, so the main page
+     stays light. Off by default; browsers require a tap first. */
   /* iPhone loudspeaker / earpiece + phone volume (Ed, 2026-12-23):
      The old 'playback' session ignored the silent switch and
      used the separate media volume, so the presenter kept
@@ -4177,89 +4178,21 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   });
   document.addEventListener('eagle-lang-change',syncSpeakerBtns);
   syncSpeakerBtns();
-  var AC=window.AudioContext||window.webkitAudioContext;
-  var musicOn=false,actx=null,master=null,musicTimers=[],musicNodes=[],noiseBuf=null,barIdx=0,ducked=false;
-  var STEP=60/100/4; /* 100 BPM, sixteenth notes, as in the example */
-  /* C – Am – F – G, one bar each: warm and forward-moving. */
-  var BARS=[
-    {bass:65.41,chord:[261.63,329.63,392.00]},
-    {bass:55.00,chord:[220.00,261.63,329.63]},
-    {bass:43.65,chord:[174.61,220.00,261.63]},
-    {bass:49.00,chord:[196.00,246.94,293.66]}
-  ];
-  function musicLater(fn,ms){musicTimers.push(setTimeout(fn,ms));}
-  function track(o){musicNodes.push(o);o.onended=function(){var k=musicNodes.indexOf(o);if(k>=0)musicNodes.splice(k,1);};}
-  function env(g,t,peak,decay){
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(peak,t+0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+decay);
-  }
-  function kick(t){
-    var o=actx.createOscillator(),g=actx.createGain();
-    o.type='sine';
-    o.frequency.setValueAtTime(150,t);
-    o.frequency.exponentialRampToValueAtTime(48,t+0.12);
-    env(g,t,0.55,0.24);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+0.26);track(o);
-  }
-  function noise(t,peak,decay,type,freq){
-    var src=actx.createBufferSource(),g=actx.createGain(),fl=actx.createBiquadFilter();
-    src.buffer=noiseBuf;fl.type=type;fl.frequency.value=freq;
-    env(g,t,peak,decay);
-    src.connect(fl);fl.connect(g);g.connect(master);
-    src.start(t);src.stop(t+decay+0.05);track(src);
-  }
-  function snare(t){noise(t,0.20,0.16,'bandpass',1800);noise(t,0.07,0.09,'highpass',3500);}
-  function hat(t,open){noise(t,open?0.055:0.04,open?0.16:0.05,'highpass',7500);}
-  function shaker(t){noise(t,0.028,0.09,'bandpass',5200);}
-  function bassNote(t,freq){
-    var o=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
-    o.type='triangle';o.frequency.value=freq;
-    fl.type='lowpass';fl.frequency.value=420;
-    env(g,t,0.20,0.34);
-    o.connect(fl);fl.connect(g);g.connect(master);
-    o.start(t);o.stop(t+0.38);track(o);
-  }
-  function chordStab(t,freqs){
-    freqs.forEach(function(f){
-      var o=actx.createOscillator(),g=actx.createGain(),fl=actx.createBiquadFilter();
-      o.type='triangle';o.frequency.value=f;
-      fl.type='lowpass';fl.frequency.value=1600;
-      env(g,t,0.035,0.55);
-      o.connect(fl);fl.connect(g);g.connect(master);
-      o.start(t);o.stop(t+0.6);track(o);
-    });
-  }
-  function scheduleBar(t,bar){
-    var b=BARS[bar%BARS.length];
-    for(var step=0;step<16;step++){
-      var st=t+step*STEP;
-      if(step===0||step===7||step===10)kick(st);
-      if(step===4||step===12)snare(st);
-      if(step%2===0)hat(st,step===14);
-      if(step%2===1)shaker(st);
-      if(step===0||step===7||step===10) bassNote(st,b.bass*(step===10?1.5:1));
-      if(step===0||step===10)chordStab(st,b.chord);
-    }
-  }
-  function musicLoop(){
-    if(!musicOn||!actx)return;
-    var barDur=STEP*16,t=actx.currentTime+0.06;
-    scheduleBar(t,barIdx);barIdx++;
-    musicLater(musicLoop,barDur*1000);
-  }
+  var musicOn=false,ducked=false,musicAudio=null,musicUrl='',musicLoading=null,musicFade=null,musicWanted=false;
   /* Fixed music level (Ed, 2026-12-23): no volume slider —
      the phone volume controls voice and music together, with
      music sitting behind the voice at about 65% of full level,
-     ducking further while a presenter speaks. */
+     ducking to about 29% (65% x 45%) while a presenter speaks. */
   try{localStorage.removeItem('eagleMusicVolume');}catch(e){}
-  function musicGain(){return 0.65*(ducked?0.45:1);}
-  function applyMusicGain(sec){
-    if(!actx||!master||!musicOn)return;
-    var t=actx.currentTime;
-    try{master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
-    master.gain.exponentialRampToValueAtTime(musicGain(),t+(sec||0.25));}catch(e){}
+  function musicTarget(){return 0.65*(ducked?0.45:1);}
+  function fadeMusic(to,ms,done){
+    if(musicFade){clearInterval(musicFade);musicFade=null;}
+    if(!musicAudio){if(done)done();return;}
+    var from=musicAudio.volume,steps=Math.max(1,Math.round((ms||300)/50)),n=0;
+    musicFade=setInterval(function(){
+      n++;try{musicAudio.volume=Math.max(0,Math.min(1,from+(to-from)*(n/steps)));}catch(e){}
+      if(n>=steps){clearInterval(musicFade);musicFade=null;if(done)done();}
+    },50);
   }
   function syncMusicBtn(){
     if(!musicBtn)return;
@@ -4267,48 +4200,75 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     musicBtn.setAttribute('aria-label',musicOn?'Stop standby music':'Play standby music');
     musicBtn.textContent=musicOn?'Music on':'Music';
   }
+  function ensureMusicAudio(){
+    if(!musicAudio){
+      musicAudio=new Audio();musicAudio.loop=true;musicAudio.preload='auto';
+      musicAudio.setAttribute('playsinline','');
+      if(musicUrl)musicAudio.src=musicUrl;
+    }
+    return musicAudio;
+  }
+  function loadMusic(){
+    if(musicUrl)return Promise.resolve(musicUrl);
+    if(musicLoading)return musicLoading;
+    musicLoading=fetch('shards/standby-drums.txt').then(function(r){
+      if(!r.ok)throw new Error('music '+r.status);return r.text();
+    }).then(function(txt){
+      var bin=atob(txt.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      musicUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+      if(musicAudio&&!musicAudio.src)musicAudio.src=musicUrl;
+      return musicUrl;
+    }).catch(function(e){musicLoading=null;throw e;});
+    return musicLoading;
+  }
   function startMusic(){
-    if(musicOn||!AC)return;
+    if(musicOn)return;
     window.__eaglePlaybackAudio();
-    try{
-      if(!actx){
-        actx=new AC();
-        master=actx.createGain();master.gain.value=0.0001;
-        master.connect(actx.destination);
-        noiseBuf=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);
-        var d=noiseBuf.getChannelData(0);
-        for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-      }
-      if(actx.state==='suspended')actx.resume();
-      musicOn=true;syncMusicBtn();
-      var t=actx.currentTime;
-      master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
-      master.gain.exponentialRampToValueAtTime(musicGain(),t+0.8);
-      barIdx=0;musicLoop();
-    }catch(e){musicOn=false;syncMusicBtn();}
+    musicOn=true;musicWanted=true;syncMusicBtn();
+    var a=ensureMusicAudio();
+    /* Unlock the element inside the tap, so iOS lets it play
+       once the MP3 has decoded. */
+    try{var p0=a.play();if(p0&&p0.catch)p0.catch(function(){});}catch(e){}
+    loadMusic().then(function(){
+      if(!musicWanted)return;
+      if(!a.src)a.src=musicUrl;
+      a.volume=0;
+      var p=a.play();
+      if(p&&p.then)p.then(function(){if(musicWanted)fadeMusic(musicTarget(),800);})
+        .catch(function(){musicOn=false;musicWanted=false;syncMusicBtn();});
+      else fadeMusic(musicTarget(),800);
+    }).catch(function(){musicOn=false;musicWanted=false;syncMusicBtn();});
   }
   function stopMusic(){
-    if(!musicOn&&!actx){syncMusicBtn();return;}
+    musicWanted=false;
+    if(!musicOn&&!musicAudio){syncMusicBtn();return;}
     musicOn=false;syncMusicBtn();
-    musicTimers.forEach(clearTimeout);musicTimers=[];
-    if(actx&&master){
-      var t=actx.currentTime;
-      try{
-        master.gain.cancelScheduledValues(t);
-        master.gain.setValueAtTime(Math.max(master.gain.value,0.0001),t);
-        master.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
-      }catch(e){}
-      var nodes=musicNodes.slice();musicNodes=[];
-      setTimeout(function(){nodes.forEach(function(o){try{o.stop();}catch(e){}});},520);
-      setTimeout(function(){window.__eagleRestoreMediaAudio();},600);
+    if(musicAudio&&!musicAudio.paused){
+      fadeMusic(0,450,function(){
+        try{musicAudio.pause();musicAudio.currentTime=0;}catch(e){}
+        window.__eagleRestoreMediaAudio();
+      });
+    }else{
+      if(musicAudio){try{musicAudio.pause();musicAudio.currentTime=0;}catch(e){}}
+      setTimeout(function(){window.__eagleRestoreMediaAudio();},60);
     }
   }
   window.__eagleStopStandbyMusic=stopMusic;
   window.__eagleDuckStandbyMusic=function(on){
     ducked=!!on;
-applyMusicGain(0.4);
+    if(musicOn&&musicAudio&&!musicAudio.paused)fadeMusic(musicTarget(),400);
   };
+  /* Warm the exact MP3 up on idle (not on Save-Data / slow links)
+     so pressing Music starts straight away. Still off by default:
+     nothing plays until Ed presses Music. */
+  (function(){
+    var c=navigator.connection;
+    if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+    var warm=function(){if(!document.hidden)loadMusic().catch(function(){});};
+    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:6000});
+    else setTimeout(warm,4000);
+  })();
   /* Pinned horoscope sign: saved per device in localStorage, so
      everyone gets their own sign. No sign pinned = the horoscope
      button opens the 12-sign picker instead of reading Aries. */
@@ -4403,7 +4363,7 @@ applyMusicGain(0.4);
     show:function(){start();}
   };
   if(musicBtn){
-    if(!AC){musicBtn.style.display='none';}
+    if(!window.Audio){musicBtn.style.display='none';}
     musicBtn.addEventListener('click',function(e){
       e.preventDefault();e.stopPropagation();
       if(musicOn)stopMusic();else startMusic();
@@ -4469,8 +4429,8 @@ applyMusicGain(0.4);
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(musicOn){musicTimers.forEach(clearTimeout);musicTimers=[];if(actx&&actx.state==='running')actx.suspend();}}
-    else{if(musicOn&&actx){if(actx.state==='suspended')actx.resume();musicLoop();}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
+    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');if(musicOn&&musicAudio&&!musicAudio.paused){try{musicAudio.pause();}catch(e){}}}
+    else{if(musicOn&&musicAudio&&musicAudio.paused){var mp=musicAudio.play();if(mp&&mp.catch)mp.catch(function(){});}if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}}
   });
   updateHoroBtn();
   load();
@@ -5694,16 +5654,16 @@ document.addEventListener('keydown',function(e){
    language/theme/zap/hide-failed/reset/welcome live in a panel under
    the player tools — no scrolling to the footer. Same real controls,
    moved, not copied. Sidebar Settings opens this panel too. */
-#playerTools #homeBtn,#settingsBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);cursor:pointer}
-#playerTools #homeBtn:hover,#settingsBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px)}
-#playerTools #homeBtn:focus-visible,#settingsBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
-#playerTools #homeBtn::before{content:"";width:16px;height:16px;background:#E5B84B;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%2010.5%2012%203l9%207.5%27/%3E%3Cpath%20d=%27M5%209.5V21h14V9.5%27/%3E%3Cpath%20d=%27M9.5%2021v-6h5v6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%2010.5%2012%203l9%207.5%27/%3E%3Cpath%20d=%27M5%209.5V21h14V9.5%27/%3E%3Cpath%20d=%27M9.5%2021v-6h5v6%27/%3E%3C/svg%3E") center/contain no-repeat}
+#homeBtn,#settingsBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);cursor:pointer}
+#homeBtn:hover,#settingsBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px)}
+#homeBtn:focus-visible,#settingsBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+#homeBtn::before{content:"";width:16px;height:16px;background:#E5B84B;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%2010.5%2012%203l9%207.5%27/%3E%3Cpath%20d=%27M5%209.5V21h14V9.5%27/%3E%3Cpath%20d=%27M9.5%2021v-6h5v6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3%2010.5%2012%203l9%207.5%27/%3E%3Cpath%20d=%27M5%209.5V21h14V9.5%27/%3E%3Cpath%20d=%27M9.5%2021v-6h5v6%27/%3E%3C/svg%3E") center/contain no-repeat}
 #settingsBtn::before{content:"";width:16px;height:16px;background:#E5B84B;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.2%27%2F%3E%3Cpath%20d%3D%27M12%202.8v3M12%2018.2v3M2.8%2012h3M18.2%2012h3M5.5%205.5l2.1%202.1M16.4%2016.4l2.1%202.1M18.5%205.5l-2.1%202.1M7.6%2016.4l-2.1%202.1%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.2%27%2F%3E%3Cpath%20d%3D%27M12%202.8v3M12%2018.2v3M2.8%2012h3M18.2%2012h3M5.5%205.5l2.1%202.1M16.4%2016.4l2.1%202.1M18.5%205.5l-2.1%202.1M7.6%2016.4l-2.1%202.1%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 #settingsBtn[aria-expanded="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a}
 #settingsBtn[aria-expanded="true"]::before{background:#121a3a}
 #settingsPanel{margin:2px 20px 10px;padding:14px 16px;border-radius:16px;border:1px solid rgba(229,184,75,.4);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 #settingsPanel[hidden]{display:none}
-.headerActions #settingsBtn{min-height:44px;padding:10px 16px}
+.headerActions #homeBtn{min-height:44px;padding:10px 16px}
 #playerTools #liteBtn{min-height:38px;padding:8px 14px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff)}
 #playerTools #liteBtn[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a}
 #settingsPanel label{display:inline-flex;align-items:center;gap:8px;font-weight:800}

@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🎵 Standby music is now Ed's exact chosen drums-groove MP3
+  (example 1), looping — replacing the WebAudio recreation that
+  sounded like different drums. Still off by default, fixed at
+  65% behind the voice, ducking to about 29% while a presenter
+  speaks. The MP3 ships as shards/standby-drums.txt (base64,
+  decoded in the browser, fetched lazily/on idle) so the main
+  page stays light. Plus Home and Settings swapped: Home now
+  sits at the top where Settings was, Settings in the player
+  row where Home was — same buttons, same panels
+
 - 🕐 Duplicate top clock removed (the time already shows
   inside the screen): Settings now sits at the top where the
   clock was, Home stays first in the player row, and Lite
