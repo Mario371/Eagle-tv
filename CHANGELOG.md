@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Bigger, clearer Santa sleigh (Ed said the first one
+  looked like an ant): replaced with a larger elegant gold
+  silhouette — Santa in his sleigh with sack and gifts,
+  pulled by three reindeer with antlers, red harness and
+  tiny warm lights — about 220–240px wide on phones and
+  up to 300px on wide screens, still behind everything
+  above Eagle Info, never over the picture, buttons or
+  text, and never catching taps. Same season, 1 December
+  to 4 January inclusive, reduced-motion and Lite never
+  get it, pauses when hidden or fullscreen, slow crossing,
+  disappears, then returns the other way. Eagle Info,
+  tabs, favourites, own playlist TV only, radio clarity,
+  removals, Preview deleted, Podcasts, festive banner,
+  snow and Quiz unchanged, Sudoku stays gone. Diagnostics
+  shows build 161. Main player only, Lite untouched.
+
 - 🎅 Santa sleigh in the empty background (Ed): a small
   Santa with reindeer and sleigh now flies slowly across
   the empty background space above Eagle Info, disappears,
