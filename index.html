@@ -6499,16 +6499,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var style=document.createElement('style');
   style.textContent=
     '#eagleSide{display:none}#eagleRail{display:none}'+
-    '#eagleTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(5,8,20,.94);border-top:2px solid #E5B84B;color:#fff;overflow:hidden;height:38px;display:flex;align-items:center}'+
-    '#eagleTicker .tickLabel{background:#C8333A;color:#fff;font:800 13px system-ui;padding:4px 10px;margin:0 10px;border-radius:6px;flex:0 0 auto;letter-spacing:.06em}'+
-    '#eagleTicker .tickTrack{white-space:nowrap;font:600 15px system-ui;animation:eagleTick 90s linear infinite}'+
-    '@keyframes eagleTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}'+
-    '@media (prefers-reduced-motion:reduce){#eagleTicker .tickTrack{animation:none}}'+
-    'body{padding-bottom:52px}#miniNow{bottom:calc(46px + env(safe-area-inset-bottom,0px))}'+
+    '#eagleTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(5,8,20,.94);border-top:2px solid #E5B84B;color:#fff;overflow:hidden;height:calc(43px + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;contain:layout paint}'+
+    '#eagleTicker .tickLabel{background:#C8333A;color:#fff;font:800 14px system-ui;padding:5px 11px;margin:0 10px;border-radius:6px;flex:0 0 auto;letter-spacing:.06em}'+
+    '#eagleTicker .tickViewport{flex:1 1 auto;min-width:0;overflow:hidden;contain:layout paint}'+
+    '#eagleTicker .tickTrack{display:inline-flex;width:max-content;white-space:nowrap;font:600 17px/1.25 system-ui;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}'+
+    '#eagleTicker .tickTrack.tickRunning{will-change:transform}'+
+    '#eagleTicker .tickCopy{display:inline-block;padding-right:52px}'+
+    '@media (prefers-reduced-motion:reduce){#eagleTicker .tickTrack{transform:none!important;will-change:auto}}'+
+    'body{padding-bottom:calc(57px + env(safe-area-inset-bottom,0px))}#miniNow{bottom:calc(51px + env(safe-area-inset-bottom,0px))}'+
     '#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
     '@media (min-width:1100px){'+
       'body{padding-left:212px}'+
-      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:38px;width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
       '#eagleSide .sideBrand{font:800 26px Georgia,serif;color:#E5B84B;margin:2px 4px 0}'+
       '#eagleSide .sideSub{font:600 10px system-ui;letter-spacing:.14em;color:#94A3B8;margin:0 4px 14px}'+
       '#eagleSide button{text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid #232E47;background:rgba(20,27,45,.85);color:#F1F5F9;font:700 15px system-ui;cursor:pointer}'+
@@ -6520,7 +6522,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '}'+
     '@media (min-width:1400px){'+
       'body{padding-right:276px}'+
-      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:38px;width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
       '#eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:14px;color:#F1F5F9;font:14px/1.5 system-ui}'+
       '#eagleRail h3{margin:0 0 8px;font:800 13px system-ui;letter-spacing:.14em;color:#E5B84B}'+
       '#eagleRail .wxTemp{font:800 40px system-ui}'+
@@ -6645,19 +6647,107 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return first.catch(function(){return fetch('shards/news.json').then(function(r){return r.json();});});
   }
   var ticker=document.createElement('div');ticker.id='eagleTicker';ticker.setAttribute('aria-hidden','true');
-  ticker.innerHTML='<span class="tickLabel">EAGLE NEWS</span><div class="tickTrack"></div>';
+  ticker.innerHTML='<span class="tickLabel">EAGLE NEWS</span><div class="tickViewport"><div class="tickTrack"><span class="tickCopy"></span><span class="tickCopy" aria-hidden="true"></span></div></div>';
   document.body.appendChild(ticker);
-  shard().then(function(d){
-    var items=((d.pages||{})['101']||{}).items||[];
-    var text=items.map(function(i){return i.title;}).filter(Boolean).join('  •  ');
-    if(text)ticker.querySelector('.tickTrack').textContent=text+'  •  '+text+'  •  ';
-    var signs=((d.pages||{})['107']||{}).signs||[];
-    var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
-    horoSign=signs.filter(function(x){return x.sign===pinned;})[0]||signs[0]||null;
-    fillHoro();
-  }).catch(function(){
-    ticker.querySelector('.tickTrack').textContent='Eagle TV — free TV and radio from around the world';
+  /* Smooth ticker: the old version animated one huge duplicated text
+     node for a fixed 90s, so iOS had to repaint a very wide strip and
+     the speed/jump depended on headline length. Now two identical
+     measured copies loop by exactly one copy width on the compositor
+     (translate3d via Web Animations), at a constant px/second. */
+  var tickViewport=ticker.querySelector('.tickViewport'),
+      tickTrack=ticker.querySelector('.tickTrack'),
+      tickCopies=ticker.querySelectorAll('.tickCopy'),
+      tickAnim=null,tickText='',tickVisible=true,tickResizeTimer=0,
+      tickReduced=false;
+  try{tickReduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+  function tickPhase(){
+    if(!tickAnim)return 0;
+    try{
+      var timing=tickAnim.effect&&tickAnim.effect.getTiming?tickAnim.effect.getTiming():null;
+      var dur=timing?Number(timing.duration):0;
+      if(dur>0&&tickAnim.currentTime!=null)return (Number(tickAnim.currentTime)%dur)/dur;
+    }catch(e){}
+    return 0;
+  }
+  function tickStop(){
+    if(tickAnim){try{tickAnim.cancel();}catch(e){}tickAnim=null;}
+    tickTrack.classList.remove('tickRunning');
+    tickTrack.style.transform='translate3d(0,0,0)';
+  }
+  function tickStart(phase){
+    phase=phase||0;
+    if(tickAnim){try{tickAnim.cancel();}catch(e){}tickAnim=null;}
+    if(!tickText||tickReduced||!tickTrack.animate){tickStop();return;}
+    var copyW=tickCopies[0].getBoundingClientRect().width;
+    if(!(copyW>0))return;
+    var duration=Math.max(8000,(copyW/60)*1000); /* constant ~60px/s */
+    tickTrack.classList.add('tickRunning');
+    tickAnim=tickTrack.animate([
+      {transform:'translate3d(0,0,0)'},
+      {transform:'translate3d(-'+copyW+'px,0,0)'}
+    ],{duration:duration,iterations:Infinity,easing:'linear'});
+    try{tickAnim.currentTime=phase*duration;}catch(e){}
+    if(document.hidden||!tickVisible){
+      try{tickAnim.pause();}catch(e){}
+      tickTrack.classList.remove('tickRunning');
+    }
+  }
+  function setTicker(text){
+    text=String(text||'').trim();
+    if(!text||text===tickText)return;
+    var phase=tickPhase();
+    tickText=text;
+    var label=text+'  \u2022  ';
+    /* Short fallback text is repeated inside each copy so one copy is
+       always wider than the phone/TV viewport; long headline lists
+       need no repeat. Measure once, then start the composited loop. */
+    tickCopies[0].textContent=label;tickCopies[1].textContent=label;
+    var guard=0;
+    while(tickCopies[0].getBoundingClientRect().width<tickViewport.clientWidth+80&&guard<12){
+      label+=label;tickCopies[0].textContent=label;tickCopies[1].textContent=label;guard++;
+    }
+    tickStart(phase);
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(!tickAnim)return;
+    if(document.hidden){try{tickAnim.pause();}catch(e){}tickTrack.classList.remove('tickRunning');}
+    else if(tickVisible){tickTrack.classList.add('tickRunning');try{tickAnim.play();}catch(e){}}
   });
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(entries){
+      tickVisible=!!(entries[0]&&entries[0].isIntersecting);
+      if(!tickAnim)return;
+      if(!tickVisible||document.hidden){try{tickAnim.pause();}catch(e){}tickTrack.classList.remove('tickRunning');}
+      else{tickTrack.classList.add('tickRunning');try{tickAnim.play();}catch(e){}}
+    }).observe(ticker);
+  }
+  window.addEventListener('resize',function(){
+    clearTimeout(tickResizeTimer);
+    tickResizeTimer=setTimeout(function(){if(tickText)tickStart(tickPhase());},180);
+  },{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+    if(tickText)tickStart(tickPhase());
+  }).catch(function(){});
+  function loadTickerNews(){
+    return shard().then(function(d){
+      var items=((d.pages||{})['101']||{}).items||[];
+      var text=items.map(function(i){return i.title;}).filter(Boolean).join('  \u2022  ');
+      if(text)setTicker(text);
+      var signs=((d.pages||{})['107']||{}).signs||[];
+      var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
+      horoSign=signs.filter(function(x){return x.sign===pinned;})[0]||signs[0]||null;
+      fillHoro();
+    }).catch(function(){
+      if(!tickText)setTicker('Eagle TV \u2014 free TV and radio from around the world');
+    });
+  }
+  loadTickerNews();
+  /* News shards refresh every 3 hours; check half-hourly and swap the
+     headlines in place, preserving scroll phase instead of freezing
+     or jumping back to the start. */
+  setInterval(function(){if(!document.hidden)loadTickerNews();},30*60*1000);
+  var tickLangSel=document.getElementById('langSel');
+  if(tickLangSel)tickLangSel.addEventListener('change',function(){setTimeout(loadTickerNews,80);});
 
 })();
 </script>
@@ -6683,7 +6773,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #settingsPanel select{font-size:14px;padding:7px 10px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:var(--surface2,rgba(255,255,255,.06));color:var(--text,#fff);cursor:pointer}
 #settingsPanel button{border-radius:999px;padding:8px 13px;border:1px solid rgba(229,184,75,.45);background:rgba(255,255,255,.05);color:var(--text,#fff);font-weight:800;cursor:pointer}
 #settingsPanel button:hover{border-color:rgba(229,184,75,.85)}
-#backTop{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(229,184,75,.7);background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}
+#backTop{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(59px + env(safe-area-inset-bottom,0px));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(229,184,75,.7);background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}
 #backTop.show{opacity:1;pointer-events:auto;transform:none}
 #backTop:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:720px){#settingsPanel{margin:2px 10px 10px}}
@@ -7758,7 +7848,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 149'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 150'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -8041,7 +8131,7 @@ function quizEnd(){
     '#podPlayer .podControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}'+
     '#podPlayer .podControls button{min-height:46px;min-width:52px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:transparent;color:var(--text,#fff);font:800 15px system-ui,sans-serif;cursor:pointer}'+
     '#podPlayBtn{background:#E5B84B!important;border-color:#E5B84B!important;color:#0B0F19!important;min-width:64px!important;font-size:18px!important}'+
-    '#podMini{display:none;position:fixed;left:12px;right:12px;bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;gap:10px;border:1px solid #E5B84B;border-radius:999px;background:rgba(10,14,28,.96);color:#fff;padding:8px 10px 8px 18px;box-shadow:0 12px 34px rgba(0,0,0,.5)}'+
+    '#podMini{display:none;position:fixed;left:12px;right:12px;bottom:calc(51px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;gap:10px;border:1px solid #E5B84B;border-radius:999px;background:rgba(10,14,28,.96);color:#fff;padding:8px 10px 8px 18px;box-shadow:0 12px 34px rgba(0,0,0,.5)}'+
     '#podMini.on{display:flex}'+
     '#podMiniMain{flex:1 1 auto;min-width:0;text-align:left;background:none;border:0;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}'+
     '#podMiniPlay{flex:0 0 auto;width:48px;height:48px;border-radius:999px;border:0;background:#E5B84B;color:#0B0F19;font-size:18px;font-weight:800;cursor:pointer}'+
@@ -8565,7 +8655,7 @@ function quizEnd(){
       'body.eagleCinemaLayout #eagleTabs{display:none!important}'+
       'body.eagleCinemaLayout #playerWrap{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
       'body.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 252px)}'+
-      'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:38px;width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
+      'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
       '#cinemaRail .controls{padding:4px 10px 8px}'+
       '#cinemaRail #q{flex:1 1 100%;min-width:0;box-sizing:border-box}'+
       '#cinemaRail .controls>button{flex:1 1 auto}'+

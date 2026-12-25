@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 📰 Eagle News ticker a little bigger and smooth (Ed: it
+  froze/juddered while moving on his phone): height
+  38px → 43px plus safe-area, headline text 15px → 17px,
+  label 13px → 14px, with body/mini-bar/back-to-top and
+  sidebar/rail offsets moved up to match so nothing is
+  covered. The old ticker animated one huge duplicated
+  text strip for a fixed 90 seconds; it now loops two
+  identical measured copies by exactly one copy width
+  with a composited translate3d animation at a constant
+  speed, pauses only when the tab is hidden, the ticker
+  is off-screen/fullscreen or reduced-motion is on, and
+  swaps in refreshed headlines (checked half-hourly)
+  without jumping back to the start. Diagnostics shows
+  build 150. Main player only, Lite untouched.
+
 - 🔀 Main tabs toggle open/closed (Ed): pressing TV, Radio,
   Favourites, YouTube Live or Twitch opens it as before;
   pressing the same tab again hides its list/panel below
