@@ -131,7 +131,7 @@ h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-
    festive so the title never appears twice. */
 .festiveArt{display:none}
 .festiveGreeting{display:none}
-body.eagleFestive header{display:block;padding:5px 16px 4px}
+body.eagleFestive header{display:block;padding:calc(5px + env(safe-area-inset-top,0px)) 16px 4px}
 body.eagleFestive .brand{flex:none;width:100%}
 body.eagleFestive .festiveBanner{position:relative;overflow:hidden;width:min(380px,100%)!important;max-width:380px!important;height:64px!important;min-height:64px!important;max-height:64px!important;margin:0 auto;border-radius:10px;border:1px solid rgba(245,197,66,.35);background:radial-gradient(ellipse 70% 90% at 30% 0%,#1b2a5e 0%,#0d1533 55%,#070d24 100%);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);padding:3px 48px 5px 12px}
 body.eagleFestive .festiveBanner:before{content:"❄        ❄           ❄      ❄          ❄";position:absolute;top:3px;left:12px;right:50px;color:rgba(170,200,255,.28);font-size:8px;letter-spacing:9px;white-space:nowrap;overflow:hidden;pointer-events:none}
@@ -153,7 +153,7 @@ html[data-lite="1"] .festiveArt,html[data-lite="1"] .festiveGreeting{display:non
 html[data-lite="1"] body.eagleFestive .festiveBanner{background:none;border:0;box-shadow:none;padding:0;min-height:0}
 html[data-lite="1"] body.eagleFestive .festiveBanner h1{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 @media(max-width:760px){
- body.eagleFestive header{padding:4px 8px 2px!important}
+ body.eagleFestive header{padding:calc(4px + env(safe-area-inset-top,0px)) 8px 2px!important}
  body.eagleFestive .festiveBanner{width:min(264px,calc(100vw - 16px))!important;max-width:264px!important;height:42px!important;min-height:42px!important;max-height:42px!important;padding:2px 36px 3px 9px!important;border-radius:9px}
  body.eagleFestive .festiveTitleArt{width:64px!important;max-width:64px!important;height:16px!important;max-height:16px!important}
  body.eagleFestive .festiveBanner:before{font-size:6px;letter-spacing:5px;left:7px;right:34px;top:2px}
@@ -7723,7 +7723,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 171'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 172'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -8525,7 +8525,7 @@ function quizEnd(){
       'body.eagleCinemaLayout{padding-left:212px;padding-right:372px}'+
       'body.eagleCinemaLayout header{justify-content:flex-end;padding:10px 20px 2px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
-      'body.eagleFestive.eagleCinemaLayout header{display:block;padding:10px 0 4px}'+
+      'body.eagleFestive.eagleCinemaLayout header{display:block;padding:calc(10px + env(safe-area-inset-top,0px)) 0 4px}'+
       'body.eagleFestive.eagleCinemaLayout header .brand{display:block}'+
       'body.eagleFestive.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 283px)}'+
       'body.eagleCinemaLayout #eagleTabs{display:none!important}'+

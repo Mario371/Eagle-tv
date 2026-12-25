@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🎄 Top festive banner safe area (Ed, build 172): in the
+  home-screen app the banner was clipped behind the iPhone
+  status bar (it showed fine in the browser). Festive header
+  top padding now adds env(safe-area-inset-top) on phone,
+  desktop and Cinema, so the whole banner sits below the
+  status bar with no extra gap in the browser. Banner size
+  and dates, Home/Support, Listen + Mute, zoom lock, Santa,
+  Eagle Info, tabs, favourites, own playlist TV only, radio,
+  removals, Preview deleted, Podcasts, Quiz unchanged,
+  Sudoku stays gone. Diagnostics shows build 172. Main
+  player only, Lite untouched.
+
 - 🔇 Listen Mute button (Ed, build 171): turning his phone
   volume right down still left the presenter audible, so
   one simple Mute button now sits beside Listen with music
