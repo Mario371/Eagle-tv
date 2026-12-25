@@ -1,1 +1,124 @@
-PLACEHOLDER_INDEX
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eagle TV — Free TV Channels & Radio From Around the World</title>
+<meta name="description" content="Eagle TV: watch free public TV channels and listen to free radio stations from around the world. No subscription, no account. Playlist updates daily.">
+<meta name="theme-color" content="#0b1020">
+<link rel="canonical" href="https://eagle-tv.netlify.app/">
+<meta property="og:title" content="Eagle TV — Free TV & Radio From Around the World">
+<meta property="og:description" content="Free public TV channels and radio stations from 180+ countries. No subscription, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eagle-tv.netlify.app/">
+<meta property="og:site_name" content="Eagle TV">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eagle TV">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='#0b1020'/><circle cx='256' cy='215' r='155' fill='#c8102e'/><text x='256' y='320' font-size='270' text-anchor='middle'>&#x1F985;</text><text x='256' y='455' font-family='Arial,sans-serif' font-size='62' font-weight='bold' fill='#ffffff' text-anchor='middle'>Eagle TV</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<script src="boot.js"></script>
+<script src="bus.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#fff}
+header{padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{flex:1 1 auto;min-width:0}
+h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:42px;line-height:1.05;color:#f5c542;letter-spacing:.01em}
+.sub{margin-top:5px;color:#fff;font-weight:700;font-size:12px;letter-spacing:.16em}
+#eagleClock{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;font-weight:800;color:#f4f6fb;background:transparent;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+#playerWrap{background:#000;position:relative}video{width:100%;max-height:56vh;background:#000;display:block}
+#now{padding:10px 20px;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:900;color:#f5c542}
+.controls{padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap}
+button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
+input{flex:1;min-width:200px}
+#list{padding:10px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:760px){#list{grid-template-columns:1fr}}
+details.country{background:#111a33;border:1px solid #24305a;border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.country summary{cursor:pointer;padding:16px 18px;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.pinBtn{background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:15px;cursor:pointer;opacity:.75}
+.ch{padding:14px;background:#141c36;border-radius:12px;cursor:pointer;border:1px solid #24305a;display:flex;gap:12px;align-items:flex-start}
+.ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
+.chName{font-weight:700;padding-right:38px;position:relative}
+.ch .g{opacity:.65;font-size:13px;margin-top:4px}
+.favBtn{position:absolute;top:4px;right:4px;background:transparent;border:none;font-size:22px;cursor:pointer;color:#ffd54a}
+.favBtn.on{text-shadow:0 0 8px rgba(255,213,74,.8)}
+.chLogoWrap{flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#202b4b;border:1px solid #35446b;overflow:hidden;display:grid;place-items:center}
+.chNum{min-width:34px;text-align:center;padding:4px 7px;border-radius:999px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.12);color:#f5c542;font-weight:800;font-size:14px;align-self:center}
+.deadBadge{display:none;margin-top:4px;padding:2px 7px;border-radius:999px;background:rgba(200,16,46,.18);color:#ffb3c0;font-size:11px;font-weight:800}
+.ch.dead .deadBadge{display:inline-block}
+.verifiedBadge{display:none;margin-top:4px;margin-right:5px;padding:2px 7px;border-radius:999px;background:rgba(46,160,90,.16);color:#8fe3ae;font-size:11px;font-weight:800}
+.ch.verified .verifiedBadge{display:inline-block}
+#tuneOverlay{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(5,8,20,.45);color:#f5c542;text-align:center;padding:20px}
+#tuneOverlay.show{display:flex}
+#tuneOverlay .tuneRing{width:46px;height:46px;border-radius:50%;border:5px solid rgba(245,197,66,.25);border-top-color:#f5c542;animation:tuneSpin .8s linear infinite}
+@keyframes tuneSpin{to{transform:rotate(360deg)}}
+#chanOverlay{position:absolute;top:12px;left:12px;z-index:5;display:flex;align-items:center;gap:10px;max-width:min(420px,78vw);padding:9px 14px;border-radius:14px;border:2px solid #f5c542;background:rgba(5,8,20,.86);color:#fff;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s}
+#chanOverlay.show{opacity:1;visibility:visible}
+#chanOverlayNum{min-width:38px;text-align:center;padding:4px 8px;border-radius:999px;background:rgba(245,197,66,.16);color:#f5c542;font-size:20px;font-weight:900}
+#chanOverlayName{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chanOverlayGroup{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playerMsg{padding:0 20px 4px;opacity:.85;font-size:14px}
+#qualitySel,#audioSel{display:none;padding:8px 10px;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid #8a94b8;background:#16203f;color:#e8ecfa;max-width:190px}
+#qualitySel.show,#audioSel.show{display:inline-block}
+#aspectBtn,#ccBtn,#tvSleepBtn{border-color:#8a94b8;color:#e8ecfa;font-weight:700;padding:8px 13px;font-size:14px;cursor:pointer;border-radius:10px;background:#16203f}
+#aspectBtn[aria-pressed="true"],#ccBtn[aria-pressed="true"],#tvSleepBtn.on{background:#f5c542;border-color:#f5c542;color:#121a3a}
+footer{padding:20px;opacity:.65;font-size:13px}
+@media(max-width:560px){h1{font-size:34px}.sub{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div>
+<div class="headerActions">
+<button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time">📆 --:--</button>
+</div>
+</header>
+<div id="playerWrap">
+ video id="v" controls playsinline></video>
+<div id="tuneOverlay"><div class="tuneBox"><div class="tuneRing"></div><span id="tuneText">Tuning in…</span></div></div>
+<div id="chanOverlay"><div id="chanOverlayNum"></div><div><div id="chanOverlayName"></div><div id="chanOverlayGroup"></div></div></div>
+</div>
+<div id="now">Select a channel</div>
+<div id="playerMsg"></div>
+<div class="controls">
+<input id="q" type="search" placeholder="Search channels…">
+<button id="aspectBtn" type="button">🖼️ Fit</button>
+<button id="ccBtn" type="button">CC</button>
+<button id="tvSleepBtn" type="button">🌙 Sleep Off</button>
+<select id="qualitySel"><option value="-1">⚙️ Quality: Auto</option></select>
+<select id="audioSel"><option value="">🔊 Audio</option></select>
+</div>
+<div id="list"></div>
+<footer>Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. <div>Shortcuts: Arrow keys move · Enter play · Channel ↑/↓ zap · 0–9 channel number · B last channel · F favourite · S search · Space play/pause · M mute · D Cinema · G TV guide · T News · Esc back</div></footer>
+<script src="clock.js"></script>
+<script src="i18n.js"></script>
+<script src="player.js"></script>
+<script src="channels.js"></script>
+<script>
+/* Channel data loader — fetches playlist JSON, falls back to embedded sample. */
+(function () {
+  "use strict";
+  var SAMPLE = [
+    {name:"Top Channel",grp:"Albania",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",category:"general",verified:true,num:"1"},
+    {name:"Big Buck Bunny",grp:"Test",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",category:"general",num:"2"},
+    {name:"Elephants Dream",grp:"Test",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",category:"general",num:"3"}
+  ];
+  function load(){
+    fetch("playlist.json",{cache:"no-cache"})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(data){set(data);})
+      .catch(function(){set(SAMPLE);});
+  }
+  function set(data){
+    var list = Array.isArray(data)?data:(data.channels||data.items||SAMPLE);
+    if(window.__eagleChannels)window.__eagleChannels.set(list);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
+})();
+</script>
+</body>
+</html>
