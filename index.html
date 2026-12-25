@@ -553,6 +553,52 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </style>
 <style>
 /* 🧹 Declutter: More sheet on narrow screens, BYO playlist drawer, plain LIVE */
+#skipLink{position:absolute;left:12px;top:-60px;z-index:1400;padding:10px 14px;border-radius:999px;background:#f5c542;color:#111827;font-weight:900;text-decoration:none}
+#skipLink:focus{top:12px}
+header, #liteBanner, #playerWrap, #now, #epgNow, #signalPill, #connectionStatus, #continueBar, #shareToast, #playerTools, #installHint, #browseToggle, #topSections, #list, footer{max-width:1440px;margin-left:auto;margin-right:auto}
+header{width:calc(100% - 40px)}
+header{position:relative;border-bottom:1px solid var(--border);padding-bottom:14px}
+header .brand{flex:0 0 auto}
+.siteNav{display:flex;align-items:center;gap:3px;margin-left:auto}
+.siteNav a,.siteNav button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:750;text-decoration:none;white-space:nowrap;cursor:pointer}
+.siteNav a:hover,.siteNav button:hover{background:var(--surface2);border-color:var(--border);color:var(--accent)}
+.siteNav a:focus-visible,.siteNav button:focus-visible,#siteMenuBtn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#siteMenuBtn{display:none;min-width:44px;min-height:44px;border-radius:12px;font-size:20px}
+.headerActions{margin-left:0}
+#liteBanner{width:calc(100% - 40px)}
+#playerWrap{width:calc(100% - 40px);margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+#playerWrap video{border-radius:15px}
+#now,#epgNow,#signalPill,#connectionStatus,#continueBar,#shareToast,#playerTools{width:calc(100% - 40px)}
+#now{padding-top:12px;padding-bottom:8px}
+.controls{position:sticky;bottom:0;z-index:115;max-width:1440px;margin:0 auto;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);background:rgba(11,16,32,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#browseToggle{width:calc(100% - 40px);padding-top:10px}
+#topSections,#list{width:calc(100% - 40px)}
+#welcomeCard{position:absolute!important;inset:auto 14px 12px auto!important;width:min(330px,calc(100vw - 40px));z-index:1250!important;padding:0!important;align-items:stretch!important;background:transparent!important}
+#welcomeCard.show{display:block}
+#welcomeCard .wcInner{width:100%;max-height:min(400px,calc(100vh - 24px));border-radius:16px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.58)}
+#welcomeCard .wcHead{font-size:12px}
+#welcomeCard .wcTitle{font-size:26px;margin:4px 0}
+#welcomeCard .wcSub{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+#welcomeCard .wcFoot{gap:6px;margin-top:8px}
+#welcomeCard .wcBtn{padding:8px 10px;font-size:13px}
+.eagleAbout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center;width:calc(100% - 40px);max-width:1440px;margin:48px auto 32px;padding:clamp(22px,4vw,56px);border:1px solid var(--border);border-radius:24px;background:linear-gradient(120deg,var(--surface),var(--bg));box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.eagleAboutCopy{max-width:620px}
+.eagleEyebrow{margin:0 0 10px;color:var(--accent);font-size:12px;font-weight:900;letter-spacing:.16em}
+.eagleAbout h2{margin:0 0 12px;color:var(--text);font:900 clamp(26px,4vw,46px)/1.1 var(--displayFont);letter-spacing:-.02em}
+.eagleAboutCopy>p:not(.eagleEyebrow){max-width:56ch;color:var(--text);opacity:.78;font-size:16px;line-height:1.7}
+.eagleAboutCopy>a{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:11px 16px;border-radius:999px;background:var(--accent);color:var(--accentText);font-weight:900;text-decoration:none}
+.eagleAboutPoints{display:grid;gap:10px}
+.eagleAboutPoints>div{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.eagleAboutPoints>div>span{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface2);font-size:20px}
+.eagleAboutPoints strong{font-size:15px}
+.eagleAboutPoints small{margin-top:2px;color:var(--text);opacity:.7;font-size:13px;line-height:1.4}
+#mobilePlayerActions{display:none}
+#channelFilters{display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:1440px;margin:6px auto 8px;padding:2px 20px;scrollbar-width:none}
+#channelFilters::-webkit-scrollbar{display:none}
+#channelFilters button{flex:0 0 auto;min-height:44px;padding:8px 18px;border-radius:999px;background:transparent;border:1px solid #3a4a86;font-size:15px;font-weight:800}
+#channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
+#channelSummary{display:block;max-width:1440px;margin:0 auto 12px;padding:0 20px;color:var(--textMuted,#aeb8cc);font-size:15px;font-weight:700}
+#channelFilters[hidden],#topSections[hidden],#list[hidden],#browseToggle[hidden]{display:none!important}
 #moreBtn{display:none}
 #liveBtn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;cursor:default}
 #liveBtn .liveDot{color:#e33}
@@ -561,6 +607,45 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 #ownDrawer.open{display:flex}
 #ownDrawer #own{flex:1 1 260px;min-width:0}
 @media(max-width:720px){
+  html,body{overflow-x:hidden}
+  header,#liteBanner,#playerWrap,#now,#epgNow,#signalPill,#connectionStatus,#continueBar,#shareToast,#playerTools,#installHint,#browseToggle,#topSections,#list{width:calc(100% - 24px)}
+  header{width:calc(100% - 24px)}
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:0;padding-bottom:8px}
+  header .brand{grid-column:1;flex:1 1 auto}
+  #siteMenuBtn{display:inline-flex;grid-column:2;grid-row:1;align-items:center;justify-content:center}
+  #siteNav{display:none;grid-column:1/-1;grid-row:2;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;width:100%;margin:0;padding:8px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+  #siteNav.open{display:flex}
+  #siteNav a,#siteNav button{flex:1 1 auto}
+  .headerActions{grid-column:1/-1;grid-row:3;margin:0;width:100%}
+  #liteBanner{width:calc(100% - 24px)}
+  #playerWrap{width:calc(100% - 24px);border-radius:12px;margin-top:4px}
+  .controls{position:static;padding:10px 12px}
+  #browseToggle{width:calc(100% - 24px);margin-top:4px}
+  #topSections,#list{width:calc(100% - 24px)}
+  #playerTools{display:none}
+  #mobilePlayerActions{display:grid;grid-template-columns:1fr;gap:10px;width:calc(100% - 24px);max-width:1440px;margin:0 auto 10px}
+  .mobileActionRow{display:grid;grid-template-columns:1fr 1fr 1fr 1.45fr;gap:8px}
+  .mobileActionRow:last-child{grid-template-columns:.9fr 1.25fr 1.15fr 1fr}
+  #mobilePlayerActions button{min-width:0;min-height:56px;padding:10px 8px;border-radius:17px;background:#16203f;border:1px solid rgba(255,255,255,.18);font-size:16px;font-weight:800;white-space:nowrap}
+  #mobilePlayerActions button:active{transform:scale(.98)}
+  #mobilePlayerActions #mobilePause{background:#16203f}
+  .controls{width:calc(100% - 24px);grid-template-columns:1fr 1fr;gap:9px;margin:0 auto;padding:4px 0 10px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .controls #q{grid-column:1/-1;min-height:62px;padding:14px 18px;font-size:19px;border-radius:18px}
+  .controls #surprise,.controls #ownToggle{min-height:62px;width:100%;padding:12px 8px;font-size:18px;font-weight:800;border-radius:18px}
+  .controls #surprise{background:#c8102e;border-color:#c8102e}
+  #channelFilters{overscroll-behavior-x:contain;width:calc(100% - 24px);margin:4px auto 8px;padding:2px 0}
+  #channelFilters button{flex:0 0 auto;min-height:48px;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid #3a4a86;font-size:17px;font-weight:800}
+  #channelFilters button[aria-pressed="true"]{background:#f5c542;border-color:#f5c542;color:#111827}
+  #channelSummary{width:calc(100% - 24px);margin:0 auto 14px;padding:0;color:var(--textMuted,#aeb8cc);font-size:16px;font-weight:700}
+  #welcomeCard{inset:auto 8px 8px!important;width:min(300px,calc(100vw - 32px))}
+  #welcomeCard .wcInner{max-height:45vh;padding:12px}
+  #welcomeCard .wcHead{font-size:12px}
+  #welcomeCard .wcTitle{font-size:24px;margin:4px 0}
+  #welcomeCard .wcSub{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #welcomeCard .wcFoot{gap:6px;margin-top:8px}
+  #welcomeCard .wcBtn{padding:7px 10px;font-size:12px}
+  .eagleAbout{grid-template-columns:1fr;gap:18px;width:calc(100% - 24px);margin:30px auto 20px;padding:20px;border-radius:18px}
+  .eagleAbout h2{font-size:30px}
   #moreBtn{display:inline-block}
   #playerTools{justify-content:flex-start}
   #playerTools:not(.more-open) .util{display:none!important}
@@ -569,10 +654,33 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
   #playerTools.more-open .util-cond.show{display:inline-block}
   #playerTools.more-open #moreBtn{background:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 }
+@media(max-width:360px){
+  .headerActions{justify-content:flex-start;gap:6px;flex-wrap:wrap}
+  #liteBtn{padding:8px;font-size:13px}
+  #eagleClock{min-width:0;padding:8px;font-size:13px}
+  .headerActions a{font-size:13px!important;padding:8px 10px!important;min-height:40px}
+  .controls.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .controls.controls #surprise,.controls.controls #ownToggle{font-size:14px;white-space:normal;line-height:1.15}
+  .mobileActionRow:first-child{grid-template-columns:.9fr .9fr .9fr 1.55fr}
+  .mobileActionRow:last-child{grid-template-columns:.8fr 1.25fr 1.1fr .9fr}
+  #mobilePlayerActions button{padding:8px 4px;font-size:14px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div><div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div></header>
+<a id="skipLink" href="#channelFilters">Skip to channels</a>
+<header>
+  <div class="brand"><h1>Eagle TV</h1><div class="sub">FREE TV &amp; RADIO FROM AROUND THE WORLD</div></div>
+  <button id="siteMenuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open site menu">☰</button>
+  <nav id="siteNav" class="siteNav" aria-label="Main navigation">
+    <a id="navWatch" href="#playerWrap">Watch</a>
+    <a id="navBrowse" href="#channelFilters">Browse channels</a>
+    <button id="navGuideBtn" type="button">📺 Guide</button>
+    <button id="navNewsBtn" type="button">📰 News</button>
+    <a id="navAbout" href="#aboutEagle">About</a>
+  </nav>
+  <div class="headerActions"><button id="liteBtn" type="button" aria-pressed="false" title="Lite mode for weaker TVs: fewer effects, faster lists">⚡ Lite: Off</button><button id="eagleClock" type="button" aria-pressed="false" aria-label="Clock showing local time. Activate to switch to UTC." title="Showing local time — playlist rebuilds 05:00 UTC. Click for UTC.">🕐 --:--</button><a href="https://buymeacoffee.com/eagletv" target="_blank" rel="noopener" style="background:linear-gradient(180deg,#f6d365,#d4a017);color:#1a1400;font-weight:700;padding:10px 16px;border-radius:999px;text-decoration:none">☕ Support</a></div>
+</header>
 <div id="liteBanner" role="status">⚡ Lite mode: On — faster for weaker TVs · <a href="lite.html" style="color:inherit;text-decoration:underline">Open ultra-simple Lite page</a></div>
 <script>
 /* ⚡ Show the true Lite state immediately, before the main script loads. */
@@ -637,6 +745,20 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 
 <div id="shareToast" role="status" aria-live="polite"></div>
 <div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled title="You are watching live">● LIVE</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">⋯ More</button><button class="util" id="youtubeBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Official YouTube Live channels">▶ YouTube Live</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">📺 Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">📰 News</button><button class="util" id="aspectBtn" type="button" aria-pressed="false" title="Picture shape: Fit shows the whole picture, Fill crops to fill the screen">🖼️ Fit</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="tvSleepBtn" type="button" aria-label="Sleep timer off. Tap to set 15 minutes" title="Sleep timer: tap for 15, 30, 60 minutes or off">🌙 Sleep Off</button><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">🌙 Cinema: Off</button><button class="util" id="holidaysBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Holiday destinations and public holidays by country">🏖️ Holidays</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">📺 Cast</button></div>
+<div id="mobilePlayerActions" aria-label="Player controls">
+  <div class="mobileActionRow">
+    <button id="mobilePrev" type="button" aria-label="Previous channel">Ch−</button>
+    <button id="mobileNext" type="button" aria-label="Next channel">Ch+</button>
+    <button id="mobilePip" type="button" aria-label="Picture in picture">PiP</button>
+    <button id="mobileFullscreen" type="button" aria-label="Enter full screen">⛶ Fullscreen</button>
+  </div>
+  <div class="mobileActionRow">
+    <button id="mobileAspect" type="button">Fit</button>
+    <button id="mobileCinema" type="button">Cinema</button>
+    <button id="mobileShare" type="button">Share</button>
+    <button id="mobilePause" type="button" aria-label="Pause playback">⏸ Pause</button>
+  </div>
+</div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="surprise" type="button">🎲 Surprise me</button>
@@ -649,6 +771,73 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
     <span id="ownStatus" aria-live="polite">Your own playlist file stays on this device — it is not uploaded anywhere.</span>
   </div>
 </div>
+<div id="channelFilters" role="group" aria-label="Filter channels">
+  <button type="button" data-channel-filter="all" aria-pressed="true">All</button>
+  <button type="button" data-channel-filter="tv" aria-pressed="false">TV</button>
+  <button type="button" data-channel-filter="radio" aria-pressed="false">Radio</button>
+  <button type="button" data-channel-filter="favorites" aria-pressed="false">⭐ Favourites</button>
+</div>
+<div id="channelSummary" role="status" aria-live="polite">Loading channels…</div>
+<script>
+(function(){
+  function click(id){var el=document.getElementById(id);if(el)el.click();}
+  var menuBtn=document.getElementById('siteMenuBtn'),nav=document.getElementById('siteNav');
+  function menuSet(open){
+    if(!menuBtn||!nav)return;
+    nav.classList.toggle('open',!!open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+    menuBtn.setAttribute('aria-label',open?(menuBtn.dataset.menuCloseLabel||'Close site menu'):(menuBtn.dataset.menuOpenLabel||'Open site menu'));
+    menuBtn.textContent=open?'✕':'☰';
+  }
+  if(menuBtn)menuBtn.addEventListener('click',function(){menuSet(!nav.classList.contains('open'));});
+  if(nav){
+    nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){menuSet(false);});});
+    [['navGuideBtn','guideBtn'],['navNewsBtn','newsBtn']].forEach(function(pair){
+      var btn=document.getElementById(pair[0]);if(btn)btn.addEventListener('click',function(){click(pair[1]);menuSet(false);});
+    });
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&nav&&nav.classList.contains('open')){menuSet(false);menuBtn.focus();}
+  });
+  var prev=document.getElementById('mobilePrev'),next=document.getElementById('mobileNext');
+  if(prev)prev.addEventListener('click',function(){if(typeof window.mediaZap==='function')window.mediaZap(-1);});
+  if(next)next.addEventListener('click',function(){if(typeof window.mediaZap==='function')window.mediaZap(1);});
+  ['mobilePip','mobileAspect','mobileCinema','mobileShare'].forEach(function(id){
+    var target={mobilePip:'pipBtn',mobileAspect:'aspectBtn',mobileCinema:'cinemaBtn',mobileShare:'shareBtn'}[id];
+    var btn=document.getElementById(id);if(btn)btn.addEventListener('click',function(){click(target);});
+  });
+  var aspect=document.getElementById('aspectBtn'),mobileAspect=document.getElementById('mobileAspect');
+  if(aspect&&mobileAspect){
+    var syncAspect=function(){mobileAspect.textContent=aspect.getAttribute('aria-pressed')==='true'?'Fill':'Fit';};
+    syncAspect();aspect.addEventListener('click',syncAspect);
+  }
+  var cinema=document.getElementById('cinemaBtn'),mobileCinema=document.getElementById('mobileCinema');
+  if(cinema&&mobileCinema){
+    var syncCinema=function(){mobileCinema.textContent=cinema.getAttribute('aria-pressed')==='true'?'Cinema: On':'Cinema';};
+    syncCinema();cinema.addEventListener('click',syncCinema);
+  }
+  var fullscreen=document.getElementById('mobileFullscreen');
+  if(fullscreen)fullscreen.addEventListener('click',function(){
+    var wrap=document.getElementById('playerWrap'),video=document.getElementById('v');
+    if(document.fullscreenElement){document.exitFullscreen().catch(function(err){var msg=document.getElementById('playerMsg');if(msg)msg.textContent='Could not exit full screen: '+err.message;});return;}
+    if(wrap&&wrap.requestFullscreen){
+      var result=wrap.requestFullscreen();
+      if(result&&result.catch)result.catch(function(err){var msg=document.getElementById('playerMsg');if(msg)msg.textContent='Full screen is unavailable: '+err.message;});
+    }else if(video&&video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+    else{var msg=document.getElementById('playerMsg');if(msg)msg.textContent='Full screen is not supported by this browser.';}
+  });
+  var video=document.getElementById('v'),pause=document.getElementById('mobilePause');
+  if(video&&pause){
+    var syncPause=function(){var paused=video.paused||video.ended;pause.textContent=paused?'▶ Play':'⏸ Pause';pause.setAttribute('aria-label',paused?'Play playback':'Pause playback');};
+    pause.addEventListener('click',function(){
+      if(video.paused||video.ended){var result=video.play();if(result&&result.catch)result.catch(function(err){var msg=document.getElementById('playerMsg');if(msg)msg.textContent='Playback could not start: '+err.message;});}
+      else video.pause();
+    });
+    ['play','playing','pause','ended','emptied'].forEach(function(event){video.addEventListener(event,syncPause);});
+    syncPause();
+  }
+})();
+</script>
 <div id="installHint"><span id="installText"></span><button id="installBtn" type="button">Install</button><button id="installDismiss" type="button" aria-label="Dismiss">✕</button></div>
 <div id="browseToggle" role="group" aria-label="Browse by" style="display:flex;gap:8px;margin:14px 4px 4px">
   <button id="browseCountries" type="button" aria-pressed="true">🌍 Countries</button>
@@ -656,6 +845,19 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 </div>
 <div id="topSections"></div>
 <div id="list"></div>
+<section id="aboutEagle" class="eagleAbout" aria-labelledby="aboutEagleTitle">
+  <div class="eagleAboutCopy">
+    <p class="eagleEyebrow">ABOUT EAGLE TV</p>
+    <h2 id="aboutEagleTitle">Public TV and radio, from around the world.</h2>
+    <p>Browse by country or category, then watch or listen to streams provided by broadcasters. No account or subscription is needed.</p>
+    <a href="#channelFilters">Explore channels <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="eagleAboutPoints" aria-label="Eagle TV highlights">
+    <div><span aria-hidden="true">🌍</span><strong>Worldwide</strong><small>Channels and radio from many countries</small></div>
+    <div><span aria-hidden="true">🆓</span><strong>Free to browse</strong><small>No account or subscription required</small></div>
+    <div><span aria-hidden="true">🔄</span><strong>Updated daily</strong><small>Refresh the list for the latest streams</small></div>
+  </div>
+</section>
 <div id="dvdSaver" aria-hidden="true"><div id="dvdLogo"><img id="dvdLogoImg" alt=""><span>Eagle TV</span></div></div>
 <div id="miniNow" aria-label="Now playing">
   <button id="miniNowMain" type="button" aria-label="Back to player">
@@ -732,7 +934,8 @@ const DEFAULT_SOURCES=["./eagle-tv.m3u",DEFAULT];
 const shareIdCache=new WeakMap();
 let liteMode=window.__eagleLite===true||document.documentElement.getAttribute('data-lite')==='1';
 const LITE_CARD_CAP=60,LITE_SEARCH_BUDGET=180;
-let channels=[],group="All",hls=null;
+let channels=[],group="All",hls=null,channelFilter="all";
+try{const savedFilter=localStorage.getItem("eagleTvChannelFilter");if(["all","tv","radio","favorites"].includes(savedFilter))channelFilter=savedFilter;}catch(e){}
 const v=document.getElementById('v'),list=document.getElementById('list'),now=document.getElementById('now');
 // 📻 Radio footer: controls the same player element (no second audio)
 const rf=document.getElementById('radioFooter'),rfName=document.getElementById('rfName'),rfSub=document.getElementById('rfSub'),rfPlay=document.getElementById('rfPlay'),rfEq=document.getElementById('rfEq'),rfVolume=document.getElementById('rfVolume'),rfSleep=document.getElementById('rfSleep'),tvSleepBtn=document.getElementById('tvSleepBtn');
@@ -975,7 +1178,7 @@ function chanOverlayShow(ch){
 function toggleFav(c){
   if(isFav(c))favourites=favourites.filter(f=>keyOf(f)!==keyOf(c));
   else favourites.unshift({name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),source:cleanSource(c.source),backupSources:(c.backupSources||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""});
-  lsSet(LS_FAV,favourites);renderTop();refreshStars();markPlayingByKey();
+  lsSet(LS_FAV,favourites);renderTop();channelSummarySync();refreshStars();markPlayingByKey();
 }
 function addRecent(c){
   recent=[{name:c.name,grp:c.grp,url:c.url,logo:c.logo||"",tvgId:c.tvgId||"",tvgName:c.tvgName||"",backups:(c.backups||[]).slice(0,3),verified:!!c.verified,category:c.category||"",youtube:c.youtube||""},...recent.filter(r=>keyOf(r)!==keyOf(c))].slice(0,12);
@@ -1035,11 +1238,32 @@ function renderTop(){
   const wrap=document.getElementById('topSections');if(!wrap)return;
   const q=(document.getElementById('q').value||"").toLowerCase().trim();
   wrap.innerHTML="";
+  wrap.hidden=channelFilter==="tv"||channelFilter==="radio";
+  if(wrap.hidden)return;
   const fav=topSection("⭐ My favourites",favourites,"No saved channels yet — star any channel to keep it here.",q,true);
   if(fav)wrap.appendChild(fav);
-  const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent");
-  if(rec)wrap.appendChild(rec);
+  if(channelFilter!=="favorites"){
+    const rec=topSection("🕐 Recently watched",recent,"Nothing here yet.",q,false,"recent");
+    if(rec)wrap.appendChild(rec);
+  }
   markPlayingByKey();
+}
+function channelSummarySync(){
+  const summary=document.getElementById('channelSummary');if(!summary)return;
+  const items=channelFilter==="favorites"?favourites:channels.filter(c=>{
+    const radio=(c.grp||"").startsWith("📻")||String(c.name||"").startsWith("📻");
+    return channelFilter==="all"||(channelFilter==="radio"&&radio)||(channelFilter==="tv"&&!radio);
+  });
+  const countries=new Set(items.map(c=>String(c.grp||"").replace(/^📻\s*/,"").trim()).filter(g=>g&&g!=="▶ YouTube Live"));
+  const copy=window.__eagleChannelFilterCopy||{};
+  const count=items.length.toLocaleString("en-GB"),countryCount=countries.size.toLocaleString("en-GB");
+  if(channelFilter==="favorites"){
+    summary.textContent=(count==="1"&&copy.favoriteSingle?copy.favoriteSingle:copy.favorites||"{count} saved favourites").replace("{count}",count);
+  }else{
+    const template=count==="1"&&countryCount==="1"&&copy.loadedSingle
+      ?copy.loadedSingle:(copy.loaded||"Loaded {channels} channels from {countries} countries");
+    summary.textContent=template.replace("{channels}",count).replace("{countries}",countryCount);
+  }
 }
 // 🌍 Country flags
 const FLAG_ALIASES={"bonaire":"BQ","republic of the congo":"CG","ascension and tristan da cunha saint helena":"SH","brunei darussalam":"BN","coted ivoire":"CI","dutch part sint maarten":"SX","saint vincent and the grenadines":"VC","uk":"GB","united kingdom":"GB","great britain":"GB","usa":"US","united states of america":"US","albanian":"AL","kosovo":"XK","turkiye":"TR","turkey":"TR","czech republic":"CZ","south korea":"KR","republic of korea":"KR","korea":"KR","north korea":"KP","democratic peoples republic of korea":"KP","ivory coast":"CI","cote divoire":"CI","russia":"RU","russian federation":"RU","iran":"IR","islamic republic of iran":"IR","syria":"SY","syrian arab republic":"SY","laos":"LA","lao peoples democratic republic":"LA","vietnam":"VN","viet nam":"VN","moldova":"MD","republic of moldova":"MD","palestine":"PS","state of palestine":"PS","taiwan":"TW","taiwan republic of china":"TW","hong kong":"HK","macao":"MO","macau":"MO","reunion":"RE","venezuela":"VE","bolivarian republic of venezuela":"VE","bolivia":"BO","tanzania":"TZ","united republic of tanzania":"TZ","congo":"CG","democratic republic of the congo":"CD","congo kinshasa":"CD","congo brazzaville":"CG","micronesia":"FM","vatican":"VA","holy see":"VA","brunei":"BN","cape verde":"CV","cabo verde":"CV","eswatini":"SZ","swaziland":"SZ","timor leste":"TL","east timor":"TL","sao tome and principe":"ST","saint helena":"SH","us virgin islands":"VI","virgin islands":"VI","falkland islands malvinas":"FK","cocos keeling islands":"CC","cocos islands":"CC","north macedonia":"MK","republic of north macedonia":"MK","macedonia":"MK","united states minor outlying islands":"UM","us outlying islands":"UM","myanmar":"MM","burma":"MM","netherlands":"NL","holland":"NL"};
@@ -1720,6 +1944,23 @@ const YOUTUBE_LIVE=[
 window.__eagleYouTubeLive=YOUTUBE_LIVE;
 let browseMode="countries";
 try{browseMode=localStorage.getItem("eagleTvBrowseMode")==="categories"?"categories":"countries";}catch(e){}
+function channelFilterSync(){
+  const copy=window.__eagleChannelFilterCopy;
+  const labels=copy&&copy.labels;
+  document.querySelectorAll('#channelFilters [data-channel-filter]').forEach(btn=>{
+    btn.setAttribute('aria-pressed',btn.dataset.channelFilter===channelFilter?'true':'false');
+    if(labels&&labels[btn.dataset.channelFilter])btn.textContent=labels[btn.dataset.channelFilter];
+  });
+}
+document.querySelectorAll('#channelFilters [data-channel-filter]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    channelFilter=btn.dataset.channelFilter;
+    try{localStorage.setItem("eagleTvChannelFilter",channelFilter);}catch(e){}
+    channelFilterSync();
+    render();
+  });
+});
+channelFilterSync();
 function browseSync(){
   const a=document.getElementById('browseCountries'),b=document.getElementById('browseCategories');
   if(a)a.setAttribute('aria-pressed',browseMode==="countries"?'true':'false');
@@ -1738,7 +1979,18 @@ function browseSync(){
 const CATEGORY_ICONS={general:"📺",news:"📰",sports:"⚽",movies:"🎬",series:"🍿",kids:"🧸",music:"🎵",entertainment:"🎭",documentary:"🌍",education:"🎓",comedy:"😂",lifestyle:"🏡",cooking:"🍳",travel:"✈️",business:"💼",weather:"🌦️",science:"🔬",culture:"🎨",family:"👨‍👩‍👧",animation:"✏️",classic:"📼",religious:"🕊️",legislative:"🏛️",shop:"🛍️",auto:"🚗",outdoor:"🏕️",public:"📡",relax:"🌿"};
 function render(){
   const q=document.getElementById('q').value.toLowerCase().trim();
+  channelSummarySync();
+  const favoritesOnly=channelFilter==="favorites";
+  const browseToggle=document.getElementById('browseToggle');
+  if(browseToggle)browseToggle.hidden=favoritesOnly;
   renderTop();
+  if(favoritesOnly){
+    list.hidden=true;
+    preserveOpenGroups=null;
+    markPlayingByKey();
+    return;
+  }
+  list.hidden=false;
   list.innerHTML="";
   const isRadio=g=>g.startsWith("📻");
   const byGroup=channelsByGroup();
@@ -1760,7 +2012,12 @@ function render(){
   const tvGroups=browseMode==="categories"
     ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
     : orderWithPins(orderedGroups().filter(g=>!isRadio(g)));
-  [["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]].forEach(([title,gs])=>{
+  const groupSections=channelFilter==="tv"
+    ?[["📺 TV Channels",tvGroups]]
+    :channelFilter==="radio"
+      ?[["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]]
+      :[["📺 TV Channels",tvGroups],["📻 Radio Stations",orderWithPins(orderedGroups().filter(isRadio))]];
+  groupSections.forEach(([title,gs])=>{
     const visible=gs.filter(g=>{const ig=catMap.get(g)||byGroup.get(g)||[];return !q||ig.some(c=>c.name.toLowerCase().includes(q)||g.toLowerCase().includes(q));});
     if(!visible.length)return;
     const col=document.createElement('div');
@@ -1867,7 +2124,7 @@ function loadText(text,label){
   try{resolveSavedTvg();}catch(e){}
   try{
     render();
-    if(channels.length&&!list.children.length)renderFallback();
+    if(channels.length&&channelFilter==="all"&&!list.children.length)renderFallback();
   }catch(e){
     try{renderFallback();}catch(_){}
   }
@@ -5056,6 +5313,18 @@ function applyStatic(){
  var own=byId("own");if(own)own.placeholder=d.ownPh;
  setText(byId("loadOwn"),d.loadLink);setText(byId("ownFileLabel"),d.upload);setText(byId("ownStatus"),d.ownNote);
  setText(byId("browseCountries"),d.countries);setText(byId("browseCategories"),d.categories);
+ var navCopy={
+  en:{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"},
+  sq:{watch:"Shiko",browse:"Shfleto kanalet",about:"Rreth nesh",menu:"Hap menunë",close:"Mbyll menunë"},
+  it:{watch:"Guarda",browse:"Sfoglia i canali",about:"Chi siamo",menu:"Apri il menu",close:"Chiudi il menu"},
+  de:{watch:"Ansehen",browse:"Kanäle entdecken",about:"Über uns",menu:"Menü öffnen",close:"Menü schließen"},
+  fr:{watch:"Regarder",browse:"Parcourir les chaînes",about:"À propos",menu:"Ouvrir le menu",close:"Fermer le menu"},
+  es:{watch:"Ver",browse:"Explorar canales",about:"Acerca de",menu:"Abrir menú",close:"Cerrar menú"},
+  tr:{watch:"İzle",browse:"Kanallara göz at",about:"Hakkında",menu:"Menüyü aç",close:"Menüyü kapat"}
+ }[lang]||{watch:"Watch",browse:"Browse channels",about:"About",menu:"Open site menu",close:"Close site menu"};
+ setText(byId("navWatch"),navCopy.watch);setText(byId("navBrowse"),navCopy.browse);setText(byId("navAbout"),navCopy.about);
+ setText(byId("navGuideBtn"),d.guide);setText(byId("navNewsBtn"),d.news);
+ var menuBtn=byId("siteMenuBtn");if(menuBtn){menuBtn.dataset.menuOpenLabel=navCopy.menu;menuBtn.dataset.menuCloseLabel=navCopy.close;menuBtn.setAttribute("aria-label",menuBtn.getAttribute("aria-expanded")==="true"?navCopy.close:navCopy.menu);}
  setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);
  setText(byId("guideBtn"),d.guide);setText(byId("newsBtn"),d.news);
  Array.prototype.forEach.call(document.querySelectorAll(".eagleListenBtn"),function(b){
@@ -5063,6 +5332,19 @@ function applyStatic(){
    setText(b,on?d.listenStop:d.listen);
    b.setAttribute("aria-label",on?d.stopListenAria:d.listenAria);});
  window.__eagleI18n=d;
+ var filterCopy={
+  en:{labels:{all:"All",tv:"TV",radio:"Radio",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"},
+  sq:{labels:{all:"Të gjitha",tv:"TV",radio:"Radio",favorites:"⭐ Të preferuarat"},group:"Filtro kanalet",loaded:"U ngarkuan {channels} kanale nga {countries} shtete",loadedSingle:"U ngarkua {channels} kanal nga {countries} shtet",favorites:"{count} kanale të preferuara",favoriteSingle:"{count} kanal i preferuar"},
+  it:{labels:{all:"Tutti",tv:"TV",radio:"Radio",favorites:"⭐ Preferiti"},group:"Filtra canali",loaded:"Caricati {channels} canali da {countries} paesi",loadedSingle:"Caricato {channels} canale da {countries} paese",favorites:"{count} preferiti salvati",favoriteSingle:"{count} preferito salvato"},
+  de:{labels:{all:"Alle",tv:"TV",radio:"Radio",favorites:"⭐ Favoriten"},group:"Kanäle filtern",loaded:"{channels} Kanäle aus {countries} Ländern geladen",loadedSingle:"{channels} Kanal aus {countries} Land geladen",favorites:"{count} gespeicherte Favoriten",favoriteSingle:"{count} gespeicherter Favorit"},
+  fr:{labels:{all:"Tout",tv:"TV",radio:"Radio",favorites:"⭐ Favoris"},group:"Filtrer les chaînes",loaded:"{channels} chaînes chargées depuis {countries} pays",loadedSingle:"{channels} chaîne chargée depuis {countries} pays",favorites:"{count} favoris enregistrés",favoriteSingle:"{count} favori enregistré"},
+  es:{labels:{all:"Todo",tv:"TV",radio:"Radio",favorites:"⭐ Favoritos"},group:"Filtrar canales",loaded:"Se cargaron {channels} canales de {countries} países",loadedSingle:"Se cargó {channels} canal de {countries} país",favorites:"{count} favoritos guardados",favoriteSingle:"{count} favorito guardado"},
+  tr:{labels:{all:"Tümü",tv:"TV",radio:"Radyo",favorites:"⭐ Favoriler"},group:"Kanalları filtrele",loaded:"{countries} ülkeden {channels} kanal yüklendi",loadedSingle:"{countries} ülkeden {channels} kanal yüklendi",favorites:"{count} kayıtlı favori",favoriteSingle:"{count} kayıtlı favori"}
+ }[lang]||{labels:{all:"All",tv:"TV",radio:"Radio",favorites:"⭐ Favourites"},group:"Filter channels",loaded:"Loaded {channels} channels from {countries} countries",loadedSingle:"Loaded {channels} channel from {countries} country",favorites:"{count} saved favourites",favoriteSingle:"{count} saved favourite"};
+ window.__eagleChannelFilterCopy=filterCopy;
+ var filterGroup=byId("channelFilters");if(filterGroup)filterGroup.setAttribute("aria-label",filterCopy.group);
+ if(typeof window.channelFilterSync==="function")window.channelFilterSync();
+ if(typeof window.channelSummarySync==="function")window.channelSummarySync();
  var asp=byId("aspectBtn");if(asp&&/Fit|Fill|Përshtat|Mbush|Adatta|Riempi|Einpassen|Füllen|Ajuster|Remplir|Ajustar|Rellenar|Sığdır|Doldur/.test(asp.textContent))setText(asp,asp.getAttribute("aria-pressed")==="true"?d.fill:d.fit);
  var qs=byId("qualitySel");if(qs&&qs.options[0])qs.options[0].textContent=d.quality;
  var as=byId("audioSel");if(as&&as.options[0]&&/Audio|Ses/.test(as.options[0].textContent))as.options[0].textContent=d.audio;
