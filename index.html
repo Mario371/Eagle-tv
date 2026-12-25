@@ -1471,7 +1471,105 @@ async function copyDiagnostic(){
     if(msg)msg.textContent='Could not copy stream info in this browser.';
   }
 }
-function ytFrameRemove(){const f=document.getElementById('ytFrame');if(f)f.remove();}
+function ytFrameRemove(){
+  const f=document.getElementById('ytFrame');if(f)f.remove();
+  const b=document.getElementById('ytSoundBtn');if(b)b.remove();
+  if(window.__eagleYtKickTimers){window.__eagleYtKickTimers.forEach(clearTimeout);window.__eagleYtKickTimers=null;}
+}
+/* ▶ YouTube autoplay (Ed, 2026-12-25): tapping a result/channel must
+   start playing by itself — no second press inside YouTube's player.
+   autoplay=1 was already in the embed URL, but iPhone/iPad Safari
+   refuses UNMUTED autoplay in a cross-origin iframe even when the
+   iframe is created inside Ed's tap, so it sat on YouTube's play
+   button. The reliable route there is: start muted (always allowed),
+   then unmute through YouTube's own IFrame API straight away — the
+   tap's user-activation is still live while the player loads, so
+   sound normally comes on by itself within a second. If a browser
+   still refuses the unmute, a small "Tap for sound" button (that
+   tap is a fresh gesture the API honours) is the honest fallback —
+   never a silently muted video with no way to know. Browsers that
+   allow unmuted autoplay after a tap (desktop/Android/TV) keep
+   starting with sound directly. enablejsapi + origin also let us
+   send playVideo on ready for browsers that ignore autoplay=1. */
+function ytIsIOS(){
+  const ua=navigator.userAgent||'';
+  return /iPhone|iPad|iPod/.test(ua)||
+    (navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
+}
+function ytEmbedUrl(raw){
+  let mutedStart=false,url=String(raw||'');
+  try{
+    const u=new URL(url);
+    u.searchParams.set('autoplay','1');
+    u.searchParams.set('playsinline','1');
+    u.searchParams.set('rel','0');
+    u.searchParams.set('enablejsapi','1');
+    if(location.origin&&location.origin!=='null')
+      u.searchParams.set('origin',location.origin);
+    const gesture=!!(navigator.userActivation&&navigator.userActivation.isActive);
+    mutedStart=ytIsIOS()||!gesture;
+    if(mutedStart)u.searchParams.set('mute','1');
+    else u.searchParams.delete('mute');
+    url=u.toString();
+  }catch(e){}
+  return {url:url,mutedStart:mutedStart};
+}
+function ytCommand(f,func,args){
+  try{
+    if(f&&f.contentWindow)
+      f.contentWindow.postMessage(JSON.stringify(
+        {event:'command',func:func,args:args||[]}),'https://www.youtube.com');
+  }catch(e){}
+}
+function ytSoundLabel(){
+  let l='en';
+  try{l=(localStorage.getItem('eagleTvLang')||'').slice(0,2).toLowerCase();}catch(e){}
+  if(!l||l==='au')l=(navigator.language||'en').slice(0,2).toLowerCase();
+  return ({sq:'🔊 Prek për zërin',it:'🔊 Tocca per l’audio',
+    de:'🔊 Tippen für Ton',fr:'🔊 Touchez pour le son',
+    es:'🔊 Toca para el sonido',tr:'🔊 Ses için dokun'})[l]||
+    '🔊 Tap for sound';
+}
+function ytAutoplayKick(f,mutedStart){
+  let confirmedSound=!mutedStart;
+  const btn=document.getElementById('ytSoundBtn');
+  const onMsg=e=>{
+    if(!/youtube(-nocookie)?\.com$/.test(String(e.origin||'').replace(/^https?:\/\//,'')))return;
+    let d=e.data;
+    try{if(typeof d==='string')d=JSON.parse(d);}catch(err){return;}
+    if(!d)return;
+    const info=d.info||{};
+    if(info.muted===false||(typeof info.volume==='number'&&info.volume>0&&info.muted===false)){
+      confirmedSound=true;
+      const b=document.getElementById('ytSoundBtn');if(b)b.remove();
+    }
+    if(d.event==='onReady'||d.event==='onStateChange'){
+      ytCommand(f,'playVideo');
+      if(mutedStart&&!confirmedSound){
+        ytCommand(f,'unMute');ytCommand(f,'setVolume',[100]);
+      }
+    }
+  };
+  window.addEventListener('message',onMsg);
+  const kick=()=>{
+    if(!document.body.contains(f)){window.removeEventListener('message',onMsg);return;}
+    try{
+      if(f.contentWindow)f.contentWindow.postMessage(
+        JSON.stringify({event:'listening',id:'ytFrame'}),'https://www.youtube.com');
+    }catch(e){}
+    ytCommand(f,'playVideo');
+    if(mutedStart&&!confirmedSound){
+      ytCommand(f,'unMute');ytCommand(f,'setVolume',[100]);ytCommand(f,'playVideo');
+    }
+  };
+  f.addEventListener('load',kick);
+  window.__eagleYtKickTimers=[250,800,1600,3000,5000].map(ms=>setTimeout(kick,ms));
+  setTimeout(()=>window.removeEventListener('message',onMsg),30000);
+  if(btn)btn.addEventListener('click',()=>{
+    ytCommand(f,'unMute');ytCommand(f,'setVolume',[100]);ytCommand(f,'playVideo');
+    confirmedSound=true;btn.remove();
+  });
+}
 // 🏠 Home (Ed, 2026-12-25): stop whatever is playing — TV, radio or
 // YouTube Live — and return to the first news standby screen, where
 // Listen and the standby music live, without leaving the app.
@@ -1520,12 +1618,26 @@ function play(ch,el,opts){
     document.getElementById('radioWall').style.display="none";rfShow(ch,false);
     const poster=document.getElementById('prePlayPoster');if(poster)poster.classList.add('hide');if(window.__eagleStopStandbyMusic)window.__eagleStopStandbyMusic();
     ytFrameRemove();
+    const ytEmbed=ytEmbedUrl(ch.url);
     const f=document.createElement('iframe');f.id='ytFrame';
-    f.src=ch.url;f.title=ch.name;
-    f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.title=ch.name;
+    /* Permissions BEFORE src, and src only once in the page, so the
+       browser grants autoplay delegation to this iframe from the
+       first load — still inside Ed's tap. */
+    f.setAttribute('allow','accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen; web-share');
     f.setAttribute('allowfullscreen','');
+    f.referrerPolicy='strict-origin-when-cross-origin';
     f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:#000';
-    document.getElementById('playerWrap').appendChild(f);
+    const wrap=document.getElementById('playerWrap');
+    wrap.appendChild(f);
+    if(ytEmbed.mutedStart){
+      const sb=document.createElement('button');
+      sb.id='ytSoundBtn';sb.type='button';sb.textContent=ytSoundLabel();
+      sb.style.cssText='position:absolute;right:12px;bottom:52px;z-index:4;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid #E5B84B;background:rgba(11,15,25,.88);color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)';
+      wrap.appendChild(sb);
+    }
+    f.src=ytEmbed.url;
+    ytAutoplayKick(f,ytEmbed.mutedStart);
     now.textContent="▶ "+ch.name;
     document.getElementById('playerMsg').textContent=ch.url.indexOf('live_stream')>=0?"Official YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.":"Playing in YouTube's own player, inside Eagle TV.";
     window.scrollTo({top:0,behavior:scrollBehavior()});
@@ -5745,14 +5857,19 @@ document.addEventListener('keydown',function(e){
     var pastedId=ytVideoIdFrom(q);
     if(pastedId){
       ytLast=null;ytRender();
+      /* Play NOW, inside the tap/submit gesture — waiting for the
+         title lookup first used to spend the gesture, so YouTube
+         then demanded a second press on its own play button. The
+         real title fills in a moment later. */
+      ytPlayVideo({id:pastedId,title:'YouTube video',channel:'',thumb:''});
       ytFetchJson('https://www.youtube.com/oembed?format=json&url='+
         encodeURIComponent('https://www.youtube.com/watch?v='+pastedId),8000)
         .then(function(d){
-          ytPlayVideo({id:pastedId,title:d.title||'YouTube video',
-            channel:d.author_name||'',thumb:d.thumbnail_url||''});
-        }).catch(function(){
-          ytPlayVideo({id:pastedId,title:'YouTube video',channel:'',thumb:''});
-        });
+          if(!d||!d.title)return;
+          var nowEl=document.getElementById('now');
+          if(nowEl&&document.getElementById('ytFrame'))
+            nowEl.textContent='▶ '+d.title;
+        }).catch(function(){});
       return;
     }
     ytLast={q:q,liveOnly:!!liveOnly,state:'searching',results:[]};

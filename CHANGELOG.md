@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- ▶ YouTube autoplay: tapping a search result, a YouTube Live
+  channel or a pasted YouTube link now starts playing by itself —
+  no second press inside YouTube's player. iPhones refuse unmuted
+  autoplay in an embedded player, so there it starts muted for a
+  moment and Eagle TV turns the sound on straight away through
+  YouTube's own player controls; if a browser still refuses, a
+  small "Tap for sound" button appears instead of silent video.
+  Desktop/Android/TV browsers start with sound directly
+
 - 📻 Radio playback fix: radio stations (MP3/AAC streams, not
   HLS) were being handed to the HLS engine, which cannot play
   them and needs CORS most stations do not send — so stations
