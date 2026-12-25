@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🟣 Popular Twitch channels now start closed (Ed's photo: the
+  list stayed open). It is a proper group header like every
+  other group — press to open, and it opens while typing/
+  searching so suggestions show; real Twitch search results
+  still show straight away. Entering the Twitch or YouTube
+  tab also resets Popular Twitch / Official YouTube Live to
+  closed, so nothing stays open unless pressed or searched.
+
 - 🎯 ChatGPT-review sensible bits (Ed approved): weather and
   horoscope side panels now load lazily — nothing is fetched for
   them until the wide-screen rail (>=1400px) is actually visible
