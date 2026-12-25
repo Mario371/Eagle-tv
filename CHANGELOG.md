@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Fullscreen picture centring on TVs: on Ed's LG the wide-screen
+  sidebar padding leaked into fullscreen, shifting the picture
+  right, cropping the right side and leaving a thin coloured line
+  at the left edge. Fullscreen now removes the page padding and
+  fixed sidebar/rail/ticker bars, fills the screen exactly and
+  centres the picture (old 4:3 films get even black bars both
+  sides); Fit/Fill picture shape still works as before
+
 - ▶ YouTube autoplay: tapping a search result, a YouTube Live
   channel or a pasted YouTube link now starts playing by itself —
   no second press inside YouTube's player. iPhones refuse unmuted

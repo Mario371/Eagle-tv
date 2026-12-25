@@ -95,7 +95,7 @@ h1{margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-
 #eagleClock:hover{background:rgba(255,255,255,.07)}
 #eagleClock:focus-visible{outline:3px solid #dbe7ff;outline-offset:2px}
 @media(max-width:640px){header{align-items:flex-start}.brand{flex:1 1 100%}.headerActions{margin-left:0;width:100%;justify-content:space-between;gap:10px;flex-wrap:nowrap}#eagleClock{font-size:1rem;padding:10px 14px;min-width:104px;flex:0 0 auto}.headerActions a{flex:0 1 auto;text-align:center}}
-#playerWrap{background:#000;position:relative}video{position:relative;z-index:2;width:100%;max-height:56vh;background:#000;display:block}
+#playerWrap{background:#000;position:relative;width:100%;margin:0 auto;overflow:hidden;border:0;outline:0}video{position:relative;z-index:2;width:100%;max-height:56vh;background:#000;display:block;margin:0 auto;border:0;outline:0;object-fit:contain;object-position:center}video:focus{outline:0}
 #now{padding:6px 20px 2px;font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:900;color:#f5c542}
 .controls{padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap}
 button,input{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid #334;background:#16203f;color:#fff}
@@ -400,10 +400,18 @@ body.hideFailed .ch.dead,body.hideFailed .ch.blocked{display:none}
 @media(min-width:1280px) and (min-height:700px){
   body{padding-left:clamp(28px,3vw,72px);padding-right:clamp(28px,3vw,72px)}
 }
-#playerWrap:fullscreen{background:#000}
-#playerWrap:fullscreen video{width:100%;height:100%;max-height:none}
-#playerWrap:-webkit-full-screen{background:#000}
-#playerWrap:-webkit-full-screen video{width:100%;height:100%;max-height:none}
+/* 📺 Fullscreen centring (Ed's LG, 2026-12-25): the wide-screen sidebar
+   padding (212px left / 276px right, added by the stage layout) must never
+   leak into fullscreen — on the LG it shifted the picture right, cropped
+   the right side and left a thin coloured line at the left edge. While
+   anything is fullscreen: no body padding, no fixed sidebar/rail/ticker/
+   back-to-top/mini bar, and the player fills the screen exactly, centred.
+   Fit/Fill still works: aspectSync sets object-fit inline (contain/cover),
+   which these rules deliberately do not override. */
+body.eagleFs,body:has(:fullscreen),body:has(:-webkit-full-screen){padding:0!important;background:#000}
+body.eagleFs #eagleSide,body.eagleFs #eagleRail,body.eagleFs #eagleTicker,body.eagleFs #backTop,body.eagleFs #miniNow{display:none!important}
+#playerWrap:fullscreen,#playerWrap:-webkit-full-screen,video:fullscreen,video:-webkit-full-screen,#ytFrame:fullscreen,#ytFrame:-webkit-full-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;background:#000}
+#playerWrap:fullscreen video,#playerWrap:-webkit-full-screen video,#playerWrap:fullscreen iframe,#playerWrap:-webkit-full-screen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;outline:0!important;object-position:center;background:#000}
 /* ⭐ Favourites backup, tucked inside the Favourites section */
 .favBackup{padding:2px 14px 14px;border-top:1px solid #24305a;margin-top:2px}
 .favBackupTitle{font-size:13px;font-weight:800;letter-spacing:.06em;color:#f5c542;margin:10px 0 4px}
@@ -7283,6 +7291,22 @@ document.addEventListener("keydown",function(e){
     sud.sel=r*9+c;sudRender();
   }
 });
+})();
+</script>
+<script>
+/* 📺 Fullscreen class for the CSS above: some TV browsers (LG webOS) keep
+   the page layout (sidebar padding, fixed bars) around a fullscreen video
+   instead of isolating it, so flag fullscreen on <body> ourselves. Covers
+   the native-controls fullscreen button on the video, the player wrap and
+   the YouTube iframe alike. */
+(function(){
+  function sync(){
+    var fs=document.fullscreenElement||document.webkitFullscreenElement||null;
+    document.body.classList.toggle('eagleFs',!!fs);
+  }
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+  sync();
 })();
 </script>
 </body>
