@@ -2,6 +2,10 @@
 
 ## Unreleased — feature freeze
 
+- 🦅 Restored the full Eagle TV player (the 23 Dec version)
+  after an experimental replacement left the main page with
+  no channels; playlist and Lite were untouched
+
 - 🔊 Presenter/music follow the phone volume and silent
   switch: Loudspeaker now uses the iOS `ambient` audio
   session (loudspeaker route, obeys silent + phone volume)
