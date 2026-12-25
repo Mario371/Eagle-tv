@@ -4065,6 +4065,7 @@ document.addEventListener('keydown',e=>{
     if(msg)msg.textContent=wasFav?('☆ Removed '+cleanItemName(currentItem.name)+' from My Favourites.'):('⭐ Added '+cleanItemName(currentItem.name)+' to My Favourites.');
   }else if(key==='s'){
     e.preventDefault();
+    if(window.__eagleOpenTabList)window.__eagleOpenTabList();
     const q=document.getElementById('q');
     if(q){q.scrollIntoView({behavior:scrollBehavior(),block:'center'});q.focus({preventScroll:true});q.select();}
   }else if(key==='b'){
@@ -5840,6 +5841,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     tr:['TV','Radyo','Favoriler','YouTube Live','Twitch']};
   var MODES=['tv','radio','fav','youtube','twitch'];
   var mode='tv';
+  var tabOpen=true; /* Ed: pressing the active tab again hides its list; pressing again shows it */
   var favOpened=false;
   try{var saved=localStorage.getItem('eagleTvTab');if(MODES.indexOf(saved)>=0)mode=saved;}catch(e){}
   var style=document.createElement('style');
@@ -5847,6 +5849,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleTabs{display:flex;gap:8px;margin:6px 20px 2px;flex-wrap:wrap}'+
     '#eagleTabs button{flex:1 1 auto;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);color:var(--text,#fff);font:700 16px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
     '#eagleTabs button[aria-pressed="true"]{background:#E5B84B;border-color:#E5B84B;color:#0B0F19;font-weight:800}'+
+    '#eagleTabs button.tabClosed{background:transparent;border:2px solid #E5B84B;color:var(--text,#fff);font-weight:800}'+
+    'body.eagleTabClosed .controls,body.eagleTabClosed #installHint,body.eagleTabClosed #browseToggle,body.eagleTabClosed #podPanel,body.eagleTabClosed #topSections,body.eagleTabClosed #list,body.eagleTabClosed #ytSearchBox,body.eagleTabClosed #ytResults,body.eagleTabClosed #twSearchBox,body.eagleTabClosed #twResults,body.eagleTabClosed #cinemaRail{display:none!important}'+
+    'body.eagleCinemaLayout.eagleTabClosed{padding-right:0}'+
     '#eagleTabs button:focus-visible{outline:2px solid #E5B84B;outline-offset:3px}'+
     '#eagleTabs button[data-tab="youtube"],#eagleTabs button[data-tab="twitch"]{display:inline-flex;align-items:center;justify-content:center;gap:7px}'+
     '.twLogo{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#9146FF;color:#fff;font:900 15px system-ui;flex:0 0 auto}'+
@@ -6350,6 +6355,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       b.setAttribute('aria-label',labels[i]);
       b.setAttribute('aria-pressed',b.dataset.tab===mode?'true':'false');
       b.setAttribute('aria-selected',b.dataset.tab===mode?'true':'false');
+      b.setAttribute('aria-expanded',(b.dataset.tab===mode&&tabOpen)?'true':'false');
+      b.classList.toggle('tabClosed',b.dataset.tab===mode&&!tabOpen);
     });
     var str=YT_STR[lang()]||YT_STR.en;
     var inp=document.getElementById('ytSearchInput');
@@ -6373,6 +6380,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return !!(q&&q.value.trim());
   }
   function apply(){
+    document.body.classList.toggle('eagleTabClosed',!tabOpen);
     syncLabels();
     var seek=searching();
     Array.prototype.forEach.call(list.children,function(col){
@@ -6407,13 +6415,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     badgeYt();
   }
   function setMode(m){
-    /* Pressing a tab is a fresh start: clear any search that was
-       hiding every other channel (Ed's LG: one channel left). */
+    /* Ed: tabs toggle. Pressing the already-active tab hides its
+       list/panel below (playback keeps playing); pressing it again
+       shows it back exactly as it was. Pressing a different tab
+       opens that one. */
+    if(m===mode&&tabOpen){tabOpen=false;apply();return;}
+    if(m===mode&&!tabOpen){tabOpen=true;apply();return;}
+    /* Pressing a different tab is a fresh start: clear any search
+       that was hiding every other channel (Ed's LG: one channel
+       left). */
     var qEl=document.getElementById('q');
     if(qEl&&qEl.value){qEl.value='';
       var cb=document.getElementById('clearSearchBtn');if(cb)cb.hidden=true;
       try{qEl.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
-    mode=m;
+    mode=m;tabOpen=true;
     if(m!=='fav')favOpened=false;
     /* Entering a tab starts its groups closed (Ed): Official
        YouTube Live only opens when pressed or while searching. */
@@ -6422,6 +6437,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     try{localStorage.setItem('eagleTvTab',m);}catch(e){}
     apply();
   }
+  /* Search shortcut / sidebar Search reopen a closed list first. */
+  window.__eagleOpenTabList=function(){
+    if(!tabOpen){tabOpen=true;apply();}
+  };
+  window.__eagleTabListOpen=function(){return tabOpen;};
+  /* Back/Escape with the list closed brings the list back (panels
+     above still close first via the earlier Back handler). */
+  document.addEventListener('keydown',function(e){
+    if(tabOpen)return;
+    var k=e.key||'';
+    var back=(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='Back'||
+      e.keyCode===461||e.keyCode===10009);
+    if(!back||e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target;
+    if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]'))return;
+    if(document.querySelector('#podPanel.open,#diagPanel.open,#newsPanel.open,#quizPanel.open,#holPanel.open,#guidePanel.open'))return;
+    var settings=document.getElementById('settingsPanel');
+    if(settings&&!settings.hidden)return;
+    e.preventDefault();e.stopPropagation();
+    tabOpen=true;apply();
+    var b=bar.querySelector('button[data-tab="'+mode+'"]');
+    if(b)b.focus();
+  },true);
   var obs=new MutationObserver(function(){apply();});
   obs.observe(list,{childList:true});
   obs.observe(top,{childList:true});
@@ -6506,7 +6544,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    ['▶ Live',function(){tab('youtube');}],
    ['🟣 Twitch',function(){tab('twitch');}],
    ['📺 Guide',function(){press('guideBtn');}],
-   ['🔍 Search',function(){var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
+   ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}]
   ].forEach(function(item){
     var b=document.createElement('button');b.type='button';
@@ -7720,7 +7758,7 @@ function quizEnd(){
     var last=errs.length?errs[errs.length-1]:null;
     var newParam=safe(function(){return new URLSearchParams(location.search).get('new');},null);
     return [
-      [d.rows.version,'build 148'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
+      [d.rows.version,'build 149'+(newParam?(' · ?new='+newParam):' · main link')+' · 2026-12-25'],
       [d.rows.host,location.hostname||'local file'],
       [d.rows.device,deviceSummary()],
       [d.rows.screen,(window.screen?screen.width+'×'+screen.height:'?')+' · window '+window.innerWidth+'×'+window.innerHeight],
@@ -8542,6 +8580,7 @@ function quizEnd(){
       '#cinemaRail details.country summary{font-size:17px;padding:14px 14px}'+
       '#cinemaRail :focus-visible{outline:3px solid #E5B84B;outline-offset:2px}'+
       '#eagleSide button.sideActive{background:#E5B84B;border-color:#E5B84B;color:#0B0F19}'+
+      '#eagleSide button.sideClosed{background:transparent;border:2px solid #E5B84B;color:#F1F5F9}'+
       'body.eagleCinemaLayout #eagleSide #eagleRail{display:none}'+
       'body.eagleCinema #cinemaRail{opacity:.14;filter:saturate(.45) brightness(.6);transition:opacity .35s ease,filter .35s ease}'+
       'body.eagleCinema #cinemaRail:focus-within{opacity:1;filter:none}'+
@@ -8609,13 +8648,16 @@ function quizEnd(){
   function syncSide(){
     var cur=document.querySelector('#eagleTabs button[aria-pressed="true"]');
     var mode=cur?cur.getAttribute('data-tab'):null;
+    var open=!cur||cur.getAttribute('aria-expanded')!=='false';
     var btns=sideButtons();
     for(var i=0;i<btns.length;i++){
       var tab=SIDE_TABS[i];
       if(!tab)continue;
       var on=(tab===mode);
-      btns[i].classList.toggle('sideActive',on);
+      btns[i].classList.toggle('sideActive',on&&open);
+      btns[i].classList.toggle('sideClosed',on&&!open);
       btns[i].setAttribute('aria-pressed',on?'true':'false');
+      btns[i].setAttribute('aria-expanded',(on&&open)?'true':'false');
     }
   }
   var btns=sideButtons();
@@ -8628,7 +8670,7 @@ function quizEnd(){
   try{
     var tabsEl=document.getElementById('eagleTabs');
     if(tabsEl&&window.MutationObserver){
-      new MutationObserver(syncSide).observe(tabsEl,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+      new MutationObserver(syncSide).observe(tabsEl,{attributes:true,subtree:true,attributeFilter:['aria-pressed','aria-expanded']});
     }
   }catch(e){}
   document.addEventListener('click',function(){setTimeout(syncSide,0);},true);

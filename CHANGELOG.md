@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🔀 Main tabs toggle open/closed (Ed): pressing TV, Radio,
+  Favourites, YouTube Live or Twitch opens it as before;
+  pressing the same tab again hides its list/panel below
+  (channels, search, groups, Podcasts, official/search
+  panels) while playback keeps playing and the player,
+  standby, Home, Support, Settings, More and tabs stay
+  visible with no empty gap; pressing it again shows it
+  back exactly as it was, search text and open groups
+  preserved. The active tab is gold when open and a gold
+  outline when closed, in the phone tab row and the Cinema
+  left menu alike; in Cinema the right rail hides and the
+  player takes the width. Back/Escape or the S search
+  shortcut reopens a closed list. Diagnostics shows
+  build 149. Main player only, Lite untouched.
+
 - 🧹 History/logo strip below the tabs removed (Ed's phone
   photo: the row of recent channel cards under Twitch was
   pushing everything down): the channel-logo row under
