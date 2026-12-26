@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Standby Tap headline and progress bar removed (Ed,
+  build 185): the visible "Tap headline to read" text and
+  the moving progress bar are gone completely. Tapping the
+  headline still opens the article, and the headline timing
+  and presenter-voice sync keep working in the background.
+  Listen + Mute, watchdog, removals, banner, zoom lock,
+  Santa, Eagle Info, tabs, favourites, own playlist TV
+  only, radio, Podcasts and playlist unchanged. Main
+  player only, Lite untouched.
+
 - 🧹 Standby headline counter removed (Ed, build 184): the
   "3 / 75" counter beside the standby progress bar is gone
   completely — no counter anywhere on the standby screen.
