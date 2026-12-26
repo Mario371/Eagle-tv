@@ -85,6 +85,24 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 LBC",
      "url": "https://media-ice.musicradio.com/LBCLondonMP3Low",
      "category": "news-talk"},
+    # KISS UK + BBC Radio 1Xtra (Ed, 2026-12-26): both free UK
+    # stations missing from the Radio Browser pick. KISS (the old
+    # Kiss 100) is Bauer's token-free MP3 (112 kbps, checked live
+    # 2026-12-26; not Kenya's Kiss 100, a different station).
+    # KISSTORY is deliberately NOT listed: its stream only works
+    # with an skey token that can stop working at any time.
+    # 1Xtra is the BBC's free HLS audio (320k, CORS *, segments
+    # checked live 2026-12-26).
+    {"group": "📻 Radio UK", "name": "📻 KISS UK",
+     "url": "https://live-bauerkiss.sharp-stream.com/kiss100.mp3",
+     "category": "pop",
+     "logo": "https://cdn-profiles.tunein.com/s6004/images/logod.png"},
+    {"group": "📻 Radio UK", "name": "📻 BBC Radio 1Xtra",
+     "url": "https://as-hls-ww-live.akamaized.net/pool_92079267/"
+            "live/ww/bbc_1xtra/bbc_1xtra.isml/"
+            "bbc_1xtra-audio=320000.norewind.m3u8",
+     "category": "hiphop",
+     "logo": "https://cdn-profiles.tunein.com/s20277/images/logod.png"},
     # Radio Shkodra (Ed, 2026-12-26): RTSH's Shkodra radio is not
     # in Radio Browser at all; this is its free public HLS stream
     # on the RTSH OTT CDN (AAC, CORS *, no token, checked live

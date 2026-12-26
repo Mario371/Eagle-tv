@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 📻 KISS UK + BBC Radio 1Xtra added (Ed, 2026-12-26):
+  both free UK stations were missing from Radio UK. KISS
+  (the old Kiss 100, not Kenya's Kiss 100) joins via Bauer's
+  token-free MP3 stream (112 kbps, checked live); BBC Radio
+  1Xtra via the BBC's free 320k HLS audio (CORS *, segments
+  checked live). Both are permanent curated entries, so they
+  survive every daily rebuild. KISSTORY was deliberately not
+  added: its stream only works with a special key that can
+  stop working at any time. Radio UK 33 → 35.
+
 - 📂 Single stream link loads as one channel (build 244, Ed
   pasted a Bluesky .m3u8 2026-12-26): some pasted links are
   one channel's HLS stream, not a channel list, and found

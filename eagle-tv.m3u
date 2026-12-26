@@ -1045,6 +1045,10 @@ https://audio-edge-3mayu.fra.h.radiomast.io/73055724-1141-41e2-a69b-24a6ca96c8e7
 https://listen-msmn.sharp-stream.com/nme2.mp3
 #EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.lbc.b97c4edb21" eagle-category="news-talk" group-title="📻 Radio UK",📻 LBC
 https://media-ice.musicradio.com/LBCLondonMP3Low
+#EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.kiss-uk.a5334d4b6f" tvg-logo="https://cdn-profiles.tunein.com/s6004/images/logod.png" eagle-category="pop" group-title="📻 Radio UK",📻 KISS UK
+https://live-bauerkiss.sharp-stream.com/kiss100.mp3
+#EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.bbc-radio-1xtra.b7a6e26711" tvg-logo="https://cdn-profiles.tunein.com/s20277/images/logod.png" eagle-category="hiphop" group-title="📻 Radio UK",📻 BBC Radio 1Xtra
+https://as-hls-ww-live.akamaized.net/pool_92079267/live/ww/bbc_1xtra/bbc_1xtra.isml/bbc_1xtra-audio=320000.norewind.m3u8
 #EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.back-a-bush-radio.af43c85bb6" tvg-logo="https://backabushradio.com/icons/icon-512.png" eagle-category="reggae" group-title="📻 Radio UK",📻 Back A Bush Radio
 https://backabushradio.com/stream
 #EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.tuffbong-reggae-radio.eb00dcd774" tvg-logo="https://tuffbong-reggae-radio.web.app/apple-touch-icon.png" eagle-category="reggae" group-title="📻 Radio UK",📻 Tuffbong Reggae Radio
