@@ -4008,7 +4008,7 @@ function liteSet(on){
    Guide panels (and ticker/back-to-top/mini bar) position:relative
    in normal flow at the page bottom — News lit gold but no panel
    appeared on screen (Ed, build 179). */
-body>*:not(.snowflake):not(#eagleSanta):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#podMini):not(script):not(style){position:relative;z-index:1}
+body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#podMini):not(script):not(style){position:relative;z-index:1}
 #miniNow{z-index:900}#guidePanel{position:fixed;z-index:1200}#newsPanel{position:fixed;z-index:1250;visibility:hidden;pointer-events:none}#newsPanel.open{visibility:visible;pointer-events:auto}#dvdSaver{z-index:950}
 /* Safe areas: keep header/footer clear of notch, home bar and in-app
    browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
@@ -4023,36 +4023,37 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
    z-index 0 like the snow, so it is behind the player, buttons,
    cards and text and never catches taps. No layout space is
    reserved for it, so nothing shifts. */
-#eagleSanta{position:fixed;left:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));width:clamp(403px,112vw,421px);height:auto;pointer-events:none;z-index:0!important;opacity:.95;overflow:visible;will-change:transform;filter:drop-shadow(0 0 12px rgba(255,210,110,.35));animation:eagleSantaFly 46s linear infinite}
-#eagleSanta .eagle-santa-bob{animation:eagleSantaBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-#eagleSanta .eagle-deer{animation:eagleSantaGallop .9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#eagleSanta{position:fixed;left:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));width:clamp(403px,112vw,421px);height:auto;pointer-events:none;z-index:0!important;opacity:.95;overflow:visible;will-change:transform;transform:translate3d(-680px,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:eagleSantaFly 46s linear infinite}
+#eagleSanta .eagle-santa-bob{animation:eagleSantaBob 3.6s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:center}
+#eagleSanta .eagle-deer{animation:eagleSantaGallop 1.3s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:center}
 #eagleSanta .eagle-deer-2{animation-delay:-.3s}
 #eagleSanta .eagle-deer-3{animation-delay:-.6s}
 #eagleSanta .eagle-santa-light{animation:eagleSantaGlow 1.6s ease-in-out infinite alternate}
 #eagleSanta .eagle-santa-light.eagle-l2{animation-delay:-.8s}
-#eagleSanta .eagle-santa-banner{animation:eagleSantaBannerWave 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:right center}
+#eagleSanta .eagle-santa-banner{animation:eagleSantaBannerWave 3.8s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:right center}
 #eagleSanta .eagle-santa-banner-text{animation:eagleSantaBannerTextFlip 46s linear infinite;transform-box:fill-box;transform-origin:center}
 #eagleSanta.santaPaused,#eagleSanta.santaPaused *{animation-play-state:paused!important}
 body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-full-screen) #eagleSanta,html[data-lite="1"] #eagleSanta{display:none!important}
 @keyframes eagleSantaFly{
   0%{transform:translate3d(-680px,0,0) scaleX(1)}
-  38%{transform:translate3d(calc(100vw + 30px),-8px,0) scaleX(1)}
-  42%{transform:translate3d(calc(100vw + 30px),-8px,0) scaleX(-1)}
-  50%{transform:translate3d(calc(100vw + 30px),-8px,0) scaleX(-1)}
+  38%{transform:translate3d(calc(100vw + 30px),0,0) scaleX(1)}
+  42%{transform:translate3d(calc(100vw + 30px),0,0) scaleX(-1)}
+  50%{transform:translate3d(calc(100vw + 30px),0,0) scaleX(-1)}
   88%{transform:translate3d(-680px,0,0) scaleX(-1)}
   92%{transform:translate3d(-680px,0,0) scaleX(1)}
   100%{transform:translate3d(-680px,0,0) scaleX(1)}
 }
-@keyframes eagleSantaBob{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-6px) rotate(.8deg)}}
-@keyframes eagleSantaGallop{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(-4px) rotate(2.2deg)}}
+@keyframes eagleSantaBob{0%,100%{transform:translate3d(0,0,0) rotate(-.3deg)}50%{transform:translate3d(0,-2px,0) rotate(.3deg)}}
+@keyframes eagleSantaGallop{0%,100%{transform:translate3d(0,0,0) rotate(-.8deg)}50%{transform:translate3d(0,-1px,0) rotate(.8deg)}}
 @keyframes eagleSantaGlow{from{opacity:.55}to{opacity:1}}
-@keyframes eagleSantaBannerWave{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-5px) rotate(1.1deg)}}
+@keyframes eagleSantaBannerWave{0%,100%{transform:translate3d(0,0,0) rotate(-.4deg)}50%{transform:translate3d(0,-2px,0) rotate(.4deg)}}
 /* Counter-flip only the banner words while Santa is off-screen turning
    round, so the greeting reads correctly in both directions. */
 @keyframes eagleSantaBannerTextFlip{0%,38%{transform:scaleX(1)}42%,88%{transform:scaleX(-1)}92%,100%{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#eagleSanta{display:none!important}}
 @media(max-width:560px){#eagleSanta{bottom:calc(56px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:700px){#eagleSanta{width:clamp(526px,56vw,596px)}}
+@media(min-width:1100px){.snowflake{text-shadow:none;will-change:transform}}
 
 </style>
 <script>
@@ -5981,7 +5982,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none;background:rgba(5,8,20,.94);border-top:2px solid #E5B84B;color:#fff;overflow:hidden;height:calc(43px + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;contain:layout paint}'+
     '#eagleTicker .tickLabel{background:#C8333A;color:#fff;font:800 14px system-ui;padding:5px 11px;margin:0 10px;border-radius:6px;flex:0 0 auto;letter-spacing:.06em}'+
     '#eagleTicker .tickViewport{flex:1 1 auto;min-width:0;overflow:hidden;contain:layout paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}'+
-    '#eagleTicker .tickTrack{display:inline-flex;width:max-content;white-space:nowrap;font:600 17px/1.25 system-ui;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}'+
+    '#eagleTicker .tickTrack{display:inline-flex;width:max-content;white-space:nowrap;font:600 17px/1.25 system-ui;letter-spacing:0;font-kerning:none;text-rendering:optimizeSpeed;-webkit-font-smoothing:antialiased;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}'+
     '#eagleTicker .tickTrack.tickRunning{will-change:transform}'+
     '#eagleTicker .tickCopy{display:inline-block;padding-right:52px}'+
     '@media (prefers-reduced-motion:reduce){#eagleTicker .tickViewport{-webkit-mask-image:none;mask-image:none}#eagleTicker .tickTrack{transform:none!important;will-change:auto;display:block;width:100%}#eagleTicker .tickCopy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-right:0}#eagleTicker .tickCopy:last-child{display:none}}'+
@@ -5989,7 +5990,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
     '@media (min-width:1100px){'+
       'body{padding-left:212px}'+
-      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
       '#eagleSide .sideBrand{font:800 26px Georgia,serif;color:#E5B84B;margin:2px 4px 0}'+
       '#eagleSide .sideSub{font:600 10px system-ui;letter-spacing:.14em;color:#94A3B8;margin:0 4px 14px}'+
       '#eagleSide button{text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid #232E47;background:rgba(20,27,45,.85);color:#F1F5F9;font:700 15px system-ui;cursor:pointer}'+
@@ -6001,7 +6002,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '}'+
     '@media (min-width:1400px){'+
       'body{padding-right:276px}'+
-      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto}'+
+      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
       '#eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:14px;color:#F1F5F9;font:14px/1.5 system-ui}'+
       '#eagleRail h3{margin:0 0 8px;font:800 13px system-ui;letter-spacing:.14em;color:#E5B84B}'+
       '#eagleRail .wxTemp{font:800 40px system-ui}'+
@@ -6011,6 +6012,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   function press(id){var el=document.getElementById(id);if(el)el.click();}
   function tab(m){var b=document.querySelector('#eagleTabs button[data-tab="'+m+'"]');if(b)b.click();
+    if(window.__eagleCinemaLayout&&window.__eagleCinemaLayout())return; /* centre stays fixed; rail scrolls itself */
     var t=document.getElementById('eagleTabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}
 
   var side=document.createElement('nav');side.id='eagleSide';side.setAttribute('aria-label','Eagle TV');
@@ -6025,7 +6027,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}],
    ['⋯ More',function(){press('moreBtn');}],
    ['📺 Guide',function(){press('guideBtn');}],
-   ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});q.focus();}}]
+   ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){if(!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout()))q.scrollIntoView({behavior:'smooth',block:'center'});try{q.focus({preventScroll:true});}catch(e){q.focus();}}}]
   ].forEach(function(item){
     var b=document.createElement('button');b.type='button';
     if(item[0]==='▶ Live'){b.innerHTML='<span class="ytLogo" aria-hidden="true"></span> Live';b.setAttribute('aria-label','YouTube Live');b.style.display='flex';b.style.alignItems='center';b.style.gap='8px';}
@@ -6159,9 +6161,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     phase=phase||0;
     if(tickAnim){try{tickAnim.cancel();}catch(e){}tickAnim=null;}
     if(!tickText||tickReduced||!tickTrack.animate){tickStop();return;}
-    var copyW=tickCopies[0].getBoundingClientRect().width;
+    var copyW=Math.round(tickCopies[0].getBoundingClientRect().width); /* integer px: fractional widths shimmer on webOS */
     if(!(copyW>0))return;
-    var duration=Math.max(8000,(copyW/60)*1000); /* constant ~60px/s */
+    var duration=Math.max(8000,(copyW/55)*1000); /* constant ~55px/s, calmer on TV */
     tickTrack.classList.add('tickRunning');
     tickAnim=tickTrack.animate([
       {transform:'translate3d(0,0,0)'},
@@ -6434,7 +6436,7 @@ footer{display:none!important}
   btn.addEventListener('click',function(){setOpen(panel.hidden);});
   document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)setOpen(false);});
-  window.__eagleOpenSettings=function(){setOpen(true);btn.scrollIntoView({behavior:'smooth',block:'center'});};
+  window.__eagleOpenSettings=function(){setOpen(true);if(!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout()))btn.scrollIntoView({behavior:'smooth',block:'center'});};
   /* Floating back-to-top: follows the scroll, press returns to main. */
   var top=document.createElement('button');top.id='backTop';top.type='button';
   top.textContent='↑';top.setAttribute('aria-label','Back to top');top.title='Back to top';
@@ -7050,15 +7052,34 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   style.textContent=
     '#cinemaRail{display:none}'+
     '@media (min-width:1280px) and (min-aspect-ratio:4/3){'+
-      'body.eagleCinemaLayout{padding-left:212px;padding-right:372px}'+
-      'body.eagleCinemaLayout header{justify-content:flex-end;padding:10px 20px 2px}'+
+      /* Build 193 (Ed LG video): centre stage LOCKED. The page itself
+         never scrolls in Cinema; only the left menu and right rail
+         scroll. Header stays visible compact at the top and the
+         player flexes to the space left, so D-pad focus can never
+         pull the picture/header off screen. Phone Broadcast is
+         outside this media query and unchanged. */
+      'html.eagleCinemaLock,html.eagleCinemaLock body{height:100%;overflow:hidden}'+
+      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(43px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+
+      'body.eagleCinemaLayout header{flex:0 0 auto;justify-content:flex-end;padding:6px 20px 4px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
-      'body.eagleFestive.eagleCinemaLayout header{display:block;padding:calc(10px + env(safe-area-inset-top,0px)) 0 4px}'+
-      'body.eagleFestive.eagleCinemaLayout header .brand{display:block}'+
-      'body.eagleFestive.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 283px)}'+
+      'body.eagleFestive.eagleCinemaLayout header{display:flex;align-items:center;gap:16px;padding:6px 20px 4px}'+
+      'body.eagleFestive.eagleCinemaLayout header .brand{display:block;flex:1 1 auto;min-width:0}'+
+      'body.eagleFestive.eagleCinemaLayout .festiveBanner{height:54px!important;min-height:54px!important;max-height:54px!important;width:min(640px,100%)!important;margin:0}'+
+      'body.eagleFestive.eagleCinemaLayout .festiveTitleArt{width:112px!important;max-width:112px!important;height:28px!important;max-height:28px!important}'+
+      'body.eagleFestive.eagleCinemaLayout .festiveTreeArt{height:44px!important;max-height:44px!important}'+
+      'body.eagleFestive.eagleCinemaLayout header .festiveGreeting{font-size:12.5px}'+
+      'body.eagleFestive.eagleCinemaLayout .headerActions{flex:0 0 auto;margin:0}'+
+      'body.eagleCinemaLayout #liteBanner,body.eagleCinemaLayout #installHint{flex:0 0 auto}'+
       'body.eagleCinemaLayout #eagleTabs{display:none!important}'+
-      'body.eagleCinemaLayout #playerWrap{border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
-      'body.eagleCinemaLayout #playerWrap video{max-height:calc(100vh - 252px)}'+
+      'body.eagleCinemaLayout #playerWrap{flex:1 1 auto;min-height:0;width:100%;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
+      'body.eagleCinemaLayout #playerWrap video,body.eagleCinemaLayout #playerWrap iframe{width:100%;height:100%;max-height:100%}'+
+      'body.eagleCinemaLayout #prePlayPoster.newsOn{position:absolute;inset:0;overflow:hidden}'+
+      'body.eagleCinemaLayout #standbyNews{max-height:100%;overflow-y:auto;overscroll-behavior:contain}'+
+      'body.eagleCinemaLayout #now{flex:0 0 auto;padding:5px 20px 1px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      'body.eagleCinemaLayout #epgNow,body.eagleCinemaLayout #signalPill,body.eagleCinemaLayout #connectionStatus{flex:0 0 auto;max-height:46px;overflow:hidden}'+
+      'body.eagleCinemaLayout #playerTools{flex:0 0 auto;max-height:24vh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}'+
+      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(59px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
+      'body.eagleCinemaLayout #backTop,body.eagleCinemaLayout #miniNow{display:none!important}'+
       'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
       '#cinemaRail .controls{padding:4px 10px 8px}'+
       '#cinemaRail #q{flex:1 1 100%;min-width:0;box-sizing:border-box}'+
@@ -7115,6 +7136,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       var wx=document.getElementById('eagleRail');
       if(side&&wx)side.appendChild(wx);
       document.body.classList.add('eagleCinemaLayout');
+      document.documentElement.classList.add('eagleCinemaLock');
+      try{window.scrollTo(0,0);}catch(e){}
     }else{
       movers.forEach(function(m){
         if(m.mark.parentNode)m.mark.parentNode.insertBefore(m.el,m.mark.nextSibling);
@@ -7123,6 +7146,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       var wx2=document.getElementById('eagleRail');
       if(wx2&&wx2.parentNode&&wx2.parentNode.id==='eagleSide')document.body.appendChild(wx2);
       document.body.classList.remove('eagleCinemaLayout');
+      document.documentElement.classList.remove('eagleCinemaLock');
     }
     applied=want;
     if(refocus){
@@ -7352,7 +7376,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   style.textContent=
     '#playerWrap{z-index:1}'+
     '#eagleAmbilight{position:absolute;z-index:0;pointer-events:none;'+
-    'filter:blur(64px) saturate(1.7);opacity:0;transition:opacity .8s ease}'+
+    'filter:blur(48px) saturate(1.7);opacity:0;transition:opacity .8s ease;transform:translate3d(0,0,0);backface-visibility:hidden}'+
     '#eagleAmbilight.on{opacity:.5}'+
     'body.eagleFs #eagleAmbilight{display:none!important}'+
     '@media (max-width:899px){#eagleAmbilight{display:none!important}}'+

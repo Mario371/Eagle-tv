@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Cinema centre lock + smoother Santa/ticker (build 193): on wide
+  TVs the page itself no longer scrolls — header stays visible
+  compact at the top, the player is locked in the centre and flexes
+  to the space left, and only the left menu / right rail scroll.
+  Settings opens as a scrollable overlay between the sides. Santa's
+  bob/gallop/banner wave are gentler with no drop-shadow repaint,
+  and the Eagle Info ticker loops on an integer pixel width at a
+  calmer constant speed. Phone Broadcast and Lite unchanged.
+
 - 🏷️ Playlist version (build 192): the builder's status.json now
   carries a build_id (successful-build stamp plus a short hash of
   the published entries, e.g. 20261226-0500-a1b2c3), and the
