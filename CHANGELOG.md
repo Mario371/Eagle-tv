@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🫧 Liquid Glass theme (Ed, build 187; idea adapted, not
+  pasted): a 13th theme in Settings → Theme — deep navy
+  background with soft blue/purple glow, frosted translucent
+  panels and channel cards, blue accent, specular top edge,
+  rounder corners. Classic Gold stays the default and all 12
+  existing themes are unchanged; theme names are not localised,
+  so "Liquid Glass" shows the same in all 7 languages. Blur is
+  only on a few large panels (guide, settings, mini bar);
+  cards use translucent fill so weaker TVs stay smooth, and
+  Lite mode strips blur/shadow as before. Nothing over the
+  video; snow behind content, ambilight, watchdog, nothing
+  pressed at start, removals, tabs, radio/Podcasts and the
+  playlist unchanged. Main player only, Lite untouched.
+
 - 🌈 Ambilight glow (Ed, build 186; StreamOS idea adapted,
   not pasted): while a TV channel plays on wide screens
   (desktop / Cinema / LG, 900px+), a soft blurred glow of the
