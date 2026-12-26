@@ -2737,6 +2737,31 @@ NEWS_LANGS = {
         "welcome": ("Witamy w wiadomościach Eagle TV. Oto dzisiejsze nagłówki z całego świata.",
                     "A później sport, z najnowszymi wynikami."),
     },
+    # Build 223 (Ed, 2026-12-26): Urdu, 18th language (RTL).
+    # Feeds: BBC اردو + DW اردو exact URLs follow BBC World
+    # Service / DW rdf patterns (aggregator-indexed; hosts
+    # blocked by local egress proxy); جیو اردو RSS answered
+    # 200 locally but its XML is malformed for the strict
+    # parser, so BBC/DW carry the shard if Geo fails.
+    # Section feeds are category-pattern guesses.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "ur": {
+        "world": "عالمی خبریں",
+        "sources": [(102, "BBC اردو", "https://feeds.bbci.co.uk/urdu/rss.xml"),
+                    (103, "DW اردو", "https://rss.dw.com/rdf/rss-urd-all"),
+                    (104, "جیو اردو", "https://urdu.geo.tv/rss")],
+        "sections": [(108, "کھیل", [("BBC اردو کھیل", "https://feeds.bbci.co.uk/urdu/sport/rss.xml"),
+                                      ("DW اردو کھیل", "https://rss.dw.com/rdf/rss-urd-sports")]),
+                     (109, "کاروبار", [("BBC اردو کاروبار", "https://feeds.bbci.co.uk/urdu/business/rss.xml"),
+                                         ("DW اردو معیشت", "https://rss.dw.com/rdf/rss-urd-eco")]),
+                     (110, "ٹیکنالوجی", [("BBC اردو ٹیکنالوجی", "https://feeds.bbci.co.uk/urdu/science/rss.xml"),
+                                           ("DW اردو سائنس", "https://rss.dw.com/rdf/rss-urd-sci")]),
+                     (111, "ثقافت", [("BBC اردو ثقافت", "https://feeds.bbci.co.uk/urdu/culture/rss.xml"),
+                                      ("DW اردو ثقافت", "https://rss.dw.com/rdf/rss-urd-cul")])],
+        "voices": {"female": "ur-PK-UzmaNeural", "male": "ur-PK-AsadNeural"},
+        "welcome": ("Eagle TV خبروں میں خوش آمدید۔ یہ آج دنیا بھر کی سرخیاں ہیں۔",
+                    "اور بعد میں کھیل، تازہ نتائج کے ساتھ۔"),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2883,7 +2908,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "ja": ("と", "パーセント"),
                  "hi": ("और", "प्रतिशत"),
                  "pt": ("e", "por cento"),
-                 "pl": ("i", "procent")}
+                 "pl": ("i", "procent"),
+                 "ur": ("اور", "فیصد")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2904,10 +2930,11 @@ _SPEECH_CURRENCY = {
     "hi": {"£": ("पाउंड", "पाउंड"), "€": ("यूरो", "यूरो"), "$": ("डॉलर", "डॉलर")},
     "pt": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
     "pl": {"£": ("funtów", "funt"), "€": ("euro", "euro"), "$": ("dolarów", "dolar")},
+    "ur": {"£": ("پاؤنڈ", "پاؤنڈ"), "€": ("یورو", "یورو"), "$": ("ڈالر", "ڈالر")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula", "pl": "przecinek"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula", "pl": "przecinek", "ur": "اعشاریہ"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2926,6 +2953,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "hi": {"k": "हज़ार", "m": "मिलियन", "bn": "अरब"},
     "pt": {"k": "mil", "m": "milhões", "bn": "mil milhões"},
     "pl": {"k": "tysięcy", "m": "milionów", "bn": "miliardów"},
+    "ur": {"k": "ہزار", "m": "ملین", "bn": "ارب"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -3064,6 +3092,10 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)tys\.", "tysięcy", text, flags=re.I)
         text = re.sub(r"(?<!\w)zł\b", "złotych", text, flags=re.I)
         text = re.sub(r"(?<!\w)itd\.", "i tak dalej", text, flags=re.I)
+    elif lang == "ur":
+        text = re.sub(r"(?<!\w)etc\.", "وغیرہ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "مجموعی ملکی پیداوار", text)
+        text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "مصنوعی ذہانت", text)
     return text
 
 def _clean_speech(text, lang="en"):

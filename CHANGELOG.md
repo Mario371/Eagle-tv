@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Urdu, 18th language (build 223): Ed approved Urdu
+  after Polish. Full Urdu UI in the main player and phone
+  remote (every translation key, parity-checked vs English),
+  auto-detected from the device language and pickable in
+  Settings (اردو), right-to-left like Arabic (letter-spacing
+  off so letters join; video, ticker scroll and phone
+  cursor stay physical LTR); Pakistani channels sorted top
+  via device region (ur→PK). Urdu news shard
+  (shards/news-ur.json) from BBC اردو, DW اردو and جیو اردو
+  with کھیل/کاروبار/ٹیکنالوجی/ثقافت sections, presenters
+  ur-PK-UzmaNeural (female) and ur-PK-AsadNeural (male),
+  verified in Microsoft's live edge voice list, and Urdu
+  speech prep. Lite untouched. NOTE: workflow git-add lines
+  still need shards/news-ur.json added (browser edit) so the
+  shard persists between Actions runs.
+
 - 🌍 Polish, 17th language (build 222): Ed approved Polish
   after Portuguese. Full Polish UI in the main player and
   phone remote (every translation key, parity-checked vs
