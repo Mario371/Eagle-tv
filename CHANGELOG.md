@@ -11,7 +11,13 @@
   playing through the normal HLS path. A direct .m3u8 link
   that blocks reading (CORS) is still added as one channel
   to try, with a plain note it may not play. Channel lists
-  unchanged. Main player only; Lite untouched.
+  unchanged. Also: a channel-list link the site blocks
+  (no CORS, e.g. apsattv) is fetched once through Eagle's
+  own function (https only, private/local/metadata hosts
+  blocked, 5 MB cap, must look like M3U, link not stored);
+  direct loading is tried first and the success message
+  says when Eagle fetched it. Drawer privacy wording
+  updated honestly. Main player only; Lite untouched.
 
 - 📂 Own playlist Load always answers (build 243, Ed reported
   2026-12-26): pressing Load my link could look like nothing
