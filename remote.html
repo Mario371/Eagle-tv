@@ -54,6 +54,12 @@ label{font-weight:800;display:block;margin-bottom:8px}
       <button data-cmd="mute" type="button">Mute</button>
       <button data-cmd="playpause" type="button">⏯ Play</button>
     </div>
+    <div class="row" style="grid-template-columns:repeat(3,1fr)">
+      <button data-cmd="seekback" id="seekBackBtn" type="button">⏪ −10s</button>
+      <button data-cmd="fullscreen" id="fsBtn" type="button">⛶ Full screen</button>
+      <button data-cmd="seekfwd" id="seekFwdBtn" type="button">+10s ⏩</button>
+    </div>
+    <p class="small" id="fsNote">Full screen works for YouTube, Twitch and TV. −10s / +10s works on YouTube and recordings; live TV/Twitch cannot rewind.</p>
   </div>
 
   <div class="card">
@@ -253,6 +259,23 @@ label{font-weight:800;display:block;margin-bottom:8px}
       airSay('No sensor data from this phone/browser — air mouse cannot work here. Touchpad still works.');
     }else start();
   });
+  /* Build 205: labels for the new buttons in Eagle's 7 languages,
+     following the phone's language. */
+  var LBL={
+    en:{back:'⏪ −10s',fs:'⛶ Full screen',fwd:'+10s ⏩',note:'Full screen works for YouTube, Twitch and TV. −10s / +10s works on YouTube and recordings; live TV/Twitch cannot rewind.'},
+    sq:{back:'⏪ −10s',fs:'⛶ Ekran i plotë',fwd:'+10s ⏩',note:'Ekrani i plotë punon për YouTube, Twitch dhe TV. −10s / +10s punon në YouTube dhe regjistrime; TV/Twitch drejtpërdrejt nuk kthehet.'},
+    it:{back:'⏪ −10s',fs:'⛶ Schermo intero',fwd:'+10s ⏩',note:'Lo schermo intero funziona per YouTube, Twitch e TV. −10s / +10s funziona su YouTube e registrazioni; TV/Twitch in diretta non si riavvolge.'},
+    de:{back:'⏪ −10s',fs:'⛶ Vollbild',fwd:'+10s ⏩',note:'Vollbild geht bei YouTube, Twitch und TV. −10s / +10s geht bei YouTube und Aufnahmen; Live-TV/Twitch kann nicht zurückspulen.'},
+    fr:{back:'⏪ −10s',fs:'⛶ Plein écran',fwd:'+10s ⏩',note:'Le plein écran marche pour YouTube, Twitch et la TV. −10s / +10s marche sur YouTube et les enregistrements ; TV/Twitch en direct ne se rembobine pas.'},
+    es:{back:'⏪ −10s',fs:'⛶ Pantalla completa',fwd:'+10s ⏩',note:'La pantalla completa funciona en YouTube, Twitch y TV. −10s / +10s funciona en YouTube y grabaciones; TV/Twitch en directo no retrocede.'},
+    tr:{back:'⏪ −10s',fs:'⛶ Tam ekran',fwd:'+10s ⏩',note:'Tam ekran YouTube, Twitch ve TV için çalışır. −10 sn / +10 sn YouTube ve kayıtlarda çalışır; canlı TV/Twitch geri sarılamaz.'}
+  };
+  var lang2=(navigator.language||'en').slice(0,2).toLowerCase();
+  var lb=LBL[lang2]||LBL.en;
+  document.getElementById('seekBackBtn').textContent=lb.back;
+  document.getElementById('fsBtn').textContent=lb.fs;
+  document.getElementById('seekFwdBtn').textContent=lb.fwd;
+  document.getElementById('fsNote').textContent=lb.note;
   window.__eagleRemoteTest={onOrient:onOrient,send:send,queue:function(){return queue.slice();},
     setPaired:function(v){paired=!!v;},prefillCode:function(){return prefillCode;},codeValue:function(){return document.getElementById('code').value;},pair:pair,airState:function(){return{on:airOn,events:airEvents,smDx:airSmDx,smDy:airSmDy,status:airStatus?airStatus.textContent:''};}};
   /* Restore a still-valid pairing after refresh. */

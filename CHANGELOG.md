@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote full screen + ±10s (build 205): Ed playing
+  YouTube could not press its fullscreen/fast-forward with the
+  Eagle pointer (cross-origin iframe — no page can click inside
+  it); normal TV remote could. Phone remote now has ⏪ −10s,
+  ⛶ Full screen and +10s ⏩ buttons (labels/note in 7 languages).
+  TV fullscreens the player container (YouTube/Twitch/TV/radio);
+  native fullscreen needs a gesture on the TV, so if the browser
+  refuses a phone command it falls back to CSS full screen
+  (player fills TV, sides/ticker hidden, cursor still above,
+  Back leaves it first). YouTube seek/play-pause/mute/volume go
+  through its official IFrame API (enablejsapi=1 already set),
+  currentTime tracked while paired, rapid ±10s presses stack.
+  Twitch/live seek is an honest on-screen message, not a fake
+  jump; recordings/podcasts seek the media element. Clicking the
+  picture with the pointer now toggles play/pause and never
+  focuses the iframe, so keys cannot get trapped inside
+  YouTube/Twitch. Lite untouched.
+
 - 📱 Phone remote links + QR (build 204): Settings > Phone
   remote now shows both links as readable text (TV:
   eagle-tv.pages.dev, phone: eagle-tv.pages.dev/remote.html)

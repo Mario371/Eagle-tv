@@ -8069,6 +8069,17 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 <style>
 #eagleRemoteCursor{position:fixed!important;z-index:2147483647!important;width:34px;height:34px;margin:-3px 0 0 -3px;pointer-events:none!important;display:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
 #eagleRemoteCursor svg{width:100%;height:100%}
+/* Build 205: phone-remote full screen. Native fullscreen needs a
+   user gesture on the TV itself, which a phone command is not, so
+   some browsers refuse it. This CSS full screen is the fallback:
+   player fills the whole TV, sides/ticker hidden, cursor (z max)
+   still floats above. Looks and behaves like full screen. */
+body.eagleRemoteFs{overflow:hidden!important}
+body.eagleRemoteFs #playerWrap{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:9000!important;background:#000}
+body.eagleRemoteFs #playerWrap video,body.eagleRemoteFs #playerWrap iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:#000}
+body.eagleRemoteFs #cinemaStage{left:0!important;right:0!important;bottom:0!important;z-index:9000!important}
+body.eagleRemoteFs #eagleSide,body.eagleRemoteFs #cinemaRail,body.eagleRemoteFs #eagleRail,body.eagleRemoteFs #eagleTicker,body.eagleRemoteFs .snowflake,body.eagleRemoteFs #eagleSanta{display:none!important}
+body.eagleRemoteFs #shareToast{z-index:9500!important}
 .eagleRemoteHover{outline:3px solid #E5B84B!important;outline-offset:2px}
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
 #settingsRemoteSection .remoteLinks{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0}
@@ -8081,7 +8092,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 #settingsRemoteSection .remoteQrCap{font-size:13px;font-weight:800;opacity:.9;margin-top:6px;max-width:190px}
 </style>
 <script>
-/* 📱 Phone remote (build 204 links+QR, was 203, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 205 fullscreen/seek, was 204, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
@@ -8112,8 +8123,13 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       cursor.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12 13 L9 21 Z" fill="#f3d27a" stroke="#121a3a" stroke-width="1.6"/></svg>';
     }
     /* Append to <html>, not <body>: body>* snow rule + Cinema fixed
-       stage stacking can bury/clip a body child (build 200 bug). */
-    if(cursor.parentNode!==document.documentElement)document.documentElement.appendChild(cursor);
+       stage stacking can bury/clip a body child (build 200 bug).
+       Build 205: in NATIVE fullscreen only the fullscreen element's
+       subtree is rendered, so the cursor moves inside it then, and
+       back to <html> on exit (fullscreenchange below). */
+    var fsEl=document.fullscreenElement||document.webkitFullscreenElement||null;
+    var parent=fsEl||document.documentElement;
+    if(cursor.parentNode!==parent)parent.appendChild(cursor);
     return cursor;
   }
   function paintCursor(){
@@ -8162,6 +8178,16 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     showCursor();
     cx=tx;cy=ty;paintCursor(); /* click at target, not lagging display pos */
     var el=document.elementFromPoint(tx,ty);
+    /* Build 205 (Ed: pointer could not use YouTube's own fullscreen/
+       seek — cross-origin iframe): never click/focus the iframe
+       itself, or keys get trapped inside YouTube/Twitch and the
+       cursor feels stuck. A click on the picture toggles
+       play/pause through the API instead; Full screen and ±10s
+       have their own phone buttons. Focus stays in Eagle. */
+    if(el&&(el.id==='ytFrame'||el.tagName==='IFRAME'||el.id==='v'||el.tagName==='VIDEO')){
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      playPause();return;
+    }
     var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
     if(hit){if(hit.focus)hit.focus();hit.click();}
     else key('Enter',13);
@@ -8176,6 +8202,173 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var rail=document.querySelector('#eagleRail,.eagleRail,#rail');
     if(rail)rail.scrollTop+=dy;else window.scrollBy(0,dy);
   }
+  /* ---- Build 205: full screen + ±10s + play/pause for embeds ----
+     Ed: YouTube playing, Eagle pointer could not press YouTube's
+     fullscreen or fast-forward (cross-origin iframe — no web page
+     can click inside it), normal TV remote could. Proper fix is
+     phone buttons acting from Eagle's side: fullscreen the player
+     container (works for YouTube/Twitch/TV/radio alike) and seek
+     YouTube through its official IFrame API (enablejsapi=1 is set
+     in ytEmbedUrl). Twitch is live-only here, so seek is an honest
+     message, not a fake jump. */
+  var PB={
+    en:{twitch:'Twitch is live — rewind/fast-forward is not available here.',live:'This live stream cannot be rewound or fast-forwarded.',ytWait:'YouTube did not answer — try ±10s again in a second.'},
+    sq:{twitch:'Twitch është drejtpërdrejt — kthimi/përshpejtimi nuk është i mundur këtu.',live:'Ky transmetim drejtpërdrejt nuk mund të kthehet ose përshpejtohet.',ytWait:'YouTube nuk u përgjigj — provo ±10s përsëri pas një sekonde.'},
+    it:{twitch:'Twitch è in diretta — indietro/avanti veloce non è disponibile qui.',live:'Questo flusso in diretta non può essere riavvolto o avanzato.',ytWait:'YouTube non ha risposto — riprova ±10s tra un secondo.'},
+    de:{twitch:'Twitch ist live — Zurück-/Vorspulen ist hier nicht möglich.',live:'Dieser Livestream kann nicht zurück- oder vorgespult werden.',ytWait:'YouTube hat nicht geantwortet — versuch ±10s gleich noch einmal.'},
+    fr:{twitch:'Twitch est en direct — retour/avance rapide non disponible ici.',live:'Ce flux en direct ne peut pas être rembobiné ni avancé.',ytWait:'YouTube n’a pas répondu — réessayez ±10s dans une seconde.'},
+    es:{twitch:'Twitch es en directo — retroceder/avanzar no está disponible aquí.',live:'Esta transmisión en directo no se puede retroceder ni avanzar.',ytWait:'YouTube no respondió — prueba ±10s otra vez en un segundo.'},
+    tr:{twitch:'Twitch canlı — geri/ileri sarma burada kullanılamıyor.',live:'Bu canlı yayın geri veya ileri sarılamaz.',ytWait:'YouTube yanıt vermedi — ±10 sn’yi bir saniye sonra tekrar deneyin.'}
+  };
+  function pb(){return PB[window.__eagleLang]||PB.en;}
+  function toast(m){
+    var el=document.getElementById('shareToast');if(!el)return;
+    el.textContent=m;el.classList.add('show');
+    clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('show');},2600);
+  }
+  function frameEl(){return document.getElementById('ytFrame');}
+  function frameKind(){
+    var f=frameEl();if(!f)return '';
+    var src=f.getAttribute('src')||f.src||'';
+    if(/player\.twitch\.tv/.test(src))return 'twitch';
+    if(/youtube(-nocookie)?\.com/.test(src))return 'youtube';
+    return 'embed';
+  }
+  var ytTime=null,ytDur=null,ytState=null,ytMuted=null,ytVol=null,ytAt=0,ytTrackTimer=null;
+  window.addEventListener('message',function(e){
+    if(!/youtube(-nocookie)?\.com$/.test(String(e.origin||'').replace(/^https?:\/\//,'')))return;
+    var d=e.data;try{if(typeof d==='string')d=JSON.parse(d);}catch(err){return;}
+    if(!d)return;
+    var info=d.info||{};
+    if(typeof info.currentTime==='number'){ytTime=info.currentTime;ytAt=Date.now();}
+    if(typeof info.duration==='number'&&info.duration>0)ytDur=info.duration;
+    if(typeof info.playerState==='number')ytState=info.playerState;
+    if(typeof info.muted==='boolean')ytMuted=info.muted;
+    if(typeof info.volume==='number')ytVol=info.volume;
+    if(d.event==='onStateChange'&&typeof info.playerState==='number')ytState=info.playerState;
+  });
+  function ytCmd(func,args){
+    var f=frameEl();if(!f||!f.contentWindow)return false;
+    try{
+      f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ytFrame'}),'https://www.youtube.com');
+      f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'https://www.youtube.com');
+      return true;
+    }catch(e){return false;}
+  }
+  function ytTrack(){
+    /* Keep currentTime fresh while a YouTube embed is up and the
+       phone is paired, so ±10s is instant. One tiny postMessage
+       a second; stops by itself when the embed goes away. */
+    if(ytTrackTimer)return;
+    ytTrackTimer=setInterval(function(){
+      if(frameKind()!=='youtube'){clearInterval(ytTrackTimer);ytTrackTimer=null;ytTime=null;ytState=null;return;}
+      var f=frameEl();
+      try{if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ytFrame'}),'https://www.youtube.com');}catch(e){}
+    },1000);
+  }
+  function activeMedia(){
+    var pod=document.getElementById('podAudio');
+    if(pod&&pod.src&&!pod.paused)return pod;
+    return media();
+  }
+  function seekBy(delta){
+    delta=Number(delta)||0;if(!delta)return 'none';
+    var kind=frameKind();
+    if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
+    if(kind==='youtube'){
+      ytTrack();
+      var doSeek=function(){
+        if(ytTime===null){toast(pb().ytWait);return;}
+        var target=Math.max(0,ytTime+delta);
+        if(ytDur)target=Math.min(target,Math.max(0,ytDur-1));
+        ytCmd('seekTo',[target,true]);
+        ytTime=target;ytAt=Date.now(); /* optimistic: rapid presses stack */
+      };
+      if(ytTime!==null&&Date.now()-ytAt<2500)doSeek();
+      else{ytCmd('getCurrentTime');setTimeout(doSeek,450);}
+      return 'youtube';
+    }
+    var m=activeMedia();if(!m)return 'none';
+    try{
+      var lo=0,hi=null;
+      if(m.seekable&&m.seekable.length){lo=m.seekable.start(0);hi=m.seekable.end(m.seekable.length-1);}
+      else if(isFinite(m.duration)&&m.duration>0)hi=m.duration;
+      if(hi===null||hi-lo<2){toast(pb().live);return 'live';}
+      m.currentTime=Math.max(lo,Math.min(hi-0.5,(m.currentTime||0)+delta));
+      return 'media';
+    }catch(e){toast(pb().live);return 'live';}
+  }
+  function playPause(){
+    var kind=frameKind();
+    if(kind==='youtube'){
+      ytTrack();
+      if(ytState===1){ytCmd('pauseVideo');ytState=2;}
+      else{ytCmd('playVideo');ytState=1;}
+      return 'youtube';
+    }
+    if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
+    var m=activeMedia();if(!m)return 'none';
+    if(m.paused){var pr=m.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else m.pause();
+    return 'media';
+  }
+  function muteToggle(){
+    var kind=frameKind();
+    if(kind==='youtube'){
+      ytTrack();
+      if(ytMuted){ytCmd('unMute');ytMuted=false;}
+      else{ytCmd('mute');ytMuted=true;}
+      return 'youtube';
+    }
+    if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
+    var m=activeMedia();if(m)m.muted=!m.muted;
+    return m?'media':'none';
+  }
+  function volBy(step){
+    var kind=frameKind();
+    if(kind==='youtube'){
+      ytTrack();
+      ytVol=Math.max(0,Math.min(100,(ytVol===null?100:ytVol)+step*100));
+      ytCmd('setVolume',[ytVol]);
+      if(step>0&&ytMuted){ytCmd('unMute');ytMuted=false;}
+      return 'youtube';
+    }
+    if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
+    var m=activeMedia();
+    if(m){m.muted=false;m.volume=Math.max(0,Math.min(1,m.volume+step));}
+    return m?'media':'none';
+  }
+  var pseudoFs=false;
+  function nativeFs(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function setPseudo(on){
+    pseudoFs=!!on;
+    document.body.classList.toggle('eagleRemoteFs',pseudoFs);
+    showCursor();
+  }
+  function toggleFullscreen(){
+    if(pseudoFs){setPseudo(false);return 'exit-pseudo';}
+    if(nativeFs()){
+      try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+      return 'exit-native';
+    }
+    var wrap=document.getElementById('playerWrap');if(!wrap)return 'none';
+    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(!req){setPseudo(true);return 'pseudo';}
+    try{
+      var r=req.call(wrap);
+      if(r&&r.catch){r.catch(function(){setPseudo(true);});return 'native-or-pseudo';}
+      /* webkit-style: no promise. If nothing entered shortly,
+         the gesture rule refused it — CSS full screen instead. */
+      setTimeout(function(){if(!nativeFs()&&!pseudoFs)setPseudo(true);},350);
+      return 'native-or-pseudo';
+    }catch(e){setPseudo(true);return 'pseudo';}
+  }
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){
+    document.addEventListener(ev,function(){
+      if(nativeFs()&&pseudoFs)setPseudo(false); /* native won: drop CSS layer */
+      if(cursor&&cursor.style.display!=='none')showCursor(); /* reparent cursor */
+    });
+  });
   function exec(cmd){
     if(!cmd)return;
     switch(cmd.t){
@@ -8184,13 +8377,21 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       case 'left':key('ArrowLeft',37);break;
       case 'right':key('ArrowRight',39);break;
       case 'ok':if(hoverEl&&cursor&&cursor.style.display!=='none')clickCursor();else key('Enter',13);break;
-      case 'back':key('Escape',27);break;
+      case 'back':
+        if(pseudoFs||nativeFs())toggleFullscreen(); /* Back leaves full screen first */
+        else key('Escape',27);
+        break;
       case 'home':var h=document.getElementById('homeBtn');if(h)h.click();break;
       case 'chup':key('ChannelUp',427);break;
       case 'chdown':key('ChannelDown',428);break;
-      case 'volup':case 'voldown':var m=media();if(m){m.muted=false;m.volume=Math.max(0,Math.min(1,m.volume+(cmd.t==='volup'?0.1:-0.1)));}break;
-      case 'mute':var m2=media();if(m2)m2.muted=!m2.muted;break;
-      case 'playpause':var m3=media();if(m3){if(m3.paused)m3.play();else m3.pause();}break;
+      case 'volup':volBy(0.1);break;
+      case 'voldown':volBy(-0.1);break;
+      case 'mute':muteToggle();break;
+      case 'playpause':playPause();break;
+      case 'fullscreen':toggleFullscreen();break;
+      case 'seekback':seekBy(-10);break;
+      case 'seekfwd':seekBy(10);break;
+      case 'seek':seekBy(cmd.sec||0);break;
       case 'search':
         /* Build 203: route to open tab (YouTube/Twitch/main). */
         if(window.__eagleRemoteSearch)window.__eagleRemoteSearch(cmd.text||'');
@@ -8358,7 +8559,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
           if(m.pair&&!paired){
             if(Date.now()>expiresAt)return;
             token=m.token;paired=true;lastCmdAt=Date.now();
-            cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);
+            cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);ytTrack();
             sayKey('connected');
             if(ui.codeEl)ui.codeEl.textContent='✓';
             publish({from:'tv',ack:true});
@@ -8416,8 +8617,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     return true;
   }
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
-  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
-    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null};}};
+  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,seekBy:seekBy,playPause:playPause,toggleFullscreen:toggleFullscreen,frameKind:frameKind,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
+    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null,pseudoFs:pseudoFs,nativeFs:!!nativeFs(),ytTime:ytTime,ytState:ytState};}};
 })();
 </script>
 </body>
