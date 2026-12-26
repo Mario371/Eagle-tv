@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Review tidy-up (build 188): the TV / Radio / Twitch /
+  YouTube Live pills now stay on one tidy row at every width
+  (on phones they share the row in proportion to their labels,
+  so YouTube Live no longer wraps taller than the rest), and
+  Settings / More line up with them. Santa's banner no longer
+  repeats the header greeting — the header keeps Merry
+  Christmas / Happy New Year and the sleigh now carries a
+  short different greeting (Ho ho ho! / Best wishes — Eagle
+  TV) in all 7 languages; snow still ends 6 January and
+  Santa 4 January, no new toggle. Eagle Info ticker is
+  explicitly non-interactive (never blocks taps or D-pad
+  focus) and truncates with an ellipsis under reduced-motion
+  instead of clipping; the normal smooth loop is unchanged.
+  Mute already swapped to Unmute in 7 languages — its red
+  active state is now ringed as well. Ambilight, Liquid
+  Glass, watchdog, nothing pressed at start, removals, tabs
+  toggle, favourites, own playlist TV only, radio/Podcasts
+  and the playlist unchanged. Main player only, Lite
+  untouched.
+
 - 🫧 Liquid Glass theme (Ed, build 187; idea adapted, not
   pasted): a 13th theme in Settings → Theme — deep navy
   background with soft blue/purple glow, frosted translucent
