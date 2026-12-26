@@ -4021,9 +4021,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
    and scoped for Eagle TV only (no whole-page styles). Seasonal
    background only, in the empty space above Eagle Info. Fixed +
    z-index 0 like the snow, so it is behind the player, buttons,
-   cards and text and never catches taps. In Cinema a clear
-   56px flight lane is reserved above the ticker (build 194)
-   so the locked centre/tools can never hide it. */
+   cards and text and never catches taps. Build 195: Santa is
+   off completely on TVs/wide Cinema (Ed decision), phones only. */
 #eagleSanta{position:fixed;left:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));width:clamp(403px,112vw,421px);height:auto;pointer-events:none;z-index:0!important;opacity:.95;overflow:visible;will-change:transform;transform:translate3d(-680px,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:eagleSantaFly 46s linear infinite}
 /* Build 194 (Ed LG: Santa hiding + shaking, eyes): NO bob, gallop,
    banner wave, rotation or glow pulse anywhere — one pure smooth
@@ -4048,6 +4047,9 @@ body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-ful
 @media(max-width:560px){#eagleSanta{bottom:calc(56px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:700px){#eagleSanta{width:clamp(526px,56vw,596px)}}
 @media(min-width:1100px){.snowflake{text-shadow:none;will-change:transform}}
+/* Build 195 (Ed decision): Santa OFF completely on TVs/wide
+   Cinema, left on phones. Same breakpoint as Cinema layout. */
+@media(min-width:1280px) and (min-aspect-ratio:4/3){#eagleSanta{display:none!important}}
 
 </style>
 <script>
@@ -7102,7 +7104,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
          pull the picture/header off screen. Phone Broadcast is
          outside this media query and unchanged. */
       'html.eagleCinemaLock,html.eagleCinemaLock body{height:100%;overflow:hidden}'+
-      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(99px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+ /* build 194: 43 ticker + 56 clear Santa lane */
+      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(43px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+ /* build 195: ticker only, Santa lane removed, player regains space */
       'body.eagleCinemaLayout header{flex:0 0 auto;justify-content:flex-end;padding:6px 20px 4px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
       'body.eagleFestive.eagleCinemaLayout header{display:flex;align-items:center;gap:16px;padding:6px 20px 4px}'+
@@ -7121,14 +7123,12 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       'body.eagleCinemaLayout #now{flex:0 0 auto;padding:5px 20px 1px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       'body.eagleCinemaLayout #epgNow,body.eagleCinemaLayout #signalPill,body.eagleCinemaLayout #connectionStatus{flex:0 0 auto;max-height:46px;overflow:hidden}'+
       'body.eagleCinemaLayout #playerTools{flex:0 0 auto;max-height:24vh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}'+
-      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(115px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
+      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(59px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
       'body.eagleCinemaLayout #backTop,body.eagleCinemaLayout #miniNow{display:none!important}'+
-      /* Build 194 Santa lane: 300px wide => ~53px tall, fits whole
-         inside the reserved 56px lane above the 43px ticker, so the
-         locked centre/tools cannot hide any of it. z-index 2: above
-         background/snow, below sides (41), ticker (40) and every
-         interactive control; pointer-events none stays. */
-      'body.eagleCinemaLayout #eagleSanta{width:300px;bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:2!important}'+
+      /* Build 195 (Ed decision): no Santa on TVs at all, and no
+         reserved lane — the player takes the space back. Santa
+         stays on phones only. */
+      'body.eagleCinemaLayout #eagleSanta{display:none!important}'+
       'body.eagleCinemaLayout .snowflake{opacity:.05!important}'+
       'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
       '#cinemaRail .controls{padding:4px 10px 8px}'+

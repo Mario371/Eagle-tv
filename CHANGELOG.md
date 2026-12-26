@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Santa off TVs, on phones only (build 195): Ed's decision
+  after testing build 194 on the LG. Santa is hidden completely
+  at the wide/Cinema TV breakpoint and the reserved 56px flight
+  lane is removed, so the centre player regains that space and
+  the Settings overlay bottom is restored. Santa is unchanged
+  on phones. Eagle Info stays still/fading on Cinema and
+  scrolling on phone; centre lock, header, side scrolling and
+  faint Cinema snow preserved. Lite untouched.
+
 - 🎅 Santa straight flight + still Eagle Info on Cinema (build
   194): Ed's LG still showed Santa hiding and shaking, and the
   scrolling Eagle Info writing hurt his eyes. Santa now flies
