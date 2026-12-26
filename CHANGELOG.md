@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 👋 First-visit hint + clearer Simple wording (build 207):
+  from Claude's first-time-visitor review, Ed approved two
+  small things only (no auto-open TV, Twitch/YouTube stay as
+  equal tabs). A one-line “Press TV to choose a channel” hint
+  (7 languages) shows below the picture on first visit only,
+  until the first tab/channel use, then never again
+  (localStorage; returning viewers with recent history and
+  shared #channel= links never see it). Nothing pressed/open
+  at start preserved. Everywhere the main player said Lite it
+  now says “Simple version for older TVs” (7 languages):
+  More button, banner with link still to lite.html, toggle
+  messages and Eagle Info ticker. Lite page itself untouched.
+
 - 📱 Phone remote safety batch (build 206): from Claude's review,
   Ed approved. Pairing now needs “Allow this phone?” Yes/No on
   the TV (No focused by default, 60 seconds = No; phone shows
