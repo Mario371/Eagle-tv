@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🇷🇸 Serbian, 19th language (build 228): full UI and
+  phone-remote translation (Latin script), auto-detected
+  from the device with manual picker (Srpski), Serbia
+  channels first, Serbian news (Blic, Danas, B92 plus
+  Sport/Biznis/Tehnologija/Kultura sections) and free
+  presenters sr-RS Sophie/Nicholas with Serbian speech
+  preparation. Eagle Info/About now say 19 languages.
+  Main only; Lite untouched.
+
 - 🎧 Continuous quiet drums (build 227): Ed asked Claude,
   who advised against build 226's fade to silence (it draws
   attention and could sound like the news ended). Same

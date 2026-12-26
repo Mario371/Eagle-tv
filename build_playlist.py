@@ -2760,6 +2760,25 @@ NEWS_LANGS = {
         "welcome": ("Eagle TV خبروں میں خوش آمدید۔ یہ آج دنیا بھر کی سرخیاں ہیں۔",
                     "اور بعد میں کھیل، تازہ نتائج کے ساتھ۔"),
     },
+    # Build 228 (Ed, 2026-12-26): Serbian, 19th language.
+    # Feeds curl-verified 2026-12-26: Blic Vesti, Danas and
+    # B92 Info RSS all 200 and parsed; Nova.rs section feeds
+    # (sport/biznis/kultura) 200; Benchmark RSS 200 for tech.
+    # Voices sr-RS-SophieNeural / sr-RS-NicholasNeural in
+    # Microsoft edge voice list.
+    "sr": {
+        "world": "Vesti iz sveta",
+        "sources": [(102, "Blic", "https://www.blic.rs/rss/Vesti"),
+                    (103, "Danas", "https://www.danas.rs/feed/"),
+                    (104, "B92", "https://www.b92.net/info/rss/vesti.xml")],
+        "sections": [(108, "Sport", [("Nova Sport", "https://nova.rs/sport/feed/")]),
+                     (109, "Biznis", [("Nova Biznis", "https://nova.rs/vesti/biznis/feed/")]),
+                     (110, "Tehnologija", [("Benchmark", "https://www.benchmark.rs/rss")]),
+                     (111, "Kultura", [("Nova Kultura", "https://nova.rs/kultura/feed/")])],
+        "voices": {"female": "sr-RS-SophieNeural", "male": "sr-RS-NicholasNeural"},
+        "welcome": ("Dobrodošli u vesti Eagle TV. Evo današnjih naslova iz celog sveta.",
+                    "A kasnije sport, sa najnovijim rezultatima."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2907,7 +2926,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "hi": ("और", "प्रतिशत"),
                  "pt": ("e", "por cento"),
                  "pl": ("i", "procent"),
-                 "ur": ("اور", "فیصد")}
+                 "ur": ("اور", "فیصد"),
+                 "sr": ("i", "odsto")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2929,10 +2949,11 @@ _SPEECH_CURRENCY = {
     "pt": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
     "pl": {"£": ("funtów", "funt"), "€": ("euro", "euro"), "$": ("dolarów", "dolar")},
     "ur": {"£": ("پاؤنڈ", "پاؤنڈ"), "€": ("یورو", "یورو"), "$": ("ڈالر", "ڈالر")},
+    "sr": {"£": ("funti", "funta"), "€": ("evra", "evro"), "$": ("dolara", "dolar")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula", "pl": "przecinek", "ur": "اعشاریہ"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula", "pl": "przecinek", "ur": "اعشاریہ", "sr": "zarez"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2952,6 +2973,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "pt": {"k": "mil", "m": "milhões", "bn": "mil milhões"},
     "pl": {"k": "tysięcy", "m": "milionów", "bn": "miliardów"},
     "ur": {"k": "ہزار", "m": "ملین", "bn": "ارب"},
+    "sr": {"k": "hiljada", "m": "miliona", "bn": "milijardi"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -3094,6 +3116,18 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)etc\.", "وغیرہ", text, flags=re.I)
         text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "مجموعی ملکی پیداوار", text)
         text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "مصنوعی ذہانت", text)
+    elif lang == "sr":
+        text = re.sub(r"(?<!\w)dr\.?\s+(?=[A-ZČĆŽŠĐ])", "doktor ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)prof\.(?=\s*[A-ZČĆŽŠĐ])", "profesor", text, flags=re.I)
+        text = re.sub(r"(?<!\w)g\.(?=\s*[A-ZČĆŽŠĐ])", "gospodin", text, flags=re.I)
+        text = re.sub(r"(?<!\w)gđa\.(?=\s*[A-ZČĆŽŠĐ])", "gospođa", text, flags=re.I)
+        text = re.sub(r"(?<!\w)ul\.(?=\s*[A-ZČĆŽŠĐ])", "ulica", text, flags=re.I)
+        text = re.sub(r"(?<!\w)br\.(?=\s*\d)", "broj", text, flags=re.I)
+        text = re.sub(r"(?<!\w)itd\.", "i tako dalje", text, flags=re.I)
+        text = re.sub(r"(?<!\w)npr\.", "na primer,", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mil\.", "miliona", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mlrd\.", "milijardi", text, flags=re.I)
+        text = re.sub(r"(?<!\w)din\b", "dinara", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):
