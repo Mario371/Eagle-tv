@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🖱️ Magic Remote wheel, second attempt (build 198): Ed's LG
+  wheel still did nothing with the pointer over the countries
+  list. Likely webOS causes fixed together: direct scrollTop
+  only (smooth scrollBy is a no-op on some webOS), Cinema
+  rails/panels are overflow-y:scroll regions (LG: wheel scrolls
+  content on hover) with discreet thin scrollbars, window
+  capture wheel listener so no overlay can swallow the notch,
+  pointer-coordinate routing plus right-rail fallback in
+  Cinema, minimum 90px notch step (tiny deltaY values were
+  invisible), scroll containers tagged tabindex=-1, and
+  decorative layers (snow, Santa, ticker, ambilight, toast)
+  forced pointer-events:none over the rails while rails stay
+  pointer-events:auto. Centre stays locked; D-pad, touch and
+  clicks untouched; Lite untouched. Ed's LG is the test.
+
 - 🖱️ Magic Remote wheel scrolling (build 197): Ed's LG remote
   centre wheel did nothing in Cinema because the page is locked
   and the cursor sits over the centre picture. Wheel notches now

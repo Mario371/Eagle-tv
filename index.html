@@ -6029,7 +6029,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
     '@media (min-width:1100px){'+
       'body{padding-left:212px}'+
-      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
+      '#eagleSide{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:196px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-right:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin}'+
       '#eagleSide .sideBrand{font:800 26px Georgia,serif;color:#E5B84B;margin:2px 4px 0}'+
       '#eagleSide .sideSub{font:600 10px system-ui;letter-spacing:.14em;color:#94A3B8;margin:0 4px 14px}'+
       '#eagleSide button{text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid #232E47;background:rgba(20,27,45,.85);color:#F1F5F9;font:700 15px system-ui;cursor:pointer}'+
@@ -6041,7 +6041,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '}'+
     '@media (min-width:1400px){'+
       'body{padding-right:276px}'+
-      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
+      '#eagleRail{display:flex;flex-direction:column;gap:12px;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:260px;z-index:41;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;padding:18px 14px;box-sizing:border-box;overflow-y:scroll;overscroll-behavior:contain;scrollbar-width:thin}'+
       '#eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:14px;color:#F1F5F9;font:14px/1.5 system-ui}'+
       '#eagleRail h3{margin:0 0 8px;font:800 13px system-ui;letter-spacing:.14em;color:#E5B84B}'+
       '#eagleRail .wxTemp{font:800 40px system-ui}'+
@@ -7154,18 +7154,27 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       'body.eagleCinemaLayout #playerWrap{flex:1 1 auto;min-height:0;width:100%;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
       'body.eagleCinemaLayout #playerWrap video,body.eagleCinemaLayout #playerWrap iframe{width:100%;height:100%;max-height:100%}'+
       'body.eagleCinemaLayout #prePlayPoster.newsOn{position:absolute;inset:0;overflow:hidden}'+
-      'body.eagleCinemaLayout #standbyNews{max-height:100%;overflow-y:auto;overscroll-behavior:contain}'+
+      'body.eagleCinemaLayout #standbyNews{max-height:100%;overflow-y:scroll;overscroll-behavior:contain}'+
       'body.eagleCinemaLayout #now{flex:0 0 auto;padding:5px 20px 1px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       'body.eagleCinemaLayout #epgNow,body.eagleCinemaLayout #signalPill,body.eagleCinemaLayout #connectionStatus{flex:0 0 auto;max-height:46px;overflow:hidden}'+
-      'body.eagleCinemaLayout #playerTools{flex:0 0 auto;max-height:24vh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}'+
-      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(59px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
+      'body.eagleCinemaLayout #playerTools{flex:0 0 auto;max-height:24vh;overflow-y:scroll;overscroll-behavior:contain;padding-bottom:6px}'+
+      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(59px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:scroll;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
       'body.eagleCinemaLayout #backTop,body.eagleCinemaLayout #miniNow{display:none!important}'+
       /* Build 195 (Ed decision): no Santa on TVs at all, and no
          reserved lane — the player takes the space back. Santa
          stays on phones only. */
       'body.eagleCinemaLayout #eagleSanta{display:none!important}'+
+      /* Build 198 (Ed LG wheel still dead): decorative layers must
+         never intercept Magic Remote hover over the rails, and the
+         rails/panels are real overflow-y:scroll regions (webOS
+         wheel scrolls content on hover) with discreet scrollbars. */
+      'body.eagleCinemaLayout .snowflake,body.eagleCinemaLayout #eagleSanta,body.eagleCinemaLayout #eagleTicker,body.eagleCinemaLayout #eagleAmbilight,body.eagleCinemaLayout #shareToast{pointer-events:none!important}'+
+      'body.eagleCinemaLayout #eagleSide,body.eagleCinemaLayout #cinemaRail,body.eagleCinemaLayout #settingsPanel{pointer-events:auto!important;scrollbar-width:thin}'+
+      'body.eagleCinemaLayout #eagleSide::-webkit-scrollbar,body.eagleCinemaLayout #cinemaRail::-webkit-scrollbar,body.eagleCinemaLayout #settingsPanel::-webkit-scrollbar{width:6px}'+
+      'body.eagleCinemaLayout #newsBody,body.eagleCinemaLayout #guideBody{overflow-y:scroll}'+
+
       'body.eagleCinemaLayout .snowflake{opacity:.05!important}'+
-      'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
+      'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:scroll;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
       '#cinemaRail .controls{padding:4px 10px 8px}'+
       '#cinemaRail #q{flex:1 1 100%;min-width:0;box-sizing:border-box}'+
       '#cinemaRail .controls>button{flex:1 1 auto}'+
@@ -7601,7 +7610,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 })();
 </script>
 <script>
-/* 🖱️ Magic Remote wheel scrolling (Ed, build 197): his LG remote
+/* 🖱️ Magic Remote wheel scrolling (Ed, builds 197-198): his LG remote
    has a centre scroll wheel, but in Cinema the page is locked
    (build 193) and the cursor usually sits over the centre
    picture, so wheel turns went nowhere. Route every wheel notch
@@ -7616,7 +7625,13 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
    PageUp/PageDown scroll the open panel / focused list by a
    page; with nothing scrollable focused they keep their old
    channel-zap job, so the LG channel rocker still zaps.
-   Touch scrolling, D-pad and clicks are untouched. */
+   Touch scrolling, D-pad and clicks are untouched.
+   Build 198 (wheel still dead on Ed's LG, pointer over the
+   countries list): direct scrollTop only (smooth scrollBy is
+   a no-op on some webOS), window capture listener, pointer-
+   coordinate routing, minimum notch step in Cinema, rails
+   overflow-y:scroll + tabindex=-1, decorative layers
+   pointer-events:none over the rails. */
 (function(){
   var lastType='',lastDir=0,lastAt=0;
   window.__eagleWheelCount=0;
@@ -7665,10 +7680,27 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(s&&!s.hidden&&canMove(s,dy))return s;
     return null;
   }
-  function route(target,dy,allowRail){
-    return fromNode(target,dy)||openPanel(dy)||
+  var REGION_IDS=['cinemaRail','eagleSide','eagleRail','settingsPanel','newsBody','guideBody','standbyNews','playerTools'];
+  function tagRegions(){
+    REGION_IDS.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');
+    });
+  }
+  tagRegions();
+  function byPoint(e,dy){
+    /* Pointer-coordinate routing: if hover target detection fails
+       on webOS, the cursor position still tells us the side. */
+    if(!cinema()||typeof e.clientX!=='number')return null;
+    var w=window.innerWidth||0;
+    if(e.clientX>=w-380)return byId('cinemaRail',dy);
+    if(e.clientX<=230)return byId('eagleSide',dy);
+    return null;
+  }
+  function route(target,dy,allowRail,e){
+    return fromNode(target,dy)||(e?byPoint(e,dy):null)||openPanel(dy)||
       fromNode(document.activeElement,dy)||
-      (allowRail&&cinema()?byId('cinemaRail',dy):null);
+      (allowRail&&cinema()?(byId('cinemaRail',dy)||byId('eagleSide',dy)):null);
   }
   function byId(id,dy){
     var el=document.getElementById(id);
@@ -7677,11 +7709,11 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   function reduced(){
     try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}
   }
-  function scrollEl(el,dy,smooth){
+  function scrollEl(el,dy){
+    /* Build 198: direct scrollTop only. scrollBy({behavior:
+       'smooth'}) silently does nothing on some webOS browsers,
+       which left Ed's wheel dead even when routing was right. */
     var before=el.scrollTop;
-    if(smooth&&!reduced()&&el.scrollBy){
-      try{el.scrollBy({top:dy,left:0,behavior:'smooth'});return true;}catch(e){}
-    }
     el.scrollTop=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,before+dy));
     return el.scrollTop!==before;
   }
@@ -7706,12 +7738,14 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     }else if(typeof e.detail==='number'&&e.detail!==0){
       dy=e.detail*40;discrete=true; /* DOMMouseScroll lines, + = down */
     }
+    if(dy&&cinema()&&Math.abs(dy)<90)dy=(dy<0?-1:1)*90;
     return {dy:dy,discrete:discrete};
   }
   function onWheel(e){
     if(e.ctrlKey||e.metaKey)return; /* pinch-zoom gesture: leave alone */
     if(Math.abs(e.deltaX||0)>Math.abs(e.deltaY||0))return;
-    var probe=route(e.target,1,true)||route(e.target,-1,true);
+    tagRegions();
+    var probe=route(e.target,1,true,e)||route(e.target,-1,true,e);
     var d=deltaPx(e,probe);
     if(!d.dy)return;
     /* Chrome/Firefox fire a legacy twin for the same notch:
@@ -7719,17 +7753,19 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var now=Date.now(),dir=d.dy<0?-1:1,type=e.type||'wheel';
     if(type!==lastType&&dir===lastDir&&now-lastAt<40)return;
     lastType=type;lastDir=dir;lastAt=now;
-    var el=route(e.target,d.dy,true);
+    var el=route(e.target,d.dy,true,e);
     if(!el)return; /* nothing to scroll: native behaviour, centre locked by CSS */
-    if(scrollEl(el,d.dy,d.discrete)){
+    if(scrollEl(el,d.dy)){
       window.__eagleWheelCount++;
       if(e.preventDefault)e.preventDefault();
     }
   }
-  try{document.addEventListener('wheel',onWheel,{passive:false});}
-  catch(e){document.addEventListener('wheel',onWheel,false);}
-  document.addEventListener('mousewheel',onWheel,false);
-  document.addEventListener('DOMMouseScroll',onWheel,false);
+  /* Window capture (build 198): catch the notch before any
+     overlay/iframe layer can swallow it on webOS. */
+  try{window.addEventListener('wheel',onWheel,{passive:false,capture:true});}
+  catch(e){window.addEventListener('wheel',onWheel,true);}
+  window.addEventListener('mousewheel',onWheel,true);
+  window.addEventListener('DOMMouseScroll',onWheel,true);
   /* PageUp/PageDown: scroll the open panel or the focused list
      by a page. Capture phase so this wins over channel zap
      only when there is a real scroll target; otherwise the
@@ -7745,7 +7781,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var el=openPanel(dy)||fromNode(document.activeElement,dy);
     if(!el)return; /* keep channel zap */
     var step=Math.max(120,Math.round((el.clientHeight||600)*0.85))*dy;
-    if(scrollEl(el,step,true)){
+    if(scrollEl(el,step)){
       e.preventDefault();
       if(e.stopPropagation)e.stopPropagation();
     }
