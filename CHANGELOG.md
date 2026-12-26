@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🎅 Santa straight flight + still Eagle Info on Cinema (build
+  194): Ed's LG still showed Santa hiding and shaking, and the
+  scrolling Eagle Info writing hurt his eyes. Santa now flies
+  one pure smooth horizontal line — all bob, gallop, banner
+  wave, rotation and glow pulse removed everywhere — inside a
+  reserved clear 56px lane above the ticker in Cinema, sized
+  to fit whole so the locked centre/tools cannot hide it.
+  Eagle Info on wide/Cinema no longer scrolls at all: one
+  message at a time, static, cross-fading on opacity only
+  every ~8 seconds, no edge mask. Phone keeps the scrolling
+  ticker, slowed to ~40px/s. Snow falls straight with no
+  rotation and far fewer, fainter flakes on wide TVs. Centre
+  lock, header and side scrolling from build 193 preserved;
+  Lite untouched.
+
 - 📺 Cinema centre lock + smoother Santa/ticker (build 193): on wide
   TVs the page itself no longer scrolls — header stays visible
   compact at the top, the player is locked in the centre and flexes

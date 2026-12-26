@@ -4016,21 +4016,19 @@ header{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-left:calc(2
 @media(max-width:560px){header{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}}
 footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 #shareToast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes fall{to{transform:translate3d(0,110vh,0)}} /* build 194: straight fall, no rotation (webOS jank) */
 /* Santa sleigh (Ed, ?new=163): Gemini's gold Santa drawing, adapted
    and scoped for Eagle TV only (no whole-page styles). Seasonal
    background only, in the empty space above Eagle Info. Fixed +
    z-index 0 like the snow, so it is behind the player, buttons,
-   cards and text and never catches taps. No layout space is
-   reserved for it, so nothing shifts. */
+   cards and text and never catches taps. In Cinema a clear
+   56px flight lane is reserved above the ticker (build 194)
+   so the locked centre/tools can never hide it. */
 #eagleSanta{position:fixed;left:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));width:clamp(403px,112vw,421px);height:auto;pointer-events:none;z-index:0!important;opacity:.95;overflow:visible;will-change:transform;transform:translate3d(-680px,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:eagleSantaFly 46s linear infinite}
-#eagleSanta .eagle-santa-bob{animation:eagleSantaBob 3.6s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:center}
-#eagleSanta .eagle-deer{animation:eagleSantaGallop 1.3s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:center}
-#eagleSanta .eagle-deer-2{animation-delay:-.3s}
-#eagleSanta .eagle-deer-3{animation-delay:-.6s}
-#eagleSanta .eagle-santa-light{animation:eagleSantaGlow 1.6s ease-in-out infinite alternate}
-#eagleSanta .eagle-santa-light.eagle-l2{animation-delay:-.8s}
-#eagleSanta .eagle-santa-banner{animation:eagleSantaBannerWave 3.8s ease-in-out infinite;will-change:transform;transform-box:fill-box;transform-origin:right center}
+/* Build 194 (Ed LG: Santa hiding + shaking, eyes): NO bob, gallop,
+   banner wave, rotation or glow pulse anywhere — one pure smooth
+   horizontal linear flight only. The banner words still counter-flip
+   off-screen so they read correctly on the return leg. */
 #eagleSanta .eagle-santa-banner-text{animation:eagleSantaBannerTextFlip 46s linear infinite;transform-box:fill-box;transform-origin:center}
 #eagleSanta.santaPaused,#eagleSanta.santaPaused *{animation-play-state:paused!important}
 body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-full-screen) #eagleSanta,html[data-lite="1"] #eagleSanta{display:none!important}
@@ -4043,10 +4041,6 @@ body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-ful
   92%{transform:translate3d(-680px,0,0) scaleX(1)}
   100%{transform:translate3d(-680px,0,0) scaleX(1)}
 }
-@keyframes eagleSantaBob{0%,100%{transform:translate3d(0,0,0) rotate(-.3deg)}50%{transform:translate3d(0,-2px,0) rotate(.3deg)}}
-@keyframes eagleSantaGallop{0%,100%{transform:translate3d(0,0,0) rotate(-.8deg)}50%{transform:translate3d(0,-1px,0) rotate(.8deg)}}
-@keyframes eagleSantaGlow{from{opacity:.55}to{opacity:1}}
-@keyframes eagleSantaBannerWave{0%,100%{transform:translate3d(0,0,0) rotate(-.4deg)}50%{transform:translate3d(0,-2px,0) rotate(.4deg)}}
 /* Counter-flip only the banner words while Santa is off-screen turning
    round, so the greeting reads correctly in both directions. */
 @keyframes eagleSantaBannerTextFlip{0%,38%{transform:scaleX(1)}42%,88%{transform:scaleX(-1)}92%,100%{transform:scaleX(1)}}
@@ -4058,7 +4052,7 @@ body.eagleFs #eagleSanta,body:has(:fullscreen) #eagleSanta,body:has(:-webkit-ful
 </style>
 <script>
 // Seasonal snow: 1 December to 6 January only, then it switches itself off.
-(function(){var now=new Date(),m=now.getMonth(),d=now.getDate();if(!((m===11&&d>=1)||(m===0&&d<=6)))return;if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<36;i++){var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*10)+'px';f.style.opacity=.18+Math.random()*.38;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}try{var end=new Date(now.getFullYear()+(m===11?1:0),0,7,0,0,0,0);setTimeout(function(){document.querySelectorAll('.snowflake').forEach(function(el){el.remove();});},Math.max(0,end-now));}catch(e){}})();
+(function(){var now=new Date(),m=now.getMonth(),d=now.getDate();if(!((m===11&&d>=1)||(m===0&&d<=6)))return;if(window.__eagleLite===true)return;try{if(document.documentElement.getAttribute('data-lite')==='1')return;}catch(e){}try{if(document.documentElement.classList&&document.documentElement.classList.contains('eagle-lite'))return;}catch(e){}try{if(/[?&#;]lite(?:=1|=true|=on)?(?=$|[&#;])/.test((location.search||'')+(location.hash||'')))return;}catch(e){}if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<((window.innerWidth||0)>=1280?14:36);i++) /* build 194: far fewer flakes on wide TVs */{var f=document.createElement('div');f.className='snowflake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*10)+'px';f.style.opacity=.18+Math.random()*.38;f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f);}try{var end=new Date(now.getFullYear()+(m===11?1:0),0,7,0,0,0,0);setTimeout(function(){document.querySelectorAll('.snowflake').forEach(function(el){el.remove();});},Math.max(0,end-now));}catch(e){}})();
 </script>
 <script>
 /* Santa sleigh season: 1 Dec-4 Jan inclusive (Ed: until
@@ -5985,6 +5979,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleTicker .tickTrack{display:inline-flex;width:max-content;white-space:nowrap;font:600 17px/1.25 system-ui;letter-spacing:0;font-kerning:none;text-rendering:optimizeSpeed;-webkit-font-smoothing:antialiased;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}'+
     '#eagleTicker .tickTrack.tickRunning{will-change:transform}'+
     '#eagleTicker .tickCopy{display:inline-block;padding-right:52px}'+
+    /* Build 194 (Ed: scrolling writing hurts his eyes on LG): Cinema
+       shows ONE Eagle Info message at a time, static, cross-fading
+       on opacity only every ~8s. No horizontal movement, no mask
+       (mask shimmer suspected on webOS). Phone keeps scrolling. */
+    '#eagleTicker.tickStatic .tickViewport{-webkit-mask-image:none;mask-image:none}'+
+    '#eagleTicker.tickStatic .tickTrack{display:block;width:100%;transform:none!important;will-change:auto}'+
+    '#eagleTicker.tickStatic .tickCopy{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px;transition:opacity .6s ease}'+
+    '#eagleTicker.tickStatic .tickCopy:last-child{display:none}'+
     '@media (prefers-reduced-motion:reduce){#eagleTicker .tickViewport{-webkit-mask-image:none;mask-image:none}#eagleTicker .tickTrack{transform:none!important;will-change:auto;display:block;width:100%}#eagleTicker .tickCopy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-right:0}#eagleTicker .tickCopy:last-child{display:none}}'+
     'body{padding-bottom:calc(57px + env(safe-area-inset-bottom,0px))}#miniNow{bottom:calc(51px + env(safe-area-inset-bottom,0px))}'+
     '#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
@@ -6163,7 +6165,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!tickText||tickReduced||!tickTrack.animate){tickStop();return;}
     var copyW=Math.round(tickCopies[0].getBoundingClientRect().width); /* integer px: fractional widths shimmer on webOS */
     if(!(copyW>0))return;
-    var duration=Math.max(8000,(copyW/55)*1000); /* constant ~55px/s, calmer on TV */
+    var duration=Math.max(8000,(copyW/40)*1000); /* build 194: constant ~40px/s on phone, calmer */
     tickTrack.classList.add('tickRunning');
     tickAnim=tickTrack.animate([
       {transform:'translate3d(0,0,0)'},
@@ -6206,10 +6208,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   window.addEventListener('resize',function(){
     clearTimeout(tickResizeTimer);
-    tickResizeTimer=setTimeout(function(){if(tickText)tickStart(tickPhase());},180);
+    tickResizeTimer=setTimeout(function(){if(tickStaticMsgs)loadTickerInfo();else if(tickText)tickStart(tickPhase());},180);
   },{passive:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
-    if(tickText)tickStart(tickPhase());
+    if(tickText&&!tickStaticMsgs)tickStart(tickPhase());
   }).catch(function(){});
   /* Eagle Info messages: what Eagle TV is and how it works, in the
      UI language. Same smooth loop, size and speed as the old news
@@ -6223,11 +6225,52 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     es:['TV y radio gratis de todo el mundo','No necesitas cuenta','Sin anuncios de Eagle TV','TV, Radio, Twitch y YouTube en un solo lugar','Busca YouTube y Twitch dentro de Eagle TV','Los favoritos están dentro de TV, Radio, Twitch y YouTube','Los podcasts están dentro de Radio','Pulsa Escuchar con música para los presentadores de noticias','Pulsa la misma pestaña otra vez para ocultar o mostrar su lista','Usa tu propia lista en TV','Lite es para televisores más débiles','Apoya Eagle TV con el botón Support','Algunos canales pueden no funcionar en todos los países'],
     tr:['Dünyanın her yerinden ücretsiz TV ve radyo','Hesap gerekmez','Eagle TV’den reklam yok','TV, Radyo, Twitch ve YouTube tek yerde','YouTube ve Twitch’i Eagle TV içinde arayın','Favoriler TV, Radyo, Twitch ve YouTube içinde','Podcast’ler Radyo içinde','Haber sunucuları için Müzikle dinle’ye basın','Listeyi gizlemek veya göstermek için aynı sekmeye tekrar basın','Kendi listenizi TV’de kullanın','Lite daha zayıf TV’ler içindir','Support düğmesiyle Eagle TV’yi destekleyin','Bazı kanallar her ülkede çalışmayabilir']
   };
-  function tickInfoText(){
+  function tickInfoMessages(){
     var l=window.__eagleLang||lang();
-    return (TICK_INFO[l]||TICK_INFO.en).join('  \u2022  ');
+    return TICK_INFO[l]||TICK_INFO.en;
   }
-  function loadTickerInfo(){setTicker(tickInfoText());}
+  /* Cinema static Eagle Info (build 194): one message, opacity
+     cross-fade every ~8s, zero horizontal movement. Same wide
+     breakpoint as the Cinema layout. Phone path untouched. */
+  var tickCinemaMq=null,tickStaticTimer=0,tickStaticIdx=0,tickStaticMsgs=null;
+  try{tickCinemaMq=window.matchMedia('(min-width:1280px) and (min-aspect-ratio:4/3)');}catch(e){}
+  function tickStaticStop(){
+    if(tickStaticTimer){clearInterval(tickStaticTimer);tickStaticTimer=0;}
+    tickStaticMsgs=null;
+    ticker.classList.remove('tickStatic');
+    tickCopies[0].style.opacity='';
+  }
+  function tickStaticStart(msgs){
+    tickStop();
+    tickText=''; /* force scrolling path to rebuild if we leave Cinema */
+    tickStaticMsgs=msgs.slice();
+    if(tickStaticIdx>=tickStaticMsgs.length)tickStaticIdx=0;
+    ticker.classList.add('tickStatic');
+    tickCopies[0].textContent=tickStaticMsgs[tickStaticIdx];
+    tickCopies[0].style.opacity='1';
+    tickCopies[1].textContent='';
+    if(tickStaticTimer)clearInterval(tickStaticTimer);
+    if(tickReduced||tickStaticMsgs.length<2)return; /* reduced-motion: one static message */
+    tickStaticTimer=setInterval(function(){
+      if(document.hidden||!tickStaticMsgs)return;
+      tickCopies[0].style.opacity='0';
+      setTimeout(function(){
+        if(!tickStaticMsgs)return;
+        tickStaticIdx=(tickStaticIdx+1)%tickStaticMsgs.length;
+        tickCopies[0].textContent=tickStaticMsgs[tickStaticIdx];
+        tickCopies[0].style.opacity='1';
+      },620);
+    },8000);
+  }
+  function loadTickerInfo(){
+    var msgs=tickInfoMessages();
+    if(tickCinemaMq&&tickCinemaMq.matches){tickStaticStart(msgs);}
+    else{tickStaticStop();setTicker(msgs.join('  \u2022  '));}
+  }
+  if(tickCinemaMq){
+    if(tickCinemaMq.addEventListener)tickCinemaMq.addEventListener('change',loadTickerInfo);
+    else if(tickCinemaMq.addListener)tickCinemaMq.addListener(loadTickerInfo);
+  }
   function loadHoroShard(){
     return shard().then(function(d){
       var signs=((d.pages||{})['107']||{}).signs||[];
@@ -7059,7 +7102,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
          pull the picture/header off screen. Phone Broadcast is
          outside this media query and unchanged. */
       'html.eagleCinemaLock,html.eagleCinemaLock body{height:100%;overflow:hidden}'+
-      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(43px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+
+      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(99px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+ /* build 194: 43 ticker + 56 clear Santa lane */
       'body.eagleCinemaLayout header{flex:0 0 auto;justify-content:flex-end;padding:6px 20px 4px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
       'body.eagleFestive.eagleCinemaLayout header{display:flex;align-items:center;gap:16px;padding:6px 20px 4px}'+
@@ -7078,8 +7121,15 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       'body.eagleCinemaLayout #now{flex:0 0 auto;padding:5px 20px 1px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       'body.eagleCinemaLayout #epgNow,body.eagleCinemaLayout #signalPill,body.eagleCinemaLayout #connectionStatus{flex:0 0 auto;max-height:46px;overflow:hidden}'+
       'body.eagleCinemaLayout #playerTools{flex:0 0 auto;max-height:24vh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}'+
-      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(59px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
+      'body.eagleCinemaLayout #settingsPanel{position:fixed!important;z-index:1100!important;left:228px;right:388px;top:72px;bottom:calc(115px + env(safe-area-inset-bottom,0px));margin:0;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;background:var(--surface,#111a33)}'+
       'body.eagleCinemaLayout #backTop,body.eagleCinemaLayout #miniNow{display:none!important}'+
+      /* Build 194 Santa lane: 300px wide => ~53px tall, fits whole
+         inside the reserved 56px lane above the 43px ticker, so the
+         locked centre/tools cannot hide any of it. z-index 2: above
+         background/snow, below sides (41), ticker (40) and every
+         interactive control; pointer-events none stays. */
+      'body.eagleCinemaLayout #eagleSanta{width:300px;bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:2!important}'+
+      'body.eagleCinemaLayout .snowflake{opacity:.05!important}'+
       'body.eagleCinemaLayout #cinemaRail{display:block;position:fixed;right:0;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));width:356px;z-index:41;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0B0F19,#141B2D);border-left:1px solid #232E47;box-sizing:border-box;padding:12px 4px 34px;scrollbar-width:thin}'+
       '#cinemaRail .controls{padding:4px 10px 8px}'+
       '#cinemaRail #q{flex:1 1 100%;min-width:0;box-sizing:border-box}'+
