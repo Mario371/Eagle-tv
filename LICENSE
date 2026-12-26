@@ -1,26 +1,24 @@
-MIT License
+Eagle TV Licence
 
-Copyright (c) 2026 Eagle TV contributors
+Copyright (c) 2026 Eagle TV contributors. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Eagle TV is free to watch. You may view and use the Eagle TV website
+and playlist for personal, non-commercial use.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Except as permitted above, no part of Eagle TV — including its code,
+design, name or logo — may be copied, modified, redistributed or
+resold without prior written permission from the copyright holders.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Versions of Eagle TV previously released under the MIT Licence remain
+available under the MIT Licence. This licence applies to Eagle TV
+from 26 December 2026 onwards and does not revoke rights already
+granted under MIT for earlier versions.
 
-Note: this licence covers the Eagle TV code only. TV and radio streams remain
-the property of their respective broadcasters; Eagle TV links to publicly
-listed free streams and does not host or redistribute broadcast content. The
-Eagle TV name and logo are not licensed for use as another project's branding.
+TV and radio streams, channel names and logos remain the property of
+their respective broadcasters and owners. Eagle TV links to publicly
+listed free streams and does not host or redistribute broadcast
+content. Third-party libraries and components (such as hls.js) remain
+under their own licences and notices, which are preserved where they
+appear.
+
+EAGLE TV IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

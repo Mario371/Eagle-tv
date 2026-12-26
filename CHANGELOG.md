@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🔒 Licence protection (build 212): Ed chose keep public,
+  protect licence. Repo and site stay public and free to watch;
+  LICENSE is now all-rights-reserved for Eagle TV from
+  26 December 2026 (personal viewing/playlist use permitted,
+  copying/modifying/redistributing/reselling code, design,
+  name or logo needs written permission). Earlier MIT versions
+  remain MIT — not revoked. Streams/logos belong to owners,
+  third-party notices (hls.js) preserved. Short © notice in
+  Settings About in all 8 languages. Lite untouched.
+
 - 🌍 Arabic, 8th language (build 211): Ed asked about someone
   from Arabia — Saudi channels already sorted top, but the
   writing was English. Full Arabic UI in the main player and

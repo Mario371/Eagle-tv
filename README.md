@@ -1,6 +1,6 @@
 # Eagle TV 🦅 — Free TV Channels & Radio From Around the World
 
-Free public TV & radio player built from open lists
+Free public TV & radio player built from public lists
 ([iptv-org](https://github.com/iptv-org/iptv),
 [Free-TV](https://github.com/Free-TV/IPTV) and Radio Browser).
 No account, no ads from Eagle TV — works on phones and smart TV
@@ -112,3 +112,12 @@ Edits apply on the next daily rebuild.
 
 Eagle TV is free. If it helps you, you can support it here:
 https://buymeacoffee.com/eagletv
+
+## Licence
+
+Eagle TV is free to watch for personal use. © 2026 Eagle TV
+contributors, all rights reserved — please do not copy, modify,
+redistribute or resell Eagle TV's code, design, name or logo without
+written permission. Versions previously released under the MIT Licence
+remain under MIT. Streams and channel logos belong to their owners;
+third-party libraries keep their own licences. See [LICENSE](LICENSE).
