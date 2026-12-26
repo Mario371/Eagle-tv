@@ -852,9 +852,18 @@ def write_status(base_dir, entries, stats, previous_keys, now=None,
     """Write status.json for the just-published playlist. Caller wraps
     in try/except: a status failure must never undo the publish."""
     now = now or datetime.now(timezone.utc)
+    utc = now.astimezone(timezone.utc)
     keys = {_entry_key(e.group, e.name, e.url) for e in entries}
+    # Build ID (build 192): human-readable successful-build stamp
+    # plus a short hash of the published entries, so anyone can
+    # tell at a glance whether they see the latest playlist or an
+    # old cached one. Deterministic for a given build + content.
+    digest = hashlib.sha256(
+        "\n".join(sorted("\x1f".join(key) for key in keys))
+        .encode("utf-8")).hexdigest()[:6]
     payload = {
-        "built_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "built_at": utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "build_id": utc.strftime("%Y%m%d-%H%M") + "-" + digest,
         "total": stats["total"],
         "tv": stats["tv"],
         "radio": stats["radio"],

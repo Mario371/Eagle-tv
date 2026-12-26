@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🏷️ Playlist version (build 192): the builder's status.json now
+  carries a build_id (successful-build stamp plus a short hash of
+  the published entries, e.g. 20261226-0500-a1b2c3), and the
+  Settings System Status card shows "Playlist version: …" in all
+  7 languages when the file is present — so anyone can tell
+  whether they are seeing the latest playlist or an old cached
+  one. Missing status file stays graceful. No other changes;
+  main player + builder only, Lite untouched. Feature freeze:
+  stability from here.
+
 - 📊 System Status in Settings (build 191): a small card inside
   Settings only (main screen stays clean) showing real figures —
   TV channels, radio stations and countries & territories counted

@@ -6266,7 +6266,7 @@ footer{display:none!important}
 #settingsPanel .settingsInfo{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px;line-height:1.55;font-weight:650}
 #settingsPanel .settingsInfo h3{margin:0 0 6px;font-size:15px;color:#E5B84B}
 #settingsPanel #settingsAboutText,#settingsPanel #settingsShortcutsText{display:block;margin:0!important;opacity:.88;font-size:14px}
-/* 📊 System Status (build 191): small real-figures card inside
+/* 📊 System Status (builds 191-192): small real-figures card inside
    Settings only — main screen stays clean (Ed removed the count). */
 #settingsPanel .statusHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #settingsPanel .statusHead h3{margin:0}
@@ -6330,13 +6330,13 @@ footer{display:none!important}
      the card honestly says rebuilt daily at 05:00 UTC. */
   var statusSection=infoSection('settingsStatusSection');
   var STATUS={
-    en:{title:'📊 System Status',healthy:'● Healthy',loading:'Loading…',tv:'TV channels',radio:'Radio stations',countries:'Countries & territories',today:'Updated today {t} UTC',on:'Updated {d} {t} UTC',daily:'Rebuilt daily at 05:00 UTC',added:'+{a} new channels added',removed:'−{r} removed',health:'Health checks (priority channels): {p} passed · {f} temporarily failing · {w} awaiting confirmation'},
-    sq:{title:'📊 Gjendja e sistemit',healthy:'● Në rregull',loading:'Duke ngarkuar…',tv:'Kanale TV',radio:'Stacione radio',countries:'Shtete & territore',today:'Përditësuar sot {t} UTC',on:'Përditësuar {d} {t} UTC',daily:'Rindërtohet çdo ditë në 05:00 UTC',added:'+{a} kanale të reja të shtuara',removed:'−{r} të hequra',health:'Kontrolle shëndeti (kanale prioritare): {p} kaluan · {f} dështojnë përkohësisht · {w} presin konfirmim'},
-    it:{title:'📊 Stato del sistema',healthy:'● Funzionante',loading:'Caricamento…',tv:'Canali TV',radio:'Stazioni radio',countries:'Paesi e territori',today:'Aggiornato oggi {t} UTC',on:'Aggiornato {d} {t} UTC',daily:'Ricostruito ogni giorno alle 05:00 UTC',added:'+{a} nuovi canali aggiunti',removed:'−{r} rimossi',health:'Controlli salute (canali prioritari): {p} superati · {f} temporaneamente non funzionanti · {w} in attesa di conferma'},
-    de:{title:'📊 Systemstatus',healthy:'● Läuft',loading:'Lädt…',tv:'TV-Sender',radio:'Radiosender',countries:'Länder & Gebiete',today:'Heute aktualisiert {t} UTC',on:'Aktualisiert {d} {t} UTC',daily:'Täglich um 05:00 UTC neu erstellt',added:'+{a} neue Sender hinzugefügt',removed:'−{r} entfernt',health:'Gesundheitschecks (Prioritätssender): {p} bestanden · {f} vorübergehend ausgefallen · {w} warten auf Bestätigung'},
-    fr:{title:'📊 État du système',healthy:'● Opérationnel',loading:'Chargement…',tv:'Chaînes TV',radio:'Stations radio',countries:'Pays et territoires',today:'Mis à jour aujourd’hui {t} UTC',on:'Mis à jour le {d} {t} UTC',daily:'Reconstruit chaque jour à 05:00 UTC',added:'+{a} nouvelles chaînes ajoutées',removed:'−{r} retirées',health:'Contrôles santé (chaînes prioritaires) : {p} réussis · {f} en échec temporaire · {w} en attente de confirmation'},
-    es:{title:'📊 Estado del sistema',healthy:'● Saludable',loading:'Cargando…',tv:'Canales de TV',radio:'Emisoras de radio',countries:'Países y territorios',today:'Actualizado hoy {t} UTC',on:'Actualizado {d} {t} UTC',daily:'Se reconstruye a diario a las 05:00 UTC',added:'+{a} canales nuevos añadidos',removed:'−{r} eliminados',health:'Controles de salud (canales prioritarios): {p} superados · {f} fallando temporalmente · {w} esperando confirmación'},
-    tr:{title:'📊 Sistem durumu',healthy:'● Sağlıklı',loading:'Yükleniyor…',tv:'TV kanalı',radio:'Radyo istasyonu',countries:'Ülke ve bölgeler',today:'Bugün güncellendi {t} UTC',on:'{d} {t} UTC güncellendi',daily:'Her gün 05:00 UTC’de yenilenir',added:'+{a} yeni kanal eklendi',removed:'−{r} kaldırıldı',health:'Sağlık kontrolleri (öncelikli kanallar): {p} geçti · {f} geçici olarak çalışmıyor · {w} onay bekliyor'},
+    en:{title:'📊 System Status',healthy:'● Healthy',loading:'Loading…',tv:'TV channels',radio:'Radio stations',countries:'Countries & territories',today:'Updated today {t} UTC',on:'Updated {d} {t} UTC',daily:'Rebuilt daily at 05:00 UTC',added:'+{a} new channels added',removed:'−{r} removed',version:'Playlist version: {v}',health:'Health checks (priority channels): {p} passed · {f} temporarily failing · {w} awaiting confirmation'},
+    sq:{title:'📊 Gjendja e sistemit',healthy:'● Në rregull',loading:'Duke ngarkuar…',tv:'Kanale TV',radio:'Stacione radio',countries:'Shtete & territore',today:'Përditësuar sot {t} UTC',on:'Përditësuar {d} {t} UTC',daily:'Rindërtohet çdo ditë në 05:00 UTC',added:'+{a} kanale të reja të shtuara',removed:'−{r} të hequra',version:'Versioni i listës: {v}',health:'Kontrolle shëndeti (kanale prioritare): {p} kaluan · {f} dështojnë përkohësisht · {w} presin konfirmim'},
+    it:{title:'📊 Stato del sistema',healthy:'● Funzionante',loading:'Caricamento…',tv:'Canali TV',radio:'Stazioni radio',countries:'Paesi e territori',today:'Aggiornato oggi {t} UTC',on:'Aggiornato {d} {t} UTC',daily:'Ricostruito ogni giorno alle 05:00 UTC',added:'+{a} nuovi canali aggiunti',removed:'−{r} rimossi',version:'Versione playlist: {v}',health:'Controlli salute (canali prioritari): {p} superati · {f} temporaneamente non funzionanti · {w} in attesa di conferma'},
+    de:{title:'📊 Systemstatus',healthy:'● Läuft',loading:'Lädt…',tv:'TV-Sender',radio:'Radiosender',countries:'Länder & Gebiete',today:'Heute aktualisiert {t} UTC',on:'Aktualisiert {d} {t} UTC',daily:'Täglich um 05:00 UTC neu erstellt',added:'+{a} neue Sender hinzugefügt',removed:'−{r} entfernt',version:'Playlist-Version: {v}',health:'Gesundheitschecks (Prioritätssender): {p} bestanden · {f} vorübergehend ausgefallen · {w} warten auf Bestätigung'},
+    fr:{title:'📊 État du système',healthy:'● Opérationnel',loading:'Chargement…',tv:'Chaînes TV',radio:'Stations radio',countries:'Pays et territoires',today:'Mis à jour aujourd’hui {t} UTC',on:'Mis à jour le {d} {t} UTC',daily:'Reconstruit chaque jour à 05:00 UTC',added:'+{a} nouvelles chaînes ajoutées',removed:'−{r} retirées',version:'Version de la playlist : {v}',health:'Contrôles santé (chaînes prioritaires) : {p} réussis · {f} en échec temporaire · {w} en attente de confirmation'},
+    es:{title:'📊 Estado del sistema',healthy:'● Saludable',loading:'Cargando…',tv:'Canales de TV',radio:'Emisoras de radio',countries:'Países y territorios',today:'Actualizado hoy {t} UTC',on:'Actualizado {d} {t} UTC',daily:'Se reconstruye a diario a las 05:00 UTC',added:'+{a} canales nuevos añadidos',removed:'−{r} eliminados',version:'Versión de la lista: {v}',health:'Controles de salud (canales prioritarios): {p} superados · {f} fallando temporalmente · {w} esperando confirmación'},
+    tr:{title:'📊 Sistem durumu',healthy:'● Sağlıklı',loading:'Yükleniyor…',tv:'TV kanalı',radio:'Radyo istasyonu',countries:'Ülke ve bölgeler',today:'Bugün güncellendi {t} UTC',on:'{d} {t} UTC güncellendi',daily:'Her gün 05:00 UTC’de yenilenir',added:'+{a} yeni kanal eklendi',removed:'−{r} kaldırıldı',version:'Liste sürümü: {v}',health:'Sağlık kontrolleri (öncelikli kanallar): {p} geçti · {f} geçici olarak çalışmıyor · {w} onay bekliyor'},
   };
   var LOCALES={en:'en-GB',sq:'sq',it:'it',de:'de',fr:'fr',es:'es',tr:'tr'};
   var statusFile=null,statusFetched=false;
@@ -6360,6 +6360,8 @@ footer{display:none!important}
     var meta=document.createElement('div');meta.className='statusMeta';
     var lines=[];
     var built=statusFile&&statusFile.built_at?new Date(statusFile.built_at):null;
+    var versionLine=(statusFile&&typeof statusFile.build_id==='string'&&statusFile.build_id)
+      ?w.version.replace('{v}',statusFile.build_id):null;
     if(built&&!isNaN(built.getTime())){
       var t=built.toISOString().slice(11,16);
       var todayUtc=new Date().toISOString().slice(0,10);
@@ -6368,6 +6370,7 @@ footer{display:none!important}
         var dstr='';try{dstr=built.toLocaleDateString(loc,{day:'numeric',month:'short',timeZone:'UTC'});}catch(e){dstr=built.toISOString().slice(0,10);}
         lines.push(w.on.replace('{d}',dstr).replace('{t}',t));
       }
+      if(versionLine)lines.push(versionLine);
       if(typeof statusFile.added==='number')
         lines.push(w.added.replace('{a}',fmt(statusFile.added)));
       if(typeof statusFile.removed==='number')
@@ -6380,7 +6383,7 @@ footer{display:none!important}
       /* Stale status file: the date above stays truthful, and the
          daily schedule line explains when the next rebuild lands. */
       if(Date.now()-built.getTime()>48*3600*1000)lines.push(w.daily);
-    }else lines.push(w.daily);
+    }else{if(versionLine)lines.push(versionLine);lines.push(w.daily);}
     lines.forEach(function(line){
       var div=document.createElement('div');div.textContent=line;meta.appendChild(div);
     });
