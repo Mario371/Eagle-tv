@@ -4883,9 +4883,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   window.__eaglePlaybackAudio=function(){setAudioSession('playback');};
   window.__eagleMediaAudio=function(){setAudioSession('playback');};
   window.__eagleRestoreMediaAudio=function(){setAudioSession('playback');};
-  /* Fixed balanced levels: presenter full; drums at 65%,
-     ducking to about 29% (65% x 45%) while she/he speaks. */
-  function musicTarget(){return ducked?0.65*0.45:0.65;}
+  /* Fixed balanced levels: presenter full; drums softer at
+     55%, ducking to about 25% (55% x 45%) while she/he
+     speaks. The drums MP3 itself fades in over its first
+     2.5s and out to silence over its last 2.5s (build 226),
+     so the loop breathes instead of cutting hard. */
+  function musicTarget(){return ducked?0.55*0.45:0.55;}
   function fadeMusic(to,ms){
     if(!musicAudio)return;
     clearInterval(musicFadeTimer);

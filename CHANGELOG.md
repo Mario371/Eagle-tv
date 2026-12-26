@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🎧 Softer drums loop (build 226): Ed asked for the
+  standby/Listen drums to fade slowly to silence and back
+  instead of cutting at the loop point, and a bit softer.
+  Same exact drums MP3, now with a 2.5s fade-in and 2.5s
+  fade-out baked in and level lowered (player 65% → 55%,
+  ducking to ~25% under the presenter, who stays full).
+  No slider. Main only; Lite untouched.
+
 - ℹ️ Eagle Info + About, 18 languages (build 225): final
   wording pass after Urdu and Report-or-ask. The Eagle Info
   ticker now rotates short phrases in all 18 languages:
