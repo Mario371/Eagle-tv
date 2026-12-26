@@ -4410,25 +4410,46 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     for(var i=0;i<list.length;i++){var n=norm(list[i]);if(n)return n;}
     return "en";
   };
-  function fetchJson(url){
-    return fetch(url,{cache:"no-cache"}).then(function(r){
+  /* Build 232 (Ed: news held too long on language change):
+     shards are cached in page memory and deduped, so switching
+     back to a language seen this visit is instant, and a
+     non-English shard no longer waits for the bigger English
+     shard — headlines render as soon as the native shard lands.
+     English is only needed to merge Horoscope (107) and
+     Football (112) in, so that merge now happens in the
+     background and announces itself; the native object is
+     mutated in place, so standby/Teletext already holding it
+     simply gain those two pages. Cache lives 15 minutes:
+     news itself refreshes every 3 hours. */
+  var shardCache={};
+  function fetchShard(lang){
+    var hit=shardCache[lang];
+    if(hit&&(Date.now()-hit.at)<15*60*1000)return hit.promise;
+    var url=lang==="en"?"./shards/news.json":"./shards/news-"+lang+".json";
+    var promise=fetch(url).then(function(r){
       if(!r.ok)throw new Error(r.status);return r.json();});
+    shardCache[lang]={at:Date.now(),promise:promise};
+    promise.catch(function(){if(shardCache[lang]&&shardCache[lang].promise===promise)delete shardCache[lang];});
+    return promise;
   }
   window.__eagleLoadNews=function(){
     var lang=window.__eagleUiLang();
-    if(lang==="en")return fetchJson("./shards/news.json");
-    return Promise.all([
-      fetchJson("./shards/news-"+lang+".json").catch(function(){return null;}),
-      fetchJson("./shards/news.json").catch(function(){return null;})
-    ]).then(function(parts){
-      var native=parts[0],en=parts[1];
-      if(!native||!native.pages||!native.pages["101"])return en;
-      if(en&&en.pages){
-        ["107","112"].forEach(function(pg){
-          if(!native.pages[pg]&&en.pages[pg])native.pages[pg]=en.pages[pg];});
+    if(lang==="en")return fetchShard("en");
+    return fetchShard(lang).then(function(native){
+      if(!native||!native.pages||!native.pages["101"])return fetchShard("en");
+      if(!native.pages["107"]||!native.pages["112"]){
+        fetchShard("en").then(function(en){
+          if(!en||!en.pages)return;
+          var changed=false;
+          ["107","112"].forEach(function(pg){
+            if(!native.pages[pg]&&en.pages[pg]){native.pages[pg]=en.pages[pg];changed=true;}});
+          if(changed){
+            try{document.dispatchEvent(new CustomEvent("eagle-news-merged",{detail:native}));}catch(e){}
+          }
+        }).catch(function(){});
       }
       return native;
-    });
+    }).catch(function(){return fetchShard("en");});
   };
 })();
 </script>
@@ -4443,7 +4464,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       pageNo=document.getElementById('newsPageNo'),title=document.getElementById('newsTitle'),
       clock=document.getElementById('newsClock');
   if(!panel||!btn)return;
-  var data=null,page='100',open=false,typed='',typedTimer=0;
+  var data=null,page='100',open=false,typed='',typedTimer=0,loadGen=0;
   var labels={'100':'Index','101':'World','102':'BBC','103':'Al Jazeera','104':'Guardian','105':'DW','106':'Sky','107':'Horoscope','108':'Sport','109':'Business','110':'Technology','111':'Entertainment','112':'Football'};
   var BASE_LABELS=JSON.parse(JSON.stringify(labels));
   function applyShardLabels(){
@@ -4595,14 +4616,18 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   function load(force){
     if(data&&!force){show(page);return;}
     show(page);
+    var gen=++loadGen;
     window.__eagleLoadNews().then(function(j){
+      if(gen!==loadGen)return; /* a newer language switch won */
       if(!j||!j.pages)throw new Error('empty');
       data=j;applyShardLabels();show(page==='100'?'101':page);
     }).catch(function(){
+      if(gen!==loadGen)return;
       msg.style.display='block';msg.textContent='News could not load right now. Channels and radio still play as normal.';content.innerHTML='';
     });
   }
   document.addEventListener('eagle-lang-change',function(){data=null;if(open)load(true);});
+  document.addEventListener('eagle-news-merged',function(){if(open&&(page==='107'||page==='112'))show(page);});
   function setOpen(on){
     open=!!on;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',open?'false':'true');
     btn.setAttribute('aria-pressed',open?'true':'false');
@@ -4732,7 +4757,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),
       listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
-  var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false;
+  var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false,loadGen=0;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -5095,7 +5120,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   }
   function load(force){
     if(loaded&&!force)return;loaded=true;
+    var gen=++loadGen;
     window.__eagleLoadNews().then(function(j){
+      if(gen!==loadGen)return; /* a newer language switch won */
       if(!j||!j.pages)throw new Error('empty');
       var seen={},out=[];
       /* Standby order: main news first, then Sport, Business,
@@ -5121,11 +5148,38 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
         if(items.length)idx=((idx%items.length)+items.length)%items.length;
       }else{
         idx=0;
-        if(items.length){if(active)render();else start();}
+        if(items.length){if(active){render();startRotation();}else start();}
       }
-    }).catch(function(){/* keep the plain poster */});
+    }).catch(function(){
+      /* Keep the plain poster; if a language switch cleared the
+         headline and the new shard failed, put the old cycle back
+         rather than leaving the loading line up forever. */
+      if(gen===loadGen&&!rotationHeld&&active&&items.length){render();startRotation();}
+    });
   }
-  document.addEventListener('eagle-lang-change',function(){load(true);syncMuteBtn();});
+  document.addEventListener('eagle-lang-change',function(){
+    /* No stale hold (build 232): the old language's headline
+       leaves the screen at once instead of sitting there until
+       the new shard arrives. Only exception: Listen is reading
+       that headline aloud (rotationHeld) — voice and screen
+       stay together until it finishes. */
+    if(!rotationHeld&&active&&items.length){
+      clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;
+      body.classList.remove('fade');
+      if(sectionEl)sectionEl.textContent='';
+      head.removeAttribute('href');head.removeAttribute('aria-label');
+      head.textContent=(window.__eagleI18n&&window.__eagleI18n.loadingNews)||'Loading headlines…';
+      sum.textContent='';sum.style.display='none';meta.innerHTML='';
+    }
+    load(true);syncMuteBtn();
+  });
+  document.addEventListener('eagle-news-merged',function(e){
+    var j=e&&e.detail;
+    if(j&&j.pages&&j.pages['107']&&j.pages['107'].signs){
+      signs=j.pages['107'].signs;updateHoroBtn();
+      if(signPicker&&!signPicker.hidden)renderSignPicker();
+    }
+  });
   v.addEventListener('play',stop);
   v.addEventListener('playing',stop);
   v.addEventListener('loadeddata',function(){if(hasSrc()&&!v.paused)stop();});
@@ -5431,9 +5485,14 @@ function buildPicker(){
  sel.value=state.choice;
  sel.addEventListener("change",function(){
    try{localStorage.setItem("eagleTvLang",sel.value);}catch(e){}
-   state.choice=sel.value;lang=sel.value==="auto"?autoLang():sel.value;d=T[lang]||T.en;window.__eagleLang=lang;
-   label.firstChild.textContent=d.language;applyStatic();
+   state.choice=sel.value;lang=sel.value==="auto"?autoLang():sel.value;d=T[lang]||T.en;window.__eagleLang=lang;window.__eagleI18n=d;
+   label.firstChild.textContent=d.language;
+   /* Build 232: announce the change first so the news shard
+      fetch starts immediately, in parallel with applyStatic's
+      full-page translate walk below — the fetch used to wait
+      for that walk to finish before it even began. */
    try{document.dispatchEvent(new Event("eagle-lang-change"));}catch(e){}
+   applyStatic();
  });
  label.appendChild(sel);foot.appendChild(label);
 }
@@ -6385,15 +6444,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      fallback). The bottom ticker is Eagle Info now (Ed, ?new=159):
      short messages about Eagle TV itself, not headlines. Standby
      headlines, Listen presenters and Teletext stay news as before. */
-  function lang(){
-    try{var l=localStorage.getItem('eagleTvLang');if(l)return l;}catch(e){}
-    return (navigator.language||'en').slice(0,2).toLowerCase();
-  }
   function shard(){
-    var l=lang();
-    var first=(l&&l!=='en')?fetch('shards/news-'+l+'.json').then(function(r){if(!r.ok)throw 0;return r.json();})
-      :Promise.reject(0);
-    return first.catch(function(){return fetch('shards/news.json').then(function(r){return r.json();});});
+    /* Build 232: reuse the shared cached news loader instead of
+       fetching the same shard again on every language change
+       (the old copy also fetched news-auto.json when the picker
+       was on Auto, then fell back to English). */
+    return window.__eagleLoadNews();
   }
   var ticker=document.createElement('div');ticker.id='eagleTicker';ticker.setAttribute('aria-hidden','true');
   ticker.innerHTML='<span class="tickLabel">EAGLE INFO</span><div class="tickViewport"><div class="tickTrack"><span class="tickCopy"></span><span class="tickCopy" aria-hidden="true"></span></div></div>';

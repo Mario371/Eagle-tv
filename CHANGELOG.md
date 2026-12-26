@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- ⚡ News language switch speed (build 232): Ed reported the
+  news held too long after changing language in Settings.
+  The shard fetch now starts the moment the language changes
+  (it used to wait for the full-page translate walk), a
+  non-English shard renders as soon as it lands instead of
+  also waiting for the bigger English shard (Horoscope/
+  Football merge in the background), shards are cached in
+  page memory for 15 minutes and deduped so switching back
+  is instant, the old language's headline leaves the screen
+  at once (unless Listen is reading it), and a slower older
+  fetch can no longer overwrite a newer switch. Main only;
+  Lite untouched.
+
 - 📊 Stats fix (build 231): heartbeat now always goes to
   the main Cloudflare address, so Stats works from the
   backup hosts too (Ed's phone was on GitHub Pages,
