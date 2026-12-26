@@ -85,6 +85,18 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 LBC",
      "url": "https://media-ice.musicradio.com/LBCLondonMP3Low",
      "category": "news-talk"},
+    # Radio Shkodra (Ed, 2026-12-26): RTSH's Shkodra radio is not
+    # in Radio Browser at all; this is its free public HLS stream
+    # on the RTSH OTT CDN (AAC, CORS *, no token, checked live
+    # 2026-12-26). Radio Ulqini was checked the same day and has
+    # no public stream anywhere — FM and social pages only — so
+    # it is deliberately not listed here.
+    {"group": "📻 Radio Albania", "name": "📻 Radio Shkodra",
+     "url": "https://edgecdnal1.albtvott.com/radioshkodra/index.m3u8",
+     "category": "news-talk",
+     "logo": "https://i0.wp.com/www.rtsh-shkodra.live/wp-content/"
+             "uploads/2023/08/cropped-SHKODRA-150-%C3%97-150-px-1.png"
+             "?fit=180%2C180&ssl=1"},
 ]
 PRIORITY = [
     "My Channels", "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
@@ -1796,7 +1808,8 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         add(accept_candidate(
             {"group": group, "name": station["name"],
              "url": station["url"], "source": "user",
-             "category": station.get("category", "")},
+             "category": station.get("category", ""),
+             "logo": station.get("logo", "")},
             seen,
             my_blocked,
             stats,

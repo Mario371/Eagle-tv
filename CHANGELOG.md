@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Radio Shkodra added to Radio Albania (Ed asked,
+  2026-12-26): RTSH's Shkodra radio was in neither Eagle
+  nor Radio Browser. Its free public HLS stream on the
+  RTSH OTT CDN (no token, checked playing live) joins the
+  builder's curated extra-radio list, so it survives every
+  daily rebuild, and it is in the live playlist now.
+  Search Shkodra in Radio. Radio Ulqini was checked the
+  same day — FM and social pages only, no public stream
+  anywhere — so it was not added rather than adding a
+  dead entry. Main and Lite both get Shkodra via the
+  shared playlist; nothing else changed.
+
 - 📻 LBC radio added to Radio UK (Ed asked, 2026-12-26):
   LBC is free to listen to in the UK, but Radio Browser
   only lists it over plain HTTP, which browsers block on
