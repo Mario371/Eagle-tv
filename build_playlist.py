@@ -2696,6 +2696,26 @@ NEWS_LANGS = {
         "welcome": ("Eagle TV समाचार में आपका स्वागत है। ये हैं आज दुनिया भर की सुर्खियाँ।",
                     "और बाद में खेल, ताज़ा परिणामों के साथ।"),
     },
+    # Build 221 (Ed, 2026-12-26): Portuguese, 16th language.
+    # Feeds: RTP Notícias exact URL index-verified (Inoreader
+    # 48h 100%, 1063 posts/week; economia section likewise);
+    # DW Português + Euronews português follow DW rdf /
+    # Euronews patterns (hosts blocked by local egress
+    # proxy). Section feeds RTP category pattern.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "pt": {
+        "world": "Notícias do mundo",
+        "sources": [(102, "RTP Notícias", "https://www.rtp.pt/noticias/rss"),
+                    (103, "DW Português", "https://rss.dw.com/rdf/rss-por-all"),
+                    (104, "Euronews português", "https://pt.euronews.com/rss")],
+        "sections": [(108, "Desporto", [("RTP Desporto", "https://www.rtp.pt/noticias/rss/desporto")]),
+                     (109, "Economia", [("RTP Economia", "https://www.rtp.pt/noticias/rss/economia")]),
+                     (110, "Tecnologia", [("RTP Tecnologia", "https://www.rtp.pt/noticias/rss/tecnologia")]),
+                     (111, "Cultura", [("RTP Cultura", "https://www.rtp.pt/noticias/rss/cultura")])],
+        "voices": {"female": "pt-PT-RaquelNeural", "male": "pt-PT-DuarteNeural"},
+        "welcome": ("Bem-vindo às notícias Eagle TV. Eis as manchetes de hoje de todo o mundo.",
+                    "E mais tarde, desporto, com os resultados mais recentes."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2840,7 +2860,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "be": ("і", "працэнтаў"),
                  "zh": ("和", "百分之"),
                  "ja": ("と", "パーセント"),
-                 "hi": ("और", "प्रतिशत")}
+                 "hi": ("और", "प्रतिशत"),
+                 "pt": ("e", "por cento")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2859,10 +2880,11 @@ _SPEECH_CURRENCY = {
     "zh": {"£": ("英镑", "英镑"), "€": ("欧元", "欧元"), "$": ("美元", "美元")},
     "ja": {"£": ("ポンド", "ポンド"), "€": ("ユーロ", "ユーロ"), "$": ("ドル", "ドル")},
     "hi": {"£": ("पाउंड", "पाउंड"), "€": ("यूरो", "यूरो"), "$": ("डॉलर", "डॉलर")},
+    "pt": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2879,6 +2901,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "zh": {"k": "千", "m": "百万", "bn": "十亿"},
     "ja": {"k": "千", "m": "百万", "bn": "十億"},
     "hi": {"k": "हज़ार", "m": "मिलियन", "bn": "अरब"},
+    "pt": {"k": "mil", "m": "milhões", "bn": "mil milhões"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2997,6 +3020,15 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)रु\.", "रुपये", text)
         text = re.sub(r"(?<!\w)डॉ\.", "डॉक्टर", text)
         text = re.sub(r"(?<!\w)प्रो\.", "प्रोफ़ेसर", text)
+    elif lang == "pt":
+        text = re.sub(r"(?<!\w)Dr\.(?=\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", "doutor", text)
+        text = re.sub(r"(?<!\w)Dra\.(?=\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", "doutora", text)
+        text = re.sub(r"(?<!\w)Prof\.(?=\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", "professor", text)
+        text = re.sub(r"(?<!\w)Sr\.(?=\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", "senhor", text)
+        text = re.sub(r"(?<!\w)Sra\.(?=\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", "senhora", text)
+        text = re.sub(r"(?<!\w)n\.º", "número", text, flags=re.I)
+        text = re.sub(r"(?<!\w)aprox\.", "aproximadamente", text, flags=re.I)
+        text = re.sub(r"(?<!\w)etc\.", "etcétera", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):

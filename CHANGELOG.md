@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Portuguese, 16th language (build 221): Ed approved
+  Portuguese after Hindi. Full European Portuguese UI in the
+  main player and phone remote (every translation key,
+  parity-checked vs English), auto-detected from the device
+  language and pickable in Settings (Português),
+  left-to-right; Portuguese channels sorted top via device
+  region (pt→PT). Portuguese news shard
+  (shards/news-pt.json) from RTP Notícias, DW Português and
+  Euronews português with Desporto/Economia/Tecnologia/
+  Cultura sections, presenters pt-PT-RaquelNeural (female)
+  and pt-PT-DuarteNeural (male), verified in Microsoft's
+  live edge voice list, and Portuguese speech prep. Lite
+  untouched. NOTE: workflow git-add lines still need
+  shards/news-pt.json added (browser edit) so the shard
+  persists between Actions runs.
+
 - 🌍 Hindi, 15th language (build 220): Ed approved Hindi
   after Japanese. Full Hindi UI in the main player and phone
   remote (every translation key, parity-checked vs English),
