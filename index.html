@@ -223,6 +223,9 @@ details.country summary::-webkit-details-marker{display:none}
 details.country summary:after{content:"▾";font-size:22px;opacity:.8}
 details.country[open] summary:after{content:"▴"}
 details.country .grid{padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.countryGuideRow{padding:2px 12px 10px;display:flex}
+.countryGuideBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 16px;border-radius:999px;border:1px solid rgba(229,184,75,.55);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;font-size:15px;cursor:pointer}
+.countryGuideBtn:hover{border-color:rgba(229,184,75,.9)}
 .count{opacity:.65;font-weight:400;font-size:15px}
 .ch{padding:14px;background:#141c36;border-radius:12px;cursor:pointer;border:1px solid #24305a}
 .ch:hover{background:#1c2850}.ch.playing{outline:2px solid #c8102e}
@@ -278,7 +281,7 @@ details.topSec{border-color:#3a4a86}
 #signalPill.show{display:inline-flex}
 #signalDot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#f5b301;box-shadow:0 0 8px currentColor;color:#f5b301}
 #signalDot.green{background:#2ecc71;color:#2ecc71}#signalDot.amber{background:#f5b301;color:#f5b301}#signalDot.red{background:#ff3b30;color:#ff3b30}
-#guideBtn[aria-pressed="true"],#newsBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
+#newsBtn[aria-pressed="true"]{background:var(--accent,#f5c542);border-color:var(--accent,#f5c542);color:var(--accentText,#121a3a)}
 /* 📺 Guide grid slide-over */
 #guidePanel{position:fixed;top:0;right:0;bottom:0;z-index:1200;width:min(920px,100vw);box-sizing:border-box;background:var(--bg,#0b1020);color:var(--text,#fff);border-left:2px solid var(--accent,#f5c542);box-shadow:-12px 0 36px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
 #guidePanel.open{transform:none}
@@ -549,8 +552,8 @@ html[data-theme="glass"] #settingsPanel .settingsInfo{border-top-color:rgba(255,
 html[data-theme="glass"] #settingsPanel .settingsInfo h3{color:var(--accent)}
 html[data-theme="glass"] #settingsPanel select,html[data-theme="glass"] #settingsPanel button{border-color:rgba(255,255,255,.32)}
 html[data-theme="glass"] #eagleTabs button[aria-pressed="true"]{background:linear-gradient(180deg,#93c5fd,#60a5fa);border-color:#bfdbfe;color:#06101f;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px rgba(96,165,250,.35)}
-html[data-theme="glass"] #playerTools #moreBtn,html[data-theme="glass"] #playerTools #guideBtn,html[data-theme="glass"] #playerTools #newsBtn,html[data-theme="glass"] #playerTools #cinemaBtn,html[data-theme="glass"] #playerTools #pipBtn,html[data-theme="glass"] #playerTools #castBtn{border-color:rgba(255,255,255,.32)}
-html[data-theme="glass"] #playerTools #guideBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #newsBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #cinemaBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #pipBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #castBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools.more-open #moreBtn{background:linear-gradient(180deg,#93c5fd,#60a5fa);border-color:#bfdbfe;color:#06101f}
+html[data-theme="glass"] #playerTools #moreBtn,html[data-theme="glass"] #playerTools #newsBtn,html[data-theme="glass"] #playerTools #cinemaBtn,html[data-theme="glass"] #playerTools #pipBtn,html[data-theme="glass"] #playerTools #castBtn{border-color:rgba(255,255,255,.32)}
+html[data-theme="glass"] #playerTools #newsBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #cinemaBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #pipBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools #castBtn[aria-pressed="true"],html[data-theme="glass"] #playerTools.more-open #moreBtn{background:linear-gradient(180deg,#93c5fd,#60a5fa);border-color:#bfdbfe;color:#06101f}
 html[data-theme="glass"] a:focus-visible,html[data-theme="glass"] button:focus-visible,html[data-theme="glass"] summary:focus-visible,html[data-theme="glass"] select:focus-visible,html[data-theme="glass"] input:focus-visible,html[data-theme="glass"] textarea:focus-visible,html[data-theme="glass"] [tabindex]:focus-visible,html[data-theme="glass"] .ch:focus-visible,html[data-theme="glass"] .uploadBtn:focus-visible{outline:3px solid #93c5fd!important;box-shadow:0 0 0 6px rgba(96,165,250,.35)}
 @media(prefers-reduced-motion:reduce){html[data-theme="glass"] body{background-attachment:scroll}}
 body{background:var(--bg);color:var(--text)}
@@ -662,20 +665,20 @@ html[data-lite="1"] body.eagleCinema header,html[data-lite="1"] body.eagleCinema
 /* ✨ Premium utility pills (Ed, 2026-12-25): gold SVG icons, glass pills —
    replaces the emoji/Windows-XP look in the More/Less row. Icons are CSS
    masks so label rewrites (language, Cinema) keep them. */
-#playerTools #moreBtn,#playerTools #guideBtn,#playerTools #newsBtn,#playerTools #cinemaBtn,#playerTools #pipBtn,#playerTools #castBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
-#playerTools #moreBtn:hover:hover,#playerTools #guideBtn:hover,#playerTools #newsBtn:hover,#playerTools #cinemaBtn:hover,#playerTools #pipBtn:hover,#playerTools #castBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 6px 18px rgba(0,0,0,.34)}
-#playerTools #moreBtn:focus-visible:focus-visible,#playerTools #guideBtn:focus-visible,#playerTools #newsBtn:focus-visible,#playerTools #cinemaBtn:focus-visible,#playerTools #pipBtn:focus-visible,#playerTools #castBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
-#playerTools #moreBtn::before::before,#playerTools #guideBtn::before,#playerTools #newsBtn::before,#playerTools #cinemaBtn::before,#playerTools #pipBtn::before,#playerTools #castBtn::before{content:"";flex:0 0 auto;width:16px;height:16px;background:#E5B84B;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+#playerTools #moreBtn,#playerTools #newsBtn,#playerTools #cinemaBtn,#playerTools #pipBtn,#playerTools #castBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font-weight:800;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+#playerTools #moreBtn:hover:hover,#playerTools #newsBtn:hover,#playerTools #cinemaBtn:hover,#playerTools #pipBtn:hover,#playerTools #castBtn:hover{border-color:rgba(229,184,75,.85);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 6px 18px rgba(0,0,0,.34)}
+#playerTools #moreBtn:focus-visible:focus-visible,#playerTools #newsBtn:focus-visible,#playerTools #cinemaBtn:focus-visible,#playerTools #pipBtn:focus-visible,#playerTools #castBtn:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
+#playerTools #moreBtn::before::before,#playerTools #newsBtn::before,#playerTools #cinemaBtn::before,#playerTools #pipBtn::before,#playerTools #castBtn::before{content:"";flex:0 0 auto;width:16px;height:16px;background:#E5B84B;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 #playerTools #moreBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%275%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3Ccircle%20cx%3D%2719%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%275%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3Ccircle%20cx%3D%2719%27%20cy%3D%2712%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E")}
-#playerTools #guideBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274.5%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M3%209.5h18M8%202.8v3.4M16%202.8v3.4M7%2014h4M7%2017h7%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274.5%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M3%209.5h18M8%202.8v3.4M16%202.8v3.4M7%2014h4M7%2017h7%27%2F%3E%3C%2Fsvg%3E")}
+
 #playerTools #newsBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h13v14H6a2%202%200%200%201-2-2z%27%2F%3E%3Cpath%20d%3D%27M17%208h2a1.5%201.5%200%200%201%201.5%201.5V17a2%202%200%200%201-2%202%27%2F%3E%3Cpath%20d%3D%27M7%209h7M7%2013h7M7%2016.5h4%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h13v14H6a2%202%200%200%201-2-2z%27%2F%3E%3Cpath%20d%3D%27M17%208h2a1.5%201.5%200%200%201%201.5%201.5V17a2%202%200%200%201-2%202%27%2F%3E%3Cpath%20d%3D%27M7%209h7M7%2013h7M7%2016.5h4%27%2F%3E%3C%2Fsvg%3E")}
 #playerTools #cinemaBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M7.5%205v14M16.5%205v14M3%209.5h4.5M3%2014.5h4.5M16.5%209.5H21M16.5%2014.5H21%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M7.5%205v14M16.5%205v14M3%209.5h4.5M3%2014.5h4.5M16.5%209.5H21M16.5%2014.5H21%27%2F%3E%3C%2Fsvg%3E")}
 #playerTools #pipBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2712.5%27%20y%3D%2712%27%20width%3D%276%27%20height%3D%274.5%27%20rx%3D%271%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2712.5%27%20y%3D%2712%27%20width%3D%276%27%20height%3D%274.5%27%20rx%3D%271%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E")}
 #playerTools #castBtn::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16a1%201%200%200%201%201%201v9a1%201%200%200%201-1%201h-6%27%2F%3E%3Cpath%20d%3D%27M3%2015.5a5.5%205.5%200%200%201%205.5%205.5M3%2011a10%2010%200%200%201%2010%2010%27%2F%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2720%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16a1%201%200%200%201%201%201v9a1%201%200%200%201-1%201h-6%27%2F%3E%3Cpath%20d%3D%27M3%2015.5a5.5%205.5%200%200%201%205.5%205.5M3%2011a10%2010%200%200%201%2010%2010%27%2F%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2720%27%20r%3D%271%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E")}
-#playerTools #guideBtn[aria-pressed="true"],#playerTools #newsBtn[aria-pressed="true"],#playerTools #cinemaBtn[aria-pressed="true"],#playerTools #pipBtn[aria-pressed="true"],#playerTools #castBtn[aria-pressed="true"],#playerTools.more-open #moreBtn{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(229,184,75,.35)}
-#playerTools #guideBtn[aria-pressed="true"]::before,#playerTools #newsBtn[aria-pressed="true"]::before,#playerTools #cinemaBtn[aria-pressed="true"]::before,#playerTools #pipBtn[aria-pressed="true"]::before,#playerTools #castBtn[aria-pressed="true"]::before,#playerTools.more-open #moreBtn::before{background:#121a3a}
+#playerTools #newsBtn[aria-pressed="true"],#playerTools #cinemaBtn[aria-pressed="true"],#playerTools #pipBtn[aria-pressed="true"],#playerTools #castBtn[aria-pressed="true"],#playerTools.more-open #moreBtn{background:linear-gradient(180deg,#f3d27a,#E5B84B);border-color:#E5B84B;color:#121a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(229,184,75,.35)}
+#playerTools #newsBtn[aria-pressed="true"]::before,#playerTools #cinemaBtn[aria-pressed="true"]::before,#playerTools #pipBtn[aria-pressed="true"]::before,#playerTools #castBtn[aria-pressed="true"]::before,#playerTools.more-open #moreBtn::before{background:#121a3a}
 #playerTools.more-open .util:not(.util-cond),#playerTools.more-open .util-cond.show{display:inline-flex}
-@media(prefers-reduced-motion:reduce){#playerTools #moreBtn,#playerTools #guideBtn,#playerTools #newsBtn,#playerTools #cinemaBtn,#playerTools #pipBtn,#playerTools #castBtn{transition:none}}
+@media(prefers-reduced-motion:reduce){#playerTools #moreBtn,#playerTools #newsBtn,#playerTools #cinemaBtn,#playerTools #pipBtn,#playerTools #castBtn{transition:none}}
 
 /* Build 211 Arabic RTL: Arabic letters join, so letter-spacing must
    go; layout mirrors, but video, ticker scroll, snow and the phone
@@ -817,7 +820,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 
 <div id="shareToast" role="status" aria-live="polite"></div>
 <div id="firstHint" role="status" hidden>Press TV to choose a channel</div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Simple version for older TVs: fewer effects, faster lists">⚡ Simple version for older TVs: Off</button><button class="util" id="guideBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="TV guide for the current country (G)">Guide</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="shareBtn" type="button">📤 Share this channel</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Simple version for older TVs: fewer effects, faster lists">⚡ Simple version for older TVs: Off</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="clearSearchBtn" type="button" hidden>✕ Clear search</button>
@@ -2245,6 +2248,23 @@ function renderInner(){
     pin.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
     sum.appendChild(pin);
     det.appendChild(sum);
+    /* Build 241 (Ed): Guide lives inside the country's channels,
+       not in More — open a country, press Guide there, no extra
+       steps. TV countries with guide data only (24 EPG countries),
+       so there is never a dead button; radio has no TV guide.
+       G shortcut and the Cinema sidebar still open the guide for
+       the channel playing. */
+    if(browseMode!=='categories'&&EPG_GROUPS[g]){
+      const grow=document.createElement('div');grow.className='countryGuideRow';
+      const gbtn=document.createElement('button');gbtn.type='button';gbtn.className='countryGuideBtn';
+      gbtn.dataset.group=g;
+      gbtn.textContent='📺 '+((window.__eagleI18n&&window.__eagleI18n.guide)||'Guide');
+      gbtn.setAttribute('aria-haspopup','dialog');
+      gbtn.title='TV guide for '+g+' (G)';
+      gbtn.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.__eagleGuideShowFor)window.__eagleGuideShowFor(g,gbtn);};
+      gbtn.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
+      grow.appendChild(gbtn);det.appendChild(grow);
+    }
     const grid=document.createElement('div');grid.className='grid';
     let filledCount=0;
     const fill=()=>{
@@ -3835,7 +3855,7 @@ function signalSet(on){
 ['playing','canplay'].forEach(ev=>v.addEventListener(ev,()=>{signalStalledAt=0;if(signalOn)signalUpdate();}));
 signalSet(signalOn);
 
-// 📺 Guide grid (G / Guide button): slide-over Now & Next timeline for
+// 📺 Guide grid (G / country Guide button / Cinema sidebar): slide-over Now & Next timeline for
 // the current country, using the same daily EPG files as the Now/Next
 // line (Albanian, Kosovo, UK, Italy). Other countries get a plain
 // no-guide message. Clicking a channel/programme plays it. Esc closes.
@@ -3901,9 +3921,8 @@ function guideSyncCountrySelect(selected){
 function guideClose(){
   guideOpen=false;guideSeq++;
   if(guideTimer){clearInterval(guideTimer);guideTimer=null;}
-  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn');
+  const panel=document.getElementById('guidePanel');
   if(panel){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
-  if(btn)btn.setAttribute('aria-pressed','false');
   if(guideReturnFocus&&document.contains(guideReturnFocus))guideReturnFocus.focus();
   guideReturnFocus=null;
 }
@@ -4011,20 +4030,22 @@ function guideLoadGroup(groupName){
   if(guideTimer)clearInterval(guideTimer);
   guideTimer=setInterval(()=>{if(guideOpen&&seq===guideSeq)load();},60000);
 }
-function guideShow(){
-  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn');
+function guideShow(groupOverride,returnFocusEl){
+  const panel=document.getElementById('guidePanel');
   if(!panel)return;
-  guideReturnFocus=document.activeElement;
+  guideReturnFocus=returnFocusEl||document.activeElement;
   guideOpen=true;
   panel.classList.add('open');panel.setAttribute('aria-hidden','false');
-  if(btn)btn.setAttribute('aria-pressed','true');
-  guideLoadGroup(guideGroupName());
+  guideLoadGroup(groupOverride||guideGroupName());
   const closeBtn=document.getElementById('guideClose');if(closeBtn)closeBtn.focus();
 }
 function guideToggle(){if(guideOpen)guideClose();else guideShow();}
+window.__eagleGuideToggle=guideToggle;
+window.__eagleGuideShowFor=function(group,el){
+  if(guideOpen&&guideCurrentGroup===group)guideClose();else guideShow(group,el);
+};
 (function(){
-  const b=document.getElementById('guideBtn'),c=document.getElementById('guideClose'),sel=document.getElementById('guideCountry');
-  if(b)b.onclick=guideToggle;
+  const c=document.getElementById('guideClose'),sel=document.getElementById('guideCountry');
   if(c)c.onclick=guideClose;
   if(sel)sel.onchange=()=>{if(guideOpen&&sel.value)guideLoadGroup(sel.value);};
 })();
@@ -5471,7 +5492,7 @@ setText(byId("clearSearchBtn"),d.clearSearch);
  setText(byId("loadOwn"),d.loadLink);setText(byId("ownFileLabel"),d.upload);setText(byId("ownStatus"),d.ownNote);
  setText(byId("browseCountries"),d.countries);setText(byId("browseCategories"),d.categories);
  setText(byId("shareBtn"),d.share);setText(byId("moreBtn"),d.more);
- setText(byId("guideBtn"),d.guide);setText(byId("newsBtn"),d.news);
+ Array.prototype.forEach.call(document.querySelectorAll(".countryGuideBtn"),function(b){setText(b,"📺 "+d.guide);});setText(byId("newsBtn"),d.news);
  Array.prototype.forEach.call(document.querySelectorAll(".eagleListenBtn"),function(b){
    var on=b.getAttribute("aria-pressed")==="true";
    if(b.classList.contains("snListen")){
@@ -6407,7 +6428,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    ['▶ Live',function(){tab('youtube');}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}],
    ['⋯ More',function(){press('moreBtn');}],
-   ['📺 Guide',function(){press('guideBtn');}],
+   ['📺 Guide',function(){if(window.__eagleGuideToggle)window.__eagleGuideToggle();}],
    ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){if(!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout()))q.scrollIntoView({behavior:'smooth',block:'center'});try{q.focus({preventScroll:true});}catch(e){q.focus();}}}]
   ].forEach(function(item){
     var b=document.createElement('button');b.type='button';
@@ -7778,7 +7799,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       /* Key buttons: tappable, not disabled/inert by accident.
          Display is left alone — More/Cinema legitimately hide
          some of these. */
-      var keys=all('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,#guideBtn,.snListen,.snMute');
+      var keys=all('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,.countryGuideBtn,.snListen,.snMute');
       keys.forEach(function(b){
         b.style.setProperty('pointer-events','auto','important');
         if(b.disabled)b.disabled=false;
@@ -7793,7 +7814,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     all('#eagleTabs button[data-tab]').forEach(function(b){
       parts.push(b.getAttribute('data-tab')+':'+b.getAttribute('aria-pressed')+'/'+b.getAttribute('aria-expanded'));
     });
-    ['settingsBtn','moreBtn','newsBtn','guideBtn'].forEach(function(id){
+    ['settingsBtn','moreBtn','newsBtn'].forEach(function(id){
       var b=$(id);parts.push(id+':'+(b?b.getAttribute('aria-expanded')+'/'+b.getAttribute('aria-pressed'):'-'));
     });
     ['newsPanel','guidePanel'].forEach(function(id){
@@ -7806,8 +7827,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   }
   function fallback(btn){
     var id=btn.id;
-    if(id==='newsBtn'||id==='guideBtn'){
-      var panel=$(id==='newsBtn'?'newsPanel':'guidePanel');
+    if(id==='newsBtn'){
+      var panel=$('newsPanel');
       if(panel){
         var open=!panel.classList.contains('open');
         panel.classList.toggle('open',open);
@@ -7850,7 +7871,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       var sp=$('settingsPanel'),sb=$('settingsBtn');
       if(sp)sp.hidden=true;
       if(sb)sb.setAttribute('aria-expanded','false');
-      [['newsPanel','newsBtn'],['guidePanel','guideBtn']].forEach(function(pair){
+      [['newsPanel','newsBtn'],['guidePanel',null]].forEach(function(pair){
         var panel=$(pair[0]),btn=$(pair[1]);
         if(panel)panel.classList.remove('open');
         if(btn)btn.setAttribute('aria-pressed','false');
@@ -7862,7 +7883,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     repair();
     var t=e.target;
     if(!t||!t.closest||e.__eagleWatchdogSeen)return;
-    var btn=t.closest('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,#guideBtn,.snListen,.snMute');
+    var btn=t.closest('#eagleTabs button[data-tab],#settingsBtn,#moreBtn,#homeBtn,#newsBtn,.countryGuideBtn,.snListen,.snMute');
     if(!btn)return;
     var before=snapshot(btn);
     setTimeout(function(){

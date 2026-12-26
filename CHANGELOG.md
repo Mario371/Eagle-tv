@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Guide inside the country (build 241, Ed asked
+  2026-12-26): Guide is out of More. Opening a TV country's
+  channels now shows a 📺 Guide button at the top of that
+  country's list, opening that country's guide directly —
+  no going to More as an extra step. Shown only for the 24
+  countries with guide data, so there is never a dead
+  button; radio countries and Categories have none. The G
+  shortcut and the Cinema sidebar Guide still open the
+  guide for the channel playing. Button label in all 19
+  languages. Main player only; Lite untouched.
+
 - 📺 Guide opens on your channel's country (build 240, Ed
   reported 2026-12-26): pressing Guide while on a UK channel
   or LBC radio showed the Albanian guide, because the guide
