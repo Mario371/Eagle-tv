@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🛡️ Child safety, no adult channels (build 242, Ed asked
+  2026-12-26): the daily builder now hard-filters adult
+  channels by name in English and the other Eagle languages,
+  and drops anything iptv-org categorises as adult/xxx even
+  with an innocent name. Removed from the list now: Pluto TV
+  Adult Animation, Music Box Sexy and Sex Sound Radio.
+  Adult-contemporary music (Stingray Pop Adult) and false
+  friends (La Sexta, Sky News Extra, hardcore dance radio)
+  stay. Settings About and Eagle Info say in all 19
+  languages: no adult channels, parents please supervise —
+  normal channels may show late-night films. No warning
+  popups. Lite benefits from the same cleaned playlist.
+
 - 📺 Guide inside the country (build 241, Ed asked
   2026-12-26): Guide is out of More. Opening a TV country's
   channels now shows a 📺 Guide button at the top of that

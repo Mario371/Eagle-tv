@@ -380,12 +380,27 @@ BEIN_PATH_BLOCKED = re.compile(r"/bein(?:/|_|-|$)", re.I)
 BEIN_PATH_FREE_EXCEPTIONS = ("jeemtv", "jeem tv", "baraem")
 # Labels appear as [Geo-blocked], [Not 24/7;Geo-blocked], [geo blocked], etc.
 GEO_BLOCKED = re.compile(r"geo[\s_-]*blocked", re.I)
-# Explicit adult categories/content. This deliberately does not remove every
-# use of the word "adult" (for example adult-contemporary radio).
+# Child safety (Ed, 2026-12-26, build 242): Eagle carries no adult
+# channels. Hard filter on channel/group names, in English and the other
+# Eagle languages where the word is unambiguous. Deliberately does not
+# remove every use of "adult": adult-contemporary music (Stingray Pop
+# Adult) stays, as do false friends like La Sexta / Sextavision (Spanish
+# "sixth"), Sky News Extra and hardcore dance music.
 ADULT_BLOCKED = re.compile(
-    r"(?i)(?:\bxxx\b|\bporn(?:o|ography)?\b|\berotic(?:a)?\b"
-    r"|\badult\s+(?:entertainment|movies?|films?|channels?|tv)\b|^\s*adult\s*$)"
+    r"(?i)(?:\bxxx\b|\bporn\w*|\berot\w+|éroti\w+"
+    r"|\bplayboy\b|\bhustler\b|\bpenthouse\b|\bbrazzers\b|\bonlyfans\b"
+    r"|\bhentai\b|\bfetish\b|\bsoftcore\b|\bbdsm\b|\bmilf\b|\bcamgirl\w*"
+    r"|\bstrip\s*club\b|\bstriptease\b|\bnude\b|\bnudity\b"
+    r"|\bsex\b(?!\s+education\b)|\bsexy\b|\b18\s*\+|\+18\b"
+    r"|\badult\w*\s+(?:animation|entertainment|movies?|films?|channels?|tv|content|only)\b"
+    r"|\bpara\s+adultos\b|\bsolo\s+adulti\b|\bza\s+odrasle\b|\bpër\s+të\s+rritur\b"
+    r"|yetişkin|взросл|доросл|эротик|еротик|порно|\bсекс\b"
+    r"|إباحي|فحش|بالغان|अश्लील|वयस्क|成人|色情|アダルト|성인|음란"
+    r"|^\s*adult\s*$)"
 )
+# iptv-org category names that mean adult content even when the channel
+# name itself looks innocent; such entries are dropped in apply_categories.
+ADULT_CATEGORIES = {"xxx", "adult", "erotic", "erotica", "porn", "pornography"}
 EXTINF_RE = re.compile(r"^#EXTINF:-?\d+(?:\.\d+)?(?:\s+.*)?,(.+)$")
 GROUP_RE = re.compile(r'group-title="([^"]*)"')
 
@@ -1796,8 +1811,11 @@ def apply_categories(entries, source_fetcher=fetch_text):
         if m:
             by_tvg.setdefault(m.group(1).strip().lower().split("@")[0], set()).add(cat)
     tagged = 0
+    kept = []
+    adult_dropped = []
     for e in entries:
         if e.group.startswith(RADIO_PREFIX):
+            kept.append(e)
             continue  # radio keeps its theme tag
         cats = set(by_url.get(e.url, ()))
         for b in e.backups:
@@ -1805,6 +1823,10 @@ def apply_categories(entries, source_fetcher=fetch_text):
         m = TVG_ID_RE.search(e.text.splitlines()[0]) if e.text else None
         if m:
             cats |= by_tvg.get(m.group(1).strip().lower().split("@")[0], set())
+        if cats & ADULT_CATEGORIES:
+            adult_dropped.append(f"{e.group}: {e.name}")
+            continue
+        kept.append(e)
         if not cats:
             continue
         attr = ' eagle-category="' + "|".join(sorted(cats)[:4]) + '"'
@@ -1813,8 +1835,11 @@ def apply_categories(entries, source_fetcher=fetch_text):
         lines[0] = re.sub(r"^(#EXTINF:-?\d+(?:\.\d+)?)", r"\1" + attr, lines[0], count=1)
         e.text = "\n".join(lines)
         tagged += 1
-    print(f"Categories: tagged {tagged}/{len(entries)} entries")
-    return entries
+    if adult_dropped:
+        print(f"Child safety: dropped {len(adult_dropped)} adult-category "
+              f"entries: {adult_dropped}")
+    print(f"Categories: tagged {tagged}/{len(kept)} entries")
+    return kept
 
 
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
