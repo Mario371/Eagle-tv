@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Gemini-review polish (build 189): the Eagle Info ticker
+  now fades at both edges of its scrolling window, so letters
+  soften in and out instead of being hard-cut against the badge
+  and screen edge (loop, overflow and non-interactive behaviour
+  unchanged; reduced-motion keeps its crisp ellipsis). Settings
+  and More are one tidy equal-width pair aligned under the tab
+  row, with the empty space beside them left empty — an empty
+  player message no longer pushes them to the right, and a real
+  message takes its own row above them. Snow is softer still
+  (opacity .10) so flakes crowd the Eagle TV title less; snow
+  still sits behind all content to 6 January and Santa behind
+  content above the ticker to 4 January. The gap below Select
+  a channel is intentional: tabs start closed and nothing is
+  pressed at start (Ed), so no channel list opens by itself.
+  Ambilight, Liquid Glass, watchdog, removals, tabs toggle,
+  favourites, own playlist TV only, radio/Podcasts and the
+  playlist unchanged. Main player only, Lite untouched.
+
 - 🧹 Review tidy-up (build 188): the TV / Radio / Twitch /
   YouTube Live pills now stay on one tidy row at every width
   (on phones they share the row in proportion to their labels,

@@ -4142,7 +4142,7 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body.eaglePlaying #eagleMark{opacity:.92!important}
 body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 body.miniNowOn{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}
-.snowflake{opacity:.16!important;text-shadow:none!important;z-index:0!important}
+.snowflake{opacity:.10!important;text-shadow:none!important;z-index:0!important}
 main,section,header,footer{position:relative;z-index:1}
 </style>
 <script>
@@ -5954,11 +5954,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     '#eagleSide{display:none}#eagleRail{display:none}'+
     '#eagleTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none;background:rgba(5,8,20,.94);border-top:2px solid #E5B84B;color:#fff;overflow:hidden;height:calc(43px + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;contain:layout paint}'+
     '#eagleTicker .tickLabel{background:#C8333A;color:#fff;font:800 14px system-ui;padding:5px 11px;margin:0 10px;border-radius:6px;flex:0 0 auto;letter-spacing:.06em}'+
-    '#eagleTicker .tickViewport{flex:1 1 auto;min-width:0;overflow:hidden;contain:layout paint}'+
+    '#eagleTicker .tickViewport{flex:1 1 auto;min-width:0;overflow:hidden;contain:layout paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}'+
     '#eagleTicker .tickTrack{display:inline-flex;width:max-content;white-space:nowrap;font:600 17px/1.25 system-ui;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}'+
     '#eagleTicker .tickTrack.tickRunning{will-change:transform}'+
     '#eagleTicker .tickCopy{display:inline-block;padding-right:52px}'+
-    '@media (prefers-reduced-motion:reduce){#eagleTicker .tickTrack{transform:none!important;will-change:auto;display:block;width:100%}#eagleTicker .tickCopy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-right:0}#eagleTicker .tickCopy:last-child{display:none}}'+
+    '@media (prefers-reduced-motion:reduce){#eagleTicker .tickViewport{-webkit-mask-image:none;mask-image:none}#eagleTicker .tickTrack{transform:none!important;will-change:auto;display:block;width:100%}#eagleTicker .tickCopy{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-right:0}#eagleTicker .tickCopy:last-child{display:none}}'+
     'body{padding-bottom:calc(57px + env(safe-area-inset-bottom,0px))}#miniNow{bottom:calc(51px + env(safe-area-inset-bottom,0px))}'+
     '#eagleSide button:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}'+
     '@media (min-width:1100px){'+
@@ -6252,6 +6252,16 @@ footer{display:none!important}
 #backTop:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:720px){#settingsPanel{margin:2px 10px 10px}}
 @media(prefers-reduced-motion:reduce){#backTop{transition:none}}
+/* 🧹 Utility strip (build 189, Gemini review): Settings and More
+   are one tidy equal-width pair aligned with the left edge of the
+   tab row above; the empty space beside them stays empty (Ed).
+   An empty player message no longer pushes them to the right;
+   a real message takes its own full row above the strip. */
+#playerTools{justify-content:flex-start}
+#playerMsg:empty{display:none}
+#playerMsg{flex:1 1 100%;margin-right:0}
+#playerTools #settingsBtn,#playerTools #moreBtn{flex:0 0 136px;width:136px;box-sizing:border-box;justify-content:center;text-align:center}
+@media(max-width:380px){#playerTools #settingsBtn,#playerTools #moreBtn{flex-basis:124px;width:124px;padding-left:8px;padding-right:8px}}
 </style>
 <script>
 (function(){
