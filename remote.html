@@ -68,9 +68,9 @@ label{font-weight:800;display:block;margin-bottom:8px}
   </div>
 
   <div class="card">
-    <label for="search">Search on TV (type with phone keyboard)</label>
-    <input id="search" placeholder="Channel name…" autocomplete="off">
-    <button class="wide" id="searchBtn" type="button">Send search to TV</button>
+    <label for="search">Search on TV — searches the open tab (YouTube, Twitch or channels)</label>
+    <input id="search" type="search" enterkeyhint="search" placeholder="Search YouTube / Twitch / channels…" autocomplete="off">
+    <button class="wide" id="searchBtn" type="button">🔍 Search</button>
   </div>
 
   <button class="wide" id="disconnectBtn" type="button">Disconnect</button>
@@ -147,7 +147,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     say('Search sent to TV ✓');
   });
   document.getElementById('search').addEventListener('keydown',function(e){
-    if(e.key==='Enter')document.getElementById('searchBtn').click();
+    if(e.key==='Enter'||e.keyCode===13){e.preventDefault();document.getElementById('searchBtn').click();}
   });
   document.getElementById('disconnectBtn').addEventListener('click',function(){
     publish({from:'phone',token:token,cmd:{t:'disconnect'}}).catch(function(){});

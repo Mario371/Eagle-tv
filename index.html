@@ -6019,6 +6019,49 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!tabOpen){tabOpen=true;apply();}
   };
   window.__eagleTabListOpen=function(){return tabOpen;};
+  /* Build 203 (Ed): phone-remote search must go to the OPEN tab.
+     Before, it filled the main #q box, which made searching()
+     true, hid the YouTube/Twitch search box + Search button,
+     and left only 'Clear search' in the rail. Now: YouTube tab
+     open -> YouTube search + results; Twitch likewise; else
+     main channel search. Returns the route for testing. */
+  window.__eagleRemoteSearch=function(text){
+    var q=String(text==null?'':text);
+    var mainQ=document.getElementById('q');
+    function clearMain(){
+      if(mainQ&&mainQ.value){mainQ.value='';
+        var cb=document.getElementById('clearSearchBtn');if(cb)cb.hidden=true;
+        try{mainQ.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
+    }
+    function submitForm(form){
+      var ev;
+      try{ev=new Event('submit',{bubbles:true,cancelable:true});}
+      catch(e){ev=document.createEvent('Event');ev.initEvent('submit',true,true);}
+      form.dispatchEvent(ev);
+    }
+    if(tabOpen&&mode==='youtube'){
+      clearMain();apply();
+      var yi=document.getElementById('ytSearchInput');
+      if(yi){yi.value=q;try{yi.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
+      ytBox.classList.add('on');
+      submitForm(ytBox);
+      return 'youtube';
+    }
+    if(tabOpen&&mode==='twitch'){
+      clearMain();apply();
+      var ti=document.getElementById('twSearchInput');
+      if(ti){ti.value=q;try{ti.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
+      twBox.classList.add('on');
+      submitForm(twBox);
+      return 'twitch';
+    }
+    if(!tabOpen){tabOpen=true;}
+    if(mainQ){mainQ.value=q;
+      try{mainQ.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+      try{mainQ.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+    apply();
+    return 'main';
+  };
   /* Back/Escape with the list closed brings the list back (panels
      above still close first via the earlier Back handler). */
   document.addEventListener('keydown',function(e){
@@ -7269,7 +7312,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       '#cinemaRail #browseToggle button{flex:1 1 auto}'+
       '#cinemaRail #topSections{padding:6px 10px 0}'+
       '#cinemaRail #list{grid-template-columns:1fr;padding:8px 10px 30px}'+
-      '#cinemaRail #ytSearchBox,#cinemaRail #twSearchBox{margin:8px 10px 2px}'+
+      '#cinemaRail #ytSearchBox,#cinemaRail #twSearchBox{margin:8px 10px 2px}'+/* Build 203: Search button must stay visible/reachable in the narrow rail — input shrinks, button never wraps away. */'#cinemaRail #ytSearchBox input,#cinemaRail #twSearchBox input{flex:1 1 0;min-width:0}'+'#cinemaRail #ytSearchGo,#cinemaRail #twSearchGo{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}'+
       '#cinemaRail #ytResults,#cinemaRail #twResults{margin:8px 10px 4px}'+
       '#cinemaRail #ytResults .ytGrid,#cinemaRail #twResults .twGrid,#cinemaRail #twResults .twResGrid{grid-template-columns:1fr}'+
       '#cinemaRail details.country summary{font-size:17px;padding:14px 14px}'+
@@ -8031,7 +8074,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
 </style>
 <script>
-/* 📱 Phone remote (build 202 stabilised, was 201, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 203 search routing, was 202, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
@@ -8142,8 +8185,10 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       case 'mute':var m2=media();if(m2)m2.muted=!m2.muted;break;
       case 'playpause':var m3=media();if(m3){if(m3.paused)m3.play();else m3.pause();}break;
       case 'search':
-        var q=document.getElementById('q');
-        if(q){q.value=cmd.text||'';q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}));}
+        /* Build 203: route to open tab (YouTube/Twitch/main). */
+        if(window.__eagleRemoteSearch)window.__eagleRemoteSearch(cmd.text||'');
+        else{var q=document.getElementById('q');
+          if(q){q.value=cmd.text||'';q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}));}}
         break;
       case 'cursor':moveCursor(cmd.dx||0,cmd.dy||0);break;
       case 'click':clickCursor();break;

@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote search routing (build 203): Ed typing on the
+  phone for YouTube saw only 'Clear search' in the side rail, no
+  Search button — phone search filled the main channel box,
+  which hid the YouTube/Twitch search box. Phone remote now has
+  a clear 🔍 Search button (keyboard Enter/Search key too), and
+  the TV routes the text to the open tab: YouTube search +
+  results when YouTube is open, Twitch likewise, otherwise main
+  channel search. Cinema rail search input shrinks so the
+  Search button stays visible/reachable on one row. Lite
+  untouched.
+
 - 📱 Phone remote stabilise (build 202): Ed's cursor showed and
   moved but felt shaky. Air mouse now low-pass filtered (EMA
   alpha 0.25), tremor deadzone, sensitivity 24→18px/degree;
