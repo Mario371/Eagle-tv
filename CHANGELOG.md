@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🦅 No eagle over the picture (build 238, Ed asked
+  2026-12-26): the red eagle overlay is removed everywhere
+  over picture/content — TV, radio, standby/news (clock
+  uncovered), YouTube/Twitch, fullscreen and Cinema. The
+  eagle stays in the header, the radio station badge, the
+  standby poster, screensaver, lock-screen artwork, favicon
+  and install icons. Dead overlay CSS/JS removed. Main
+  player only; Lite had no overlay and is untouched.
+
 - 🦅 Eagle head in the radio badge (build 237, Ed asked
   2026-12-26): in radio mode the red eagle head moves from
   the top-right of the picture into the round station badge
