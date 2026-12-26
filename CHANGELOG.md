@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🐞 Report or ask (build 224): Ed approved extending the
+  Report panel. Settings now offers Problem / Question /
+  Request choice buttons in all 18 languages; the tappable
+  GitHub link and the TV QR code follow the choice live, so
+  the QR always encodes the chosen prefilled form
+  ([Problem]/[Question]/[Request] title prefixes with
+  matching body prompts, coarse device + playlist version
+  only). Public-on-GitHub warning kept, nothing auto-sent,
+  phone-remote cursor still blocked inside Settings. Lite
+  untouched.
+
 - 🌍 Urdu, 18th language (build 223): Ed approved Urdu
   after Polish. Full Urdu UI in the main player and phone
   remote (every translation key, parity-checked vs English),
