@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- ♿ Spoken guide + Large text (build 208): from Claude's
+  accessibility review, Ed approved both, optional and OFF by
+  default, per device, 7 languages. A tidy “🔊 Spoken guide”
+  button under the picture is the first focus on TV/keyboard
+  load, so a blind person's first OK turns it on and it speaks
+  its confirmation (browsers block sound before the first press,
+  so it cannot announce itself first — said honestly in
+  Settings). On a phone it is a real named button for
+  VoiceOver/TalkBack. It hides once the guide is on, or after
+  the first tab/channel use (remembered; returning viewers with
+  history never see it), and Settings always has both switches.
+  When on, the device voice speaks the focused button/channel
+  and Loading / Playing / “This channel isn't working”
+  (debounced, previous speech cancelled; V repeats, X stops,
+  Mute stops; no-TTS browsers get an honest message).
+  Presenters unchanged, nothing speaks on first open. Large
+  text enlarges UI writing with wrapping (no cut-off) and
+  selection gets a filled gold background plus outline. Lite
+  untouched.
+
 - 👋 First-visit hint + clearer Simple wording (build 207):
   from Claude's first-time-visitor review, Ed approved two
   small things only (no auto-open TV, Twitch/YouTube stay as

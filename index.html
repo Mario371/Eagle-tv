@@ -7414,7 +7414,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
      header or tools moving a pixel. Same real nodes, moved in
      and back exactly like the rail movers. */
   var stage=document.createElement('div');stage.id='cinemaStage';
-  var STAGE_SELECTORS=['header','#liteBanner','#playerWrap','#now','#epgNow','#signalPill','#connectionStatus','#eagleTabs','#firstHint','#playerTools','#settingsPanel','#installHint'];
+  var STAGE_SELECTORS=['header','#liteBanner','#playerWrap','#now','#epgNow','#signalPill','#connectionStatus','#eagleTabs','#spokenGuideBtn','#firstHint','#playerTools','#settingsPanel','#installHint'];
   var stageMovers=[];
   STAGE_SELECTORS.forEach(function(sel){
     var el=document.querySelector(sel);
@@ -8753,6 +8753,254 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
   window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,blockedTarget:blockedTarget,cleanSearch:cleanSearch,seekableNow:seekableNow,approvePending:approvePending,denyPending:denyPending,showAllow:showAllow,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,seekBy:seekBy,playPause:playPause,toggleFullscreen:toggleFullscreen,frameKind:frameKind,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
     state:function(){return{code:code,paired:paired,pending:!!pendingToken,allowShown:!!allowEl,seekable:seekableNow(),after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null,pseudoFs:pseudoFs,nativeFs:!!nativeFs(),ytTime:ytTime,ytState:ytState};}};
+})();
+</script>
+<style>
+/* ♿ Accessibility (build 208, Ed approved): optional Spoken guide +
+   Large text, both OFF by default, per device. Nothing changes
+   for anyone who does not turn them on. */
+#spokenGuideBtn{display:flex;align-items:center;gap:8px;margin:6px 20px 2px;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid rgba(229,184,75,.65);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff);font:800 15px system-ui,sans-serif;cursor:pointer}
+#spokenGuideBtn[hidden]{display:none}
+#spokenGuideBtn:hover{border-color:#E5B84B}
+#spokenGuideBtn:focus-visible{outline:3px solid #E5B84B;outline-offset:3px;background:#E5B84B;color:#121a3a}
+@media(max-width:720px){#spokenGuideBtn{margin:6px 12px 2px}}
+#settingsPanel .a11ySection{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px}
+#settingsPanel .a11ySection h3{margin:0 0 8px;font-size:15px;color:#E5B84B}
+#settingsPanel .a11yRow{display:flex;flex-wrap:wrap;gap:10px}
+#settingsPanel .a11yRow button[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a;border-color:#E5B84B}
+#settingsPanel .a11yHelp{margin-top:8px;font-size:13px;line-height:1.5;opacity:.85;font-weight:650}
+/* Large text: bigger writing everywhere it matters, wrapping
+   instead of cutting off; filled background + gold outline so
+   selection is never colour/outline alone. */
+body.eagleLargeText{font-size:19px}
+body.eagleLargeText button,body.eagleLargeText input,body.eagleLargeText select{font-size:19px!important;line-height:1.35;white-space:normal}
+body.eagleLargeText #eagleTabs button{font-size:18px!important;min-height:54px;padding:12px 8px}
+body.eagleLargeText #now{font-size:24px;line-height:1.3}
+body.eagleLargeText .ch{font-size:19px;line-height:1.4}
+body.eagleLargeText .chName{font-size:20px!important;line-height:1.35;white-space:normal!important;overflow:visible!important}
+body.eagleLargeText details.country summary,body.eagleLargeText details.topSec summary{font-size:22px;line-height:1.35;white-space:normal}
+body.eagleLargeText #settingsPanel,body.eagleLargeText #settingsPanel button,body.eagleLargeText #settingsPanel select,body.eagleLargeText #settingsPanel label{font-size:18px!important;line-height:1.45}
+body.eagleLargeText #settingsPanel .settingsInfo h3,body.eagleLargeText #settingsPanel .a11ySection h3{font-size:19px}
+body.eagleLargeText #settingsPanel #settingsAboutText,body.eagleLargeText #settingsPanel #settingsShortcutsText,body.eagleLargeText #settingsPanel .statusMeta,body.eagleLargeText #settingsPanel .a11yHelp{font-size:17px!important;line-height:1.55}
+body.eagleLargeText #playerMsg,body.eagleLargeText #epgNow,body.eagleLargeText #firstHint{font-size:18px!important;line-height:1.45}
+body.eagleLargeText #cinemaRail,body.eagleLargeText #eagleSide{font-size:19px}
+body.eagleLargeText #cinemaRail button,body.eagleLargeText #eagleSide button{font-size:19px!important;line-height:1.35;white-space:normal}
+body.eagleLargeText .snHeadline{font-size:22px!important;line-height:1.4}
+body.eagleLargeText .snSummary{font-size:18px!important;line-height:1.5}
+body.eagleLargeText #eagleInfoTicker,body.eagleLargeText .tickerText{font-size:18px!important}
+body.eagleLargeText :focus-visible{outline:4px solid #E5B84B!important;outline-offset:3px!important;background:#E5B84B!important;color:#121a3a!important}
+body.eagleLargeText .ch:focus-visible .chName,body.eagleLargeText .ch:focus-visible .g{color:#121a3a!important}
+body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
+@media(max-width:520px){body.eagleLargeText #eagleTabs button{font-size:15px!important;padding:12px 3px}}
+</style>
+<script>
+/* ♿ Spoken guide + Large text (build 208, Ed approved).
+   How does a blind person turn it on? A tidy "🔊 Spoken guide"
+   button sits under the picture and is the FIRST focus on a
+   TV/keyboard load, so the first OK press turns it on and it
+   speaks its confirmation. Honest limit: browsers block sound
+   before the first press, so it cannot announce itself first.
+   On a phone it is a real named button VoiceOver/TalkBack read.
+   Once on it stays on for this device; the under-picture button
+   then hides, and it also hides (remembered) after the first
+   tab/channel use so sighted regulars are not nagged. Settings
+   always has both switches. Speech uses the device voice only
+   when opted in; presenter voices are unchanged. V repeats the
+   last message, X stops speech, Mute stops speech too. */
+(function(){
+  var W={
+    en:{guide:'🔊 Spoken guide',large:'🔠 Large text',on:'On',off:'Off',a11y:'♿ Accessibility',loading:'Loading',playing:'Playing',fail:"This channel isn't working",guideOn:'Spoken guide on. Use arrows to choose, then press OK. Press V to repeat, X to stop speech.',guideOff:'Spoken guide off',noTts:'Spoken guide is not available in this browser.',help:'Spoken guide speaks the button or channel you move to. V repeats, X stops speech, Mute stops speech. Sound cannot start before your first press — that is a browser rule.'},
+    sq:{guide:'🔊 Udhëzuesi me zë',large:'🔠 Tekst i madh',on:'Ndezur',off:'Fikur',a11y:'♿ Aksesueshmëria',loading:'Duke ngarkuar',playing:'Duke luajtur',fail:'Ky kanal nuk po punon',guideOn:'Udhëzuesi me zë u ndez. Përdor shigjetat për të zgjedhur, pastaj shtyp OK. Shtyp V për ta përsëritur, X për ta ndalur zërin.',guideOff:'Udhëzuesi me zë u fik',noTts:'Udhëzuesi me zë nuk është i disponueshëm në këtë shfletues.',help:'Udhëzuesi me zë lexon butonin ose kanalin ku shkon. V përsërit, X ndal zërin, Mute ndal zërin. Zëri nuk mund të fillojë para shtypjes së parë — ky është rregull i shfletuesit.'},
+    it:{guide:'🔊 Guida vocale',large:'🔠 Testo grande',on:'On',off:'Off',a11y:'♿ Accessibilità',loading:'Caricamento',playing:'In riproduzione',fail:'Questo canale non funziona',guideOn:'Guida vocale attiva. Usa le frecce per scegliere, poi premi OK. Premi V per ripetere, X per fermare la voce.',guideOff:'Guida vocale disattivata',noTts:'La guida vocale non è disponibile in questo browser.',help:'La guida vocale legge il pulsante o il canale selezionato. V ripete, X ferma la voce, Mute ferma la voce. Il suono non può partire prima della prima pressione: è una regola del browser.'},
+    de:{guide:'🔊 Gesprochene Anleitung',large:'🔠 Großer Text',on:'An',off:'Aus',a11y:'♿ Barrierefreiheit',loading:'Lädt',playing:'Läuft',fail:'Dieser Sender funktioniert nicht',guideOn:'Gesprochene Anleitung an. Mit den Pfeilen wählen, dann OK drücken. V wiederholt, X stoppt die Sprache.',guideOff:'Gesprochene Anleitung aus',noTts:'Die gesprochene Anleitung ist in diesem Browser nicht verfügbar.',help:'Die gesprochene Anleitung liest den Knopf oder Sender vor, zu dem du gehst. V wiederholt, X stoppt die Sprache, Stumm stoppt die Sprache. Ton kann vor dem ersten Drücken nicht starten — das ist eine Browser-Regel.'},
+    fr:{guide:'🔊 Guide vocal',large:'🔠 Grand texte',on:'On',off:'Off',a11y:'♿ Accessibilité',loading:'Chargement',playing:'Lecture en cours',fail:'Cette chaîne ne fonctionne pas',guideOn:'Guide vocal activé. Utilisez les flèches pour choisir, puis appuyez sur OK. V répète, X arrête la voix.',guideOff:'Guide vocal désactivé',noTts:'Le guide vocal n’est pas disponible dans ce navigateur.',help:'Le guide vocal lit le bouton ou la chaîne sélectionné. V répète, X arrête la voix, Muet arrête la voix. Le son ne peut pas démarrer avant la première pression : c’est une règle du navigateur.'},
+    es:{guide:'🔊 Guía hablada',large:'🔠 Texto grande',on:'On',off:'Off',a11y:'♿ Accesibilidad',loading:'Cargando',playing:'Reproduciendo',fail:'Este canal no funciona',guideOn:'Guía hablada activada. Usa las flechas para elegir y pulsa OK. V repite, X detiene la voz.',guideOff:'Guía hablada desactivada',noTts:'La guía hablada no está disponible en este navegador.',help:'La guía hablada lee el botón o canal al que vas. V repite, X detiene la voz, Silencio detiene la voz. El sonido no puede empezar antes de la primera pulsación: es una regla del navegador.'},
+    tr:{guide:'🔊 Sesli rehber',large:'🔠 Büyük metin',on:'Açık',off:'Kapalı',a11y:'♿ Erişilebilirlik',loading:'Yükleniyor',playing:'Oynatılıyor',fail:'Bu kanal çalışmıyor',guideOn:'Sesli rehber açık. Seçmek için okları kullan, sonra OK’ye bas. V tekrarlar, X sesi durdurur.',guideOff:'Sesli rehber kapalı',noTts:'Sesli rehber bu tarayıcıda kullanılamıyor.',help:'Sesli rehber, gittiğin düğmeyi veya kanalı okur. V tekrarlar, X sesi durdurur, Sessiz sesi durdurur. Ses ilk basıştan önce başlayamaz — bu bir tarayıcı kuralıdır.'}
+  };
+  var LOC={en:'en-GB',sq:'sq-AL',it:'it-IT',de:'de-DE',fr:'fr-FR',es:'es-ES',tr:'tr-TR'};
+  function lang(){var l=window.__eagleLang||'en';return W[l]?l:'en';}
+  function w(){return W[lang()];}
+  function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+  function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  var guideOn=read('eagleTvSpokenGuide')==='1';
+  var largeOn=read('eagleTvLargeText')==='1';
+  var dismissed=read('eagleTvSpokenGuideBtnDone')==='1';
+  if(!dismissed&&!guideOn){
+    try{var rec=JSON.parse(read('eagleTvRecent')||'[]');if(rec&&rec.length)dismissed=true;}catch(e){}
+    try{if(new URLSearchParams((location.hash||'').replace(/^#/,'')).get('channel'))dismissed=true;}catch(e){}
+    if(dismissed)store('eagleTvSpokenGuideBtnDone','1');
+  }
+  /* Under-picture entry button: real named button, tidy. */
+  var entry=document.createElement('button');
+  entry.id='spokenGuideBtn';entry.type='button';
+  var hint=document.getElementById('firstHint');
+  var tools=document.getElementById('playerTools');
+  if(hint&&hint.parentNode)hint.parentNode.insertBefore(entry,hint);
+  else if(tools&&tools.parentNode)tools.parentNode.insertBefore(entry,tools);
+  else document.body.appendChild(entry);
+  /* Settings switches (always available). */
+  var sec=document.createElement('section');sec.className='a11ySection';sec.id='a11ySection';
+  var head=document.createElement('h3');sec.appendChild(head);
+  var row=document.createElement('div');row.className='a11yRow';sec.appendChild(row);
+  var guideBtn=document.createElement('button');guideBtn.type='button';guideBtn.id='spokenGuideToggle';
+  var largeBtn=document.createElement('button');largeBtn.type='button';largeBtn.id='largeTextToggle';
+  row.appendChild(guideBtn);row.appendChild(largeBtn);
+  var help=document.createElement('div');help.className='a11yHelp';sec.appendChild(help);
+  function mountSettings(){
+    var panel=document.getElementById('settingsPanel');
+    if(panel&&sec.parentNode!==panel)panel.appendChild(sec);
+  }
+  mountSettings();var tries=0;var iv=setInterval(function(){mountSettings();if(++tries>20)clearInterval(iv);},500);
+  function render(){
+    var t=w();
+    entry.textContent=t.guide;
+    entry.setAttribute('aria-label',t.guide);
+    entry.title=t.help;
+    entry.hidden=guideOn||dismissed;
+    head.textContent=t.a11y;
+    guideBtn.textContent=t.guide+': '+(guideOn?t.on:t.off);
+    guideBtn.setAttribute('aria-pressed',guideOn?'true':'false');
+    guideBtn.setAttribute('aria-label',t.guide);
+    largeBtn.textContent=t.large+': '+(largeOn?t.on:t.off);
+    largeBtn.setAttribute('aria-pressed',largeOn?'true':'false');
+    largeBtn.setAttribute('aria-label',t.large);
+    help.textContent=t.help;
+    document.body.classList.toggle('eagleLargeText',largeOn);
+  }
+  /* Speech: opt-in only, debounced, previous cancelled. */
+  var lastText='',timer=null,lastStatus='',lastStatusAt=0;
+  function ttsOk(){return !!('speechSynthesis' in window&&window.SpeechSynthesisUtterance);}
+  function stopSpeech(){if(timer){clearTimeout(timer);timer=null;}try{if(ttsOk())window.speechSynthesis.cancel();}catch(e){}}
+  function speakNow(text){
+    if(!guideOn||!text)return;
+    lastText=text;
+    if(!ttsOk())return;
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=LOC[lang()]||'en-GB';u.rate=1;
+      try{var vs=window.speechSynthesis.getVoices()||[];var pref=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang())===0;})[0];if(pref)u.voice=pref;}catch(e){}
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function speak(text,delay){
+    if(!guideOn||!text)return;
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(function(){timer=null;speakNow(text);},delay==null?350:delay);
+  }
+  function setGuide(on,announce){
+    guideOn=!!on;store('eagleTvSpokenGuide',guideOn?'1':'0');
+    if(guideOn){dismissed=true;store('eagleTvSpokenGuideBtnDone','1');}
+    render();
+    if(guideOn&&announce){
+      if(ttsOk())speak(w().guideOn,60);
+      else{var m=document.getElementById('playerMsg');if(m)m.textContent=w().noTts;}
+    }
+    if(!guideOn)stopSpeech();
+  }
+  entry.addEventListener('click',function(){setGuide(true,true);});
+  guideBtn.addEventListener('click',function(){
+    if(guideOn){var off=w().guideOff;speakNow(off);setTimeout(function(){setGuide(false,false);},50);}
+    else setGuide(true,true);
+  });
+  largeBtn.addEventListener('click',function(){
+    largeOn=!largeOn;store('eagleTvLargeText',largeOn?'1':'0');render();
+    if(guideOn)speak(largeBtn.textContent,60);
+  });
+  render();
+  /* First focus on TV/keyboard: wide landscape (Cinema) loads
+     focus the entry button so the first OK turns the guide on.
+     Phones are not autofocused (VoiceOver finds the named button). */
+  if(!guideOn&&!dismissed){
+    var wide=false;try{wide=window.matchMedia('(min-width:1280px) and (min-aspect-ratio:4/3)').matches;}catch(e){}
+    if(wide)setTimeout(function(){try{entry.focus({preventScroll:true});}catch(e){try{entry.focus();}catch(e2){}}},600);
+    /* Keyboard/TV remote first arrow or Tab also lands here first. */
+    var firstKey=function(e){
+      if(guideOn||dismissed||entry.hidden){document.removeEventListener('keydown',firstKey,true);return;}
+      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].indexOf(e.key)>=0){
+        var a=document.activeElement;
+        if(!a||a===document.body){e.preventDefault();e.stopPropagation();try{entry.focus({preventScroll:true});}catch(err){entry.focus();}}
+        document.removeEventListener('keydown',firstKey,true);
+      }
+    };
+    document.addEventListener('keydown',firstKey,true);
+  }
+  /* Hide entry after first tab/channel use (sighted regulars). */
+  document.addEventListener('click',function(e){
+    if(guideOn||dismissed)return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#eagleTabs button,.ch,#cinemaRail .ch,summary.countrySummary,details.country summary')){
+      dismissed=true;store('eagleTvSpokenGuideBtnDone','1');render();
+    }
+  },true);
+  /* Speak focused button/channel (debounced). */
+  function clean(s){return String(s||'').replace(/[🦅📺📻⭐☆⚡🔊🔠☕📂🌍🗂️📤📶⚙️🎨⌨️ℹ️📊♿▶⏸🔇🙈↻✕●]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);}
+  function labelOf(el){
+    if(!el||!el.closest)return '';
+    var ch=el.closest('.ch');
+    if(ch&&!el.closest('.favBtn')){var n=ch.querySelector('.chName');return clean(n?n.textContent:ch.textContent);}
+    var c=el.closest('button,a,summary,select,input,[role="button"],[tabindex]');
+    if(!c||c===document.body)return '';
+    var lab=c.getAttribute&&c.getAttribute('aria-label');
+    if(lab)return clean(lab);
+    if(c.tagName==='INPUT')return clean(c.placeholder||c.value||'');
+    if(c.tagName==='SELECT'){var o=c.options&&c.options[c.selectedIndex];return clean(o?o.textContent:c.textContent);}
+    return clean(c.textContent);
+  }
+  document.addEventListener('focusin',function(e){
+    if(!guideOn)return;
+    var lab=labelOf(e.target);
+    if(lab)speak(lab,350);
+  });
+  /* Loading / Playing / isn't working from the real player UI. */
+  function status(kind,name){
+    if(!guideOn)return;
+    var t=w();var text=kind==='loading'?t.loading+(name?': '+name:''):
+      kind==='playing'?t.playing+(name?': '+name:''):t.fail;
+    var nowMs=Date.now();
+    if(text===lastStatus&&nowMs-lastStatusAt<4000)return;
+    lastStatus=text;lastStatusAt=nowMs;
+    speak(text,kind==='fail'?60:250);
+  }
+  var overlay=document.getElementById('tuneOverlay');
+  var nowEl=document.getElementById('now');
+  var wasLoading=false;
+  function currentName(){
+    if(!nowEl)return '';
+    var s=clean(nowEl.textContent.replace(/^▶\s*/,''));
+    if(!s||/select a channel|temporarily unavailable|can’t play|can't play/i.test(s))return '';
+    return s;
+  }
+  if(overlay&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(!guideOn)return;
+      if(overlay.classList.contains('error')){wasLoading=false;status('fail');}
+      else if(overlay.classList.contains('show')){wasLoading=true;status('loading',currentName());}
+      else if(wasLoading){wasLoading=false;var n=currentName();if(n)status('playing',n);}
+    }).observe(overlay,{attributes:true,attributeFilter:['class']});
+  }
+  if(nowEl&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(!guideOn)return;
+      var raw=nowEl.textContent||'';
+      if(/^▶/.test(raw.trim())){var n=currentName();if(n&&!wasLoading)status('playing',n);}
+    }).observe(nowEl,{childList:true,characterData:true,subtree:true});
+  }
+  /* V repeat · X stop · Mute stops (never while typing). */
+  document.addEventListener('keydown',function(e){
+    if(!guideOn||e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target;
+    if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]'))return;
+    var k=String(e.key||'').toLowerCase();
+    if(k==='v'){e.preventDefault();if(lastText)speak(lastText,30);}
+    else if(k==='x'){e.preventDefault();stopSpeech();}
+    else if(k==='m'){stopSpeech();}
+  });
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('.snMute'))stopSpeech();
+  },true);
+  document.addEventListener('eagle-lang-change',render);
+  window.__eagleA11y={guide:function(){return guideOn;},large:function(){return largeOn;},speak:speak,stop:stopSpeech};
 })();
 </script>
 </body>
