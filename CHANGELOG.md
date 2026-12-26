@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Romanian, 10th language (build 215): Ed approved Romanian
+  after Russian. Full Romanian UI in the main player and phone
+  remote (every translation key, parity-checked vs English),
+  auto-detected from the device language and pickable in
+  Settings (Română), left-to-right; Romanian channels already
+  sorted top via device region. Romanian news shard
+  (shards/news-ro.json) from Digi24, HotNews and Euronews
+  România with Sport/Economie/Tehnologie/Cultură sections,
+  free edge-tts presenters Alina (female) and Emil (male),
+  Romanian speech prep. Spoken guide ro-RO, subtitles prefer
+  Romanian. Lite untouched. NOTE: workflow git-add lines still
+  need shards/news-ro.json added (browser edit) so the shard
+  persists between Actions runs.
+
 - 🌍 Russian, 9th language (build 214): Ed asked about Russian
   after Arabic. Full Russian UI in the main player and phone
   remote (every translation key, parity-checked vs English),

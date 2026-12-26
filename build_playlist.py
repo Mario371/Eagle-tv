@@ -2544,6 +2544,32 @@ NEWS_LANGS = {
         "welcome": ("Добро пожаловать в новости Eagle TV. Вот сегодняшние заголовки со всего мира.",
                     "А позже — спорт, с последними результатами."),
     },
+    # Build 215 (Ed, 2026-12-26): Romanian, 10th language. Digi24
+    # RSS exact URL index-verified (feeder/rssatom, 153 entries);
+    # HotNews + Euronews Romania feeds feed-verified in indexes
+    # (Inkline 2026-10-17) — exact /feed paths follow their
+    # WordPress pattern; local curl was blocked by the egress
+    # proxy for .ro domains, so first Actions run is the live
+    # check. Section feeds follow Digi24 category patterns with
+    # a second Romanian source each. Builder keeps previous
+    # shard if <2 sources answer, player falls back to English.
+    "ro": {
+        "world": "Știri din lume",
+        "sources": [(102, "Digi24", "https://www.digi24.ro/rss"),
+                    (103, "HotNews", "https://www.hotnews.ro/feed"),
+                    (104, "Euronews România", "https://www.euronews.ro/feed")],
+        "sections": [(108, "Sport", [("Digi24 Sport", "https://www.digi24.ro/rss/sport"),
+                                      ("GSP", "https://www.gsp.ro/rss")]),
+                     (109, "Economie", [("Digi24 Economie", "https://www.digi24.ro/rss/economie"),
+                                         ("Profit.ro", "https://www.profit.ro/rss")]),
+                     (110, "Tehnologie", [("Digi24 Sci Tech", "https://www.digi24.ro/rss/sci-tech"),
+                                           ("Go4it", "https://www.go4it.ro/feed")]),
+                     (111, "Cultură", [("Digi24 Magazin", "https://www.digi24.ro/rss/magazin"),
+                                        ("HotNews Cultură", "https://www.hotnews.ro/category/cultura/feed")])],
+        "voices": {"female": "ro-RO-AlinaNeural", "male": "ro-RO-EmilNeural"},
+        "welcome": ("Bine ați venit la știrile Eagle TV. Iată titlurile de astăzi din toată lumea.",
+                    "Și mai târziu, sportul, cu cele mai recente rezultate."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2682,7 +2708,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "it": ("e", "per cento"), "de": ("und", "Prozent"),
                  "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
                  "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة"),
-                 "ru": ("и", "процентов")}
+                 "ru": ("и", "процентов"),
+                 "ro": ("și", "la sută")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2695,9 +2722,11 @@ _SPEECH_CURRENCY = {
     "tr": {"£": ("sterlin", "sterlin"), "€": ("euro", "euro"), "$": ("dolar", "dolar")},
     "ar": {"£": ("جنيهات", "جنيه"), "€": ("يورو", "يورو"), "$": ("دولارات", "دولار")},
     "ru": {"£": ("фунтов", "фунт"), "€": ("евро", "евро"), "$": ("долларов", "доллар")},
+    "ro": {"£": ("lire sterline", "liră sterlină"), "€": ("euro", "euro"), "$": ("dolari", "dolar")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
-                   "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая"}
+                   "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
+                   "ro": "virgulă"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2708,6 +2737,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "tr": {"k": "bin", "m": "milyon", "bn": "milyar"},
     "ar": {"k": "ألف", "m": "مليون", "bn": "مليار"},
     "ru": {"k": "тысяч", "m": "миллионов", "bn": "миллиардов"},
+    "ro": {"k": "mii", "m": "milioane", "bn": "miliarde"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2777,6 +2807,19 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)млрд\b", "миллиардов", text, flags=re.I)
         text = re.sub(r"(?<!\w)тыс\.", "тысяч", text, flags=re.I)
         text = re.sub(r"(?<!\w)руб\.", "рублей", text, flags=re.I)
+    elif lang == "ro":
+        text = re.sub(r"\bDr\.?\s+(?=[A-ZĂÂÎȘȚ])", "Doctor ", text, flags=re.I)
+        text = re.sub(r"\bProf\.?\s+(?=[A-ZĂÂÎȘȚ])", "Profesor ", text, flags=re.I)
+        text = re.sub(r"\bDl\.?\s+(?=[A-ZĂÂÎȘȚ])", "Domnul ", text, flags=re.I)
+        text = re.sub(r"\bDna\.?\s+(?=[A-ZĂÂÎȘȚ])", "Doamna ", text, flags=re.I)
+        text = re.sub(r"\bnr\.\s*(?=\d)", "numărul ", text, flags=re.I)
+        text = re.sub(r"\bstr\.\s+(?=[A-ZĂÂÎȘȚ])", "strada ", text, flags=re.I)
+        text = re.sub(r"\bjud\.\s+(?=[A-ZĂÂÎȘȚ])", "județul ", text, flags=re.I)
+        text = re.sub(r"\baprox\.\s*", "aproximativ ", text, flags=re.I)
+        text = re.sub(r"\bex\.\s*", "de exemplu, ", text, flags=re.I)
+        text = re.sub(r"\betc\.", "și așa mai departe", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mil\.", "milioane", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mld\.", "miliarde", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):
