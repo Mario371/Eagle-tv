@@ -2647,6 +2647,31 @@ NEWS_LANGS = {
         "welcome": ("欢迎收听Eagle TV新闻。这是今天来自世界各地的头条新闻。",
                     "稍后是体育新闻，带来最新赛果。"),
     },
+    # Build 219 (Ed, 2026-12-26): Japanese, 14th language.
+    # Feeds verified 2026-12-26: NHK主要 cat0 and 朝日新聞
+    # headlines curl 200 and parsed real items locally;
+    # BBCニュース日本語 exact URL index-verified (Inoreader
+    # 48h 100%, 111 posts/week; bbci host blocked by local
+    # egress proxy). Sections curl-verified: 朝日スポーツ/
+    # 科学/文化 rdf + NHK経済 cat4 / スポーツ cat6 /
+    # 科学・文化 cat2, all parsed locally.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "ja": {
+        "world": "世界ニュース",
+        "sources": [(102, "NHKニュース", "https://www.nhk.or.jp/rss/news/cat0.xml"),
+                    (103, "BBCニュース日本語", "https://feeds.bbci.co.uk/japanese/rss.xml"),
+                    (104, "朝日新聞", "https://www.asahi.com/rss/asahi/newsheadlines.rdf")],
+        "sections": [(108, "スポーツ", [("朝日スポーツ", "https://www.asahi.com/rss/asahi/sports.rdf"),
+                                          ("NHKスポーツ", "https://www.nhk.or.jp/rss/news/cat6.xml")]),
+                     (109, "経済", [("NHK経済", "https://www.nhk.or.jp/rss/news/cat4.xml")]),
+                     (110, "テクノロジー", [("朝日科学", "https://www.asahi.com/rss/asahi/science.rdf"),
+                                              ("NHK科学・文化", "https://www.nhk.or.jp/rss/news/cat2.xml")]),
+                     (111, "文化", [("朝日文化", "https://www.asahi.com/rss/asahi/culture.rdf"),
+                                     ("NHK科学・文化", "https://www.nhk.or.jp/rss/news/cat2.xml")])],
+        "voices": {"female": "ja-JP-NanamiNeural", "male": "ja-JP-KeitaNeural"},
+        "welcome": ("Eagle TVニュースへようこそ。今日の世界各地の見出しです。",
+                    "このあとはスポーツ、最新結果をお伝えします。"),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2789,7 +2814,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "ro": ("și", "la sută"),
                  "uk": ("і", "відсотків"),
                  "be": ("і", "працэнтаў"),
-                 "zh": ("和", "百分之")}
+                 "zh": ("和", "百分之"),
+                 "ja": ("と", "パーセント")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2806,10 +2832,11 @@ _SPEECH_CURRENCY = {
     "uk": {"£": ("фунтів", "фунт"), "€": ("євро", "євро"), "$": ("доларів", "долар")},
     "be": {"£": ("фунтаў", "фунт"), "€": ("еўра", "еўра"), "$": ("долараў", "долар")},
     "zh": {"£": ("英镑", "英镑"), "€": ("欧元", "欧元"), "$": ("美元", "美元")},
+    "ja": {"£": ("ポンド", "ポンド"), "€": ("ユーロ", "ユーロ"), "$": ("ドル", "ドル")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2824,6 +2851,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "uk": {"k": "тисяч", "m": "мільйонів", "bn": "мільярдів"},
     "be": {"k": "тысяч", "m": "мільёнаў", "bn": "мільярдаў"},
     "zh": {"k": "千", "m": "百万", "bn": "十亿"},
+    "ja": {"k": "千", "m": "百万", "bn": "十億"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2930,6 +2958,11 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)etc\.", "等等", text, flags=re.I)
         text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "国内生产总值", text)
         text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "人工智能", text)
+    elif lang == "ja":
+        text = text.replace("％", "%")
+        text = re.sub(r"(?<!\w)etc\.", "など", text, flags=re.I)
+        text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "国内総生産", text)
+        text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "人工知能", text)
     return text
 
 def _clean_speech(text, lang="en"):

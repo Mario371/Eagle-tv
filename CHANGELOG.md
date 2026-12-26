@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Japanese, 14th language (build 219): Ed approved
+  Japanese after Chinese. Full Japanese UI in the main
+  player and phone remote (every translation key,
+  parity-checked vs English), auto-detected from the device
+  language and pickable in Settings (日本語), left-to-right;
+  Japanese channels sorted top via device region (ja→JP).
+  Japanese news shard (shards/news-ja.json) from
+  NHKニュース, BBCニュース日本語 and 朝日新聞 with
+  スポーツ/経済/テクノロジー/文化 sections, presenters
+  ja-JP-NanamiNeural (female) and ja-JP-KeitaNeural (male),
+  verified in Microsoft's live edge voice list, and Japanese
+  speech prep. Lite untouched. NOTE: workflow git-add lines
+  still need shards/news-ja.json added (browser edit) so the
+  shard persists between Actions runs.
+
 - 🌍 Chinese Simplified, 13th language (build 218): Ed
   approved Chinese after Belarusian. Full Simplified Chinese
   UI in the main player and phone remote (every translation
