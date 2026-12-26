@@ -9432,7 +9432,7 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
 </script>
 
 <script>
-/* Build 230: Stats — watching now. Anonymous heartbeat, no cookies,
+/* Build 231: Stats — watching now. Anonymous heartbeat, no cookies,
    random id in page memory only, channel name hashed before sending. */
 (function(){
 var L={
@@ -9481,7 +9481,7 @@ function render(){
   panel.textContent=parts.join('  ·  ');
 }
 function beat(){
-  fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('https://eagle-tv.pages.dev/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:sid,ch:chHash()}),keepalive:true})
    .then(function(r){if(!r.ok)throw 0;return r.json();})
    .then(function(d){last=d;failed=false;render();})

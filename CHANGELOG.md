@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- 📊 Stats fix (build 231): heartbeat now always goes to
+  the main Cloudflare address, so Stats works from the
+  backup hosts too (Ed's phone was on GitHub Pages,
+  where /api/stats does not exist).
+
 - 📊 Stats button (build 230): small button in the player
   shows how many are watching this channel now and Eagle
   TV in total, via a Cloudflare Pages Function heartbeat.
