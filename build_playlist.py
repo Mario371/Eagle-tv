@@ -2592,12 +2592,10 @@ NEWS_LANGS = {
                     "А пізніше — спорт, з останніми результатами."),
     },
     # Build 217 (Ed, 2026-12-26): Belarusian, 12th language.
-    # Feeds: Radyjo Svaboda RFE/RL API RSS answered 200 locally
-    # (0 items parsed that day — service curtailed in 2025);
-    # Nasha Niva + Belsat offer RSS (Belsat index 100%
-    # Belarusian), /feed paths follow their WordPress pattern;
-    # local curl to those hosts was blocked by the egress
-    # proxy. Section feeds are category-pattern guesses.
+    # Feeds fixed 2026-12-26: Svaboda API RSS is empty (0 items),
+    # Nasha Niva/Belsat /feed did not answer in Actions (<2
+    # sources, no shard). Hrodna.life + Budzma verified live
+    # Belarusian RSS with items locally; Nasha kept as third.
     # Builder keeps previous shard if <2 sources answer,
     # player falls back to English.
     # VOICES: Microsoft's live edge voice list (309 voices,
@@ -2607,9 +2605,9 @@ NEWS_LANGS = {
     # Listen uses the device voice (be-BY) where available.
     "be": {
         "world": "Сусветныя навіны",
-        "sources": [(102, "Радыё Свабода", "https://www.svaboda.org/api/zrqiteuuir"),
-                    (103, "Наша Ніва", "https://nashaniva.com/feed"),
-                    (104, "Белсат", "https://belsat.eu/feed")],
+        "sources": [(102, "Hrodna.life", "https://hrodna.life/feed"),
+                    (103, "Будзьма беларусамі", "https://budzma.org/feed"),
+                    (104, "Наша Ніва", "https://nashaniva.com/feed")],
         "sections": [(108, "Спорт", [("Белсат Спорт", "https://belsat.eu/category/sport/feed"),
                                       ("Наша Ніва Спорт", "https://nashaniva.com/category/sport/feed")]),
                      (109, "Эканоміка", [("Белсат Эканоміка", "https://belsat.eu/category/ekanomika/feed"),
