@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 📻 LBC radio added to Radio UK (Ed asked, 2026-12-26):
+  LBC is free to listen to in the UK, but Radio Browser
+  only lists it over plain HTTP, which browsers block on
+  the HTTPS player, so it never made the list. The builder
+  now carries a small curated extra-radio list with LBC's
+  verified free HTTPS stream, added on every daily rebuild
+  (dedupe keeps exactly one copy), and it is in the live
+  playlist now. Search LBC in Radio. Main and Lite both
+  get it via the shared playlist; nothing else changed.
+
 - ⚡ News language switch speed (build 232): Ed reported the
   news held too long after changing language in Settings.
   The shard fetch now starts the moment the language changes

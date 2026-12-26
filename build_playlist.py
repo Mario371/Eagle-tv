@@ -74,6 +74,18 @@ RADIO_PRIORITY_URL = (
     "?hidebroken=true&order=clickcount&reverse=true&limit=300&countrycode={code}"
 )
 RADIO_PER_COUNTRY = 30
+# Curated extra radio (Ed, 2026-12-26): free stations Radio Browser
+# only lists over plain HTTP, which browsers block on the HTTPS
+# player, so the HTTPS-first picker never reaches them. Each entry
+# here is a verified free HTTPS stream added to its radio group on
+# every rebuild (LBC: MP3 48 kbps, CORS *, checked live 2026-12-26).
+# Dedupe in build_entries keeps exactly one copy if Radio Browser
+# later lists a playable HTTPS version itself.
+EXTRA_RADIO_STATIONS = [
+    {"group": "📻 Radio UK", "name": "📻 LBC",
+     "url": "https://media-ice.musicradio.com/LBCLondonMP3Low",
+     "category": "news-talk"},
+]
 PRIORITY = [
     "My Channels", "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
     "📻 Radio Albania", "📻 Radio Kosovo", "📻 Radio Italy",
@@ -1761,6 +1773,34 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
     except Exception as exc:
         print("radio skip", exc)
         stats["source_failed"] += 1
+
+    # Curated extra radio stations (see EXTRA_RADIO_STATIONS): added
+    # after the Radio Browser pick so they survive every daily
+    # rebuild without taking a top-30 slot from another station.
+    # If Radio Browser already delivered a playable HTTPS copy of
+    # the same station, that copy wins and no duplicate is added;
+    # a plain-HTTP copy (blocked in the browser) is replaced.
+    for station in EXTRA_RADIO_STATIONS:
+        group = station["group"]
+        key = _identity_name(station["name"], group)
+        existing = [
+            entry for entry in by_group.get(group, [])
+            if _identity_name(entry.name, group).startswith(key)
+        ]
+        if any(entry.url.lower().startswith("https://")
+               for entry in existing):
+            continue
+        for entry in existing:
+            by_group[group].remove(entry)
+            stats["accepted"] -= 1
+        add(accept_candidate(
+            {"group": group, "name": station["name"],
+             "url": station["url"], "source": "user",
+             "category": station.get("category", "")},
+            seen,
+            my_blocked,
+            stats,
+        ))
 
     # Ed's own channels first. They go through the same clean/safety checks;
     # anything malformed, duplicate, non-http(s) or premium-looking is logged

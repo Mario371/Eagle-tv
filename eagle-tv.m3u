@@ -1039,6 +1039,8 @@ https://listen-msmn.sharp-stream.com/nme1.mp3
 https://audio-edge-3mayu.fra.h.radiomast.io/73055724-1141-41e2-a69b-24a6ca96c8e7
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.tmm-2.4d7acfe838" tvg-logo="https://cdn-profiles.tunein.com/s155539/images/logod.png" eagle-category="dance" group-title="📻 Radio UK",📻 TMM 2
 https://listen-msmn.sharp-stream.com/nme2.mp3
+#EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.lbc.b97c4edb21" eagle-category="news-talk" group-title="📻 Radio UK",📻 LBC
+https://media-ice.musicradio.com/LBCLondonMP3Low
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-elmag-folk-gold.b4c8c694fb" eagle-category="folk-world" group-title="📻 Radio Montenegro",📻 Radio Elmag Folk Gold
 https://radio.elmag.me/folkgold.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-d-plus.eedee38b25" group-title="📻 Radio Montenegro",📻 Radio D plus
