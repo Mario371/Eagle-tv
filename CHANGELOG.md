@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- ℹ️ Eagle Info + About, 18 languages (build 225): final
+  wording pass after Urdu and Report-or-ask. The Eagle Info
+  ticker now rotates short phrases in all 18 languages:
+  free with no account, 18 languages auto from the device
+  (change in Settings), own-country channels first, Listen
+  presenters in your language, phone remote, Share Eagle
+  TV, spoken guide/large text/subtitles, and Report or ask
+  in Settings — no repeats or walls of text. Settings About
+  says the same concisely in each language. Lite untouched.
+
 - 🐞 Report or ask (build 224): Ed approved extending the
   Report panel. Settings now offers Problem / Question /
   Request choice buttons in all 18 languages; the tappable
