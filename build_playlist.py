@@ -2672,6 +2672,30 @@ NEWS_LANGS = {
         "welcome": ("Eagle TVニュースへようこそ。今日の世界各地の見出しです。",
                     "このあとはスポーツ、最新結果をお伝えします。"),
     },
+    # Build 220 (Ed, 2026-12-26): Hindi, 15th language.
+    # Feeds: आज तक curl 200 and parsed real items locally;
+    # BBC हिन्दी + DW हिन्दी exact URLs follow the BBC World
+    # Service / DW rdf patterns (aggregator-indexed; hosts
+    # blocked by local egress proxy). Section feeds are
+    # category-pattern guesses; builder drops dead sections.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "hi": {
+        "world": "विश्व समाचार",
+        "sources": [(102, "BBC हिन्दी", "https://feeds.bbci.co.uk/hindi/rss.xml"),
+                    (103, "DW हिन्दी", "https://rss.dw.com/rdf/rss-hin-all"),
+                    (104, "आज तक", "https://www.aajtak.in/rss")],
+        "sections": [(108, "खेल", [("BBC हिन्दी खेल", "https://feeds.bbci.co.uk/hindi/sport/rss.xml"),
+                                     ("DW हिन्दी खेल", "https://rss.dw.com/rdf/rss-hin-sports")]),
+                     (109, "व्यवसाय", [("BBC हिन्दी व्यवसाय", "https://feeds.bbci.co.uk/hindi/business/rss.xml"),
+                                         ("DW हिन्दी अर्थ", "https://rss.dw.com/rdf/rss-hin-eco")]),
+                     (110, "तकनीक", [("BBC हिन्दी तकनीक", "https://feeds.bbci.co.uk/hindi/science/rss.xml"),
+                                       ("DW हिन्दी विज्ञान", "https://rss.dw.com/rdf/rss-hin-sci")]),
+                     (111, "संस्कृति", [("BBC हिन्दी संस्कृति", "https://feeds.bbci.co.uk/hindi/culture/rss.xml"),
+                                         ("DW हिन्दी संस्कृति", "https://rss.dw.com/rdf/rss-hin-cul")])],
+        "voices": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+        "welcome": ("Eagle TV समाचार में आपका स्वागत है। ये हैं आज दुनिया भर की सुर्खियाँ।",
+                    "और बाद में खेल, ताज़ा परिणामों के साथ।"),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2815,7 +2839,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "uk": ("і", "відсотків"),
                  "be": ("і", "працэнтаў"),
                  "zh": ("和", "百分之"),
-                 "ja": ("と", "パーセント")}
+                 "ja": ("と", "パーセント"),
+                 "hi": ("और", "प्रतिशत")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2833,10 +2858,11 @@ _SPEECH_CURRENCY = {
     "be": {"£": ("фунтаў", "фунт"), "€": ("еўра", "еўра"), "$": ("долараў", "долар")},
     "zh": {"£": ("英镑", "英镑"), "€": ("欧元", "欧元"), "$": ("美元", "美元")},
     "ja": {"£": ("ポンド", "ポンド"), "€": ("ユーロ", "ユーロ"), "$": ("ドル", "ドル")},
+    "hi": {"£": ("पाउंड", "पाउंड"), "€": ("यूरो", "यूरो"), "$": ("डॉलर", "डॉलर")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2852,6 +2878,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "be": {"k": "тысяч", "m": "мільёнаў", "bn": "мільярдаў"},
     "zh": {"k": "千", "m": "百万", "bn": "十亿"},
     "ja": {"k": "千", "m": "百万", "bn": "十億"},
+    "hi": {"k": "हज़ार", "m": "मिलियन", "bn": "अरब"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2963,6 +2990,13 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)etc\.", "など", text, flags=re.I)
         text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "国内総生産", text)
         text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "人工知能", text)
+    elif lang == "hi":
+        text = re.sub(r"(?<!\w)etc\.", "आदि", text, flags=re.I)
+        text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "सकल घरेलू उत्पाद", text)
+        text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "कृत्रिम बुद्धिमत्ता", text)
+        text = re.sub(r"(?<!\w)रु\.", "रुपये", text)
+        text = re.sub(r"(?<!\w)डॉ\.", "डॉक्टर", text)
+        text = re.sub(r"(?<!\w)प्रो\.", "प्रोफ़ेसर", text)
     return text
 
 def _clean_speech(text, lang="en"):

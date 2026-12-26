@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Hindi, 15th language (build 220): Ed approved Hindi
+  after Japanese. Full Hindi UI in the main player and phone
+  remote (every translation key, parity-checked vs English),
+  auto-detected from the device language and pickable in
+  Settings (हिन्दी), left-to-right; Indian channels sorted
+  top via device region (hi→IN). Hindi news shard
+  (shards/news-hi.json) from BBC हिन्दी, DW हिन्दी and
+  आज तक with खेल/व्यवसाय/तकनीक/संस्कृति sections,
+  presenters hi-IN-SwaraNeural (female) and
+  hi-IN-MadhurNeural (male), verified in Microsoft's live
+  edge voice list, and Hindi speech prep. Lite untouched.
+  NOTE: workflow git-add lines still need
+  shards/news-hi.json added (browser edit) so the shard
+  persists between Actions runs.
+
 - 🌍 Japanese, 14th language (build 219): Ed approved
   Japanese after Chinese. Full Japanese UI in the main
   player and phone remote (every translation key,
