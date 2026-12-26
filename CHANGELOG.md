@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Belarusian, 12th language (build 217): Ed approved
+  Belarusian after Ukrainian. Full Belarusian UI in the main
+  player and phone remote (every translation key,
+  parity-checked vs English), auto-detected from the device
+  language and pickable in Settings (Беларуская),
+  left-to-right; Belarusian channels sorted top via device
+  region (be→BY added). Belarusian news shard
+  (shards/news-be.json) from Радыё Свабода, Наша Ніва and
+  Белсат with Спорт/Эканоміка/Тэхналогіі/Культура sections
+  and Belarusian speech prep. Honest presenter note:
+  Microsoft's free edge-tts voice list has NO Belarusian
+  (be-BY) voice at all, so no presenter MP3s are faked with
+  a neighbouring language — Listen uses the device voice
+  where available; spoken guide be-BY, subtitles prefer
+  Belarusian. Lite untouched. NOTE: workflow git-add lines
+  still need shards/news-be.json added (browser edit) so the
+  shard persists between Actions runs.
+
 - 🌍 Ukrainian, 11th language (build 216): Ed approved
   Ukrainian after Romanian. Full Ukrainian UI in the main
   player and phone remote (every translation key,

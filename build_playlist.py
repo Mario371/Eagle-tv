@@ -2591,6 +2591,37 @@ NEWS_LANGS = {
         "welcome": ("Ласкаво просимо до новин Eagle TV. Ось сьогоднішні заголовки з усього світу.",
                     "А пізніше — спорт, з останніми результатами."),
     },
+    # Build 217 (Ed, 2026-12-26): Belarusian, 12th language.
+    # Feeds: Radyjo Svaboda RFE/RL API RSS answered 200 locally
+    # (0 items parsed that day — service curtailed in 2025);
+    # Nasha Niva + Belsat offer RSS (Belsat index 100%
+    # Belarusian), /feed paths follow their WordPress pattern;
+    # local curl to those hosts was blocked by the egress
+    # proxy. Section feeds are category-pattern guesses.
+    # Builder keeps previous shard if <2 sources answer,
+    # player falls back to English.
+    # VOICES: Microsoft's live edge voice list (309 voices,
+    # checked 2026-12-26) has NO be-BY voice at all — no
+    # Sviatlana/Dzmitry exists. Honest fallback: voices None,
+    # no presenter MP3s are faked with a neighbouring language;
+    # Listen uses the device voice (be-BY) where available.
+    "be": {
+        "world": "Сусветныя навіны",
+        "sources": [(102, "Радыё Свабода", "https://www.svaboda.org/api/zrqiteuuir"),
+                    (103, "Наша Ніва", "https://nashaniva.com/feed"),
+                    (104, "Белсат", "https://belsat.eu/feed")],
+        "sections": [(108, "Спорт", [("Белсат Спорт", "https://belsat.eu/category/sport/feed"),
+                                      ("Наша Ніва Спорт", "https://nashaniva.com/category/sport/feed")]),
+                     (109, "Эканоміка", [("Белсат Эканоміка", "https://belsat.eu/category/ekanomika/feed"),
+                                          ("Наша Ніва Эканоміка", "https://nashaniva.com/category/ekanomika/feed")]),
+                     (110, "Тэхналогіі", [("Белсат Тэхналогіі", "https://belsat.eu/category/tehnalogii/feed"),
+                                           ("Наша Ніва Тэхналогіі", "https://nashaniva.com/category/tehnalogii/feed")]),
+                     (111, "Культура", [("Белсат Культура", "https://belsat.eu/category/kultura/feed"),
+                                         ("Наша Ніва Культура", "https://nashaniva.com/category/kultura/feed")])],
+        "voices": {"female": None, "male": None},
+        "welcome": ("Сардэчна запрашаем у навіны Eagle TV. Вось сённяшнія загалоўкі з усяго свету.",
+                    "А пазней — спорт, з апошнімі вынікамі."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2731,7 +2762,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة"),
                  "ru": ("и", "процентов"),
                  "ro": ("și", "la sută"),
-                 "uk": ("і", "відсотків")}
+                 "uk": ("і", "відсотків"),
+                 "be": ("і", "працэнтаў")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2746,10 +2778,11 @@ _SPEECH_CURRENCY = {
     "ru": {"£": ("фунтов", "фунт"), "€": ("евро", "евро"), "$": ("долларов", "доллар")},
     "ro": {"£": ("lire sterline", "liră sterlină"), "€": ("euro", "euro"), "$": ("dolari", "dolar")},
     "uk": {"£": ("фунтів", "фунт"), "€": ("євро", "євро"), "$": ("доларів", "долар")},
+    "be": {"£": ("фунтаў", "фунт"), "€": ("еўра", "еўра"), "$": ("долараў", "долар")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2762,6 +2795,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "ru": {"k": "тысяч", "m": "миллионов", "bn": "миллиардов"},
     "ro": {"k": "mii", "m": "milioane", "bn": "miliarde"},
     "uk": {"k": "тисяч", "m": "мільйонів", "bn": "мільярдів"},
+    "be": {"k": "тысяч", "m": "мільёнаў", "bn": "мільярдаў"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2854,6 +2888,16 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)млрд\b", "мільярдів", text, flags=re.I)
         text = re.sub(r"(?<!\w)тис\.", "тисяч", text, flags=re.I)
         text = re.sub(r"(?<!\w)грн\b", "гривень", text, flags=re.I)
+    elif lang == "be":
+        text = re.sub(r"(?<!\w)г\.\s*д\.", "і гэтак далей", text, flags=re.I)
+        text = re.sub(r"(?<!\w)г\.\s*(?=[А-ЯІЎ])", "горад ", text)
+        text = re.sub(r"(?<!\w)вул\.\s*(?=[А-ЯІЎ])", "вуліца ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)праф\.\s*(?=[А-ЯІЎ])", "прафесар ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)д-р\s+(?=[А-ЯІЎ])", "доктар ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млн\b", "мільёнаў", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млрд\b", "мільярдаў", text, flags=re.I)
+        text = re.sub(r"(?<!\w)тыс\.", "тысяч", text, flags=re.I)
+        text = re.sub(r"(?<!\w)руб\.", "рублёў", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):
@@ -2953,6 +2997,13 @@ def render_news_audio(base_dir):
     # MP3s are deleted as "stale" by another language's render.
     shard_specs = [("en", Path(base_dir) / "shards" / "news.json", NEWS_VOICES)]
     for lang, spec in NEWS_LANGS.items():
+        if not spec["voices"].get("female"):
+            # No free neural voice exists for this language
+            # (Belarusian, build 217): no presenter MP3s, the
+            # player falls back to the device voice. Never fake
+            # it with a neighbouring language's voice.
+            print(f"News audio {lang}: no presenter voice — device voice fallback")
+            continue
         shard_specs.append((lang, Path(base_dir) / "shards" / f"news-{lang}.json",
                             spec["voices"]))
     payloads = []  # (lang, shard path, payload)
@@ -2992,6 +3043,8 @@ def render_news_audio(base_dir):
     # Per-language presenter samples so Ed can judge pronunciation:
     # shards/audio/voice-test-<lang>-female.mp3 / -male.mp3.
     for lang, spec in NEWS_LANGS.items():
+        if not spec["voices"].get("female"):
+            continue
         female_line, male_line = spec["welcome"]
         jobs.setdefault(f"voice-test-{lang}-female.mp3",
                         (spec["voices"]["female"], female_line, "female"))
