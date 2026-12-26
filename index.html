@@ -7995,8 +7995,18 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   '#eagleTree .tw.rose{background:radial-gradient(circle,rgba(255,228,220,.95),rgba(255,140,110,.5) 38%,rgba(255,90,60,0) 72%)}'+
   '@keyframes eagleTwinkle{0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.75)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.25)}}'+
   '#eagleTree.paused .tw{animation-play-state:paused}'+
-  'html[data-lite="1"] #eagleFire,html[data-lite="1"] #eagleTree{display:none!important}'+
-  '@media (prefers-reduced-motion: reduce){#eagleFire,#eagleTree{display:none!important}}';
+  /* Build 235: snow outside the windows only — each pane is a
+     clipped rectangle measured on the artwork, flakes fall
+     inside it and can never drift over the room or controls. */
+  '#eagleSnow{position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}'+
+  '#eagleSnow.on{opacity:1}'+
+  '#eagleSnow .pane{position:absolute;overflow:hidden}'+
+  '#eagleSnow .flake{position:absolute;top:-6%;border-radius:50%;background:rgba(255,255,255,.92);'+
+  'box-shadow:0 0 4px rgba(220,235,255,.8);animation:eagleSnowFall linear infinite;will-change:top,transform,opacity}'+
+  '@keyframes eagleSnowFall{0%{top:-6%;opacity:0;transform:translateX(0)}8%{opacity:.95}25%{transform:translateX(6px)}50%{transform:translateX(-5px)}75%{transform:translateX(5px)}92%{opacity:.9}100%{top:104%;opacity:0;transform:translateX(-3px)}}'+
+  '#eagleSnow.paused .flake{animation-play-state:paused}'+
+  'html[data-lite="1"] #eagleFire,html[data-lite="1"] #eagleTree,html[data-lite="1"] #eagleSnow{display:none!important}'+
+  '@media (prefers-reduced-motion: reduce){#eagleFire,#eagleTree,#eagleSnow{display:none!important}}';
   document.head.appendChild(st);
   var fire=document.createElement('div');
   fire.id='eagleFire';fire.setAttribute('aria-hidden','true');
@@ -8020,6 +8030,42 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     tree.appendChild(d);
   });
   wall.appendChild(tree);
+  /* ❄️ Snow outside the windows (build 235, Ed asked): panes
+     measured on the 960x540 artwork — the small centre window
+     behind the tree and the three big right-hand panes, inset
+     inside their frames so flakes stay outdoors. Gentle slow
+     fall with a slight sway, already mid-fall on show
+     (negative delays), same calm rules as fire and tree. */
+  var snow=document.createElement('div');
+  snow.id='eagleSnow';snow.setAttribute('aria-hidden','true');
+  var PANES=[
+    {x:.497,y:.072,w:.036,h:.205,n:8},   /* centre, behind tree */
+    {x:.756,y:.050,w:.040,h:.295,n:10},  /* right pane 1 */
+    {x:.809,y:.050,w:.086,h:.310,n:16},  /* right pane 2 */
+    {x:.909,y:.050,w:.088,h:.320,n:13}   /* right pane 3 */
+  ];
+  var seed=7;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  PANES.forEach(function(pn){
+    var pane=document.createElement('div');
+    pane.className='pane';
+    pane.style.left=(pn.x*100)+'%';pane.style.top=(pn.y*100)+'%';
+    pane.style.width=(pn.w*100)+'%';pane.style.height=(pn.h*100)+'%';
+    for(var i=0;i<pn.n;i++){
+      var f=document.createElement('span');
+      f.className='flake';
+      var sz=2+rnd()*2.6;
+      f.style.width=(sz/10).toFixed(2)+'em';f.style.height=(sz/10).toFixed(2)+'em';
+      f.style.left=(4+rnd()*90).toFixed(1)+'%';
+      f.style.opacity=(.55+rnd()*.45).toFixed(2);
+      var dur=7.5+rnd()*5.5;
+      f.style.animationDuration=dur.toFixed(2)+'s';
+      f.style.animationDelay=(-rnd()*dur).toFixed(2)+'s';
+      pane.appendChild(f);
+    }
+    snow.appendChild(pane);
+  });
+  wall.appendChild(snow);
   /* Flames inside the fireplace opening, as fractions of the
      960x540 artwork (measured on the scene itself). */
   var FX=0.098,FY=0.345,FW=0.088,FH=0.165;
@@ -8034,6 +8080,9 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     fire.style.height=(FH*dh)+'px';
     tree.style.left=ox+'px';tree.style.top=oy+'px';
     tree.style.width=dw+'px';tree.style.height=dh+'px';
+    snow.style.left=ox+'px';snow.style.top=oy+'px';
+    snow.style.width=dw+'px';snow.style.height=dh+'px';
+    snow.style.fontSize=Math.max(6,dw/96)+'px';
   }
   function sync(){
     place();
@@ -8047,6 +8096,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     fire.classList.toggle('paused',!on);
     tree.classList.toggle('on',on);
     tree.classList.toggle('paused',!on);
+    snow.classList.toggle('on',on);
+    snow.classList.toggle('paused',!on);
   }
   if(window.ResizeObserver){try{new ResizeObserver(place).observe(wall);}catch(e){}}
   window.addEventListener('resize',place);

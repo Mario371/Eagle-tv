@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- ❄️ Snow outside the windows (build 235, Ed asked
+  2026-12-26): gentle snow now falls outside the windows in
+  the radio artwork — the small centre window behind the tree
+  and the three big right-hand panes — clipped inside each
+  pane so flakes never drift over the room or controls.
+  Same calm rules as the fire and tree lights: pauses when
+  radio pauses or the page hides, off for reduced-motion and
+  weak-device lite tier. No buttons or settings. Main
+  player; Lite untouched.
+
 - 🔥 Living fireplace and tree lights (build 234, Ed asked
   2026-12-26): the fire in the radio artwork now flickers
   gently and the Christmas tree lights twinkle softly, both
