@@ -63,7 +63,8 @@ label{font-weight:800;display:block;margin-bottom:8px}
       <button id="airBtn" type="button">🪄 Air mouse: Off</button>
       <button id="clickBtn" type="button">Click</button>
     </div>
-    <p class="small">Air mouse: point the phone at the TV and move your hand. iPhone will ask permission first.</p>
+    <p class="small">Air mouse: point the phone at the TV and move your wrist. iPhone will ask permission first.</p>
+    <div id="airStatus" aria-live="polite" style="font-weight:800;min-height:22px">Air mouse off.</div>
   </div>
 
   <div class="card">
@@ -105,7 +106,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     sending=true;
     var cmd=queue.shift();
     publish({from:'phone',token:token,cmd:cmd}).then(function(){
-      sending=false;setTimeout(pump,60);
+      sending=false;setTimeout(pump,(cmd.t==='cursor'||cmd.t==='scroll')?20:60);
     }).catch(function(e){sending=false;setTimeout(pump,400);});
   }
   document.getElementById('pairBtn').addEventListener('click',function(){
@@ -167,7 +168,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     moved+=Math.abs(dx)+Math.abs(dy);
     if(now>lastT)velY=dy/Math.max(1,now-lastT);
     lastX=t.clientX;lastY=t.clientY;lastT=now;
-    send({t:'cursor',dx:dx*2.2,dy:dy*2.2});
+    var boost=3.6+Math.min(3.4,(Math.abs(dx)+Math.abs(dy))/14);send({t:'cursor',dx:dx*boost,dy:dy*boost});
     e.preventDefault();
   },{passive:false});
   pad.addEventListener('touchend',function(e){
@@ -177,30 +178,51 @@ label{font-weight:800;display:block;margin-bottom:8px}
     e.preventDefault();
   },{passive:false});
   /* Air mouse: DeviceOrientation deltas move the TV cursor. */
-  var airOn=false,lastGamma=null,lastBeta=null;
+  var airOn=false,lastGamma=null,lastBeta=null,airEvents=0,airTimer=null,lastAirSay=0;
+  var airStatus=document.getElementById('airStatus');
+  function airSay(m){if(airStatus)airStatus.textContent=m;}
+  function wrapDeg(d){while(d>180)d-=360;while(d<-180)d+=360;return d;}
   function onOrient(e){
-    if(!airOn||e.gamma===null||e.beta===null)return;
-    if(lastGamma!==null){
-      var dg=e.gamma-lastGamma,db=e.beta-lastBeta;
-      if(Math.abs(dg)<25&&Math.abs(db)<25&&(Math.abs(dg)>0.15||Math.abs(db)>0.15))
-        send({t:'cursor',dx:dg*14,dy:db*14});
+    if(!airOn)return;
+    if(e.gamma===null||e.gamma===undefined||e.beta===null||e.beta===undefined)return;
+    airEvents++;
+    if(lastGamma===null){ /* calibrate: current pose = centre, no jump */
+      lastGamma=e.gamma;lastBeta=e.beta;
+      airSay('Air mouse moving ✓ — point phone at TV and move your wrist.');
+      return;
     }
+    var dg=wrapDeg(e.gamma-lastGamma),db=e.beta-lastBeta;
     lastGamma=e.gamma;lastBeta=e.beta;
+    if(Math.abs(dg)<30&&Math.abs(db)<30&&(Math.abs(dg)>0.07||Math.abs(db)>0.07)){
+      send({t:'cursor',dx:dg*24,dy:db*24});
+      var now=Date.now();
+      if(now-lastAirSay>1200){lastAirSay=now;airSay('Air mouse moving ✓ — point phone at TV and move your wrist.');}
+    }
   }
   document.getElementById('airBtn').addEventListener('click',function(){
     var btn=this;
-    if(airOn){airOn=false;btn.textContent='🪄 Air mouse: Off';window.removeEventListener('deviceorientation',onOrient);return;}
+    if(airOn){airOn=false;btn.textContent='🪄 Air mouse: Off';window.removeEventListener('deviceorientation',onOrient);clearTimeout(airTimer);airSay('Air mouse off.');return;}
     function start(){
-      airOn=true;lastGamma=null;lastBeta=null;
+      airOn=true;lastGamma=null;lastBeta=null;airEvents=0;
       btn.textContent='🪄 Air mouse: On — point at TV';
+      airSay('Waiting for motion sensor… point phone at TV and move your wrist.');
       window.addEventListener('deviceorientation',onOrient);
+      clearTimeout(airTimer);
+      airTimer=setTimeout(function(){
+        if(airOn&&airEvents===0)airSay('No sensor data from this phone/browser — air mouse cannot work here. Touchpad still works.');
+      },3000);
     }
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      airSay('Waiting permission… tap Allow when iPhone asks.');
       DeviceOrientationEvent.requestPermission().then(function(r){
-        if(r==='granted')start();else say('Motion permission refused — touchpad still works.');
-      }).catch(function(){say('Motion permission refused — touchpad still works.');});
+        if(r==='granted')start();else airSay('Motion permission refused — touchpad still works.');
+      }).catch(function(){airSay('Motion permission refused — touchpad still works.');});
+    }else if(typeof DeviceOrientationEvent==='undefined'){
+      airSay('No sensor data from this phone/browser — air mouse cannot work here. Touchpad still works.');
     }else start();
   });
+  window.__eagleRemoteTest={onOrient:onOrient,send:send,queue:function(){return queue.slice();},
+    setPaired:function(v){paired=!!v;},airState:function(){return{on:airOn,events:airEvents,status:airStatus?airStatus.textContent:''};}};
   /* Restore a still-valid pairing after refresh. */
   try{
     var saved=JSON.parse(localStorage.getItem('eagleRemote')||'null');

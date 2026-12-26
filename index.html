@@ -4108,7 +4108,7 @@ function liteSet(on){
    Guide panels (and ticker/back-to-top/mini bar) position:relative
    in normal flow at the page bottom — News lit gold but no panel
    appeared on screen (Ed, build 179). */
-body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#cinemaStage):not(#eagleDocSpacer):not(#podMini):not(script):not(style){position:relative;z-index:1}
+body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#cinemaStage):not(#eagleDocSpacer):not(#podMini):not(#eagleRemoteCursor):not(script):not(style){position:relative;z-index:1}
 #miniNow{z-index:900}#guidePanel{position:fixed;z-index:1200}#newsPanel{position:fixed;z-index:1250;visibility:hidden;pointer-events:none}#newsPanel.open{visibility:visible;pointer-events:auto}#dvdSaver{z-index:950}
 /* Safe areas: keep header/footer clear of notch, home bar and in-app
    browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
@@ -8024,13 +8024,14 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 </script>
 
 <style>
-#eagleRemoteCursor{position:fixed;z-index:9999;width:34px;height:34px;margin:-4px 0 0 -4px;pointer-events:none;display:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#eagleRemoteCursor{position:fixed!important;z-index:2147483647!important;width:56px;height:56px;margin:-6px 0 0 -6px;pointer-events:none!important;display:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.85))}
+#eagleRemoteCursor::after{content:'';position:absolute;left:-14px;top:-14px;width:64px;height:64px;border:4px solid rgba(243,210,122,.95);border-radius:50%;box-shadow:0 0 0 3px rgba(18,26,58,.8),0 0 24px rgba(229,184,75,.8)}
 #eagleRemoteCursor svg{width:100%;height:100%}
 .eagleRemoteHover{outline:3px solid #E5B84B!important;outline-offset:2px}
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
 </style>
 <script>
-/* 📱 Phone remote (build 200, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 201, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
@@ -8056,18 +8057,25 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   }
   function media(){return document.querySelector('video:not([hidden])')||document.querySelector('audio');}
   function ensureCursor(){
-    if(cursor)return cursor;
-    cursor=document.createElement('div');cursor.id='eagleRemoteCursor';
-    cursor.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12 13 L9 21 Z" fill="#f3d27a" stroke="#121a3a" stroke-width="1.6"/></svg>';
-    document.body.appendChild(cursor);return cursor;
+    if(!cursor){
+      cursor=document.createElement('div');cursor.id='eagleRemoteCursor';
+      cursor.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12 13 L9 21 Z" fill="#f3d27a" stroke="#121a3a" stroke-width="1.6"/></svg>';
+    }
+    /* Append to <html>, not <body>: body>* snow rule + Cinema fixed
+       stage stacking can bury/clip a body child (build 200 bug). */
+    if(cursor.parentNode!==document.documentElement)document.documentElement.appendChild(cursor);
+    return cursor;
+  }
+  function showCursor(){
+    var c=ensureCursor();c.style.display='block';
+    c.style.left=cx+'px';c.style.top=cy+'px';
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(function(){c.style.display='none';setHover(null);},15000);
   }
   function moveCursor(dx,dy){
     cx=Math.max(0,Math.min(innerWidth-2,cx+dx));
     cy=Math.max(0,Math.min(innerHeight-2,cy+dy));
-    var c=ensureCursor();c.style.display='block';
-    c.style.left=cx+'px';c.style.top=cy+'px';
-    clearTimeout(hideTimer);
-    hideTimer=setTimeout(function(){c.style.display='none';setHover(null);},5000);
+    showCursor();
     var el=document.elementFromPoint(cx,cy);
     var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
     setHover(hit);
@@ -8079,12 +8087,14 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(hoverEl)hoverEl.classList.add('eagleRemoteHover');
   }
   function clickCursor(){
+    showCursor();
     var el=document.elementFromPoint(cx,cy);
     var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
     if(hit){if(hit.focus)hit.focus();hit.click();}
     else key('Enter',13);
   }
   function scrollList(dy){
+    showCursor();
     var el=document.elementFromPoint(cx,cy),node=el;
     while(node&&node!==document.body){
       if(node.scrollHeight>node.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)){node.scrollTop+=dy;return;}
@@ -8144,7 +8154,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
           if(m.pair&&!paired){
             if(Date.now()>expiresAt)return;
             token=m.token;paired=true;lastCmdAt=Date.now();
-            setStatus('Phone connected ✓ — use the phone or the TV remote, both work.');
+            cx=innerWidth/2;cy=innerHeight/2;moveCursor(0,0);
+            setStatus('Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.');
             if(ui.codeEl)ui.codeEl.textContent='✓';
             publish({from:'tv',ack:true});
             return;
@@ -8187,7 +8198,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   }
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
   window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,
-    state:function(){return{code:code,paired:paired,after:after};}};
+    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null};}};
 })();
 </script>
 </body>

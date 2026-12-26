@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote cursor/air-mouse fix (build 201): Ed paired,
+  arrows worked, but no cursor showed and air mouse did nothing.
+  Root cause: the snow-behind-content `body>*:not(…)` rule
+  out-specified the cursor's `position:fixed`, leaving it in page
+  flow. Cursor now appends to `<html>`, is excluded from that
+  rule, is big gold with a ring, z-index max, appears centre
+  screen on pairing and on any touchpad/air/click/scroll, stays
+  15s. Touchpad drag amplified with acceleration, faster pump,
+  coalescing keeps accumulated delta. Air mouse calibrates to
+  current pose, sensitivity up, wrap-safe, live phone status
+  (waiting permission / moving / no sensor data after 3s) with
+  'point phone at TV and move your wrist'. Lite untouched.
+
 - 📱 Phone remote (build 200): Settings > Phone remote shows a
   6-digit pairing code (5 min); phone opens remote.html and pairs.
   Arrows/OK/Back/Home/CH±/volume/mute/play-pause, phone-keyboard
