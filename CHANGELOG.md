@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🌴 Reggae radio section (build 233, Ed asked
+  2026-12-26): Radio → Categories now has its own Reggae
+  section (label in all 19 languages), instead of reggae
+  stations being scattered through Folk & World, Chill,
+  Hip-Hop and Rock. The builder now recognises true reggae
+  by name or by reggae-family tags being at least half a
+  station's tags — reggaeton never counts, and a lone
+  reggae tag on an eclectic station does not pull it in —
+  so the section survives every daily rebuild. Eighteen
+  top healthy HTTPS reggae stations from Radio Browser
+  (each probed live, in their own country groups) join
+  the curated extra-radio list, giving 33 stations in the
+  section today. Country listings unchanged; other
+  categories preserved. Main player; Lite untouched.
+
 - 📻 Radio Shkodra added to Radio Albania (Ed asked,
   2026-12-26): RTSH's Shkodra radio was in neither Eagle
   nor Radio Browser. Its free public HLS stream on the

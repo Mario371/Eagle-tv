@@ -981,6 +981,8 @@ https://stream.laut.fm/forever90
 https://stream.rcs.revma.com/bn68enmp81uvv.xspf
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.rtl-102-5-best.f3f7dbf042" tvg-logo="https://cloud.rtl.it/assets/play.rtl.it/2.1.5/img/logo/favicon-96x96.png" group-title="📻 Radio Italy",📻 RTL 102.5 Best
 https://streamingv2.shoutcast.com/rtl-1025-best
+#EXTINF:-1 tvg-id="eagle.rasta-nation-radio.97bce37e04" eagle-source="user" eagle-verified="1" eagle-category="reggae" group-title="📻 Radio Italy",📻 Rasta Nation Radio
+https://a8.asurahosting.com/listen/bex_beat_radio/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.bbc-world-service.dc90485daa" tvg-logo="https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg" eagle-category="folk-world" group-title="📻 Radio UK",📻 BBC World Service
 https://stream.live.vc.bbcmedia.co.uk/bbc_world_service
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.heart-80s.5f7971339b" tvg-logo="https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png" eagle-category="news-talk" group-title="📻 Radio UK",📻 Heart 80s
@@ -1043,6 +1045,10 @@ https://audio-edge-3mayu.fra.h.radiomast.io/73055724-1141-41e2-a69b-24a6ca96c8e7
 https://listen-msmn.sharp-stream.com/nme2.mp3
 #EXTINF:-1 eagle-source="user" eagle-verified="1" tvg-id="eagle.lbc.b97c4edb21" eagle-category="news-talk" group-title="📻 Radio UK",📻 LBC
 https://media-ice.musicradio.com/LBCLondonMP3Low
+#EXTINF:-1 tvg-id="eagle.back-a-bush-radio.af43c85bb6" tvg-logo="https://backabushradio.com/icons/icon-512.png" eagle-source="user" eagle-verified="1" eagle-category="reggae" group-title="📻 Radio UK",📻 Back A Bush Radio
+https://backabushradio.com/stream
+#EXTINF:-1 tvg-id="eagle.tuffbong-reggae-radio.eb00dcd774" tvg-logo="https://tuffbong-reggae-radio.web.app/apple-touch-icon.png" eagle-source="user" eagle-verified="1" eagle-category="reggae" group-title="📻 Radio UK",📻 Tuffbong Reggae Radio
+https://s6.citrus3.com:11108/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-elmag-folk-gold.b4c8c694fb" eagle-category="folk-world" group-title="📻 Radio Montenegro",📻 Radio Elmag Folk Gold
 https://radio.elmag.me/folkgold.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-d-plus.eedee38b25" group-title="📻 Radio Montenegro",📻 Radio D plus
@@ -19995,7 +20001,7 @@ https://orf-live.ors-shoutcast.at/noe-q1a
 https://stream.flash90s.at/flash90s/mp3-192/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-vorarlberg-hq.de04da0428" tvg-logo="https://orfodon.org/system/accounts/avatars/111/374/623/444/743/699/original/3022673107e835ba.png" group-title="📻 Radio Austria",📻 Radio Vorarlberg HQ
 https://orf-live.ors-shoutcast.at/vbg-q2a
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.mountain-reggae-radio.4d5f508bc7" eagle-category="hiphop" group-title="📻 Radio Austria",📻 Mountain Reggae Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.mountain-reggae-radio.4d5f508bc7" eagle-category="reggae" group-title="📻 Radio Austria",📻 Mountain Reggae Radio
 https://mountainreggaeradio.stream.laut.fm/mountainreggaeradio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.arabella-rock.2e4e6c240a" eagle-category="rock" group-title="📻 Radio Austria",📻 Arabella Rock
 https://frontend.streams.arabella.at/arabella-rock/stream/mp3?aggregator=arabella-playlistfile
@@ -20155,7 +20161,7 @@ http://as3.digitalsynapsebd.com:8582/stream
 http://stream.zeno.fm/gpgkgp9mp18uv.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.uttorbango-betar.a4db7cb02e" eagle-category="folk-world" group-title="📻 Radio Bangladesh",📻 Uttorbango Betar
 http://stream.zeno.fm/spqbxkqxdf9uv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.hott-95-3fm.29ecb0ced7" tvg-logo="https://starcomnetwork.net/wp-content/uploads/2024/01/HOTT-953-FM-LOGO-full-colour-wide-3-1536x840.png" eagle-category="folk-world" group-title="📻 Radio Barbados",📻 HOTT 95.3FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.hott-95-3fm.29ecb0ced7" tvg-logo="https://starcomnetwork.net/wp-content/uploads/2024/01/HOTT-953-FM-LOGO-full-colour-wide-3-1536x840.png" eagle-category="reggae" group-title="📻 Radio Barbados",📻 HOTT 95.3FM
 https://ice64.securenetsystems.net/HOTT953
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.vob-92-9-fm.70f3bd7206" tvg-logo="https://cdn-profiles.tunein.com/s16653/images/logog.png?t=1" eagle-category="news-talk" group-title="📻 Radio Barbados",📻 VOB 92.9 FM
 https://ice66.securenetsystems.net:80/VOB929
@@ -20261,7 +20267,7 @@ https://radios.rtbf.be/musiq3-128.aac
 https://radios.rtbf.be/wr-c21-route66-128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-paradise.a21b055e33" group-title="📻 Radio Belgium",📻 Radio Paradise
 https://phoebe.streamerr.co:3445/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.riddim-radio.85e009e18b" tvg-logo="https://image2url.com/r2/default/images/1774831280375-8a6a2bb2-cba2-474d-a8de-c4efa22ac457.png" eagle-category="folk-world" group-title="📻 Radio Belize",📻 Riddim Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.riddim-radio.85e009e18b" tvg-logo="https://image2url.com/r2/default/images/1774831280375-8a6a2bb2-cba2-474d-a8de-c4efa22ac457.png" eagle-category="reggae" group-title="📻 Radio Belize",📻 Riddim Radio
 https://stream.zeno.fm/nw7xmuzasyduv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-cotonou-94-3.2b13f2b8d8" tvg-logo="https://www.facebook.com/favicon.ico" group-title="📻 Radio Benin",📻 Radio Cotonou 94.3
 https://stream.zeno.fm/o9bspgm4y78vv
@@ -20493,6 +20499,8 @@ https://streaming.radioempresabrasil.com.br/proxy/novainstrumental/stream
 https://radio.psybrazil.com.br/electro
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-caicara.6820b73d3f" eagle-category="pop" group-title="📻 Radio Brazil",📻 Rádio caiçara
 https://cast4.audiostream.com.br:2654/mp3
+#EXTINF:-1 tvg-id="eagle.radio-reggae-brasil.7a08c6b909" eagle-source="user" eagle-category="reggae" group-title="📻 Radio Brazil",📻 Radio Reggae Brasil
+https://casthttps.suaradionanet.net/13805/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bollywood-radio.85281e408c" eagle-category="folk-world" group-title="📻 Radio British Indian Ocean Territory",📻 Bollywood Radio
 https://stream.zeno.fm/t961q1d0vp6vv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.soggy-dollar-radio.7b76548df6" tvg-logo="https://static.wixstatic.com/media/ea9520_85cf21871b7e455ba28189600ad847ed~mv2.png/v1/fill/w_346,h_508,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/SDR%20RADIO%20SKULL%20715%20BACK_NON-CRACKLE_FINAL-LR.png" eagle-category="pop" group-title="📻 Radio British Virgin Islands",📻 Soggy Dollar Radio
@@ -20619,7 +20627,7 @@ https://cast1.torontocast.com:4490/;?type=http&nocache=1745925758
 https://stream.halloweenradio.net/listen/happy_christmas_radio/mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.100-acid-jazz.484f78f1c6" tvg-logo="https://d1ujqdpfgkvqfi.cloudfront.net/favicon-generator/htdocs/favicons/2024-10-25/f83dbfeda4fbcf3399eb5afd0949c4b1.ico.png" eagle-category="chill" group-title="📻 Radio Canada",📻 100% ACID JAZZ
 https://mpc1.mediacp.eu:8356/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae-chill-cafe.97477c070d" eagle-category="chill" group-title="📻 Radio Canada",📻 REGGAE CHILL CAFE
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae-chill-cafe.97477c070d" eagle-category="reggae" group-title="📻 Radio Canada",📻 REGGAE CHILL CAFE
 https://maggie.torontocast.com:2020/stream/reggaechillcafe
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.70-80-90-vibrazioni-rock-radio.c363a842c7" eagle-category="jazz" group-title="📻 Radio Canada",📻 70 80 90 Vibrazioni Rock Radio
 https://maggie.torontocast.com:2020/stream/vibrazionirockradio
@@ -21505,6 +21513,22 @@ https://radiomeuh2.ice.infomaniak.ch/radiomeuh2-128.mp3
 https://icecast.rtl.fr/rtl-1-44-128
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.isekoi-radio-chill-zone.c90fb9e52e" tvg-logo="https://i.postimg.cc/ncdMKNsn/LOGO-3-2-bg4.png" eagle-category="chill" group-title="📻 Radio France",📻 ISEKOI Radio | Chill Zone
 https://public.isekoi-radio.com/listen/chill/radio.mp3
+#EXTINF:-1 tvg-id="eagle.la-grosse-radio-reggae.b34ce9adf3" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 La Grosse Radio Reggae
+https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3
+#EXTINF:-1 tvg-id="eagle.oui-fm-reggae.13e216d820" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 OUI FM Reggae
+https://ouifmganja.ice.infomaniak.ch/ouifmganja-128.mp3
+#EXTINF:-1 tvg-id="eagle.reggae-fr.659c97d5f3" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 Reggae.fr
+https://listen.radioking.com/radio/50473/stream/87415
+#EXTINF:-1 tvg-id="eagle.nova-reggae.712e0ea514" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 Nova Reggae
+https://nova-reggae.ice.infomaniak.ch/nova-reggae-128.mp3
+#EXTINF:-1 tvg-id="eagle.king-dub-radio.da02873d1c" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 King Dub Radio
+https://stream.rcast.net/66555
+#EXTINF:-1 tvg-id="eagle.hotmix-reggae.df3483d974" tvg-logo="https://cdn.hotmixradio.com/hotmix-reggae-en-mp3.jpg" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 Hotmix Reggae
+https://streaming.hotmixradio.com/hotmix-reggae-en-mp3
+#EXTINF:-1 tvg-id="eagle.generations-dancehall.5ede0f1e7c" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 Générations Dancehall
+https://generations-dancehall.ice.infomaniak.ch/generations-dancehall.aac
+#EXTINF:-1 tvg-id="eagle.radio-dub-s.a71e688333" tvg-logo="https://radiodubs.com/icon-512-v2.png" eagle-source="user" eagle-category="reggae" group-title="📻 Radio France",📻 Radio Dub's
+https://a1.asurahosting.com/listen/radio_dubs/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.guyane-1ere.8ea07fd633" tvg-logo="https://la1ere.francetvinfo.fr/favicon.ico" group-title="📻 Radio French Guiana",📻 Guyane 1ère
 https://guyane.ice.infomaniak.ch/guyane-128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nostalgie.236fd5023c" eagle-category="oldies" group-title="📻 Radio French Guiana",📻 Nostalgie
@@ -21681,7 +21705,7 @@ https://stream-59.zeno.fm/hx6t4t15e8zuv?zs=NBUVDmgqQSWS38xPcU2OmA&acu-uid=727435
 https://s7.yesstreaming.net/stream/8000
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrg-91.922246fc52" tvg-logo="https://www.nrg91.gr/wp-content/uploads/2017/07/cropped-icon-1-180x180.png" eagle-category="pop" group-title="📻 Radio Greece",📻 NRG 91
 https://sh.onweb.gr/9100/stream/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-art-roots-reggae.440b4f2371" tvg-logo="https://www.radioart.com/images/channels/Roots_reggae.jpg" eagle-category="folk-world" group-title="📻 Radio Greece",📻 Radio Art - Roots Reggae
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-art-roots-reggae.440b4f2371" tvg-logo="https://www.radioart.com/images/channels/Roots_reggae.jpg" eagle-category="reggae" group-title="📻 Radio Greece",📻 Radio Art - Roots Reggae
 https://live.radioart.com/fRoots_reggae.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.93-2.93fa08a755" tvg-logo="https://live24.gr/resrc/styles/custom-popups/ellinikos/logo.jpg" group-title="📻 Radio Greece",📻 Ελληνικός 93.2
 https://orange.live24.gr/orange9320
@@ -21747,7 +21771,7 @@ https://stream.radio.co/s9668e2ab5/listen
 http://192.99.8.192:3630/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rfi.c7570f46a0" eagle-category="news-talk" group-title="📻 Radio Haiti",📻 RFI
 https://rfimonde-96k.ice.infomaniak.ch/rfimonde-96k.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.big-reggae-mix.a0304a86c1" eagle-category="folk-world" group-title="📻 Radio Haiti",📻 Big Reggae Mix
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.big-reggae-mix.a0304a86c1" eagle-category="reggae" group-title="📻 Radio Haiti",📻 Big Reggae Mix
 https://ais-sa2.cdnstream1.com/2294_128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.caraibes-fm.7cbaed0f69" tvg-logo="https://www.radiotelecaraibes.com/wp-content/uploads/2024/01/RTVC-Logo_Blanc.png" group-title="📻 Radio Haiti",📻 Caraibes FM
 https://stream.zeno.fm/54k0v7x14neuv
@@ -22175,7 +22199,7 @@ https://cdn.cybercdn.live/Galei_Israel/Live/icecast.audio
 https://29073.live.streamtheworld.com/KAN_88.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radios-100fm.00bca7b1ba" tvg-logo="https://d20x387xvo6jlt.cloudfront.net/wp-content/uploads/2020/12/SmallLogo.png" group-title="📻 Radio Israel",📻 Radios 100FM רדיוס
 https://cdn.cybercdn.live/Radios_100FM/Audio/icecast.audio
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.joint-radio-reggae.0c3cf4c1c3" tvg-logo="https://jointil.com/broadcast/images/joint.radio350X350.png" eagle-category="folk-world" group-title="📻 Radio Israel",📻 #Joint Radio Reggae
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.joint-radio-reggae.0c3cf4c1c3" tvg-logo="https://jointil.com/broadcast/images/joint.radio350X350.png" eagle-category="reggae" group-title="📻 Radio Israel",📻 #Joint Radio Reggae
 https://jointil.com/stream-reggae
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-breslev.a84e32e572" tvg-logo="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fradiobreslev.co.il&size=128" group-title="📻 Radio Israel",📻 Radio Breslev
 https://stream.radiobreslev.co.il/live
@@ -22211,15 +22235,15 @@ https://1062onair.runi.ac.il/idc123.mp3
 https://c44.radioboss.fm:8178/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kan-bet-64k.530aaf74c9" group-title="📻 Radio Israel",📻 Kan Bet 64K
 https://n-121-4.il.cdn-redge.media/livehls/oil/kancdn-live/live/radio/kan_reshet_bet/live.livx/playlist.m3u8?bitrate=64000&audioId=1&lang=pol&renditions
-#EXTINF:-1 eagle-backup="https%3A%2F%2Fusa19.fastcast4u.com%3A7430%2F%3B" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.irie-fm.ccd776a595" tvg-logo="https://iriefm-wp-upload.nyc3.digitaloceanspaces.com/uploads/Logo.png" eagle-category="news-talk" group-title="📻 Radio Jamaica",📻 Irie FM
+#EXTINF:-1 eagle-backup="https%3A%2F%2Fusa19.fastcast4u.com%3A7430%2F%3B" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.irie-fm.ccd776a595" tvg-logo="https://iriefm-wp-upload.nyc3.digitaloceanspaces.com/uploads/Logo.png" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 Irie FM
 https://stream.iriefm.net:8008/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-jamaica-94-fm.443feb994f" group-title="📻 Radio Jamaica",📻 Radio Jamaica 94 FM
 https://stream.zeno.fm/ebqnzkvyv9duv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.zip-fm-103-fm.40c1a3e4e4" tvg-logo="https://zipfm.net/wp-content/uploads/2023/12/logo.svg" eagle-category="dance" group-title="📻 Radio Jamaica",📻 Zip FM 103 FM
 https://stream.zeno.fm/c0ytcn43vxquv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ghetto-vibes-radio.92c3a9bf7a" tvg-logo="https://link.radioking.com/ghetto-vibes-radio-station" eagle-category="hiphop" group-title="📻 Radio Jamaica",📻 ghetto vibes radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ghetto-vibes-radio.92c3a9bf7a" tvg-logo="https://link.radioking.com/ghetto-vibes-radio-station" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 ghetto vibes radio
 https://www.radioking.com/play/ghetto-vibes-radio-station
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae-plus-radio.06b5c6df56" tvg-logo="https://ui-avatars.com/api/?name=Reggae+Plus+Radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" eagle-category="folk-world" group-title="📻 Radio Jamaica",📻 Reggae Plus Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae-plus-radio.06b5c6df56" tvg-logo="https://ui-avatars.com/api/?name=Reggae+Plus+Radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 Reggae Plus Radio
 https://stream.zeno.fm/qcd1toxyxsotv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.gospel-fm-jamaica.d1a7f458b1" tvg-logo="https://www.wix.com/favicon.ico" eagle-category="faith" group-title="📻 Radio Jamaica",📻 Gospel FM Jamaica
 https://stream-37.zeno.fm/zpksre88rm0uv
@@ -22233,7 +22257,7 @@ https://auds1.intacs.com/iriestormradio
 https://stream.zeno.fm/wbsd59gcgy5tv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fyah105-fm.5852bbda57" tvg-logo="https://fyah105.com/wp-content/uploads/2022/09/Fyah-Web-e1663874165334-768x654.jpg" group-title="📻 Radio Jamaica",📻 Fyah105 FM
 https://play.radioking.io/fyah105-fm/514601
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.stylz-fm.da17ad0c83" tvg-logo="https://stylzfm.com/sites/default/files/favicon.ico" eagle-category="folk-world" group-title="📻 Radio Jamaica",📻 Stylz FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.stylz-fm.da17ad0c83" tvg-logo="https://stylzfm.com/sites/default/files/favicon.ico" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 Stylz FM
 https://stream.zeno.fm/0d1hpcmqqy5tv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fame-95-fm-jamaica.c913359488" tvg-logo="https://www.1spotmedia.com/assets/theme/rjr/images/logos/fame_logo.png" group-title="📻 Radio Jamaica",📻 Fame 95 FM Jamaica
 https://stream.zeno.fm/d5mn12bchkeuv
@@ -22247,7 +22271,7 @@ https://listen.radioking.com/radio/331171/stream/387835
 https://stream.zeno.fm/we0agoxeeojvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nationwide-radio-90-fm.b831a09433" tvg-logo="https://nationwideradiojm.com/wp-content/uploads/2015/04/NNN-app-Logo-512-01.png" group-title="📻 Radio Jamaica",📻 Nationwide Radio 90 FM
 https://stream.zeno.fm/sx58ugee4s5tv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.the-maestro-radio-reggae.19785c0793" tvg-logo="https://themaestroradio.com/maestro-radio-logo.png" eagle-category="rock" group-title="📻 Radio Jamaica",📻 The Maestro Radio – Reggae
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.the-maestro-radio-reggae.19785c0793" tvg-logo="https://themaestroradio.com/maestro-radio-logo.png" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 The Maestro Radio – Reggae
 https://radio.themaestroradio.com/listen/maestro_reggae/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.newstalk-93-fm.1e1477ee43" tvg-logo="https://newstalk93fm.net/images/logo.jpg" group-title="📻 Radio Jamaica",📻 Newstalk 93 FM
 https://newstalk93fm.radioca.st/stream
@@ -22269,6 +22293,8 @@ https://usa7.fastcast4u.com/proxy/nisruqfc?mp=%2F1
 https://listen.nobexradio.com/station_jrradio?ref=radiobrowser
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.art-radio.23afd3e71f" tvg-logo="https://artradiolive.com/wp-content/uploads/2025/08/20240817_153324-scaled.jpg" group-title="📻 Radio Jamaica",📻 ART RADIO
 https://a3.asurahosting.com:6220/radio.mp3
+#EXTINF:-1 tvg-id="eagle.alpha-boys-school-radio.a8a3a4faf2" eagle-source="user" eagle-category="reggae" group-title="📻 Radio Jamaica",📻 Alpha Boys School Radio
+https://alphaboys-live.streamguys1.com/alphaboys.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.retro-ko-radio.88b1b8b2d3" tvg-logo="https://radio.retroko.com/static/uploads/browser_icon/original.1794115059.png" eagle-category="dance" group-title="📻 Radio Japan",📻 Retro-Ko Radio
 https://radio.retroko.com/listen/retroko/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sound-up-station-nfrs.1443edcb25" tvg-logo="https://static.wixstatic.com/ficons/1173e1_15807acf4a474b03a67c854178f38727~mv2.ico" eagle-category="rock" group-title="📻 Radio Japan",📻 SOUND UP STATION NFRS
@@ -23169,7 +23195,7 @@ https://radios.solumedia.com/6596/stream
 https://stream.zeno.fm/iwmolyow6tivv?acu-uid=1469781385678&an-uid=1444844712984803121&eps-uid=AQAKT2wC_8GTDAJFpMzgAQEBAQEBAQCas9CecQEBAJ-ob9li&dot-uid=0cdf2402006ee032d0563f05&triton-uid=cookie%3Ac4825948-af2b-4f4d-91ce-fcf10aefa67e&amb-uid=8780094149879046545&dbm-uid=CAESEFCprZXSSNyR45iPimNW0aE&cto-uid=75bb7246-fac3-4c5c-b5b2-2c4243818b80-695f129b-5048&bsw-uid=30527924-e7be-4c95-9d53-825822263bc8&dyn-uid=4386634410199989600&ttd-uid=c65bc204-3fcf-4476-91ce-cc0deda500f2&adtonosListenerId=01KEPSBTXMGEEJ2Q175N0Y3CSK&aw_0_req_lsid=196b4b4bc1d1ac4f52fcf98eeff4e532
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.stereo-beso-94-5-fm.e14b6a95d7" tvg-logo="https://cdn-profiles.tunein.com/s240544/images/logod.png" eagle-category="folk-world" group-title="📻 Radio Nicaragua",📻 Stereo Beso 94.5 FM
 https://a9.asurahosting.com:7140/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nicaragua-reggae-radio-com.694b834b52" eagle-category="folk-world" group-title="📻 Radio Nicaragua",📻 Nicaragua Reggae Radio.com
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nicaragua-reggae-radio-com.694b834b52" eagle-category="reggae" group-title="📻 Radio Nicaragua",📻 Nicaragua Reggae Radio.com
 http://online.radiodifusion.net:8054/stream/1/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.afrobeats-gospel-radio.4dbc06d0f7" tvg-logo="https://forwardmystream.com/stations/300/afrobeatsgospelradio-7819.jpg" eagle-category="faith" group-title="📻 Radio Nigeria",📻 Afrobeats Gospel Radio
 https://a6.asurahosting.com:8880/radio.mp3
@@ -23401,7 +23427,7 @@ https://www.streaming507.net:8140/stream
 https://playerservices.streamtheworld.com/api/livestream-redirect/ESTEREOAZULAAC.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.original-stereo-90-7-fm.49ecc0c18c" eagle-category="folk-world" group-title="📻 Radio Panama",📻 Original Stereo 90.7 FM
 http://rosetta.shoutca.st:8931/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yumi-fm.af8a8195fc" tvg-logo="https://yumifm.net/wp-content/uploads/2021/06/Yumi-FM-CORRECT-LOGO.png" eagle-category="folk-world" group-title="📻 Radio Papua New Guinea",📻 Yumi FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yumi-fm.af8a8195fc" tvg-logo="https://yumifm.net/wp-content/uploads/2021/06/Yumi-FM-CORRECT-LOGO.png" eagle-category="reggae" group-title="📻 Radio Papua New Guinea",📻 Yumi FM
 https://stream.rcs.revma.com/n5vb288kmbpwv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.24-7-deep-sleep-music-relaxing.7e2d778dd3" tvg-logo="https://ui-avatars.com/api/?name=24%2F7+Deep+Sleep+Music+Relaxing&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" eagle-category="chill" group-title="📻 Radio Paraguay",📻 24/7 Deep Sleep Music Relaxing
 https://stream.zeno.fm/30drqrdsyc9uv
@@ -23697,7 +23723,7 @@ https://rslradio.ice.infomaniak.ch/rslradio-128.mp3
 https://reunion.ice.infomaniak.ch/reunion-128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.azot-radio.3af3d91353" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/kjys9gmfn5ce.png" group-title="📻 Radio Reunion",📻 Azot Radio
 https://azotradio1.ice.infomaniak.ch/azotradio1-128.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kreolkoneksyon-radio.5df78b3261" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/343/kreolkoneksyon-radio.ce0c7492.jpg" eagle-category="folk-world" group-title="📻 Radio Reunion",📻 Kreolkoneksyon Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kreolkoneksyon-radio.5df78b3261" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/343/kreolkoneksyon-radio.ce0c7492.jpg" eagle-category="reggae" group-title="📻 Radio Reunion",📻 Kreolkoneksyon Radio
 https://listen.radioking.com/radio/511600/stream/569401
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-freedom-2.2ef8182e07" tvg-logo="https://i.ibb.co/JWDzwWRY/k4-SXf84-Df7-upscayl-2x-digital-art-4x.png" group-title="📻 Radio Reunion",📻 Radio Freedom 2
 https://freedomice.streamakaci.com/freedom2.mp3
@@ -23793,7 +23819,7 @@ https://443-1.autopo.st/171/stream/3/
 http://auds2.intacs.com/caribbeanhotfm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.hot-97-1-fm-svg.12456e9310" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWX10JoYbNAVURG0OqedmWCiyeBeGYbJQ_vf7m7U3Sn42Mcz1cozd0Am0&s=10" eagle-category="pop" group-title="📻 Radio Saint Vincent And The Grenadines",📻 Hot 97.1 FM SVG
 https://usa7.fastcast4u.com/proxy/hot97svg?mp=/1
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae141.b633f14ebf" eagle-category="folk-world" group-title="📻 Radio Saint Vincent And The Grenadines",📻 Reggae141
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggae141.b633f14ebf" eagle-category="reggae" group-title="📻 Radio Saint Vincent And The Grenadines",📻 Reggae141
 http://hestia2.cdnstream.com/1301_128
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.public-radio-of-san-marino.81a8bbaff8" eagle-category="news-talk" group-title="📻 Radio San Marino",📻 Public Radio of San Marino
 https://d18ufyp3q60j7u.cloudfront.net/radio-ch01/radio-ch01/playlist.m3u8
@@ -25263,10 +25289,18 @@ https://radio.stereoscenic.com/asp-h
 https://stream.zeno.fm/u87dfeeyk2zuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1000-christmas.f181a79d7d" tvg-logo="https://1000christmas.com/images/1000christmas_500x500.png" eagle-category="faith" group-title="📻 Radio USA",📻 1000 Christmas
 https://ais-edge147-dal03.cdnstream.com/2553_128.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.somafm-heavyweight-reggae-256k-mp3.cd83f91116" tvg-logo="https://somafm.com/img3/reggae400.jpg" eagle-category="folk-world" group-title="📻 Radio USA",📻 SomaFM Heavyweight Reggae (256k MP3)
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.somafm-heavyweight-reggae-256k-mp3.cd83f91116" tvg-logo="https://somafm.com/img3/reggae400.jpg" eagle-category="reggae" group-title="📻 Radio USA",📻 SomaFM Heavyweight Reggae (256k MP3)
 https://ice6.somafm.com/reggae-256-mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.booty-bay-pirate-radio.dbb16981cc" tvg-logo="https://radio.octowow.st/static/uploads/booty_bay_pirate_radio/album_art.1780237818.png" eagle-category="dance" group-title="📻 Radio USA",📻 Booty Bay Pirate Radio
 https://radio.octowow.st/listen/booty_bay_pirate_radio/radio.mp3
+#EXTINF:-1 tvg-id="eagle.roots-rock-reggae-hawaii.f00c51dfdf" eagle-source="user" eagle-category="reggae" group-title="📻 Radio USA",📻 Roots Rock Reggae Hawaii
+https://ice25.securenetsystems.net/RRRH
+#EXTINF:-1 tvg-id="eagle.cool-deadly-reggae-fm.aa839c22f5" tvg-logo="https://coolanddeadlyreggae.com/assets/djs/station-logo.png" eagle-source="user" eagle-category="reggae" group-title="📻 Radio USA",📻 Cool & Deadly Reggae FM
+https://a13.asurahosting.com/listen/coolanddeadlyreggae.com/radio.mp3
+#EXTINF:-1 tvg-id="eagle.reggae-global-radio.d4b4e206f8" eagle-source="user" eagle-category="reggae" group-title="📻 Radio USA",📻 Reggae Global Radio
+https://ice42.securenetsystems.net/RGRADIO
+#EXTINF:-1 tvg-id="eagle.simply-irie.08c9453463" tvg-logo="https://simplyradio.com/images/simplyradio-logo.png" eagle-source="user" eagle-category="reggae" group-title="📻 Radio USA",📻 Simply Irie
+https://s6.autopo.st/proxy/simplyradio5?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.galaxy-fm-100-2-fm-zzinna.9353d24d46" tvg-logo="https://www.galaxyfm.co.ug/wp-content/uploads/2018/01/Galaxy-FM-Logo.png" eagle-category="hiphop" group-title="📻 Radio Uganda",📻 Galaxy FM 100.2 FM ZZinna!
 https://stream.zeno.fm/ahtmyttw5mftv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.uganda-djs.147c4df675" eagle-category="hiphop" group-title="📻 Radio Uganda",📻 Uganda DJs
@@ -25569,3 +25603,5 @@ https://edge.iono.fm/xice/159_medium.aac
 https://edge.iono.fm/xice/134_medium.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.zifm-stereo.b203fbd725" eagle-category="news-talk" group-title="📻 Radio Zimbabwe",📻 ZiFM Stereo
 https://edge.iono.fm/xice/134_high.aac
+#EXTINF:-1 tvg-id="eagle.reggae-ambassadors-radio.de27ac9922" eagle-source="user" eagle-category="reggae" group-title="📻 Radio Zimbabwe",📻 Reggae Ambassadors Radio
+https://stream.zeno.fm/mvtbzpenhzzuv

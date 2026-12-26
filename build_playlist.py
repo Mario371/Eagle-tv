@@ -97,6 +97,75 @@ EXTRA_RADIO_STATIONS = [
      "logo": "https://i0.wp.com/www.rtsh-shkodra.live/wp-content/"
              "uploads/2023/08/cropped-SHKODRA-150-%C3%97-150-px-1.png"
              "?fit=180%2C180&ssl=1"},
+    # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
+    # true-reggae stations from Radio Browser (tag search, every
+    # stream probed live 2026-12-26, reggaeton excluded) so the
+    # new Reggae category is worthwhile from day one. Each keeps
+    # its own country group; category "reggae" puts it in the
+    # Reggae section. Dedupe above keeps one copy if the daily
+    # top-30 pick later includes the same station.
+    {"group": "📻 Radio France", "name": "📻 La Grosse Radio Reggae",
+     "url": "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3",
+     "category": "reggae"},
+    {"group": "📻 Radio Brazil", "name": "📻 Radio Reggae Brasil",
+     "url": "https://casthttps.suaradionanet.net/13805/stream",
+     "category": "reggae"},
+    {"group": "📻 Radio Jamaica", "name": "📻 Alpha Boys School Radio",
+     "url": "https://alphaboys-live.streamguys1.com/alphaboys.mp3",
+     "category": "reggae"},
+    {"group": "📻 Radio France", "name": "📻 OUI FM Reggae",
+     "url": "https://ouifmganja.ice.infomaniak.ch/ouifmganja-128.mp3",
+     "category": "reggae"},
+    {"group": "📻 Radio USA", "name": "📻 Roots Rock Reggae Hawaii",
+     "url": "https://ice25.securenetsystems.net/RRRH",
+     "category": "reggae"},
+    {"group": "📻 Radio France", "name": "📻 Reggae.fr",
+     "url": "https://listen.radioking.com/radio/50473/stream/87415",
+     "category": "reggae"},
+    {"group": "📻 Radio France", "name": "📻 Nova Reggae",
+     "url": "https://nova-reggae.ice.infomaniak.ch/nova-reggae-128.mp3",
+     "category": "reggae"},
+    {"group": "📻 Radio USA", "name": "📻 Cool & Deadly Reggae FM",
+     "url": "https://a13.asurahosting.com/listen/"
+            "coolanddeadlyreggae.com/radio.mp3",
+     "category": "reggae",
+     "logo": "https://coolanddeadlyreggae.com/assets/djs/station-logo.png"},
+    {"group": "📻 Radio France", "name": "📻 King Dub Radio",
+     "url": "https://stream.rcast.net/66555",
+     "category": "reggae"},
+    {"group": "📻 Radio France", "name": "📻 Hotmix Reggae",
+     "url": "https://streaming.hotmixradio.com/hotmix-reggae-en-mp3",
+     "category": "reggae",
+     "logo": "https://cdn.hotmixradio.com/hotmix-reggae-en-mp3.jpg"},
+    {"group": "📻 Radio France", "name": "📻 Générations Dancehall",
+     "url": "https://generations-dancehall.ice.infomaniak.ch/"
+            "generations-dancehall.aac",
+     "category": "reggae"},
+    {"group": "📻 Radio Italy", "name": "📻 Rasta Nation Radio",
+     "url": "https://a8.asurahosting.com/listen/bex_beat_radio/radio.mp3",
+     "category": "reggae"},
+    {"group": "📻 Radio Zimbabwe", "name": "📻 Reggae Ambassadors Radio",
+     "url": "https://stream.zeno.fm/mvtbzpenhzzuv",
+     "category": "reggae"},
+    {"group": "📻 Radio UK", "name": "📻 Back A Bush Radio",
+     "url": "https://backabushradio.com/stream",
+     "category": "reggae",
+     "logo": "https://backabushradio.com/icons/icon-512.png"},
+    {"group": "📻 Radio USA", "name": "📻 Reggae Global Radio",
+     "url": "https://ice42.securenetsystems.net/RGRADIO",
+     "category": "reggae"},
+    {"group": "📻 Radio USA", "name": "📻 Simply Irie",
+     "url": "https://s6.autopo.st/proxy/simplyradio5?mp=/stream",
+     "category": "reggae",
+     "logo": "https://simplyradio.com/images/simplyradio-logo.png"},
+    {"group": "📻 Radio UK", "name": "📻 Tuffbong Reggae Radio",
+     "url": "https://s6.citrus3.com:11108/stream",
+     "category": "reggae",
+     "logo": "https://tuffbong-reggae-radio.web.app/apple-touch-icon.png"},
+    {"group": "📻 Radio France", "name": "📻 Radio Dub's",
+     "url": "https://a1.asurahosting.com/listen/radio_dubs/radio.mp3",
+     "category": "reggae",
+     "logo": "https://radiodubs.com/icon-512-v2.png"},
 ]
 PRIORITY = [
     "My Channels", "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
@@ -1142,8 +1211,14 @@ RADIO_THEMES = [
     ("oldies", ("oldies", "retro", "classic hits", "golden",
                 "evergreen", "schlager", "1960s", "1970s", "1980s",
                 "1990s", "60s", "70s", "80s", "90s")),
+    # Reggae section (Ed, 2026-12-26): its own theme, decided by
+    # _is_reggae_station below rather than the generic word match,
+    # so a station that merely carries a reggae tag among many
+    # (BBC 6 Music, KEXP) stays in its real theme and reggaeton
+    # never counts as reggae.
+    ("reggae", ("reggae", "dancehall", "rocksteady")),
     ("folk-world", ("folk", "world", "country", "latin", "salsa",
-                    "reggae", "ethnic", "traditional", "bollywood",
+                    "ethnic", "traditional", "bollywood",
                     "celtic", "flamenco")),
     ("kids", ("kids", "children", "family", "baby")),
     ("faith", ("religious", "gospel", "christian", "islam", "quran",
@@ -1153,13 +1228,43 @@ RADIO_THEMES = [
 ]
 
 
+_REGGAE_TAGS = {
+    "reggae", "roots reggae", "dub", "dub reggae", "dancehall",
+    "ska", "ragga", "rocksteady", "lovers rock",
+}
+
+
+def _is_reggae_station(station):
+    """True reggae (Ed, 2026-12-26): reggae/dancehall/rocksteady
+    in the name (word match, so reggaeton does not count), or
+    reggae-family tags making up at least half the station's
+    tags. A lone reggae tag on an eclectic station is not enough.
+    """
+    name = " " + re.sub(
+        r"[^a-z0-9&+ -]+", " ",
+        (station.get("name") or "").lower()) + " "
+    if re.search(r"(?<![a-z0-9])(reggae|dancehall|rocksteady)"
+                 r"(?![a-z0-9])", name):
+        return True
+    tags = [t.strip().lower()
+            for t in (station.get("tags") or "").split(",") if t.strip()]
+    if not tags:
+        return False
+    family = sum(1 for t in tags if t in _REGGAE_TAGS)
+    return family > 0 and family * 2 >= len(tags)
+
+
 def _radio_theme(station):
     """Theme key for a Radio Browser station, or "" if unknown."""
+    if _is_reggae_station(station):
+        return "reggae"
     hay = " " + re.sub(
         r"[^a-z0-9&+ -]+", " ",
         f"{station.get('tags') or ''} {station.get('name') or ''}".lower(),
     ) + " "
     for key, words in RADIO_THEMES:
+        if key == "reggae":
+            continue  # decided above; a stray tag must not pull it in
         for word in words:
             if re.search(r"(?<![a-z0-9])" + re.escape(word) +
                          r"(?![a-z0-9])", hay):
