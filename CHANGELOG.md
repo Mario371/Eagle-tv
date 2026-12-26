@@ -2,6 +2,26 @@
 
 ## Unreleased — feature freeze
 
+- 📺 4K sharpen pass + automatic per-TV quality tiers (build
+  196): no setting, no button — the TV picks its own tier from
+  screen size x devicePixelRatio (4K >=3000px wide, Full HD
+  >=1600px, HD/weaker below; matchMedia resolution cross-check).
+  Wide Cinema writing is crisper (optimizeLegibility, antialiased,
+  larger rail/header/ticker type, 4K tier a step larger again),
+  blur/text-shadows reduced (radio footer and Liquid Glass
+  lighter on TV, HD tier drops backdrop blur entirely), logos
+  render high-quality at a larger size in the rail, player border
+  is a crisp 1px, and ambilight sampling follows the tier
+  (64x36 / 48x27 / 32x18). The cosy festive radio picture stays
+  inline at 960x540 for phones/weaker TVs; Full HD and 4K tiers
+  lazily fetch the same scene sharpened to 1920x1080
+  (radio-wall-1920.b64.txt) the first time radio shows. Honest
+  limit: many LG browsers report 1920 CSS width even on a 4K
+  panel, so they land in Full HD and still get the sharpened
+  artwork/writing; channels stay at broadcaster resolution.
+  Centre lock, Santa off TV/on phone, still Eagle Info on TV
+  preserved; Lite untouched.
+
 - 🎅 Santa off TVs, on phones only (build 195): Ed's decision
   after testing build 194 on the LG. Santa is hidden completely
   at the wide/Cinema TV breakpoint and the reserved 56px flight

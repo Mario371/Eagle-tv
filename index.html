@@ -77,6 +77,41 @@
   try{localStorage.setItem('eagleTvLite',lite?'1':'0');}catch(e){}
 })();
 </script>
+<script>
+/* 📺 Automatic picture-quality tier (Ed, build 196): no setting,
+   no button — the TV picks its own tier. Physical pixels are
+   estimated from screen size x devicePixelRatio (matchMedia
+   resolution as a cross-check): 4K >=3000px wide, Full HD
+   >=1600px, HD/weaker below. Honest limit: many LG browsers
+   report a 1920 CSS width even on a 4K panel, so those land in
+   Full HD and still get the sharpened artwork/writing; vector
+   text and CSS scale to whatever the panel really is. Weaker
+   tiers never download the heavier artwork. */
+(function(){
+  function detect(){
+    var dpr=1;try{dpr=window.devicePixelRatio||1;}catch(e){}
+    var sw=0,sh=0;
+    try{sw=Math.max(screen.width||0,window.innerWidth||0);sh=Math.max(screen.height||0,window.innerHeight||0);}catch(e){}
+    var pw=Math.round(sw*dpr),ph=Math.round(sh*dpr);
+    try{
+      if(window.matchMedia&&window.matchMedia('(min-resolution: 2dppx)').matches&&dpr<2){pw=Math.max(pw,sw*2);ph=Math.max(ph,sh*2);}
+    }catch(e){}
+    var tier=pw>=3000?'4k':(pw>=1600?'fhd':'hd');
+    var root=document.documentElement;
+    try{
+      root.classList.remove('eagleQ4k','eagleQfhd','eagleQhd');
+      root.classList.add(tier==='4k'?'eagleQ4k':(tier==='fhd'?'eagleQfhd':'eagleQhd'));
+      root.setAttribute('data-quality',tier);
+    }catch(e){}
+    window.__eagleQuality={tier:tier,physW:pw,physH:ph,dpr:dpr};
+    return tier;
+  }
+  detect();
+  var t=null;
+  window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(detect,250);});
+  window.addEventListener('orientationchange',function(){setTimeout(detect,250);});
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7150,6 +7185,38 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       'body.eagleCinema #cinemaRail{opacity:.14;filter:saturate(.45) brightness(.6);transition:opacity .35s ease,filter .35s ease}'+
       'body.eagleCinema #cinemaRail:focus-within{opacity:1;filter:none}'+
     '}'+
+      /* Build 196 (Ed: 4K sharpen pass, automatic per TV): wide
+         Cinema only — crisper writing, less blur/shadow, larger
+         rail/header/ticker type, high-quality logos/artwork.
+         Channels stay at broadcaster resolution; this sharpens
+         Eagle's own UI/radio picture only. Tier classes come
+         from the head detector (eagleQ4k/eagleQfhd/eagleQhd). */
+      'body.eagleCinemaLayout header,body.eagleCinemaLayout #eagleSide,body.eagleCinemaLayout #cinemaRail,body.eagleCinemaLayout #now,body.eagleCinemaLayout #playerTools,body.eagleCinemaLayout #settingsPanel,body.eagleCinemaLayout #radioFooter{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-kerning:normal}'+
+      'body.eagleCinemaLayout #eagleTicker .tickTrack{text-rendering:optimizeLegibility;font-kerning:normal;font-size:19px}'+
+      'body.eagleCinemaLayout #eagleTicker .tickLabel{font-size:15px}'+
+      'html.eagleQ4k body.eagleCinemaLayout #eagleTicker .tickTrack{font-size:21px}'+
+      'html.eagleQ4k body.eagleCinemaLayout #eagleTicker .tickLabel{font-size:16px}'+
+      'body.eagleFestive.eagleCinemaLayout header .festiveGreeting{font-size:14px;text-shadow:none}'+
+      'html.eagleQ4k body.eagleFestive.eagleCinemaLayout header .festiveGreeting{font-size:15px}'+
+      'body.eagleCinemaLayout .festiveBanner .sub,body.eagleCinemaLayout #eagleClock,body.eagleCinemaLayout #now{text-shadow:none}'+
+      'body.eagleCinemaLayout .festiveTreeArt,body.eagleCinemaLayout .festiveYearArt{filter:none!important}'+
+      'body.eagleCinemaLayout #now{font-size:20px}'+
+      'html.eagleQ4k body.eagleCinemaLayout #now{font-size:22px}'+
+      'body.eagleCinemaLayout #eagleSide button{font-size:16px;min-height:48px}'+
+      'html.eagleQ4k body.eagleCinemaLayout #eagleSide button{font-size:17px}'+
+      'body.eagleCinemaLayout #eagleSide .sideBrand{font-size:28px}'+
+      'body.eagleCinemaLayout #eagleSide .sideSub{font-size:11px}'+
+      '#cinemaRail details.country summary{font-size:18px}'+
+      'html.eagleQ4k #cinemaRail details.country summary{font-size:19px}'+
+      '#cinemaRail .chName{font-size:16px;line-height:1.3}'+
+      '#cinemaRail .ch .g{font-size:14px}'+
+      '#cinemaRail .chLogoWrap{flex-basis:52px;width:52px;height:52px}'+
+      'body.eagleCinemaLayout img,body.eagleCinemaLayout .chLogo,body.eagleCinemaLayout .rf-logoWrap img{image-rendering:auto;image-rendering:smooth}'+
+      'body.eagleCinemaLayout #playerWrap{border:1px solid rgba(229,184,75,.35);box-shadow:0 10px 34px rgba(0,0,0,.45)}'+
+      'body.eagleCinemaLayout #radioFooter{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'+
+      'body.eagleCinemaLayout .rf-brand strong{font-size:20px}'+
+      'html[data-theme="glass"] body.eagleCinemaLayout #guidePanel,html[data-theme="glass"] body.eagleCinemaLayout #settingsPanel,html[data-theme="glass"] body.eagleCinemaLayout #miniNow{-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}'+
+      'html.eagleQhd body.eagleCinemaLayout #radioFooter{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(11,15,25,.72),rgba(11,15,25,.97) 38%)}'+
     '@media (min-width:1400px) and (min-aspect-ratio:4/3){'+
       'body.eagleCinemaLayout #eagleSide #eagleRail{display:flex;flex-direction:column;gap:10px;position:static;width:auto;margin-top:14px;padding:0;background:none;border:0;overflow:visible}'+
       'body.eagleCinemaLayout #eagleSide #eagleRail .railCard{border:1px solid #232E47;border-radius:16px;background:rgba(20,27,45,.9);padding:12px;color:#F1F5F9;font:13px/1.5 system-ui}'+
@@ -7427,13 +7494,20 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     '#playerWrap{z-index:1}'+
     '#eagleAmbilight{position:absolute;z-index:0;pointer-events:none;'+
     'filter:blur(48px) saturate(1.7);opacity:0;transition:opacity .8s ease;transform:translate3d(0,0,0);backface-visibility:hidden}'+
+    'html.eagleQ4k #eagleAmbilight{filter:blur(64px) saturate(1.7)}'+
+    'html.eagleQhd #eagleAmbilight{filter:blur(36px) saturate(1.7)}'+
     '#eagleAmbilight.on{opacity:.5}'+
     'body.eagleFs #eagleAmbilight{display:none!important}'+
     '@media (max-width:899px){#eagleAmbilight{display:none!important}}'+
     '@media (prefers-reduced-motion:reduce){#eagleAmbilight{display:none!important}}';
   document.head.appendChild(style);
   var cv=document.createElement('canvas');
-  cv.id='eagleAmbilight';cv.width=32;cv.height=18;
+  cv.id='eagleAmbilight';
+  /* Build 196: sample resolution follows the automatic tier —
+     4K 64x36, Full HD 48x27, HD/weaker the original 32x18. */
+  var ambW=32,ambH=18;
+  try{var qt=(window.__eagleQuality||{}).tier;if(qt==='4k'){ambW=64;ambH=36;}else if(qt==='fhd'){ambW=48;ambH=27;}}catch(e){}
+  cv.width=ambW;cv.height=ambH;
   cv.setAttribute('aria-hidden','true');
   wrap.parentNode.insertBefore(cv,wrap);
   var ctx=null;try{ctx=cv.getContext('2d');}catch(e){}
@@ -7465,7 +7539,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(!eligible()){cv.classList.remove('on');return;}
     var now=Date.now();
     if(now-lastSync>1000){lastSync=now;sync();}
-    try{ctx.drawImage(vid,0,0,32,18);}
+    try{ctx.drawImage(vid,0,0,ambW,ambH);}
     catch(e){dead=true;cv.classList.remove('on');return;}
     cv.classList.add('on');
   }
@@ -7478,6 +7552,52 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   vid.addEventListener('pause',tick);
   vid.addEventListener('ended',tick);
   setInterval(tick,100);
+})();
+</script>
+<script>
+/* 🖼️ Sharper radio picture, automatic per TV (build 196): the
+   cosy festive radio scene ships inline at 960x540 so phones and
+   weaker TVs stay light. Full HD / 4K tiers lazily fetch the
+   same scene sharpened to 1920x1080 (radio-wall-1920.b64.txt,
+   base64 text so it travels with the repo) the first time radio
+   actually shows, then swap it in. Any failure keeps the inline
+   picture. HD/weaker tiers never download it. */
+(function(){
+  var wall=document.getElementById('radioWall');
+  if(!wall)return;
+  var done=false,loading=false;
+  function eligible(){
+    var q=window.__eagleQuality||{};
+    if(q.tier!=='fhd'&&q.tier!=='4k')return false;
+    try{if(!window.matchMedia('(min-width:900px)').matches)return false;}catch(e){return false;}
+    return true;
+  }
+  function showing(){return wall.style.display&&wall.style.display!=='none';}
+  function load(){
+    if(done||loading||!eligible()||!showing())return;
+    loading=true;
+    fetch('radio-wall-1920.b64.txt').then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.text();
+    }).then(function(txt){
+      var b64=txt.replace(/[^A-Za-z0-9+/=]/g,'');
+      if(b64.length<100000)throw new Error('short');
+      var img=new Image();
+      img.onload=function(){
+        wall.style.backgroundImage='url(data:image/jpeg;base64,'+b64+')';
+        wall.style.backgroundSize='cover';
+        wall.style.backgroundPosition='center';
+        done=true;loading=false;
+      };
+      img.onerror=function(){loading=false;};
+      img.src='data:image/jpeg;base64,'+b64;
+    }).catch(function(){loading=false;});
+  }
+  try{
+    new MutationObserver(load).observe(wall,{attributes:true,attributeFilter:['style']});
+  }catch(e){}
+  setInterval(function(){if(done)return;load();},3000);
+  load();
 })();
 </script>
 </body>
