@@ -29,10 +29,10 @@ label{font-weight:800;display:block;margin-bottom:8px}
 </head>
 <body>
 <h1>🦅 Eagle TV Remote</h1>
-<div class="sub">Control Eagle TV on your TV from this phone. Your normal TV remote keeps working too.</div>
+<div class="sub" id="subText">Control Eagle TV on your TV from this phone. Your normal TV remote keeps working too.</div>
 
 <div class="card" id="pairCard">
-  <label for="code">Type the 6-number code from TV Settings → Phone remote</label>
+  <label for="code" id="codeLabel">Type the 6-number code from TV Settings → Phone remote</label>
   <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
   <button class="wide" id="pairBtn" type="button">Connect</button>
   <div id="status" aria-live="polite"></div>
@@ -64,18 +64,18 @@ label{font-weight:800;display:block;margin-bottom:8px}
   </div>
 
   <div class="card">
-    <label>Touchpad — drag to move the cursor on TV, tap to click, flick to scroll fast</label>
+    <label id="padLabel">Touchpad — drag to move the cursor on TV, tap to click, flick to scroll fast</label>
     <div id="pad">Drag here 👆</div>
     <div class="row" style="grid-template-columns:1fr 1fr">
       <button id="airBtn" type="button">🪄 Air mouse: Off</button>
       <button id="clickBtn" type="button">Click</button>
     </div>
-    <p class="small">Air mouse: point the phone at the TV and move your wrist. iPhone will ask permission first.</p>
+    <p class="small" id="airNote">Air mouse: point the phone at the TV and move your wrist. iPhone will ask permission first.</p>
     <div id="airStatus" aria-live="polite" style="font-weight:800;min-height:22px">Air mouse off.</div>
   </div>
 
   <div class="card">
-    <label for="search">Search on TV — searches the open tab (YouTube, Twitch or channels)</label>
+    <label for="search" id="searchLabel">Search on TV — searches the open tab (YouTube, Twitch or channels)</label>
     <input id="search" type="search" maxlength="120" enterkeyhint="search" placeholder="Search YouTube / Twitch / channels…" autocomplete="off">
     <button class="wide" id="searchBtn" type="button">🔍 Search</button>
   </div>
@@ -91,7 +91,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
   var statusEl=document.getElementById('status'),status2=document.getElementById('status2');
   function say(m){statusEl.textContent=m;status2.textContent=m;}
   /* Build 206 safety: TV must approve this phone (Allow prompt).
-     Waiting/denied/busy in Eagle's 7 languages. */
+     Waiting/denied/busy in Eagle's 8 languages. */
   var MSG={
     en:{waiting:'Waiting for approval on the TV — press Yes on the TV remote.',denied:'TV said No — phone not allowed. Start again on the TV if this is your phone.',busy:'Another phone is already connected to that TV.',connected:'Connected ✓ — phone is controlling Eagle on the TV.',timeout:'No answer from TV. Check Eagle is open, code is fresh (5 minutes), then try again.'},
     sq:{waiting:'Po pret miratimin në TV — shtyp Po me telekomandën e TV-së.',denied:'TV tha Jo — telefoni nuk u lejua. Nise përsëri në TV nëse është telefoni yt.',busy:'Një telefon tjetër është tashmë i lidhur me atë TV.',connected:'U lidh ✓ — telefoni po kontrollon Eagle në TV.',timeout:'Asnjë përgjigje nga TV. Kontrollo që Eagle është hapur, kodi është i freskët (5 minuta), pastaj provo përsëri.'},
@@ -100,7 +100,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     fr:{waiting:'En attente d’autorisation sur la TV — appuyez sur Oui avec la télécommande TV.',denied:'La TV a dit Non — téléphone non autorisé. Redémarrez sur la TV si c’est votre téléphone.',busy:'Un autre téléphone est déjà connecté à cette TV.',connected:'Connecté ✓ — le téléphone contrôle Eagle sur la TV.',timeout:'Pas de réponse de la TV. Vérifiez qu’Eagle est ouvert, code frais (5 minutes), puis réessayez.'},
     es:{waiting:'Esperando aprobación en la TV — pulsa Sí con el mando de la TV.',denied:'La TV dijo No — teléfono no permitido. Inicia de nuevo en la TV si es tu teléfono.',busy:'Otro teléfono ya está conectado a esa TV.',connected:'Conectado ✓ — el teléfono controla Eagle en la TV.',timeout:'Sin respuesta de la TV. Comprueba que Eagle está abierto, código fresco (5 minutos) y prueba otra vez.'},
     tr:{waiting:'TV’de onay bekleniyor — TV kumandasında Evet’e basın.',denied:'TV Hayır dedi — telefona izin verilmedi. Telefonunuzsa TV’de tekrar başlatın.',busy:'Başka bir telefon zaten bu TV’ye bağlı.',connected:'Bağlandı ✓ — telefon TV’de Eagle’ı kontrol ediyor.',timeout:'TV’den yanıt yok. Eagle’ın açık olduğunu, kodun taze olduğunu (5 dakika) kontrol edip tekrar deneyin.'}
-  };
+  ,ar:{"waiting":"بانتظار الموافقة على التلفزيون — اضغط نعم بريموت التلفزيون.","denied":"قال التلفزيون لا — لم يُسمح للهاتف. ابدأ مجدداً على التلفزيون إذا كان هذا هاتفك.","busy":"هاتف آخر متصل بالفعل بذلك التلفزيون.","connected":"متصل ✓ — الهاتف يتحكم في Eagle على التلفزيون.","timeout":"لا رد من التلفزيون. تحقق أن Eagle مفتوح والرمز جديد (5 دقائق)، ثم حاول مجدداً."}};
   function msg(k){var l=(navigator.language||'en').slice(0,2).toLowerCase();return (MSG[l]||MSG.en)[k];}
   function setSeekable(sk){
     var b=document.getElementById('seekBackBtn'),f=document.getElementById('seekFwdBtn');
@@ -288,7 +288,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
       airSay('No sensor data from this phone/browser — air mouse cannot work here. Touchpad still works.');
     }else start();
   });
-  /* Build 205: labels for the new buttons in Eagle's 7 languages,
+  /* Build 205: labels for the new buttons in Eagle's 8 languages,
      following the phone's language. */
   var LBL={
     en:{back:'⏪ −10s',fs:'⛶ Full screen',fwd:'+10s ⏩',note:'Full screen works for YouTube, Twitch and TV. −10s / +10s works on YouTube and recordings; live TV/Twitch cannot rewind.'},
@@ -298,7 +298,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     fr:{back:'⏪ −10s',fs:'⛶ Plein écran',fwd:'+10s ⏩',note:'Le plein écran marche pour YouTube, Twitch et la TV. −10s / +10s marche sur YouTube et les enregistrements ; TV/Twitch en direct ne se rembobine pas.'},
     es:{back:'⏪ −10s',fs:'⛶ Pantalla completa',fwd:'+10s ⏩',note:'La pantalla completa funciona en YouTube, Twitch y TV. −10s / +10s funciona en YouTube y grabaciones; TV/Twitch en directo no retrocede.'},
     tr:{back:'⏪ −10s',fs:'⛶ Tam ekran',fwd:'+10s ⏩',note:'Tam ekran YouTube, Twitch ve TV için çalışır. −10 sn / +10 sn YouTube ve kayıtlarda çalışır; canlı TV/Twitch geri sarılamaz.'}
-  };
+  ,ar:{"back":"⏪ −10 ثوانٍ","fs":"⛶ ملء الشاشة","fwd":"+10 ثوانٍ ⏩","note":"ملء الشاشة يعمل مع YouTube وTwitch والتلفزيون. −10/+10 ثوانٍ يعمل مع YouTube والتسجيلات؛ التلفزيون المباشر/Twitch لا يمكن إرجاعه."}};
   var lang2=(navigator.language||'en').slice(0,2).toLowerCase();
   var lb=LBL[lang2]||LBL.en;
   document.getElementById('seekBackBtn').textContent=lb.back;
@@ -318,6 +318,32 @@ label{font-weight:800;display:block;margin-bottom:8px}
       say('Reconnected ✓ (if TV does not respond, pair again)');
     }
   }catch(e){}
+})();
+</script>
+
+<script>
+/* Build 211: Arabic phone gets RTL + Arabic static labels (other
+   languages keep the existing English static labels + translated
+   status messages above). Cursor/touchpad maths is physical and
+   unchanged. */
+(function(){
+  var l=(navigator.language||'en').slice(0,2).toLowerCase();
+  if(l!=='ar')return;
+  document.documentElement.lang='ar';document.documentElement.dir='rtl';
+  var T={subText:'تحكّم في Eagle TV على تلفزيونك من هذا الهاتف. ريموت التلفزيون العادي يستمر في العمل أيضاً.',
+    codeLabel:'اكتب الرمز المكوّن من 6 أرقام من إعدادات التلفزيون ← ريموت الهاتف',
+    pairBtn:'اتصال',padLabel:'لوحة اللمس — اسحب لتحريك المؤشر على التلفزيون، اضغط للنقر، حرّك بسرعة للتمرير',
+    pad:'اسحب هنا 👆',airBtn:'🪄 الماوس الهوائي: إيقاف',clickBtn:'نقر',
+    airNote:'الماوس الهوائي: وجّه الهاتف نحو التلفزيون وحرّك معصمك. سيطلب iPhone الإذن أولاً.',
+    airStatus:'الماوس الهوائي متوقف.',
+    searchLabel:'ابحث على التلفزيون — يبحث في التبويب المفتوح (YouTube أو Twitch أو القنوات)',
+    searchBtn:'🔍 بحث',disconnectBtn:'فصل'};
+  Object.keys(T).forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=T[id];});
+  var ph=document.getElementById('search');if(ph)ph.placeholder='ابحث في YouTube / Twitch / القنوات…';
+  document.querySelectorAll('[data-cmd="back"]').forEach(function(b){b.textContent='↩ رجوع';});
+  document.querySelectorAll('[data-cmd="home"]').forEach(function(b){b.textContent='⌂ الرئيسية';});
+  document.querySelectorAll('[data-cmd="mute"]').forEach(function(b){b.textContent='كتم';});
+  document.querySelectorAll('[data-cmd="playpause"]').forEach(function(b){b.textContent='⏯ تشغيل';});
 })();
 </script>
 </body>

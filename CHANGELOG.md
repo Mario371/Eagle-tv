@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Arabic, 8th language (build 211): Ed asked about someone
+  from Arabia — Saudi channels already sorted top, but the
+  writing was English. Full Arabic UI in the main player and
+  phone remote (every translation key, no English gaps except
+  proper names), auto-detected from the device language and
+  pickable in Settings (العربية), with right-to-left layout:
+  Arabic letter-spacing removed so letters join, video /
+  Eagle Info ticker scroll / snow / phone cursor kept
+  physical LTR. Arabic news shard (Al Jazeera, BBC Arabic,
+  France 24 Arabic + sport/business/technology/culture
+  sections) with free edge-tts presenters ar-SA-ZariyahNeural
+  (female) and ar-SA-HamedNeural (male) and Arabic speech
+  prep; audio appears after the next 3-hourly build, English
+  news is the fallback until then. Spoken guide and
+  subtitles-always-on prefer Arabic. Report panel Arabic;
+  GitHub template stays English. Lite untouched.
+
 - 🐞 Report a problem (build 210): Ed asked how visitors can
   report problems; Claude suggested a Google Form, but Ed has
   no Google account in use, so it goes to GitHub instead.

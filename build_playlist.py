@@ -2503,6 +2503,24 @@ NEWS_LANGS = {
         "welcome": ("Eagle TV News'e hoş geldiniz. İşte dünyanın dört bir yanından bugünün manşetleri.",
                     "Ve daha sonra spor, en son sonuçlarla."),
     },
+    # Build 211 (Ed, 2026-12-26): Arabic, 8th language. Feeds checked
+    # 2026-12-26: Al Jazeera Arabic + BBC Arabic live in feed indexes
+    # (100% 48h success); France 24 Arabic follows its /<lang>/rss
+    # pattern. Builder keeps previous shard if <2 sources answer, and
+    # the player falls back to English news, so a dead feed is safe.
+    "ar": {
+        "world": "أخبار العالم",
+        "sources": [(102, "الجزيرة", "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9"),
+                    (103, "بي بي سي عربي", "https://feeds.bbci.co.uk/arabic/rss.xml"),
+                    (104, "فرانس 24", "https://www.france24.com/ar/rss")],
+        "sections": [(108, "رياضة", [("بي بي سي رياضة", "https://feeds.bbci.co.uk/arabic/sports/rss.xml")]),
+                     (109, "اقتصاد", [("بي بي سي اقتصاد", "https://feeds.bbci.co.uk/arabic/business/rss.xml")]),
+                     (110, "تكنولوجيا", [("بي بي سي علوم وتكنولوجيا", "https://feeds.bbci.co.uk/arabic/scienceandtech/rss.xml")]),
+                     (111, "ثقافة", [("فرانس 24 ثقافة", "https://www.france24.com/ar/culture/rss")])],
+        "voices": {"female": "ar-SA-ZariyahNeural", "male": "ar-SA-HamedNeural"},
+        "welcome": ("مرحباً بكم في أخبار Eagle TV. إليكم عناوين اليوم من حول العالم.",
+                    "وبعد قليل، الرياضة، مع أحدث النتائج."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2640,7 +2658,7 @@ def _presenter_for(page):
 _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "it": ("e", "per cento"), "de": ("und", "Prozent"),
                  "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
-                 "tr": ("ve", "yüzde")}
+                 "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2651,9 +2669,10 @@ _SPEECH_CURRENCY = {
     "fr": {"£": ("livres", "livre"), "€": ("euros", "euro"), "$": ("dollars", "dollar")},
     "es": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
     "tr": {"£": ("sterlin", "sterlin"), "€": ("euro", "euro"), "$": ("dolar", "dolar")},
+    "ar": {"£": ("جنيهات", "جنيه"), "€": ("يورو", "يورو"), "$": ("دولارات", "دولار")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
-                   "fr": "virgule", "es": "coma", "tr": "virgül"}
+                   "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2662,6 +2681,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "fr": {"k": "mille", "m": "millions", "bn": "milliards"},
     "es": {"k": "mil", "m": "millones", "bn": "mil millones"},
     "tr": {"k": "bin", "m": "milyon", "bn": "milyar"},
+    "ar": {"k": "ألف", "m": "مليون", "bn": "مليار"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2716,6 +2736,10 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"\bDr\.?\s+(?=[A-ZÇĞİÖŞÜ])", "Doktor ", text)
         text = re.sub(r"\bSn\.\s+(?=[A-ZÇĞİÖŞÜ])", "Sayın ", text)
         text = re.sub(r"\bvb\.", "ve benzeri", text, flags=re.I)
+    elif lang == "ar":
+        # د. = Doctor before a name; م.م / هـ style dates left to voice.
+        text = re.sub(r"(?<!\w)د\.\s*(?=[\u0600-\u06FF])", "الدكتور ", text)
+        text = re.sub(r"(?<!\w)أ\.\s*(?=[\u0600-\u06FF])", "الأستاذ ", text)
     return text
 
 def _clean_speech(text, lang="en"):
@@ -2741,8 +2765,11 @@ def _clean_speech(text, lang="en"):
     text = re.sub(r"(\d[\d.,]*\d|\d)\s*([£€$])", _money_after, text)
     text = text.replace("&", " " + and_word + " ").replace("|", ", ")
     text = re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"\1 " + percent_word, text)
-    if lang == "tr":  # Turkish writes %5, spoken "yüzde 5"
-        text = re.sub(r"%(\d+(?:[.,]\d+)?)", percent_word + r" \1", text)
+    if lang in ("tr", "ar"):  # Turkish/Arabic write %5 / ٪٥, spoken percent-first in text order
+        text = text.replace("٪", "%")
+        text = re.sub(r"%(\d+(?:[.,]\d+)?)", r"\1 " + percent_word, text)
+    if lang == "ar":
+        text = text.replace("٫", ".")  # Arabic decimal separator -> spoken فاصلة below
     # Decimals spoken naturally; grouped thousands (1,250) are left for
     # the voice, which reads them correctly. Dates/versions (a.b.c) stay.
     dec = _SPEECH_DECIMAL.get(lang, "point")
