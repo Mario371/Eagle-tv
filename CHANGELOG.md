@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 📊 Stats button (build 230): small button in the player
+  shows how many are watching this channel now and Eagle
+  TV in total, via a Cloudflare Pages Function heartbeat.
+  No cookies, no IP addresses or personal data stored —
+  random id in page memory, channel name hashed, entries
+  expire in 75 seconds. Counts are approximate per
+  Cloudflare location. Remote-focusable, 19 languages.
+  Main only; Lite untouched.
+
 - 🇷🇸 Serbian, 19th language (build 228): full UI and
   phone-remote translation (Latin script), auto-detected
   from the device with manual picker (Srpski), Serbia
