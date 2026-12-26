@@ -8022,5 +8022,159 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     spacerHeight:function(){return spacer.style.height;}};
 })();
 </script>
+
+<style>
+#eagleRemoteCursor{position:fixed;z-index:9999;width:34px;height:34px;margin:-4px 0 0 -4px;pointer-events:none;display:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#eagleRemoteCursor svg{width:100%;height:100%}
+.eagleRemoteHover{outline:3px solid #E5B84B!important;outline-offset:2px}
+#settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
+</style>
+<script>
+/* 📱 Phone remote (build 200, Ed 2026-12-26): Settings > Phone
+   remote shows a 6-digit code; phone opens remote.html, pairs,
+   and its buttons/touchpad/air-mouse act exactly like remote
+   keys here. Normal TV remote keeps working — phone is extra.
+   Relay is the free Pages Function /api/remote (polling). */
+(function(){
+  var API='./api/remote';
+  var code='',token='',pollTimer=null,after=0,paired=false,expiresAt=0;
+  var cursor=null,cx=innerWidth/2,cy=innerHeight/2,hoverEl=null,hideTimer=null;
+  function post(body){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});});
+  }
+  function rand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
+  function makeCode(){var a=rand(4);return String(100000+(((a[0]<<16)|(a[1]<<8)|a[2])%900000));}
+  function makeToken(){return Array.prototype.map.call(rand(20),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+  function key(k,codeNum){
+    var target=document.activeElement&&document.activeElement!==document.body?document.activeElement:document.body;
+    ['keydown','keyup'].forEach(function(type){
+      var e=new KeyboardEvent(type,{key:k,bubbles:true,cancelable:true});
+      try{Object.defineProperty(e,'keyCode',{value:codeNum||0});Object.defineProperty(e,'which',{value:codeNum||0});}catch(err){}
+      target.dispatchEvent(e);
+    });
+  }
+  function media(){return document.querySelector('video:not([hidden])')||document.querySelector('audio');}
+  function ensureCursor(){
+    if(cursor)return cursor;
+    cursor=document.createElement('div');cursor.id='eagleRemoteCursor';
+    cursor.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2 L20 12 L12 13 L9 21 Z" fill="#f3d27a" stroke="#121a3a" stroke-width="1.6"/></svg>';
+    document.body.appendChild(cursor);return cursor;
+  }
+  function moveCursor(dx,dy){
+    cx=Math.max(0,Math.min(innerWidth-2,cx+dx));
+    cy=Math.max(0,Math.min(innerHeight-2,cy+dy));
+    var c=ensureCursor();c.style.display='block';
+    c.style.left=cx+'px';c.style.top=cy+'px';
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(function(){c.style.display='none';setHover(null);},5000);
+    var el=document.elementFromPoint(cx,cy);
+    var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
+    setHover(hit);
+  }
+  function setHover(el){
+    if(hoverEl===el)return;
+    if(hoverEl)hoverEl.classList.remove('eagleRemoteHover');
+    hoverEl=el;
+    if(hoverEl)hoverEl.classList.add('eagleRemoteHover');
+  }
+  function clickCursor(){
+    var el=document.elementFromPoint(cx,cy);
+    var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
+    if(hit){if(hit.focus)hit.focus();hit.click();}
+    else key('Enter',13);
+  }
+  function scrollList(dy){
+    var el=document.elementFromPoint(cx,cy),node=el;
+    while(node&&node!==document.body){
+      if(node.scrollHeight>node.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)){node.scrollTop+=dy;return;}
+      node=node.parentElement;
+    }
+    var rail=document.querySelector('#eagleRail,.eagleRail,#rail');
+    if(rail)rail.scrollTop+=dy;else window.scrollBy(0,dy);
+  }
+  function exec(cmd){
+    if(!cmd)return;
+    switch(cmd.t){
+      case 'up':key('ArrowUp',38);break;
+      case 'down':key('ArrowDown',40);break;
+      case 'left':key('ArrowLeft',37);break;
+      case 'right':key('ArrowRight',39);break;
+      case 'ok':if(hoverEl&&cursor&&cursor.style.display!=='none')clickCursor();else key('Enter',13);break;
+      case 'back':key('Escape',27);break;
+      case 'home':var h=document.getElementById('homeBtn');if(h)h.click();break;
+      case 'chup':key('ChannelUp',427);break;
+      case 'chdown':key('ChannelDown',428);break;
+      case 'volup':case 'voldown':var m=media();if(m){m.muted=false;m.volume=Math.max(0,Math.min(1,m.volume+(cmd.t==='volup'?0.1:-0.1)));}break;
+      case 'mute':var m2=media();if(m2)m2.muted=!m2.muted;break;
+      case 'playpause':var m3=media();if(m3){if(m3.paused)m3.play();else m3.pause();}break;
+      case 'search':
+        var q=document.getElementById('q');
+        if(q){q.value=cmd.text||'';q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}));}
+        break;
+      case 'cursor':moveCursor(cmd.dx||0,cmd.dy||0);break;
+      case 'click':clickCursor();break;
+      case 'scroll':scrollList(cmd.dy||0);break;
+      case 'disconnect':stop('Phone disconnected.');break;
+      case 'ping':break;
+    }
+  }
+  var ui={};
+  function setStatus(m){if(ui.status)ui.status.textContent=m;}
+  function stop(msg){
+    if(pollTimer)clearInterval(pollTimer);pollTimer=null;
+    if(code&&token)post({action:'disconnect',code:code,token:token}).catch(function(){});
+    code='';token='';paired=false;after=0;
+    if(ui.codeEl)ui.codeEl.textContent='';
+    if(ui.startBtn)ui.startBtn.hidden=false;
+    if(ui.stopBtn)ui.stopBtn.hidden=true;
+    setStatus(msg||'Phone remote off.');
+    if(cursor)cursor.style.display='none';setHover(null);
+  }
+  function poll(){
+    post({action:'poll',code:code,token:token,after:after}).then(function(j){
+      if(j.paired&&!paired){paired=true;setStatus('Phone connected ✓ — use the phone or the TV remote, both work.');if(ui.codeEl)ui.codeEl.textContent='✓';}
+      (j.cmds||[]).forEach(function(c){after=Math.max(after,c.seq);exec(c.cmd);});
+    }).catch(function(e){
+      if(/expired/.test(e.message))stop('Code/session expired — start again for a new code.');
+    });
+    if(!paired&&expiresAt&&Date.now()>expiresAt)stop('Code expired — start again for a new code.');
+  }
+  function start(){
+    code=makeCode();token=makeToken();after=0;paired=false;expiresAt=Date.now()+5*60*1000;
+    setStatus('Starting…');
+    post({action:'create',code:code,token:token}).then(function(){
+      if(ui.codeEl)ui.codeEl.textContent=code;
+      if(ui.startBtn)ui.startBtn.hidden=true;
+      if(ui.stopBtn)ui.stopBtn.hidden=false;
+      setStatus('On your phone open eagle-tv.pages.dev/remote.html and type this code. Code lasts 5 minutes.');
+      if(pollTimer)clearInterval(pollTimer);
+      pollTimer=setInterval(poll,350);poll();
+    }).catch(function(e){setStatus('Could not start: '+e.message);});
+  }
+  function build(){
+    var panel=document.getElementById('settingsPanel');
+    if(!panel||document.getElementById('settingsRemoteSection'))return !!panel;
+    var sec=document.createElement('section');sec.className='settingsInfo';sec.id='settingsRemoteSection';
+    sec.innerHTML='<h3>📱 Phone remote</h3>'+
+      '<p>Use your phone as a remote with touchpad and air mouse. Your normal TV remote keeps working too.</p>'+
+      '<div class="remoteCode" aria-live="polite"></div>'+
+      '<p class="remoteStatus">Phone remote off.</p>'+
+      '<button type="button" class="remoteStart">Start phone remote</button> '+
+      '<button type="button" class="remoteStop" hidden>Disconnect phone</button>';
+    panel.appendChild(sec);
+    ui.codeEl=sec.querySelector('.remoteCode');
+    ui.status=sec.querySelector('.remoteStatus');
+    ui.startBtn=sec.querySelector('.remoteStart');
+    ui.stopBtn=sec.querySelector('.remoteStop');
+    ui.startBtn.addEventListener('click',start);
+    ui.stopBtn.addEventListener('click',function(){stop('Phone disconnected.');});
+    return true;
+  }
+  if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
+  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,
+    state:function(){return{code:code,paired:paired,after:after};}};
+})();
+</script>
 </body>
 </html>

@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote (build 200): Settings > Phone remote shows a
+  6-digit pairing code (5 min); phone opens remote.html and pairs.
+  Arrows/OK/Back/Home/CH±/volume/mute/play-pause, phone-keyboard
+  search, touchpad cursor (drag/tap-click/flick-scroll) and air
+  mouse (DeviceOrientation, iOS permission). Free polling relay
+  in functions/api/remote.js — no Durable Object binding, no
+  payment. Normal TV remote untouched; Lite untouched.
+
 - 🖱️ Magic Remote wheel, third approach + focus trap (build
   199): Ed's LG wheel still did nothing (builds 197/198), and
   ArrowUp could escape to the TV browser address bar / strand
