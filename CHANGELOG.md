@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 📤 Share Eagle TV (build 213): Ed spotted he could share a
+  channel but not Eagle TV itself. Settings now has Share
+  Eagle TV in all 8 languages (Arabic RTL included); tapping
+  it opens options: labelled QR code to scan (distinct from
+  phone-remote/report QRs), Copy link, Share via apps
+  (native share sheet for WhatsApp/messages, copy fallback),
+  and readable eagle-tv.pages.dev link text. Shares the clean
+  main link only, never ?new= or a channel. Channel share
+  unchanged; phone-remote cursor blocked. Lite untouched.
+
 - 🔒 Licence protection (build 212): Ed chose keep public,
   protect licence. Repo and site stay public and free to watch;
   LICENSE is now all-rights-reserved for Eagle TV from

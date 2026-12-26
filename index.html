@@ -8294,7 +8294,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
      Those need the person at the TV with the normal remote. */
   function blockedTarget(el){
     if(!el||!el.closest)return false;
-    if(el.closest('#ownToggle,#ownDrawer,#settingsPanel,#settingsReportSection,#settingsBtn,#shareBtn,#diagBtn,#installBtn,#installDismiss,#liteBtn,footer'))return true;
+    if(el.closest('#ownToggle,#ownDrawer,#settingsPanel,#settingsReportSection,#settingsShareSection,#settingsBtn,#shareBtn,#diagBtn,#installBtn,#installDismiss,#liteBtn,footer'))return true;
     if(el.closest('input[type="file"]'))return true;
     var a=el.closest('a[href]');
     if(a&&/^https?:/i.test(a.getAttribute('href')||''))return true;
@@ -9262,6 +9262,133 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     setTimeout(function(){clearInterval(iv);},15000);}
   window.__eagleReport={url:buildUrl,device:deviceInfo,
     version:function(){return playlistVersion;}};
+})();
+</script>
+
+<style>
+/* 📤 Share Eagle TV (build 213, Ed approved): Settings button
+   sharing the clean main link, plus a labelled QR for TVs.
+   Distinct from the phone-remote and report QR codes. */
+#settingsPanel .shareSection{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px}
+#settingsPanel .shareSection h3{margin:0 0 8px;font-size:15px;color:#E5B84B}
+#settingsPanel .shareFlex{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+#settingsPanel .shareQrBox{flex:0 0 auto;text-align:center}
+#settingsPanel .shareQr{background:#fff;border-radius:12px;padding:10px;width:180px;height:180px;box-sizing:border-box;direction:ltr}
+#settingsPanel .shareQr svg{display:block;width:100%;height:100%}
+#settingsPanel .shareQrCap{font-size:13px;font-weight:800;opacity:.9;margin-top:6px;max-width:180px}
+#settingsPanel .shareBody{flex:1 1 240px;min-width:220px;font-size:14px;line-height:1.55;font-weight:650}
+#settingsPanel .shareBody p{margin:0 0 10px}
+#settingsPanel .shareEagleBtn{font:inherit;font-weight:900;color:#121a3a;background:linear-gradient(180deg,#f3d27a,#E5B84B);border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
+#settingsPanel .shareEagleBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#settingsPanel .shareOpts{margin-top:12px}
+#settingsPanel .shareOpts[hidden]{display:none}
+#settingsPanel .shareBtnRow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#settingsPanel .shareCopyBtn{font:inherit;font-weight:800;color:inherit;background:transparent;border:1px solid rgba(229,184,75,.65);border-radius:999px;padding:10px 18px;cursor:pointer}
+#settingsPanel .shareCopyBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#settingsPanel .shareShort{margin-top:8px;font-size:13px;font-weight:800;opacity:.85;word-break:break-all;direction:ltr;text-align:start}
+</style>
+<script>
+/* 📤 Share Eagle TV (build 213, Ed approved): share the clean
+   main link (never ?new= or a channel hash) via the device
+   share sheet, else copy link + text, else show link/QR.
+   Channel share above is unchanged. Phone-remote cursor is
+   blocked (inside #settingsPanel, listed explicitly). */
+(function(){
+  var URL='https://eagle-tv.pages.dev/';
+  var W={
+    en:{title:'📤 Share Eagle TV',desc:'Send Eagle TV to family and friends. On a phone, tap the button. On a TV, scan the QR code with a phone camera.',btn:'Share Eagle TV',copy:'Copy link',apps:'Share via apps',scan:'Scan to open Eagle TV on your phone — not the phone-remote or report QR code',text:'Eagle TV — free TV and radio from around the world, no account needed:',copied:'🔗 Eagle TV link copied',fail:'Could not copy — the link is below'},
+    sq:{title:'📤 Ndaj Eagle TV',desc:'Dërgoja Eagle TV familjes dhe miqve. Në telefon, shtyp butonin. Në TV, skano kodin QR me kamerën e telefonit.',btn:'Ndaj Eagle TV',copy:'Kopjo lidhjen',apps:'Ndaj përmes aplikacioneve',scan:'Skano për të hapur Eagle TV në telefon — jo kodi QR i telekomandës ose i raportimit',text:'Eagle TV — TV dhe radio falas nga e gjithë bota, pa llogari:',copied:'🔗 Lidhja e Eagle TV u kopjua',fail:'Nuk u kopjua — lidhja është më poshtë'},
+    it:{title:'📤 Condividi Eagle TV',desc:'Invia Eagle TV a famiglia e amici. Sul telefono, tocca il pulsante. Sulla TV, scansiona il codice QR con la fotocamera del telefono.',btn:'Condividi Eagle TV',copy:'Copia link',apps:'Condividi tramite app',scan:'Scansiona per aprire Eagle TV sul telefono — non è il QR del telecomando o della segnalazione',text:'Eagle TV — TV e radio gratuite da tutto il mondo, senza account:',copied:'🔗 Link Eagle TV copiato',fail:'Copia non riuscita — il link è qui sotto'},
+    de:{title:'📤 Eagle TV teilen',desc:'Sende Eagle TV an Familie und Freunde. Auf dem Handy auf die Schaltfläche tippen. Am TV den QR-Code mit der Handykamera scannen.',btn:'Eagle TV teilen',copy:'Link kopieren',apps:'Über Apps teilen',scan:'Scannen, um Eagle TV auf dem Handy zu öffnen — nicht der Fernbedienungs- oder Melde-QR-Code',text:'Eagle TV — kostenloses TV und Radio aus aller Welt, kein Konto nötig:',copied:'🔗 Eagle-TV-Link kopiert',fail:'Kopieren nicht möglich — der Link steht unten'},
+    fr:{title:'📤 Partager Eagle TV',desc:'Envoyez Eagle TV à la famille et aux amis. Sur un téléphone, touchez le bouton. Sur une TV, scannez le code QR avec l’appareil photo du téléphone.',btn:'Partager Eagle TV',copy:'Copier le lien',apps:'Partager via les applications',scan:'Scannez pour ouvrir Eagle TV sur votre téléphone — pas le QR de la télécommande ou du signalement',text:'Eagle TV — TV et radio gratuites du monde entier, sans compte :',copied:'🔗 Lien Eagle TV copié',fail:'Copie impossible — le lien est ci-dessous'},
+    es:{title:'📤 Compartir Eagle TV',desc:'Envía Eagle TV a familia y amigos. En un teléfono, toca el botón. En una TV, escanea el código QR con la cámara del teléfono.',btn:'Compartir Eagle TV',copy:'Copiar enlace',apps:'Compartir mediante aplicaciones',scan:'Escanea para abrir Eagle TV en tu teléfono — no es el QR del mando ni del informe',text:'Eagle TV — TV y radio gratis de todo el mundo, sin cuenta:',copied:'🔗 Enlace de Eagle TV copiado',fail:'No se pudo copiar — el enlace está abajo'},
+    tr:{title:'📤 Eagle TV’yi paylaş',desc:'Eagle TV’yi aile ve arkadaşlara gönderin. Telefonda düğmeye dokunun. TV’de QR kodu telefon kamerasıyla tarayın.',btn:'Eagle TV’yi paylaş',copy:'Bağlantıyı kopyala',apps:'Uygulamalarla paylaş',scan:'Eagle TV’yi telefonda açmak için tarayın — kumanda veya bildirim QR kodu değildir',text:'Eagle TV — dünyanın her yerinden ücretsiz TV ve radyo, hesap gerekmez:',copied:'🔗 Eagle TV bağlantısı kopyalandı',fail:'Kopyalanamadı — bağlantı aşağıda'},
+    ar:{title:'📤 مشاركة Eagle TV',desc:'أرسل Eagle TV إلى العائلة والأصدقاء. على الهاتف، اضغط الزر. على التلفزيون، امسح رمز QR بكاميرا الهاتف.',btn:'مشاركة Eagle TV',copy:'نسخ الرابط',apps:'المشاركة عبر التطبيقات',scan:'امسح لفتح Eagle TV على هاتفك — ليس رمز QR للريموت أو الإبلاغ',text:'Eagle TV — تلفزيون وراديو مجاناً من حول العالم، بدون حساب:',copied:'🔗 تم نسخ رابط Eagle TV',fail:'تعذّر النسخ — الرابط بالأسفل'}
+  };
+  function w(){return W[window.__eagleLang]||W.en;}
+  var ui={},toastTimer=null;
+  function toast(msg){
+    var el=document.getElementById('shareToast');if(!el)return;
+    el.textContent=msg;el.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2600);
+  }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(t).then(function(){return true;},function(){return false;});
+    return new Promise(function(res){
+      var ta=document.createElement('textarea');
+      ta.value=t;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      ta.remove();res(ok);
+    });
+  }
+  function share(){
+    var t=w();
+    if(navigator.share){
+      navigator.share({title:'Eagle TV',text:t.text,url:URL})
+        .catch(function(e){
+          if(e&&e.name==='AbortError')return;
+          copyText(t.text+' '+URL).then(function(ok){toast(ok?t.copied:t.fail);});
+        });
+      return;
+    }
+    copyText(t.text+' '+URL).then(function(ok){toast(ok?t.copied:t.fail);});
+  }
+  function copyLink(){
+    var t=w();
+    copyText(URL).then(function(ok){toast(ok?t.copied:t.fail);});
+  }
+  function render(){
+    if(!ui.sec)return;
+    var t=w();
+    ui.title.textContent=t.title;ui.desc.textContent=t.desc;
+    ui.cap.textContent=t.scan;ui.btn.textContent=t.btn;
+    ui.copyBtn.textContent=t.copy;ui.appsBtn.textContent=t.apps;
+    var qr=(window.__eaglePhoneRemote&&window.__eaglePhoneRemote.qrSvg)
+      ?window.__eaglePhoneRemote.qrSvg(URL):'';
+    ui.qr.innerHTML=qr;ui.qrBox.style.display=qr?'':'none';
+  }
+  function build(){
+    var panel=document.getElementById('settingsPanel');
+    if(!panel||document.getElementById('settingsShareSection'))return !!panel;
+    var sec=document.createElement('section');
+    sec.className='shareSection';sec.id='settingsShareSection';
+    sec.innerHTML='<h3 class="shareTitle"></h3><p class="shareDesc"></p>'+
+      '<button type="button" class="shareEagleBtn" aria-expanded="false"></button>'+
+      '<div class="shareOpts" hidden><div class="shareFlex">'+
+      '<div class="shareQrBox"><div class="shareQr"></div>'+
+      '<div class="shareQrCap"></div></div>'+
+      '<div class="shareBody"><div class="shareBtnRow">'+
+      '<button type="button" class="shareEagleBtn shareAppsBtn"></button>'+
+      '<button type="button" class="shareCopyBtn"></button></div>'+
+      '<div class="shareShort">eagle-tv.pages.dev</div></div></div></div>';
+    var report=document.getElementById('settingsReportSection');
+    if(report)panel.insertBefore(sec,report);else panel.appendChild(sec);
+    ui.sec=sec;ui.title=sec.querySelector('.shareTitle');
+    ui.desc=sec.querySelector('.shareDesc');
+    ui.qrBox=sec.querySelector('.shareQrBox');
+    ui.qr=sec.querySelector('.shareQr');
+    ui.cap=sec.querySelector('.shareQrCap');
+    ui.btn=sec.querySelector('.shareEagleBtn');
+    ui.opts=sec.querySelector('.shareOpts');
+    ui.appsBtn=sec.querySelector('.shareAppsBtn');
+    ui.copyBtn=sec.querySelector('.shareCopyBtn');
+    ui.btn.addEventListener('click',function(){
+      var open=ui.opts.hidden;ui.opts.hidden=!open;
+      ui.btn.setAttribute('aria-expanded',open?'true':'false');
+    });
+    ui.appsBtn.addEventListener('click',share);
+    ui.copyBtn.addEventListener('click',copyLink);
+    render();
+    document.addEventListener('eagle-lang-change',render);
+    return true;
+  }
+  if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);
+    setTimeout(function(){clearInterval(iv);},15000);}
+  window.__eagleShare={url:function(){return URL;},share:share};
 })();
 </script>
 </body>
