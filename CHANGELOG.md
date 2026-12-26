@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🌈 Ambilight glow (Ed, build 186; StreamOS idea adapted,
+  not pasted): while a TV channel plays on wide screens
+  (desktop / Cinema / LG, 900px+), a soft blurred glow of the
+  picture's own colours sits behind and around the player —
+  never over the picture, buttons or text, and it takes no
+  layout space. Off on phones (battery), radio, standby,
+  YouTube/Twitch, fullscreen and reduced-motion. No new
+  button. Listen + Mute, watchdog, removals, banner, zoom
+  lock, Santa, Eagle Info, tabs, favourites, own playlist
+  TV only, radio, Podcasts and playlist unchanged. Main
+  player only, Lite untouched.
+
 - 🧹 Standby Tap headline and progress bar removed (Ed,
   build 185): the visible "Tap headline to read" text and
   the moving progress bar are gone completely. Tapping the

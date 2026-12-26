@@ -7172,5 +7172,82 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   window.__eagleWatchdogRepair=repair;
 })();
 </script>
+
+<script>
+/* 🌈 Ambilight glow (Ed, build 186; StreamOS idea adapted, not pasted):
+   a tiny 32x18 canvas behind the player samples the playing TV
+   picture ~10x/sec and is blurred into a soft colour glow around
+   the screen. Never over picture/buttons/text, pointer-events
+   none, no layout space. Wide screens only (>=900px: desktop /
+   Cinema / LG) — off on phones to save battery. Off for radio,
+   standby, YouTube/Twitch embeds, fullscreen, hidden tab and
+   prefers-reduced-motion. Any canvas error disables it silently.
+   No new button: it is simply there while TV plays. */
+(function(){
+  var wrap=document.getElementById('playerWrap');
+  var vid=document.getElementById('v');
+  if(!wrap||!vid||!wrap.parentNode)return;
+  var wide=null,reduced=null;
+  try{wide=window.matchMedia('(min-width:900px)');}catch(e){}
+  try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)');}catch(e){}
+  if(!wide)return;
+  var style=document.createElement('style');
+  style.textContent=
+    '#playerWrap{z-index:1}'+
+    '#eagleAmbilight{position:absolute;z-index:0;pointer-events:none;'+
+    'filter:blur(64px) saturate(1.7);opacity:0;transition:opacity .8s ease}'+
+    '#eagleAmbilight.on{opacity:.5}'+
+    'body.eagleFs #eagleAmbilight{display:none!important}'+
+    '@media (max-width:899px){#eagleAmbilight{display:none!important}}'+
+    '@media (prefers-reduced-motion:reduce){#eagleAmbilight{display:none!important}}';
+  document.head.appendChild(style);
+  var cv=document.createElement('canvas');
+  cv.id='eagleAmbilight';cv.width=32;cv.height=18;
+  cv.setAttribute('aria-hidden','true');
+  wrap.parentNode.insertBefore(cv,wrap);
+  var ctx=null;try{ctx=cv.getContext('2d');}catch(e){}
+  if(!ctx){cv.parentNode.removeChild(cv);return;}
+  var dead=false,lastSync=0;
+  function sync(){
+    try{
+      var r=wrap.getBoundingClientRect();
+      var pad=56;
+      cv.style.left=(r.left+(window.pageXOffset||0)-pad)+'px';
+      cv.style.top=(r.top+(window.pageYOffset||0)-pad)+'px';
+      cv.style.width=(r.width+pad*2)+'px';
+      cv.style.height=(r.height+pad*2)+'px';
+    }catch(e){}
+  }
+  function eligible(){
+    if(dead||document.hidden)return false;
+    try{wide=window.matchMedia('(min-width:900px)');reduced=window.matchMedia('(prefers-reduced-motion: reduce)');}catch(e){}
+    if(!wide||!wide.matches)return false;
+    if(reduced&&reduced.matches)return false;
+    if(document.fullscreenElement||document.webkitFullscreenElement)return false;
+    if(document.body&&document.body.classList.contains('eagleFs'))return false;
+    if(!vid||vid.paused||vid.ended||vid.readyState<2||!vid.videoWidth)return false;
+    var wall=document.getElementById('radioWall');
+    if(wall&&wall.style.display&&wall.style.display!=='none')return false;
+    return true;
+  }
+  function tick(){
+    if(!eligible()){cv.classList.remove('on');return;}
+    var now=Date.now();
+    if(now-lastSync>1000){lastSync=now;sync();}
+    try{ctx.drawImage(vid,0,0,32,18);}
+    catch(e){dead=true;cv.classList.remove('on');return;}
+    cv.classList.add('on');
+  }
+  sync();
+  window.addEventListener('resize',sync);
+  if(window.ResizeObserver){try{new ResizeObserver(sync).observe(wrap);}catch(e){}}
+  document.addEventListener('visibilitychange',tick);
+  document.addEventListener('fullscreenchange',tick);
+  vid.addEventListener('playing',tick);
+  vid.addEventListener('pause',tick);
+  vid.addEventListener('ended',tick);
+  setInterval(tick,100);
+})();
+</script>
 </body>
 </html>
