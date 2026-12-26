@@ -8067,14 +8067,21 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 </script>
 
 <style>
-#eagleRemoteCursor{position:fixed!important;z-index:2147483647!important;width:56px;height:56px;margin:-6px 0 0 -6px;pointer-events:none!important;display:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.85))}
-#eagleRemoteCursor::after{content:'';position:absolute;left:-14px;top:-14px;width:64px;height:64px;border:4px solid rgba(243,210,122,.95);border-radius:50%;box-shadow:0 0 0 3px rgba(18,26,58,.8),0 0 24px rgba(229,184,75,.8)}
+#eagleRemoteCursor{position:fixed!important;z-index:2147483647!important;width:34px;height:34px;margin:-3px 0 0 -3px;pointer-events:none!important;display:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
 #eagleRemoteCursor svg{width:100%;height:100%}
 .eagleRemoteHover{outline:3px solid #E5B84B!important;outline-offset:2px}
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
+#settingsRemoteSection .remoteLinks{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0}
+#settingsRemoteSection .remoteLinkBox{flex:1 1 240px;min-width:220px}
+#settingsRemoteSection .remoteLinkLab{font-size:12.5px;font-weight:900;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+#settingsRemoteSection .remoteLink{font-size:19px;font-weight:900;color:#f3d27a;word-break:break-all;line-height:1.35;margin:2px 0 10px}
+#settingsRemoteSection .remoteQrBox{flex:0 0 auto;text-align:center}
+#settingsRemoteSection .remoteQr{background:#fff;border-radius:12px;padding:10px;width:168px;height:168px;box-sizing:border-box}
+#settingsRemoteSection .remoteQr svg{display:block;width:100%;height:100%}
+#settingsRemoteSection .remoteQrCap{font-size:13px;font-weight:800;opacity:.9;margin-top:6px;max-width:190px}
 </style>
 <script>
-/* 📱 Phone remote (build 203 search routing, was 202, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 204 links+QR, was 203, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
@@ -8193,9 +8200,138 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       case 'cursor':moveCursor(cmd.dx||0,cmd.dy||0);break;
       case 'click':clickCursor();break;
       case 'scroll':scrollList(cmd.dy||0);break;
-      case 'disconnect':stop('Phone disconnected.');break;
+      case 'disconnect':stop('disconnected');break;
       case 'ping':break;
     }
+  }
+
+  /* Build 204: local QR generator (byte mode, EC level M,
+     versions 1-6, mask 0) — no external service, works offline.
+     Verified by decoding generated matrices in tests. */
+  function qrMatrix(text){
+    var EC=[[26,10,1],[44,16,1],[70,26,1],[100,18,2],[134,24,2],[172,16,4]];
+    var ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+    var bytes=[],i,j;
+    for(i=0;i<text.length;i++){var c=text.charCodeAt(i);
+      if(c<128)bytes.push(c);
+      else if(c<2048)bytes.push(192|(c>>6),128|(c&63));
+      else bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}
+    var ver=0,dataCw=0;
+    for(var v=1;v<=6;v++){var dc=EC[v-1][0]-EC[v-1][1]*EC[v-1][2];
+      if(12+bytes.length*8<=dc*8){ver=v;dataCw=dc;break;}}
+    if(!ver)return null;
+    var bits=[];function put(val,len){for(var k=len-1;k>=0;k--)bits.push((val>>>k)&1);}
+    put(4,4);put(bytes.length,8);bytes.forEach(function(b){put(b,8);});
+    for(i=0;i<4&&bits.length<dataCw*8;i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    var data=[];for(i=0;i<bits.length;i+=8){var b=0;for(j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+    var pads=[0xEC,0x11],pi=0;while(data.length<dataCw)data.push(pads[pi++%2]);
+    var EXP=[],LOG=[],x=1;
+    for(i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11D;}
+    for(i=255;i<512;i++)EXP[i]=EXP[i-255];
+    function gmul(a,b){return a&&b?EXP[LOG[a]+LOG[b]]:0;}
+    function rsEc(blk,ecLen){
+      var gen=[1];
+      for(var n=0;n<ecLen;n++){var q=[];for(var k=0;k<=gen.length;k++)q[k]=0;
+        for(var k2=0;k2<gen.length;k2++){q[k2]^=gmul(gen[k2],EXP[n]);q[k2+1]^=gen[k2];}
+        gen=q;}
+      gen=gen.slice(0,ecLen).reverse();
+      var res=[];for(var k3=0;k3<ecLen;k3++)res[k3]=0;
+      blk.forEach(function(b){
+        var factor=b^res.shift();res.push(0);
+        for(var k4=0;k4<ecLen;k4++)res[k4]^=gmul(gen[k4],factor);
+      });
+      return res;
+    }
+    var ecLen=EC[ver-1][1],nBlk=EC[ver-1][2],blkLen=dataCw/nBlk,blocks=[],ecs=[];
+    for(var b2=0;b2<nBlk;b2++){var blk=data.slice(b2*blkLen,(b2+1)*blkLen);
+      blocks.push(blk);ecs.push(rsEc(blk,ecLen));}
+    var cw=[];
+    for(i=0;i<blkLen;i++)for(j=0;j<nBlk;j++)cw.push(blocks[j][i]);
+    for(i=0;i<ecLen;i++)for(j=0;j<nBlk;j++)cw.push(ecs[j][i]);
+    var fb=[];cw.forEach(function(b){for(var k=7;k>=0;k--)fb.push((b>>>k)&1);});
+    var rem=[0,7,7,7,7,7][ver-1];for(i=0;i<rem;i++)fb.push(0);
+    var size=17+4*ver,m=[],fn=[];
+    for(i=0;i<size;i++){m.push([]);fn.push([]);
+      for(j=0;j<size;j++){m[i].push(0);fn[i].push(false);}}
+    function set(r,c,val){if(r>=0&&r<size&&c>=0&&c<size){m[r][c]=val;fn[r][c]=true;}}
+    function finder(r0,c0){for(var dr=-1;dr<=7;dr++)for(var dc=-1;dc<=7;dc++){
+      var r=r0+dr,c=c0+dc;if(r<0||r>=size||c<0||c>=size)continue;
+      set(r,c,((dr>=0&&dr<=6&&(dc===0||dc===6))||(dc>=0&&dc<=6&&(dr===0||dr===6))||
+        (dr>=2&&dr<=4&&dc>=2&&dc<=4))?1:0);}}
+    finder(0,0);finder(0,size-7);finder(size-7,0);
+    for(i=8;i<size-8;i++){set(6,i,i%2===0?1:0);set(i,6,i%2===0?1:0);}
+    ALIGN[ver-1].forEach(function(r){ALIGN[ver-1].forEach(function(c){
+      if((r===6&&c===6)||(r===6&&c===size-7)||(r===size-7&&c===6))return;
+      for(var dr=-2;dr<=2;dr++)for(var dc=-2;dc<=2;dc++)
+        set(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1?1:0);
+    });});
+    for(i=0;i<9;i++){if(!fn[8][i])set(8,i,0);if(!fn[i][8])set(i,8,0);}
+    for(i=0;i<8;i++){if(!fn[8][size-1-i])set(8,size-1-i,0);
+      if(!fn[size-1-i][8])set(size-1-i,8,0);}
+    set(size-8,8,1);
+    var idx=0,up=true;
+    for(var col=size-1;col>0;col-=2){
+      if(col===6)col=5;
+      for(var n=0;n<size;n++){
+        var r=up?size-1-n:n;
+        for(var dc=0;dc<2;dc++){
+          var c=col-dc;
+          if(!fn[r][c]){var bit=idx<fb.length?fb[idx++]:0;
+            if((r+c)%2===0)bit^=1;m[r][c]=bit;}
+        }
+      }
+      up=!up;
+    }
+    var fmt=0x5412,fbits=[];
+    for(i=14;i>=0;i--)fbits.push((fmt>>>i)&1);
+    [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],
+     [4,8],[3,8],[2,8],[1,8],[0,8]].forEach(function(p,i){m[p[0]][p[1]]=fbits[i];});
+    var pos2=[];for(i=0;i<7;i++)pos2.push([size-1-i,8]);
+    for(i=0;i<8;i++)pos2.push([8,size-8+i]);
+    pos2.forEach(function(p,i){m[p[0]][p[1]]=fbits[i];});
+    m[size-8][8]=1;
+    return m;
+  }
+  function qrSvg(text){
+    var m=qrMatrix(text);if(!m)return '';
+    var d='';
+    for(var r=0;r<m.length;r++)for(var c=0;c<m.length;c++)
+      if(m[r][c])d+='M'+c+' '+r+'h1v1h-1z';
+    return '<svg viewBox="0 0 '+m.length+' '+m.length+'" role="img" aria-label="QR code">'+
+      '<rect width="'+m.length+'" height="'+m.length+'" fill="#fff"/>'+
+      '<path d="'+d+'" fill="#121a3a"/></svg>';
+  }
+  var REMOTE_LINK='https://eagle-tv.pages.dev/remote.html';
+  var RL={
+    en:{title:'📱 Phone remote',desc:'Use your phone as a remote with touchpad and air mouse. Your normal TV remote keeps working too.',tv:'Watch on TV',phone:'Phone remote',scan:'Scan with your phone camera to connect',scanPlain:'Scan with your phone camera, then type the code',start:'Start phone remote',stop:'Disconnect phone',off:'Phone remote off.',open:'On your phone open the remote link or scan the QR code. Code lasts 5 minutes.',connected:'Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.',expired:'Code expired — start again for a new code.',disconnected:'Phone disconnected.',idle:'Phone remote expired after 30 minutes idle.'},
+    sq:{title:'📱 Telekomanda e telefonit',desc:'Përdor telefonin si telekomandë me touchpad dhe air mouse. Telekomanda normale e TV-së vazhdon të punojë.',tv:'Shiko në TV',phone:'Telekomanda e telefonit',scan:'Skano me kamerën e telefonit për t’u lidhur',scanPlain:'Skano me kamerën e telefonit, pastaj shkruaj kodin',start:'Nis telekomandën e telefonit',stop:'Shkëput telefonin',off:'Telekomanda e telefonit është e fikur.',open:'Në telefon hap lidhjen e telekomandës ose skano kodin QR. Kodi zgjat 5 minuta.',connected:'Telefoni u lidh ✓ — kursori i artë është në mes të ekranit. Përdor telefonin ose telekomandën e TV-së, të dyja punojnë.',expired:'Kodi skadoi — nise përsëri për kod të ri.',disconnected:'Telefoni u shkëput.',idle:'Telekomanda e telefonit skadoi pas 30 minutash pa përdorim.'},
+    it:{title:'📱 Telecomando telefono',desc:'Usa il telefono come telecomando con touchpad e air mouse. Il telecomando normale della TV continua a funzionare.',tv:'Guarda sulla TV',phone:'Telecomando telefono',scan:'Scansiona con la fotocamera del telefono per collegarti',scanPlain:'Scansiona con la fotocamera del telefono, poi inserisci il codice',start:'Avvia telecomando telefono',stop:'Scollega telefono',off:'Telecomando telefono spento.',open:'Sul telefono apri il link del telecomando o scansiona il codice QR. Il codice dura 5 minuti.',connected:'Telefono collegato ✓ — il cursore dorato è al centro dello schermo. Usa il telefono o il telecomando TV, funzionano entrambi.',expired:'Codice scaduto — riavvia per un nuovo codice.',disconnected:'Telefono scollegato.',idle:'Telecomando telefono scaduto dopo 30 minuti di inattività.'},
+    de:{title:'📱 Handy-Fernbedienung',desc:'Nutze dein Handy als Fernbedienung mit Touchpad und Air Mouse. Deine normale TV-Fernbedienung funktioniert weiter.',tv:'Auf dem TV ansehen',phone:'Handy-Fernbedienung',scan:'Mit der Handykamera scannen, um zu verbinden',scanPlain:'Mit der Handykamera scannen, dann den Code eingeben',start:'Handy-Fernbedienung starten',stop:'Handy trennen',off:'Handy-Fernbedienung aus.',open:'Öffne auf dem Handy den Fernbedienungs-Link oder scanne den QR-Code. Der Code gilt 5 Minuten.',connected:'Handy verbunden ✓ — der goldene Cursor ist in der Bildschirmmitte. Handy oder TV-Fernbedienung, beide funktionieren.',expired:'Code abgelaufen — für einen neuen Code erneut starten.',disconnected:'Handy getrennt.',idle:'Handy-Fernbedienung nach 30 Minuten Leerlauf abgelaufen.'},
+    fr:{title:'📱 Télécommande téléphone',desc:'Utilisez votre téléphone comme télécommande avec pavé tactile et air mouse. Votre télécommande TV normale continue de fonctionner.',tv:'Regarder sur la TV',phone:'Télécommande téléphone',scan:'Scannez avec l’appareil photo du téléphone pour vous connecter',scanPlain:'Scannez avec l’appareil photo du téléphone, puis saisissez le code',start:'Démarrer la télécommande téléphone',stop:'Déconnecter le téléphone',off:'Télécommande téléphone désactivée.',open:'Sur votre téléphone, ouvrez le lien de la télécommande ou scannez le code QR. Le code dure 5 minutes.',connected:'Téléphone connecté ✓ — le curseur doré est au centre de l’écran. Téléphone ou télécommande TV, les deux fonctionnent.',expired:'Code expiré — redémarrez pour un nouveau code.',disconnected:'Téléphone déconnecté.',idle:'Télécommande téléphone expirée après 30 minutes d’inactivité.'},
+    es:{title:'📱 Mando del teléfono',desc:'Usa tu teléfono como mando con panel táctil y air mouse. El mando normal de la TV sigue funcionando.',tv:'Ver en la TV',phone:'Mando del teléfono',scan:'Escanea con la cámara del teléfono para conectar',scanPlain:'Escanea con la cámara del teléfono y luego escribe el código',start:'Iniciar mando del teléfono',stop:'Desconectar teléfono',off:'Mando del teléfono apagado.',open:'En tu teléfono abre el enlace del mando o escanea el código QR. El código dura 5 minutos.',connected:'Teléfono conectado ✓ — el cursor dorado está en el centro de la pantalla. Usa el teléfono o el mando de la TV, ambos funcionan.',expired:'Código caducado — inicia de nuevo para un código nuevo.',disconnected:'Teléfono desconectado.',idle:'El mando del teléfono caducó tras 30 minutos sin uso.'},
+    tr:{title:'📱 Telefon kumandası',desc:'Telefonunuzu dokunmatik yüzey ve air mouse ile kumanda olarak kullanın. Normal TV kumandanız çalışmaya devam eder.',tv:'TV’de izle',phone:'Telefon kumandası',scan:'Bağlanmak için telefon kamerasıyla tarayın',scanPlain:'Telefon kamerasıyla tarayın, sonra kodu yazın',start:'Telefon kumandasını başlat',stop:'Telefon bağlantısını kes',off:'Telefon kumandası kapalı.',open:'Telefonunuzda kumanda bağlantısını açın veya QR kodu tarayın. Kod 5 dakika geçerlidir.',connected:'Telefon bağlandı ✓ — altın imleç ekranın ortasında. Telefonu veya TV kumandasını kullanın, ikisi de çalışır.',expired:'Kodun süresi doldu — yeni kod için tekrar başlatın.',disconnected:'Telefon bağlantısı kesildi.',idle:'Telefon kumandası 30 dakika kullanılmayınca sona erdi.'}
+  };
+  function rw(){return RL[window.__eagleLang]||RL.en;}
+  var statusKey='off';
+  function sayKey(k){statusKey=k;setStatus(rw()[k]||k);renderQr();}
+  function renderQr(){
+    if(!ui.qr)return;
+    var link=code?REMOTE_LINK+'?code='+code:REMOTE_LINK;
+    ui.qr.innerHTML=qrSvg(link);
+    if(ui.qrCap)ui.qrCap.textContent=code?rw().scan:rw().scanPlain;
+    ui.qrLink=link;
+  }
+  function renderLabels(){
+    var w=rw();
+    if(ui.title)ui.title.textContent=w.title;
+    if(ui.desc)ui.desc.textContent=w.desc;
+    if(ui.tvLab)ui.tvLab.textContent=w.tv;
+    if(ui.phoneLab)ui.phoneLab.textContent=w.phone;
+    if(ui.startBtn)ui.startBtn.textContent=w.start;
+    if(ui.stopBtn)ui.stopBtn.textContent=w.stop;
+    if(ui.status)ui.status.textContent=w[statusKey]||w.off;
+    renderQr();
   }
   var ui={};
   function setStatus(m){if(ui.status)ui.status.textContent=m;}
@@ -8206,7 +8342,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(ui.codeEl)ui.codeEl.textContent='';
     if(ui.startBtn)ui.startBtn.hidden=false;
     if(ui.stopBtn)ui.stopBtn.hidden=true;
-    setStatus(msg||'Phone remote off.');
+    if(msg&&RL.en[msg])sayKey(msg);else{statusKey='off';setStatus(msg||rw().off);renderQr();}
     if(cursor)cursor.style.display='none';setHover(null);
   }
   var subTT=0,subActive=false,lastCmdAt=0;
@@ -8223,15 +8359,15 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
             if(Date.now()>expiresAt)return;
             token=m.token;paired=true;lastCmdAt=Date.now();
             cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);
-            setStatus('Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.');
+            sayKey('connected');
             if(ui.codeEl)ui.codeEl.textContent='✓';
             publish({from:'tv',ack:true});
             return;
           }
           if(paired&&m.token===token&&m.cmd){lastCmdAt=Date.now();exec(m.cmd);}
         });
-        if(!paired&&expiresAt&&Date.now()>expiresAt){stop('Code expired — start again for a new code.');return;}
-        if(paired&&Date.now()-lastCmdAt>30*60*1000){stop('Phone remote expired after 30 minutes idle.');return;}
+        if(!paired&&expiresAt&&Date.now()>expiresAt){stop('expired');return;}
+        if(paired&&Date.now()-lastCmdAt>30*60*1000){stop('idle');return;}
         subscribeLoop();
       })
       .catch(function(){if(subActive)setTimeout(subscribeLoop,800);});
@@ -8242,30 +8378,45 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(ui.codeEl)ui.codeEl.textContent=code;
     if(ui.startBtn)ui.startBtn.hidden=true;
     if(ui.stopBtn)ui.stopBtn.hidden=false;
-    setStatus('On your phone open eagle-tv.pages.dev/remote.html and type this code. Code lasts 5 minutes.');
+    sayKey('open');
     subActive=true;subscribeLoop();
   }
   function build(){
     var panel=document.getElementById('settingsPanel');
     if(!panel||document.getElementById('settingsRemoteSection'))return !!panel;
     var sec=document.createElement('section');sec.className='settingsInfo';sec.id='settingsRemoteSection';
-    sec.innerHTML='<h3>📱 Phone remote</h3>'+
-      '<p>Use your phone as a remote with touchpad and air mouse. Your normal TV remote keeps working too.</p>'+
+    sec.innerHTML='<h3 class="remoteTitle"></h3>'+
+      '<p class="remoteDesc"></p>'+
+      '<div class="remoteLinks"><div class="remoteLinkBox">'+
+      '<div class="remoteLinkLab remoteTvLab"></div>'+
+      '<div class="remoteLink">eagle-tv.pages.dev</div>'+
+      '<div class="remoteLinkLab remotePhoneLab"></div>'+
+      '<div class="remoteLink">eagle-tv.pages.dev/remote.html</div></div>'+
+      '<div class="remoteQrBox"><div class="remoteQr"></div>'+
+      '<div class="remoteQrCap"></div></div></div>'+
       '<div class="remoteCode" aria-live="polite"></div>'+
-      '<p class="remoteStatus">Phone remote off.</p>'+
-      '<button type="button" class="remoteStart">Start phone remote</button> '+
-      '<button type="button" class="remoteStop" hidden>Disconnect phone</button>';
+      '<p class="remoteStatus"></p>'+
+      '<button type="button" class="remoteStart"></button> '+
+      '<button type="button" class="remoteStop" hidden></button>';
     panel.appendChild(sec);
+    ui.title=sec.querySelector('.remoteTitle');
+    ui.desc=sec.querySelector('.remoteDesc');
+    ui.tvLab=sec.querySelector('.remoteTvLab');
+    ui.phoneLab=sec.querySelector('.remotePhoneLab');
+    ui.qr=sec.querySelector('.remoteQr');
+    ui.qrCap=sec.querySelector('.remoteQrCap');
     ui.codeEl=sec.querySelector('.remoteCode');
     ui.status=sec.querySelector('.remoteStatus');
     ui.startBtn=sec.querySelector('.remoteStart');
     ui.stopBtn=sec.querySelector('.remoteStop');
+    renderLabels();
+    document.addEventListener('eagle-lang-change',renderLabels);
     ui.startBtn.addEventListener('click',start);
-    ui.stopBtn.addEventListener('click',function(){stop('Phone disconnected.');});
+    ui.stopBtn.addEventListener('click',function(){stop('disconnected');});
     return true;
   }
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
-  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,
+  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
     state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null};}};
 })();
 </script>

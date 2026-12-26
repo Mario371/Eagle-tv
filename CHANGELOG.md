@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote links + QR (build 204): Settings > Phone
+  remote now shows both links as readable text (TV:
+  eagle-tv.pages.dev, phone: eagle-tv.pages.dev/remote.html)
+  plus a locally generated QR code (no external service).
+  Before starting it opens the remote page; after Start it
+  encodes remote.html?code=NNNNNN, so scanning with the phone
+  camera opens the remote with the code prefilled and connects
+  automatically. Panel labels in all 7 languages. Remote
+  cursor is now a smaller plain gold arrow (34px) with the
+  round circle/glow ring removed, still clearly visible.
+  Lite untouched.
+
 - 📱 Phone remote search routing (build 203): Ed typing on the
   phone for YouTube saw only 'Clear search' in the side rail, no
   Search button — phone search filled the main channel box,

@@ -109,7 +109,8 @@ label{font-weight:800;display:block;margin-bottom:8px}
       sending=false;setTimeout(pump,(cmd.t==='cursor'||cmd.t==='scroll')?20:60);
     }).catch(function(e){sending=false;setTimeout(pump,400);});
   }
-  document.getElementById('pairBtn').addEventListener('click',function(){
+  function pair(){
+    if(paired)return;
     code=document.getElementById('code').value.replace(/\D/g,'');
     if(code.length!==6){say('Type the 6 numbers from the TV first.');return;}
     say('Connecting…');
@@ -137,7 +138,22 @@ label{font-weight:800;display:block;margin-bottom:8px}
         }).catch(function(){setTimeout(wait,600);});
       })();
     }).catch(function(e){say('Could not connect: '+e.message);});
-  });
+  }
+  document.getElementById('pairBtn').addEventListener('click',pair);
+  /* Build 204: QR scan opens remote.html?code=123456 — prefill
+     and connect automatically. A scanned code beats any saved
+     pairing. */
+  var prefillCode='';
+  try{
+    var qc=new URLSearchParams(location.search).get('code');
+    if(qc&&/^\d{6}$/.test(qc))prefillCode=qc;
+  }catch(e){}
+  if(prefillCode){
+    document.getElementById('code').value=prefillCode;
+    try{localStorage.removeItem('eagleRemote');}catch(e){}
+    say('Code from QR filled in — connecting…');
+    setTimeout(pair,50);
+  }
   document.querySelectorAll('[data-cmd]').forEach(function(b){
     b.addEventListener('click',function(){send({t:b.getAttribute('data-cmd')});if(navigator.vibrate)navigator.vibrate(8);});
   });
@@ -238,10 +254,10 @@ label{font-weight:800;display:block;margin-bottom:8px}
     }else start();
   });
   window.__eagleRemoteTest={onOrient:onOrient,send:send,queue:function(){return queue.slice();},
-    setPaired:function(v){paired=!!v;},airState:function(){return{on:airOn,events:airEvents,smDx:airSmDx,smDy:airSmDy,status:airStatus?airStatus.textContent:''};}};
+    setPaired:function(v){paired=!!v;},prefillCode:function(){return prefillCode;},codeValue:function(){return document.getElementById('code').value;},pair:pair,airState:function(){return{on:airOn,events:airEvents,smDx:airSmDx,smDy:airSmDy,status:airStatus?airStatus.textContent:''};}};
   /* Restore a still-valid pairing after refresh. */
   try{
-    var saved=JSON.parse(localStorage.getItem('eagleRemote')||'null');
+    var saved=prefillCode?null:JSON.parse(localStorage.getItem('eagleRemote')||'null');
     if(saved&&saved.code&&saved.token){
       code=saved.code;token=saved.token;
       paired=true;
