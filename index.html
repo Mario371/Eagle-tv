@@ -4461,7 +4461,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 .snFoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;color:#94A3B8;font-size:13px;font-weight:700}
 .snBar{flex:1;min-width:36px;height:3px;background:#232E47;border-radius:999px;overflow:hidden}
 .snBar i{display:block;height:100%;width:0;background:#C8333A;border-radius:999px}
-.snBar.run i{transition:width 7.5s linear;width:100%}
+.snBar.run i{transition:width 9s linear;width:100%}
 @media(max-width:560px){#standbyNews{padding:13px 15px 12px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:7px}.snHint{font-size:12px}.snListen,.snMute,.snHoro,.snSpeaker{padding:7px 11px;font-size:12px;min-height:36px}.snHoroChange{min-height:36px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}.snBar{display:none}}
 </style>
@@ -4482,7 +4482,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
       count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
       listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
-  var items=[],signs=[],idx=0,timer=0,active=false,loaded=false;
+  var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
@@ -4513,12 +4513,25 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     count.textContent=(idx%items.length+1)+' / '+items.length;
     tickClock();
     bar.classList.remove('run');
-    if(!reduced&&active){void bar.offsetWidth;bar.classList.add('run');}
+    if(!reduced&&active&&!rotationHeld){void bar.offsetWidth;bar.classList.add('run');}
   }
   function advance(){
+    /* While Listen is reading, the headline on screen is held
+       exactly where it is (build 183): the voice, not this
+       timer, decides when both move to the next headline. */
+    if(rotationHeld||!active||!items.length)return;
     if(reduced){render();return;}
     body.classList.add('fade');
-    setTimeout(function(){idx=(idx+1)%items.length;render();body.classList.remove('fade');},460);
+    clearTimeout(advanceTimer);
+    advanceTimer=setTimeout(function(){
+      advanceTimer=0;
+      if(rotationHeld||!active||!items.length){body.classList.remove('fade');return;}
+      idx=(idx+1)%items.length;render();body.classList.remove('fade');
+    },460);
+  }
+  function startRotation(){
+    if(timer||rotationHeld||reduced||!active||items.length<2||document.hidden)return;
+    timer=setInterval(advance,9000);
   }
 
   /* Quiet standby music: Ed's chosen drums groove (example 1) —
@@ -4803,9 +4816,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     refreshHoroscopeButton:updateHoroBtn,
     index:function(){return idx;},
     isActive:function(){return active;},
+    isRotationHeld:function(){return rotationHeld;},
     showAt:function(i){if(!items.length)return;idx=((i%items.length)+items.length)%items.length;render();},
-    pauseRotation:function(){clearInterval(timer);timer=0;bar.classList.remove('run');},
-    resumeRotation:function(){if(active&&!reduced&&items.length>1&&!document.hidden&&!timer){render();timer=setInterval(advance,7500);}},
+    pauseRotation:function(){rotationHeld=true;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');bar.classList.remove('run');},
+    resumeRotation:function(){rotationHeld=false;if(active&&items.length){render();startRotation();}},
     show:function(){start();}
   };
   function hasSrc(){return !!(v.currentSrc||v.getAttribute('src'));}
@@ -4815,14 +4829,14 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     active=true;poster.classList.remove('hide');poster.classList.add('newsOn');
     poster.removeAttribute('aria-hidden');
     render();
-    if(!reduced&&items.length>1&&!document.hidden)timer=setInterval(advance,7500);
+    startRotation();
   }
   function stop(){
     /* Only a real channel/radio stream stops the cycle. Tapping the
        standby screen can make the empty <video> fire 'play' with no
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
-    active=false;clearInterval(timer);timer=0;stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
+    active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
     poster.classList.remove('newsOn');poster.classList.add('hide');
     poster.setAttribute('aria-hidden','true');
     bar.classList.remove('run');
@@ -4845,9 +4859,18 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
         });
       });
       items=out;signs=(j&&j.pages&&j.pages['107']&&j.pages['107'].signs)||[];
-      idx=0;updateHoroBtn();
+      updateHoroBtn();
       if(signPicker&&!signPicker.hidden)renderSignPicker();
-      if(items.length){if(active)render();else start();}
+      if(rotationHeld){
+        /* A news refresh or language change while the presenter
+           is mid-headline must not change the headline on screen:
+           keep showing what the voice is reading. The voice step
+           renders the next headline when it finishes this one. */
+        if(items.length)idx=((idx%items.length)+items.length)%items.length;
+      }else{
+        idx=0;
+        if(items.length){if(active)render();else start();}
+      }
     }).catch(function(){/* keep the plain poster */});
   }
   document.addEventListener('eagle-lang-change',function(){load(true);syncMuteBtn();});
@@ -4868,8 +4891,8 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   v.addEventListener('ended',start);
   v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearInterval(timer);timer=0;bar.classList.remove('run');}
-    else if(active&&!reduced&&items.length>1){render();timer=setInterval(advance,7500);}
+    if(document.hidden){clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');bar.classList.remove('run');}
+    else if(active&&!rotationHeld&&items.length){render();startRotation();}
   });
   updateHoroBtn();
   load();
@@ -4938,9 +4961,17 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     var sb=window.__eagleStandbyNews;if(!sb)return stop();
     var items=sb.items();
     if(!items||!items.length||!sb.isActive())return stop();
-    var it=items[sb.index()%items.length];
+    /* Headline and voice move together (Ed, build 183): hold
+       the rotation, pin the screen to the exact headline about
+       to be read, and only move on — from that headline, not
+       wherever a timer might have drifted to — once the voice
+       has finished it. */
+    sb.pauseRotation();
+    var at=((sb.index()%items.length)+items.length)%items.length;
+    sb.showAt(at);
+    var it=items[at];
     speak(it,myGen,function(){
-      later(function(){sb.showAt(sb.index()+1);standbyStep(myGen);},650,myGen);
+      later(function(){sb.showAt(at+1);standbyStep(myGen);},650,myGen);
     });
   }
   /* Horoscope (107) is read separately, never forced into the news bulletin. */

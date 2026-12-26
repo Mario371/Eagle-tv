@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🎙️ Standby headlines synced to the presenter (Ed, build
+  183): the headlines were moving faster than the voice, so
+  the speaker ended up two stories behind the screen. While
+  Listen with music is reading, the headline on screen is
+  now held exactly where it is — the rotation timer, a
+  pending fade, returning to the page and a news/language
+  refresh can no longer move it — and screen and voice move
+  to the next headline together only when the presenter
+  finishes the current one. The silent standby cycle is a
+  little slower too (9 seconds, was 7.5). Listen + Mute,
+  drums ducking, no slider, nothing auto-starts, watchdog,
+  removals, banner, zoom lock, Santa, Eagle Info, tabs,
+  favourites, own playlist TV only, radio, Podcasts and
+  playlist unchanged. Main player only, Lite untouched.
+
 - 📋 Playlist builder sensible bits (Ed, build 182; Gemini + Grok
   ideas, adapted not pasted): radio now only picks stations whose
   Radio Browser last check passed with no SSL error
