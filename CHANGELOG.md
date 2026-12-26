@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Polish, 17th language (build 222): Ed approved Polish
+  after Portuguese. Full Polish UI in the main player and
+  phone remote (every translation key, parity-checked vs
+  English), auto-detected from the device language and
+  pickable in Settings (Polski), left-to-right; Polish
+  channels sorted top via device region (pl→PL). Polish
+  news shard (shards/news-pl.json) from TVN24, Polsat News
+  and DW Polski with Sport/Biznes/Technologia/Kultura
+  sections, presenters pl-PL-ZofiaNeural (female) and
+  pl-PL-MarekNeural (male), verified in Microsoft's live
+  edge voice list, and Polish speech prep. Lite untouched.
+  NOTE: workflow git-add lines still need
+  shards/news-pl.json added (browser edit) so the shard
+  persists between Actions runs.
+
 - 🌍 Portuguese, 16th language (build 221): Ed approved
   Portuguese after Hindi. Full European Portuguese UI in the
   main player and phone remote (every translation key,

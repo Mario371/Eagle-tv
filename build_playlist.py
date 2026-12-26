@@ -2716,6 +2716,27 @@ NEWS_LANGS = {
         "welcome": ("Bem-vindo às notícias Eagle TV. Eis as manchetes de hoje de todo o mundo.",
                     "E mais tarde, desporto, com os resultados mais recentes."),
     },
+    # Build 222 (Ed, 2026-12-26): Polish, 17th language.
+    # Feeds: TVN24 najnowsze.xml exact URL index-verified
+    # (Inoreader 48h 100%, 885 posts/week); Polsat News feed
+    # fetched by checkrss Nov 2026, /rss/wszystkie.xml path is
+    # the site pattern; DW Polski follows DW rdf pattern
+    # (hosts blocked by local egress proxy). Section feeds
+    # TVN24 category pattern.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "pl": {
+        "world": "Wiadomości ze świata",
+        "sources": [(102, "TVN24", "https://www.tvn24.pl/najnowsze.xml"),
+                    (103, "Polsat News", "https://www.polsatnews.pl/rss/wszystkie.xml"),
+                    (104, "DW Polski", "https://rss.dw.com/rdf/rss-pol-all")],
+        "sections": [(108, "Sport", [("TVN24 Sport", "https://www.tvn24.pl/sport.xml")]),
+                     (109, "Biznes", [("TVN24 Biznes", "https://www.tvn24.pl/biznes.xml")]),
+                     (110, "Technologia", [("TVN24 Technologia", "https://www.tvn24.pl/technologie.xml")]),
+                     (111, "Kultura", [("TVN24 Kultura", "https://www.tvn24.pl/kultura.xml")])],
+        "voices": {"female": "pl-PL-ZofiaNeural", "male": "pl-PL-MarekNeural"},
+        "welcome": ("Witamy w wiadomościach Eagle TV. Oto dzisiejsze nagłówki z całego świata.",
+                    "A później sport, z najnowszymi wynikami."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2861,7 +2882,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "zh": ("和", "百分之"),
                  "ja": ("と", "パーセント"),
                  "hi": ("और", "प्रतिशत"),
-                 "pt": ("e", "por cento")}
+                 "pt": ("e", "por cento"),
+                 "pl": ("i", "procent")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2881,10 +2903,11 @@ _SPEECH_CURRENCY = {
     "ja": {"£": ("ポンド", "ポンド"), "€": ("ユーロ", "ユーロ"), "$": ("ドル", "ドル")},
     "hi": {"£": ("पाउंड", "पाउंड"), "€": ("यूरो", "यूरो"), "$": ("डॉलर", "डॉलर")},
     "pt": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
+    "pl": {"£": ("funtów", "funt"), "€": ("euro", "euro"), "$": ("dolarów", "dolar")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点", "ja": "点", "hi": "दशमलव", "pt": "vírgula", "pl": "przecinek"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2902,6 +2925,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "ja": {"k": "千", "m": "百万", "bn": "十億"},
     "hi": {"k": "हज़ार", "m": "मिलियन", "bn": "अरब"},
     "pt": {"k": "mil", "m": "milhões", "bn": "mil milhões"},
+    "pl": {"k": "tysięcy", "m": "milionów", "bn": "miliardów"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -3029,6 +3053,17 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)n\.º", "número", text, flags=re.I)
         text = re.sub(r"(?<!\w)aprox\.", "aproximadamente", text, flags=re.I)
         text = re.sub(r"(?<!\w)etc\.", "etcétera", text, flags=re.I)
+    elif lang == "pl":
+        text = re.sub(r"(?<!\w)dr\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])", "doktor ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)prof\.(?=\s*[A-ZĄĆĘŁŃÓŚŹŻ])", "profesor", text, flags=re.I)
+        text = re.sub(r"(?<!\w)ul\.(?=\s*[A-ZĄĆĘŁŃÓŚŹŻ])", "ulica", text, flags=re.I)
+        text = re.sub(r"(?<!\w)nr\b", "numer", text, flags=re.I)
+        text = re.sub(r"(?<!\w)ok\.", "około", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mln\b", "milionów", text, flags=re.I)
+        text = re.sub(r"(?<!\w)mld\b", "miliardów", text, flags=re.I)
+        text = re.sub(r"(?<!\w)tys\.", "tysięcy", text, flags=re.I)
+        text = re.sub(r"(?<!\w)zł\b", "złotych", text, flags=re.I)
+        text = re.sub(r"(?<!\w)itd\.", "i tak dalej", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):
