@@ -4108,7 +4108,7 @@ function liteSet(on){
    Guide panels (and ticker/back-to-top/mini bar) position:relative
    in normal flow at the page bottom — News lit gold but no panel
    appeared on screen (Ed, build 179). */
-body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#cinemaStage):not(#eagleDocSpacer):not(#podMini):not(#eagleRemoteCursor):not(script):not(style){position:relative;z-index:1}
+body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#cinemaStage):not(#eagleDocSpacer):not(#podMini):not(#eagleRemoteCursor):not(#eagleRemoteAllow):not(script):not(style){position:relative;z-index:1}
 #miniNow{z-index:900}#guidePanel{position:fixed;z-index:1200}#newsPanel{position:fixed;z-index:1250;visibility:hidden;pointer-events:none}#newsPanel.open{visibility:visible;pointer-events:auto}#dvdSaver{z-index:950}
 /* Safe areas: keep header/footer clear of notch, home bar and in-app
    browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
@@ -8081,6 +8081,12 @@ body.eagleRemoteFs #cinemaStage{left:0!important;right:0!important;bottom:0!impo
 body.eagleRemoteFs #eagleSide,body.eagleRemoteFs #cinemaRail,body.eagleRemoteFs #eagleRail,body.eagleRemoteFs #eagleTicker,body.eagleRemoteFs .snowflake,body.eagleRemoteFs #eagleSanta{display:none!important}
 body.eagleRemoteFs #shareToast{z-index:9500!important}
 .eagleRemoteHover{outline:3px solid #E5B84B!important;outline-offset:2px}
+#eagleRemoteAllow{position:fixed!important;inset:0;z-index:2147483646!important;display:flex;align-items:center;justify-content:center;background:rgba(4,8,24,.72)}
+#eagleRemoteAllow .allowCard{background:#121a3a;color:#fff;border:2px solid #E5B84B;border-radius:20px;padding:28px 34px;text-align:center;max-width:min(560px,88vw);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#eagleRemoteAllow h2{margin:0 0 10px;font-size:32px;color:#f3d27a}
+#eagleRemoteAllow p{margin:0 0 22px;font-size:18px;font-weight:700;line-height:1.45}
+#eagleRemoteAllow button{font-size:22px;font-weight:900;border-radius:999px;padding:14px 38px;margin:0 8px;cursor:pointer;border:2px solid #E5B84B;background:rgba(255,255,255,.08);color:#fff}
+#eagleRemoteAllow button:focus{outline:4px solid #fff;outline-offset:3px;background:#E5B84B;color:#121a3a}
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
 #settingsRemoteSection .remoteLinks{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0}
 #settingsRemoteSection .remoteLinkBox{flex:1 1 240px;min-width:220px}
@@ -8092,14 +8098,14 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
 #settingsRemoteSection .remoteQrCap{font-size:13px;font-weight:800;opacity:.9;margin-top:6px;max-width:190px}
 </style>
 <script>
-/* 📱 Phone remote (build 205 fullscreen/seek, was 204, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 206 safety batch, was 205, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
    Relay is the free Pages Function /api/remote (polling). */
 (function(){
   var PN='https://ps.pndsn.com';
-  var code='',token='',pollTimer=null,after=0,paired=false,expiresAt=0;
+  var code='',token='',pollTimer=null,after=0,paired=false,expiresAt=0,pendingToken='',allowTimer=null,allowEl=null,stateTimer=null,lastSeekable=null;
   var cursor=null,cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy,hoverEl=null,hideTimer=null,rafId=0,lastHoverX=-99,lastHoverY=-99; /* build 202: cx/cy = displayed, tx/ty = target */
   function publish(msg){
     return fetch(PN+'/publish/demo/demo/0/eagle-tv-remote-'+code+'/0/'+encodeURIComponent(JSON.stringify(msg)))
@@ -8158,7 +8164,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       lastHoverX=cx;lastHoverY=cy;
       var el=document.elementFromPoint(tx,ty);
       var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
-      setHover(hit);
+      setHover(blockedTarget(hit)?null:hit);
     }
     if(cx!==tx||cy!==ty)rafId=requestAnimationFrame(cursorFrame);
   }
@@ -8173,6 +8179,18 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     if(hoverEl)hoverEl.classList.remove('eagleRemoteHover');
     hoverEl=el;
     if(hoverEl)hoverEl.classList.add('eagleRemoteHover');
+  }
+  /* Build 206 safety: the phone remote can watch/search/control
+     playback, but must never change settings, load an own
+     playlist, share/install, or open outside links/support.
+     Those need the person at the TV with the normal remote. */
+  function blockedTarget(el){
+    if(!el||!el.closest)return false;
+    if(el.closest('#ownToggle,#ownDrawer,#settingsPanel,#settingsBtn,#shareBtn,#diagBtn,#installBtn,#installDismiss,#liteBtn,footer'))return true;
+    if(el.closest('input[type="file"]'))return true;
+    var a=el.closest('a[href]');
+    if(a&&/^https?:/i.test(a.getAttribute('href')||''))return true;
+    return false;
   }
   function clickCursor(){
     showCursor();
@@ -8189,6 +8207,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       playPause();return;
     }
     var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
+    if(hit&&blockedTarget(hit)){toast(rw().blocked);return;}
     if(hit){if(hit.focus)hit.focus();hit.click();}
     else key('Enter',13);
   }
@@ -8369,14 +8388,21 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       if(cursor&&cursor.style.display!=='none')showCursor(); /* reparent cursor */
     });
   });
+  var ALLOWED={up:1,down:1,left:1,right:1,ok:1,back:1,home:1,chup:1,chdown:1,volup:1,voldown:1,mute:1,playpause:1,fullscreen:1,seekback:1,seekfwd:1,seek:1,search:1,cursor:1,click:1,scroll:1,disconnect:1,ping:1};
+  function clampNum(v,lo,hi){v=Number(v);if(!isFinite(v))return 0;return Math.max(lo,Math.min(hi,v));}
+  function cleanSearch(v){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,'').slice(0,120);}
   function exec(cmd){
-    if(!cmd)return;
+    if(!cmd||typeof cmd!=='object'||!ALLOWED[cmd.t])return 'blocked-cmd';
     switch(cmd.t){
       case 'up':key('ArrowUp',38);break;
       case 'down':key('ArrowDown',40);break;
       case 'left':key('ArrowLeft',37);break;
       case 'right':key('ArrowRight',39);break;
-      case 'ok':if(hoverEl&&cursor&&cursor.style.display!=='none')clickCursor();else key('Enter',13);break;
+      case 'ok':
+        if(hoverEl&&cursor&&cursor.style.display!=='none')clickCursor();
+        else if(blockedTarget(document.activeElement)){toast(rw().blocked);}
+        else key('Enter',13);
+        break;
       case 'back':
         if(pseudoFs||nativeFs())toggleFullscreen(); /* Back leaves full screen first */
         else key('Escape',27);
@@ -8391,21 +8417,45 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       case 'fullscreen':toggleFullscreen();break;
       case 'seekback':seekBy(-10);break;
       case 'seekfwd':seekBy(10);break;
-      case 'seek':seekBy(cmd.sec||0);break;
+      case 'seek':seekBy(clampNum(cmd.sec,-120,120));break;
       case 'search':
         /* Build 203: route to open tab (YouTube/Twitch/main). */
-        if(window.__eagleRemoteSearch)window.__eagleRemoteSearch(cmd.text||'');
+        if(window.__eagleRemoteSearch)window.__eagleRemoteSearch(cleanSearch(cmd.text));
         else{var q=document.getElementById('q');
-          if(q){q.value=cmd.text||'';q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}));}}
+          if(q){q.value=cleanSearch(cmd.text);q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}));}}
         break;
-      case 'cursor':moveCursor(cmd.dx||0,cmd.dy||0);break;
+      case 'cursor':moveCursor(clampNum(cmd.dx,-400,400),clampNum(cmd.dy,-400,400));break;
       case 'click':clickCursor();break;
-      case 'scroll':scrollList(cmd.dy||0);break;
+      case 'scroll':scrollList(clampNum(cmd.dy,-2000,2000));break;
       case 'disconnect':stop('disconnected');break;
       case 'ping':break;
     }
+    sendSeekState();
+    return cmd.t;
   }
 
+  function seekableNow(){
+    var kind=frameKind();
+    if(kind==='youtube')return true;
+    if(kind==='twitch'||kind==='embed')return false;
+    var m=activeMedia();if(!m)return false;
+    try{
+      if(m.seekable&&m.seekable.length)return (m.seekable.end(m.seekable.length-1)-m.seekable.start(0))>2;
+      return isFinite(m.duration)&&m.duration>2;
+    }catch(e){return false;}
+  }
+  function sendSeekState(force){
+    if(!paired||!code)return;
+    var sk=seekableNow();
+    if(!force&&sk===lastSeekable)return;
+    lastSeekable=sk;
+    publish({from:'tv',state:{seekable:sk}});
+  }
+  function startStateTimer(){
+    if(stateTimer)clearInterval(stateTimer);
+    lastSeekable=null;sendSeekState(true);
+    stateTimer=setInterval(function(){sendSeekState(false);},3000);
+  }
   /* Build 204: local QR generator (byte mode, EC level M,
      versions 1-6, mask 0) — no external service, works offline.
      Verified by decoding generated matrices in tests. */
@@ -8505,13 +8555,13 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
   }
   var REMOTE_LINK='https://eagle-tv.pages.dev/remote.html';
   var RL={
-    en:{title:'📱 Phone remote',desc:'Use your phone as a remote with touchpad and air mouse. Your normal TV remote keeps working too.',tv:'Watch on TV',phone:'Phone remote',scan:'Scan with your phone camera to connect',scanPlain:'Scan with your phone camera, then type the code',start:'Start phone remote',stop:'Disconnect phone',off:'Phone remote off.',open:'On your phone open the remote link or scan the QR code. Code lasts 5 minutes.',connected:'Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.',expired:'Code expired — start again for a new code.',disconnected:'Phone disconnected.',idle:'Phone remote expired after 30 minutes idle.'},
-    sq:{title:'📱 Telekomanda e telefonit',desc:'Përdor telefonin si telekomandë me touchpad dhe air mouse. Telekomanda normale e TV-së vazhdon të punojë.',tv:'Shiko në TV',phone:'Telekomanda e telefonit',scan:'Skano me kamerën e telefonit për t’u lidhur',scanPlain:'Skano me kamerën e telefonit, pastaj shkruaj kodin',start:'Nis telekomandën e telefonit',stop:'Shkëput telefonin',off:'Telekomanda e telefonit është e fikur.',open:'Në telefon hap lidhjen e telekomandës ose skano kodin QR. Kodi zgjat 5 minuta.',connected:'Telefoni u lidh ✓ — kursori i artë është në mes të ekranit. Përdor telefonin ose telekomandën e TV-së, të dyja punojnë.',expired:'Kodi skadoi — nise përsëri për kod të ri.',disconnected:'Telefoni u shkëput.',idle:'Telekomanda e telefonit skadoi pas 30 minutash pa përdorim.'},
-    it:{title:'📱 Telecomando telefono',desc:'Usa il telefono come telecomando con touchpad e air mouse. Il telecomando normale della TV continua a funzionare.',tv:'Guarda sulla TV',phone:'Telecomando telefono',scan:'Scansiona con la fotocamera del telefono per collegarti',scanPlain:'Scansiona con la fotocamera del telefono, poi inserisci il codice',start:'Avvia telecomando telefono',stop:'Scollega telefono',off:'Telecomando telefono spento.',open:'Sul telefono apri il link del telecomando o scansiona il codice QR. Il codice dura 5 minuti.',connected:'Telefono collegato ✓ — il cursore dorato è al centro dello schermo. Usa il telefono o il telecomando TV, funzionano entrambi.',expired:'Codice scaduto — riavvia per un nuovo codice.',disconnected:'Telefono scollegato.',idle:'Telecomando telefono scaduto dopo 30 minuti di inattività.'},
-    de:{title:'📱 Handy-Fernbedienung',desc:'Nutze dein Handy als Fernbedienung mit Touchpad und Air Mouse. Deine normale TV-Fernbedienung funktioniert weiter.',tv:'Auf dem TV ansehen',phone:'Handy-Fernbedienung',scan:'Mit der Handykamera scannen, um zu verbinden',scanPlain:'Mit der Handykamera scannen, dann den Code eingeben',start:'Handy-Fernbedienung starten',stop:'Handy trennen',off:'Handy-Fernbedienung aus.',open:'Öffne auf dem Handy den Fernbedienungs-Link oder scanne den QR-Code. Der Code gilt 5 Minuten.',connected:'Handy verbunden ✓ — der goldene Cursor ist in der Bildschirmmitte. Handy oder TV-Fernbedienung, beide funktionieren.',expired:'Code abgelaufen — für einen neuen Code erneut starten.',disconnected:'Handy getrennt.',idle:'Handy-Fernbedienung nach 30 Minuten Leerlauf abgelaufen.'},
-    fr:{title:'📱 Télécommande téléphone',desc:'Utilisez votre téléphone comme télécommande avec pavé tactile et air mouse. Votre télécommande TV normale continue de fonctionner.',tv:'Regarder sur la TV',phone:'Télécommande téléphone',scan:'Scannez avec l’appareil photo du téléphone pour vous connecter',scanPlain:'Scannez avec l’appareil photo du téléphone, puis saisissez le code',start:'Démarrer la télécommande téléphone',stop:'Déconnecter le téléphone',off:'Télécommande téléphone désactivée.',open:'Sur votre téléphone, ouvrez le lien de la télécommande ou scannez le code QR. Le code dure 5 minutes.',connected:'Téléphone connecté ✓ — le curseur doré est au centre de l’écran. Téléphone ou télécommande TV, les deux fonctionnent.',expired:'Code expiré — redémarrez pour un nouveau code.',disconnected:'Téléphone déconnecté.',idle:'Télécommande téléphone expirée après 30 minutes d’inactivité.'},
-    es:{title:'📱 Mando del teléfono',desc:'Usa tu teléfono como mando con panel táctil y air mouse. El mando normal de la TV sigue funcionando.',tv:'Ver en la TV',phone:'Mando del teléfono',scan:'Escanea con la cámara del teléfono para conectar',scanPlain:'Escanea con la cámara del teléfono y luego escribe el código',start:'Iniciar mando del teléfono',stop:'Desconectar teléfono',off:'Mando del teléfono apagado.',open:'En tu teléfono abre el enlace del mando o escanea el código QR. El código dura 5 minutos.',connected:'Teléfono conectado ✓ — el cursor dorado está en el centro de la pantalla. Usa el teléfono o el mando de la TV, ambos funcionan.',expired:'Código caducado — inicia de nuevo para un código nuevo.',disconnected:'Teléfono desconectado.',idle:'El mando del teléfono caducó tras 30 minutos sin uso.'},
-    tr:{title:'📱 Telefon kumandası',desc:'Telefonunuzu dokunmatik yüzey ve air mouse ile kumanda olarak kullanın. Normal TV kumandanız çalışmaya devam eder.',tv:'TV’de izle',phone:'Telefon kumandası',scan:'Bağlanmak için telefon kamerasıyla tarayın',scanPlain:'Telefon kamerasıyla tarayın, sonra kodu yazın',start:'Telefon kumandasını başlat',stop:'Telefon bağlantısını kes',off:'Telefon kumandası kapalı.',open:'Telefonunuzda kumanda bağlantısını açın veya QR kodu tarayın. Kod 5 dakika geçerlidir.',connected:'Telefon bağlandı ✓ — altın imleç ekranın ortasında. Telefonu veya TV kumandasını kullanın, ikisi de çalışır.',expired:'Kodun süresi doldu — yeni kod için tekrar başlatın.',disconnected:'Telefon bağlantısı kesildi.',idle:'Telefon kumandası 30 dakika kullanılmayınca sona erdi.'}
+    en:{title:'📱 Phone remote',desc:'Use your phone as a remote with touchpad and air mouse. Your normal TV remote keeps working too.',tv:'Watch on TV',phone:'Phone remote',scan:'Scan with your phone camera to connect',scanPlain:'Scan with your phone camera, then type the code',start:'Start phone remote',stop:'Disconnect phone',off:'Phone remote off.',open:'On your phone open the remote link or scan the QR code. Code lasts 5 minutes.',connected:'Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.',expired:'Code expired — start again for a new code.',disconnected:'Phone disconnected.',idle:'Phone remote expired after 30 minutes idle.',allowTitle:'📱 Allow this phone?',allowDesc:'A phone wants to control Eagle TV. Press Yes only if it is your phone.',yes:'Yes',no:'No',waiting:'Phone is waiting for approval on the TV…',denied:'Phone not allowed.',busy:'Another phone is already connected.',blocked:'Phone remote cannot change settings, load playlists or open outside links.'},
+    sq:{title:'📱 Telekomanda e telefonit',desc:'Përdor telefonin si telekomandë me touchpad dhe air mouse. Telekomanda normale e TV-së vazhdon të punojë.',tv:'Shiko në TV',phone:'Telekomanda e telefonit',scan:'Skano me kamerën e telefonit për t’u lidhur',scanPlain:'Skano me kamerën e telefonit, pastaj shkruaj kodin',start:'Nis telekomandën e telefonit',stop:'Shkëput telefonin',off:'Telekomanda e telefonit është e fikur.',open:'Në telefon hap lidhjen e telekomandës ose skano kodin QR. Kodi zgjat 5 minuta.',connected:'Telefoni u lidh ✓ — kursori i artë është në mes të ekranit. Përdor telefonin ose telekomandën e TV-së, të dyja punojnë.',expired:'Kodi skadoi — nise përsëri për kod të ri.',disconnected:'Telefoni u shkëput.',idle:'Telekomanda e telefonit skadoi pas 30 minutash pa përdorim.',allowTitle:'📱 Lejo këtë telefon?',allowDesc:'Një telefon do të kontrollojë Eagle TV. Shtyp Po vetëm nëse është telefoni yt.',yes:'Po',no:'Jo',waiting:'Telefoni po pret miratimin në TV…',denied:'Telefoni nuk u lejua.',busy:'Një telefon tjetër është tashmë i lidhur.',blocked:'Telekomanda e telefonit nuk mund të ndryshojë cilësimet, të ngarkojë lista ose të hapë lidhje të jashtme.'},
+    it:{title:'📱 Telecomando telefono',desc:'Usa il telefono come telecomando con touchpad e air mouse. Il telecomando normale della TV continua a funzionare.',tv:'Guarda sulla TV',phone:'Telecomando telefono',scan:'Scansiona con la fotocamera del telefono per collegarti',scanPlain:'Scansiona con la fotocamera del telefono, poi inserisci il codice',start:'Avvia telecomando telefono',stop:'Scollega telefono',off:'Telecomando telefono spento.',open:'Sul telefono apri il link del telecomando o scansiona il codice QR. Il codice dura 5 minuti.',connected:'Telefono collegato ✓ — il cursore dorato è al centro dello schermo. Usa il telefono o il telecomando TV, funzionano entrambi.',expired:'Codice scaduto — riavvia per un nuovo codice.',disconnected:'Telefono scollegato.',idle:'Telecomando telefono scaduto dopo 30 minuti di inattività.',allowTitle:'📱 Consentire questo telefono?',allowDesc:'Un telefono vuole controllare Eagle TV. Premi Sì solo se è il tuo telefono.',yes:'Sì',no:'No',waiting:'Il telefono attende l’approvazione sulla TV…',denied:'Telefono non consentito.',busy:'Un altro telefono è già collegato.',blocked:'Il telecomando telefono non può cambiare impostazioni, caricare playlist o aprire link esterni.'},
+    de:{title:'📱 Handy-Fernbedienung',desc:'Nutze dein Handy als Fernbedienung mit Touchpad und Air Mouse. Deine normale TV-Fernbedienung funktioniert weiter.',tv:'Auf dem TV ansehen',phone:'Handy-Fernbedienung',scan:'Mit der Handykamera scannen, um zu verbinden',scanPlain:'Mit der Handykamera scannen, dann den Code eingeben',start:'Handy-Fernbedienung starten',stop:'Handy trennen',off:'Handy-Fernbedienung aus.',open:'Öffne auf dem Handy den Fernbedienungs-Link oder scanne den QR-Code. Der Code gilt 5 Minuten.',connected:'Handy verbunden ✓ — der goldene Cursor ist in der Bildschirmmitte. Handy oder TV-Fernbedienung, beide funktionieren.',expired:'Code abgelaufen — für einen neuen Code erneut starten.',disconnected:'Handy getrennt.',idle:'Handy-Fernbedienung nach 30 Minuten Leerlauf abgelaufen.',allowTitle:'📱 Dieses Handy erlauben?',allowDesc:'Ein Handy möchte Eagle TV steuern. Drücke nur Ja, wenn es dein Handy ist.',yes:'Ja',no:'Nein',waiting:'Handy wartet auf Erlaubnis am TV…',denied:'Handy nicht erlaubt.',busy:'Ein anderes Handy ist bereits verbunden.',blocked:'Die Handy-Fernbedienung kann keine Einstellungen ändern, Playlists laden oder externe Links öffnen.'},
+    fr:{title:'📱 Télécommande téléphone',desc:'Utilisez votre téléphone comme télécommande avec pavé tactile et air mouse. Votre télécommande TV normale continue de fonctionner.',tv:'Regarder sur la TV',phone:'Télécommande téléphone',scan:'Scannez avec l’appareil photo du téléphone pour vous connecter',scanPlain:'Scannez avec l’appareil photo du téléphone, puis saisissez le code',start:'Démarrer la télécommande téléphone',stop:'Déconnecter le téléphone',off:'Télécommande téléphone désactivée.',open:'Sur votre téléphone, ouvrez le lien de la télécommande ou scannez le code QR. Le code dure 5 minutes.',connected:'Téléphone connecté ✓ — le curseur doré est au centre de l’écran. Téléphone ou télécommande TV, les deux fonctionnent.',expired:'Code expiré — redémarrez pour un nouveau code.',disconnected:'Téléphone déconnecté.',idle:'Télécommande téléphone expirée après 30 minutes d’inactivité.',allowTitle:'📱 Autoriser ce téléphone ?',allowDesc:'Un téléphone veut contrôler Eagle TV. Appuyez sur Oui seulement si c’est votre téléphone.',yes:'Oui',no:'Non',waiting:'Le téléphone attend l’autorisation sur la TV…',denied:'Téléphone non autorisé.',busy:'Un autre téléphone est déjà connecté.',blocked:'La télécommande téléphone ne peut pas changer les réglages, charger des playlists ni ouvrir de liens externes.'},
+    es:{title:'📱 Mando del teléfono',desc:'Usa tu teléfono como mando con panel táctil y air mouse. El mando normal de la TV sigue funcionando.',tv:'Ver en la TV',phone:'Mando del teléfono',scan:'Escanea con la cámara del teléfono para conectar',scanPlain:'Escanea con la cámara del teléfono y luego escribe el código',start:'Iniciar mando del teléfono',stop:'Desconectar teléfono',off:'Mando del teléfono apagado.',open:'En tu teléfono abre el enlace del mando o escanea el código QR. El código dura 5 minutos.',connected:'Teléfono conectado ✓ — el cursor dorado está en el centro de la pantalla. Usa el teléfono o el mando de la TV, ambos funcionan.',expired:'Código caducado — inicia de nuevo para un código nuevo.',disconnected:'Teléfono desconectado.',idle:'El mando del teléfono caducó tras 30 minutos sin uso.',allowTitle:'📱 ¿Permitir este teléfono?',allowDesc:'Un teléfono quiere controlar Eagle TV. Pulsa Sí solo si es tu teléfono.',yes:'Sí',no:'No',waiting:'El teléfono espera aprobación en la TV…',denied:'Teléfono no permitido.',busy:'Otro teléfono ya está conectado.',blocked:'El mando del teléfono no puede cambiar ajustes, cargar listas ni abrir enlaces externos.'},
+    tr:{title:'📱 Telefon kumandası',desc:'Telefonunuzu dokunmatik yüzey ve air mouse ile kumanda olarak kullanın. Normal TV kumandanız çalışmaya devam eder.',tv:'TV’de izle',phone:'Telefon kumandası',scan:'Bağlanmak için telefon kamerasıyla tarayın',scanPlain:'Telefon kamerasıyla tarayın, sonra kodu yazın',start:'Telefon kumandasını başlat',stop:'Telefon bağlantısını kes',off:'Telefon kumandası kapalı.',open:'Telefonunuzda kumanda bağlantısını açın veya QR kodu tarayın. Kod 5 dakika geçerlidir.',connected:'Telefon bağlandı ✓ — altın imleç ekranın ortasında. Telefonu veya TV kumandasını kullanın, ikisi de çalışır.',expired:'Kodun süresi doldu — yeni kod için tekrar başlatın.',disconnected:'Telefon bağlantısı kesildi.',idle:'Telefon kumandası 30 dakika kullanılmayınca sona erdi.',allowTitle:'📱 Bu telefona izin verilsin mi?',allowDesc:'Bir telefon Eagle TV’yi kontrol etmek istiyor. Yalnızca sizin telefonunuzsa Evet’e basın.',yes:'Evet',no:'Hayır',waiting:'Telefon TV’de onay bekliyor…',denied:'Telefona izin verilmedi.',busy:'Başka bir telefon zaten bağlı.',blocked:'Telefon kumandası ayarları değiştiremez, liste yükleyemez veya dış bağlantı açamaz.'}
   };
   function rw(){return RL[window.__eagleLang]||RL.en;}
   var statusKey='off';
@@ -8532,12 +8582,17 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     if(ui.startBtn)ui.startBtn.textContent=w.start;
     if(ui.stopBtn)ui.stopBtn.textContent=w.stop;
     if(ui.status)ui.status.textContent=w[statusKey]||w.off;
+    if(allowEl){var at=allowEl.querySelector('.allowTitle'),ad=allowEl.querySelector('.allowDesc'),ay=allowEl.querySelector('.allowYes'),an=allowEl.querySelector('.allowNo');
+      if(at)at.textContent=w.allowTitle;if(ad)ad.textContent=w.allowDesc;if(ay)ay.textContent=w.yes;if(an)an.textContent=w.no;}
     renderQr();
   }
   var ui={};
   function setStatus(m){if(ui.status)ui.status.textContent=m;}
+  function hideAllow(){if(allowTimer)clearTimeout(allowTimer);allowTimer=null;pendingToken='';
+    if(allowEl&&allowEl.parentNode)allowEl.parentNode.removeChild(allowEl);allowEl=null;}
   function stop(msg){
     subActive=false;if(pollTimer)clearInterval(pollTimer);pollTimer=null;
+    if(stateTimer)clearInterval(stateTimer);stateTimer=null;lastSeekable=null;hideAllow();
     if(code&&token)publish({from:'tv',ack:false,bye:true});
     code='';token='';paired=false;after=0;
     if(ui.codeEl)ui.codeEl.textContent='';
@@ -8547,6 +8602,45 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     if(cursor)cursor.style.display='none';setHover(null);
   }
   var subTT=0,subActive=false,lastCmdAt=0;
+  function denyPending(msgKey){
+    var pt=pendingToken;hideAllow();
+    if(pt)publish({from:'tv',denied:true,token:pt});
+    if(code&&!paired)sayKey(msgKey||'open');
+  }
+  function approvePending(){
+    if(!pendingToken)return;
+    token=pendingToken;hideAllow();paired=true;lastCmdAt=Date.now();
+    cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);ytTrack();
+    sayKey('connected');
+    if(ui.codeEl)ui.codeEl.textContent='✓';
+    if(ui.startBtn)ui.startBtn.hidden=true;
+    if(ui.stopBtn)ui.stopBtn.hidden=false;
+    publish({from:'tv',ack:true,token:token});
+    startStateTimer();
+  }
+  function showAllow(pt){
+    pendingToken=pt;hideAllowKeep();
+    var w=rw();
+    allowEl=document.createElement('div');allowEl.id='eagleRemoteAllow';
+    allowEl.setAttribute('role','dialog');allowEl.setAttribute('aria-modal','true');
+    var card=document.createElement('div');card.className='allowCard';
+    var h=document.createElement('h2');h.className='allowTitle';h.textContent=w.allowTitle;
+    var pEl=document.createElement('p');pEl.className='allowDesc';pEl.textContent=w.allowDesc;
+    var yes=document.createElement('button');yes.type='button';yes.className='allowYes';yes.textContent=w.yes;
+    var no=document.createElement('button');no.type='button';no.className='allowNo';no.textContent=w.no;
+    yes.addEventListener('click',approvePending);
+    no.addEventListener('click',function(){denyPending('denied');});
+    card.appendChild(h);card.appendChild(pEl);card.appendChild(yes);card.appendChild(no);
+    allowEl.appendChild(card);
+    document.documentElement.appendChild(allowEl);
+    sayKey('waiting');
+    /* Default No for safety: OK by accident refuses. Arrows move
+       to Yes, OK approves. 60 seconds with no answer = No. */
+    try{no.focus();}catch(e){}
+    allowTimer=setTimeout(function(){denyPending('denied');},60000);
+  }
+  function hideAllowKeep(){if(allowTimer)clearTimeout(allowTimer);allowTimer=null;
+    if(allowEl&&allowEl.parentNode)allowEl.parentNode.removeChild(allowEl);allowEl=null;}
   function subscribeLoop(){
     if(!subActive)return;
     fetch(PN+'/subscribe/demo/eagle-tv-remote-'+code+'/0/'+subTT)
@@ -8556,18 +8650,17 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
         subTT=res[1];
         (res[0]||[]).forEach(function(m){
           if(!m||m.from!=='phone')return;
-          if(m.pair&&!paired){
+          if(m.pair){
+            if(paired||pendingToken){if(m.token!==token&&m.token!==pendingToken)publish({from:'tv',busy:true,token:m.token});return;}
             if(Date.now()>expiresAt)return;
-            token=m.token;paired=true;lastCmdAt=Date.now();
-            cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);ytTrack();
-            sayKey('connected');
-            if(ui.codeEl)ui.codeEl.textContent='✓';
-            publish({from:'tv',ack:true});
+            if(!m.token||typeof m.token!=='string'||m.token.length<16)return;
+            publish({from:'tv',waiting:true,token:m.token});
+            showAllow(m.token);
             return;
           }
           if(paired&&m.token===token&&m.cmd){lastCmdAt=Date.now();exec(m.cmd);}
         });
-        if(!paired&&expiresAt&&Date.now()>expiresAt){stop('expired');return;}
+        if(!paired&&!pendingToken&&expiresAt&&Date.now()>expiresAt){stop('expired');return;}
         if(paired&&Date.now()-lastCmdAt>30*60*1000){stop('idle');return;}
         subscribeLoop();
       })
@@ -8575,7 +8668,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
   }
   function start(){
     code=makeCode();token='';after=0;paired=false;subTT=0;
-    expiresAt=Date.now()+5*60*1000;
+    expiresAt=Date.now()+5*60*1000;hideAllow();if(stateTimer)clearInterval(stateTimer);stateTimer=null;
     if(ui.codeEl)ui.codeEl.textContent=code;
     if(ui.startBtn)ui.startBtn.hidden=true;
     if(ui.stopBtn)ui.stopBtn.hidden=false;
@@ -8617,8 +8710,8 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     return true;
   }
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
-  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,seekBy:seekBy,playPause:playPause,toggleFullscreen:toggleFullscreen,frameKind:frameKind,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
-    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null,pseudoFs:pseudoFs,nativeFs:!!nativeFs(),ytTime:ytTime,ytState:ytState};}};
+  window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,blockedTarget:blockedTarget,cleanSearch:cleanSearch,seekableNow:seekableNow,approvePending:approvePending,denyPending:denyPending,showAllow:showAllow,moveCursor:moveCursor,qrMatrix:qrMatrix,qrSvg:qrSvg,seekBy:seekBy,playPause:playPause,toggleFullscreen:toggleFullscreen,frameKind:frameKind,remoteLink:function(){return ui.qrLink||REMOTE_LINK;},
+    state:function(){return{code:code,paired:paired,pending:!!pendingToken,allowShown:!!allowEl,seekable:seekableNow(),after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null,pseudoFs:pseudoFs,nativeFs:!!nativeFs(),ytTime:ytTime,ytState:ytState};}};
 })();
 </script>
 </body>

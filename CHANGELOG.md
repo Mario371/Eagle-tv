@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote safety batch (build 206): from Claude's review,
+  Ed approved. Pairing now needs “Allow this phone?” Yes/No on
+  the TV (No focused by default, 60 seconds = No; phone shows
+  waiting/denied/busy in 7 languages). One phone at a time;
+  Settings shows Phone connected with Disconnect. TV accepts
+  only an allowlist of remote commands, clamps cursor/scroll/seek
+  numbers, caps search text at 120 plain-text characters. The
+  phone cursor/OK cannot activate own-playlist upload/paste,
+  settings changes, share/install or outside links/support.
+  TV sends seekable state; phone greys out ±10s on live/
+  non-seekable (honest toast remains as backstop). Lite untouched.
+
 - 📱 Phone remote full screen + ±10s (build 205): Ed playing
   YouTube could not press its fullscreen/fast-forward with the
   Eagle pointer (cross-origin iframe — no page can click inside

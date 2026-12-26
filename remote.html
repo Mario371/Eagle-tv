@@ -14,6 +14,7 @@ h1{font-size:22px;margin:4px 0 2px;color:#f3d27a}
 #code{width:100%;font-size:34px;letter-spacing:8px;text-align:center;padding:12px;border-radius:12px;border:1px solid rgba(229,184,75,.6);background:#0b1026;color:#fff}
 button{border:1px solid rgba(229,184,75,.5);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:16px 10px;font-size:17px;font-weight:800;cursor:pointer;touch-action:manipulation}
 button:active{background:#E5B84B;color:#121a3a}
+button:disabled{opacity:.35;cursor:not-allowed}
 .wide{width:100%;margin-top:10px;background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a;border:none}
 #status{font-size:14px;font-weight:700;margin-top:10px;min-height:20px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -75,7 +76,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
 
   <div class="card">
     <label for="search">Search on TV — searches the open tab (YouTube, Twitch or channels)</label>
-    <input id="search" type="search" enterkeyhint="search" placeholder="Search YouTube / Twitch / channels…" autocomplete="off">
+    <input id="search" type="search" maxlength="120" enterkeyhint="search" placeholder="Search YouTube / Twitch / channels…" autocomplete="off">
     <button class="wide" id="searchBtn" type="button">🔍 Search</button>
   </div>
 
@@ -89,6 +90,22 @@ label{font-weight:800;display:block;margin-bottom:8px}
   var code='',token='',paired=false;
   var statusEl=document.getElementById('status'),status2=document.getElementById('status2');
   function say(m){statusEl.textContent=m;status2.textContent=m;}
+  /* Build 206 safety: TV must approve this phone (Allow prompt).
+     Waiting/denied/busy in Eagle's 7 languages. */
+  var MSG={
+    en:{waiting:'Waiting for approval on the TV — press Yes on the TV remote.',denied:'TV said No — phone not allowed. Start again on the TV if this is your phone.',busy:'Another phone is already connected to that TV.',connected:'Connected ✓ — phone is controlling Eagle on the TV.',timeout:'No answer from TV. Check Eagle is open, code is fresh (5 minutes), then try again.'},
+    sq:{waiting:'Po pret miratimin në TV — shtyp Po me telekomandën e TV-së.',denied:'TV tha Jo — telefoni nuk u lejua. Nise përsëri në TV nëse është telefoni yt.',busy:'Një telefon tjetër është tashmë i lidhur me atë TV.',connected:'U lidh ✓ — telefoni po kontrollon Eagle në TV.',timeout:'Asnjë përgjigje nga TV. Kontrollo që Eagle është hapur, kodi është i freskët (5 minuta), pastaj provo përsëri.'},
+    it:{waiting:'In attesa di approvazione sulla TV — premi Sì sul telecomando TV.',denied:'La TV ha detto No — telefono non consentito. Riavvia sulla TV se è il tuo telefono.',busy:'Un altro telefono è già collegato a quella TV.',connected:'Collegato ✓ — il telefono controlla Eagle sulla TV.',timeout:'Nessuna risposta dalla TV. Controlla che Eagle sia aperto, codice fresco (5 minuti), poi riprova.'},
+    de:{waiting:'Wartet auf Erlaubnis am TV — drücke Ja auf der TV-Fernbedienung.',denied:'TV sagte Nein — Handy nicht erlaubt. Am TV erneut starten, wenn es dein Handy ist.',busy:'Ein anderes Handy ist bereits mit diesem TV verbunden.',connected:'Verbunden ✓ — Handy steuert Eagle am TV.',timeout:'Keine Antwort vom TV. Prüfe, ob Eagle offen ist, Code frisch (5 Minuten), dann erneut versuchen.'},
+    fr:{waiting:'En attente d’autorisation sur la TV — appuyez sur Oui avec la télécommande TV.',denied:'La TV a dit Non — téléphone non autorisé. Redémarrez sur la TV si c’est votre téléphone.',busy:'Un autre téléphone est déjà connecté à cette TV.',connected:'Connecté ✓ — le téléphone contrôle Eagle sur la TV.',timeout:'Pas de réponse de la TV. Vérifiez qu’Eagle est ouvert, code frais (5 minutes), puis réessayez.'},
+    es:{waiting:'Esperando aprobación en la TV — pulsa Sí con el mando de la TV.',denied:'La TV dijo No — teléfono no permitido. Inicia de nuevo en la TV si es tu teléfono.',busy:'Otro teléfono ya está conectado a esa TV.',connected:'Conectado ✓ — el teléfono controla Eagle en la TV.',timeout:'Sin respuesta de la TV. Comprueba que Eagle está abierto, código fresco (5 minutos) y prueba otra vez.'},
+    tr:{waiting:'TV’de onay bekleniyor — TV kumandasında Evet’e basın.',denied:'TV Hayır dedi — telefona izin verilmedi. Telefonunuzsa TV’de tekrar başlatın.',busy:'Başka bir telefon zaten bu TV’ye bağlı.',connected:'Bağlandı ✓ — telefon TV’de Eagle’ı kontrol ediyor.',timeout:'TV’den yanıt yok. Eagle’ın açık olduğunu, kodun taze olduğunu (5 dakika) kontrol edip tekrar deneyin.'}
+  };
+  function msg(k){var l=(navigator.language||'en').slice(0,2).toLowerCase();return (MSG[l]||MSG.en)[k];}
+  function setSeekable(sk){
+    var b=document.getElementById('seekBackBtn'),f=document.getElementById('seekFwdBtn');
+    if(b)b.disabled=!sk;if(f)f.disabled=!sk;
+  }
   function publish(msg){
     var ch='eagle-tv-remote-'+code;
     return fetch(PN+'/publish/demo/demo/0/'+ch+'/0/'+encodeURIComponent(JSON.stringify(msg)))
@@ -121,26 +138,38 @@ label{font-weight:800;display:block;margin-bottom:8px}
     if(code.length!==6){say('Type the 6 numbers from the TV first.');return;}
     say('Connecting…');
     token=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(20)),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
-    var deadline=Date.now()+12000;
+    var deadline=Date.now()+75000;
     subscribeOnce(0).then(function(first){
       var tt=first[1];
       publish({from:'phone',pair:true,token:token});
       (function wait(){
-        if(Date.now()>deadline){say('No answer from TV. Check Eagle is open, code is fresh (5 minutes), then try again.');return;}
+        if(!paired&&Date.now()>deadline){say(msg('timeout'));return;}
         subscribeOnce(tt).then(function(res){
           tt=res[1];
           var msgs=res[0]||[];
           for(var i=0;i<msgs.length;i++){
-            if(msgs[i]&&msgs[i].from==='tv'&&msgs[i].ack){
+            var m=msgs[i];
+            if(!m||m.from!=='tv')continue;
+            if(m.state&&typeof m.state.seekable==='boolean'){setSeekable(m.state.seekable);continue;}
+            if(m.bye&&paired){paired=false;token='';
+              try{localStorage.removeItem('eagleRemote');}catch(e){}
+              document.getElementById('controls').classList.add('hidden');
+              document.getElementById('pairCard').classList.remove('hidden');
+              say(msg('denied'));continue;}
+            if(m.token&&m.token!==token)continue;
+            if(m.waiting&&!paired)say(msg('waiting'));
+            else if(m.denied&&!paired){say(msg('denied'));return;}
+            else if(m.busy&&!paired){say(msg('busy'));return;}
+            else if(m.ack&&!paired){
               paired=true;
               document.getElementById('pairCard').classList.add('hidden');
               document.getElementById('controls').classList.remove('hidden');
-              say('Connected ✓ — phone is controlling Eagle on the TV.');
+              say(msg('connected'));
               try{localStorage.setItem('eagleRemote',JSON.stringify({code:code,token:token}));}catch(e){}
-              return;
             }
           }
-          wait();
+          /* Keep listening while paired: seekable state + TV bye. */
+          if(paired||Date.now()<=deadline)wait();
         }).catch(function(){setTimeout(wait,600);});
       })();
     }).catch(function(e){say('Could not connect: '+e.message);});
@@ -165,7 +194,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
   });
   document.getElementById('clickBtn').addEventListener('click',function(){send({t:'click'});});
   document.getElementById('searchBtn').addEventListener('click',function(){
-    send({t:'search',text:document.getElementById('search').value});
+    send({t:'search',text:String(document.getElementById('search').value||'').slice(0,120)});
     say('Search sent to TV ✓');
   });
   document.getElementById('search').addEventListener('keydown',function(e){
@@ -276,7 +305,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
   document.getElementById('fsBtn').textContent=lb.fs;
   document.getElementById('seekFwdBtn').textContent=lb.fwd;
   document.getElementById('fsNote').textContent=lb.note;
-  window.__eagleRemoteTest={onOrient:onOrient,send:send,queue:function(){return queue.slice();},
+  window.__eagleRemoteTest={onOrient:onOrient,send:send,setSeekable:setSeekable,msg:msg,queue:function(){return queue.slice();},
     setPaired:function(v){paired=!!v;},prefillCode:function(){return prefillCode;},codeValue:function(){return document.getElementById('code').value;},pair:pair,airState:function(){return{on:airOn,events:airEvents,smDx:airSmDx,smDy:airSmDy,status:airStatus?airStatus.textContent:''};}};
   /* Restore a still-valid pairing after refresh. */
   try{
