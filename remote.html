@@ -158,9 +158,9 @@ label{font-weight:800;display:block;margin-bottom:8px}
     say('Disconnected.');
   });
   /* Touchpad: drag = cursor, quick tap = click, fast flick = scroll. */
-  var pad=document.getElementById('pad'),lastX=0,lastY=0,downAt=0,moved=0,lastT=0,velY=0;
+  var pad=document.getElementById('pad'),lastX=0,lastY=0,downAt=0,moved=0,lastT=0,velY=0,smDx=0,smDy=0; /* build 202 smoothing */
   pad.addEventListener('touchstart',function(e){
-    var t=e.touches[0];lastX=t.clientX;lastY=t.clientY;downAt=Date.now();moved=0;lastT=downAt;velY=0;
+    var t=e.touches[0];lastX=t.clientX;lastY=t.clientY;downAt=Date.now();moved=0;lastT=downAt;velY=0;smDx=0;smDy=0;
     e.preventDefault();
   },{passive:false});
   pad.addEventListener('touchmove',function(e){
@@ -168,17 +168,25 @@ label{font-weight:800;display:block;margin-bottom:8px}
     moved+=Math.abs(dx)+Math.abs(dy);
     if(now>lastT)velY=dy/Math.max(1,now-lastT);
     lastX=t.clientX;lastY=t.clientY;lastT=now;
-    var boost=3.6+Math.min(3.4,(Math.abs(dx)+Math.abs(dy))/14);send({t:'cursor',dx:dx*boost,dy:dy*boost});
+    /* Build 202: low-pass the finger delta so hand jitter does not
+       reach the TV. Alpha 0.35 keeps it responsive; tiny tremor
+       under 0.3px is ignored. Residual is flushed on touchend. */
+    if(Math.abs(dx)<0.3)dx=0;if(Math.abs(dy)<0.3)dy=0;
+    var boost=3.6+Math.min(3.4,(Math.abs(dx)+Math.abs(dy))/14);
+    smDx=smDx*0.65+dx*boost*0.35;smDy=smDy*0.65+dy*boost*0.35;
+    if(Math.abs(smDx)>0.4||Math.abs(smDy)>0.4)send({t:'cursor',dx:smDx,dy:smDy});
     e.preventDefault();
   },{passive:false});
   pad.addEventListener('touchend',function(e){
     var dt=Date.now()-downAt;
+    if(moved>=12&&(Math.abs(smDx)>1||Math.abs(smDy)>1))send({t:'cursor',dx:smDx*1.8,dy:smDy*1.8}); /* flush smoothing residual */
+    smDx=0;smDy=0;
     if(moved<12&&dt<350)send({t:'click'});
     else if(Math.abs(velY)>0.9)send({t:'scroll',dx:0,dy:-velY*420});
     e.preventDefault();
   },{passive:false});
   /* Air mouse: DeviceOrientation deltas move the TV cursor. */
-  var airOn=false,lastGamma=null,lastBeta=null,airEvents=0,airTimer=null,lastAirSay=0;
+  var airOn=false,lastGamma=null,lastBeta=null,airEvents=0,airTimer=null,lastAirSay=0,airSmDx=0,airSmDy=0; /* build 202 */
   var airStatus=document.getElementById('airStatus');
   function airSay(m){if(airStatus)airStatus.textContent=m;}
   function wrapDeg(d){while(d>180)d-=360;while(d<-180)d+=360;return d;}
@@ -193,8 +201,16 @@ label{font-weight:800;display:block;margin-bottom:8px}
     }
     var dg=wrapDeg(e.gamma-lastGamma),db=e.beta-lastBeta;
     lastGamma=e.gamma;lastBeta=e.beta;
-    if(Math.abs(dg)<30&&Math.abs(db)<30&&(Math.abs(dg)>0.07||Math.abs(db)>0.07)){
-      send({t:'cursor',dx:dg*24,dy:db*24});
+    if(Math.abs(dg)<30&&Math.abs(db)<30){
+      /* Build 202 stabilise: deadzone kills hand tremor, EMA
+         (alpha 0.25) low-passes sensor jitter, sensitivity
+         24 -> 18 px/degree. Still responsive: a deliberate
+         wrist move passes in a few sensor ticks. */
+      if(Math.abs(dg)<0.06)dg=0;if(Math.abs(db)<0.06)db=0;
+      airSmDx=airSmDx*0.75+dg*18*0.25;
+      airSmDy=airSmDy*0.75+db*18*0.25;
+      if(Math.abs(airSmDx)>0.35||Math.abs(airSmDy)>0.35)send({t:'cursor',dx:airSmDx,dy:airSmDy});
+      else if(dg===0&&db===0){airSmDx*=0.6;airSmDy*=0.6;}
       var now=Date.now();
       if(now-lastAirSay>1200){lastAirSay=now;airSay('Air mouse moving ✓ — point phone at TV and move your wrist.');}
     }
@@ -203,7 +219,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     var btn=this;
     if(airOn){airOn=false;btn.textContent='🪄 Air mouse: Off';window.removeEventListener('deviceorientation',onOrient);clearTimeout(airTimer);airSay('Air mouse off.');return;}
     function start(){
-      airOn=true;lastGamma=null;lastBeta=null;airEvents=0;
+      airOn=true;lastGamma=null;lastBeta=null;airEvents=0;airSmDx=0;airSmDy=0;
       btn.textContent='🪄 Air mouse: On — point at TV';
       airSay('Waiting for motion sensor… point phone at TV and move your wrist.');
       window.addEventListener('deviceorientation',onOrient);
@@ -222,7 +238,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     }else start();
   });
   window.__eagleRemoteTest={onOrient:onOrient,send:send,queue:function(){return queue.slice();},
-    setPaired:function(v){paired=!!v;},airState:function(){return{on:airOn,events:airEvents,status:airStatus?airStatus.textContent:''};}};
+    setPaired:function(v){paired=!!v;},airState:function(){return{on:airOn,events:airEvents,smDx:airSmDx,smDy:airSmDy,status:airStatus?airStatus.textContent:''};}};
   /* Restore a still-valid pairing after refresh. */
   try{
     var saved=JSON.parse(localStorage.getItem('eagleRemote')||'null');

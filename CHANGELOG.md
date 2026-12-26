@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 📱 Phone remote stabilise (build 202): Ed's cursor showed and
+  moved but felt shaky. Air mouse now low-pass filtered (EMA
+  alpha 0.25), tremor deadzone, sensitivity 24→18px/degree;
+  touchpad deltas smoothed (alpha 0.35, residual flushed on
+  lift). TV cursor no longer jumps per network packet: packets
+  move a target, displayed cursor glides to it via
+  requestAnimationFrame lerp (transform), packets coalesce per
+  frame, click/scroll act at the target so no action lag.
+  Simulated jitter SD down ~71%. Lite untouched.
+
 - 📱 Phone remote cursor/air-mouse fix (build 201): Ed paired,
   arrows worked, but no cursor showed and air mouse did nothing.
   Root cause: the snow-behind-content `body>*:not(…)` rule

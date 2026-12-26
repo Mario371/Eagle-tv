@@ -8031,7 +8031,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 #settingsRemoteSection .remoteCode{font-size:44px;font-weight:900;letter-spacing:10px;color:#f3d27a;margin:8px 0}
 </style>
 <script>
-/* 📱 Phone remote (build 201, Ed 2026-12-26): Settings > Phone
+/* 📱 Phone remote (build 202 stabilised, was 201, Ed 2026-12-26): Settings > Phone
    remote shows a 6-digit code; phone opens remote.html, pairs,
    and its buttons/touchpad/air-mouse act exactly like remote
    keys here. Normal TV remote keeps working — phone is extra.
@@ -8039,7 +8039,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 (function(){
   var PN='https://ps.pndsn.com';
   var code='',token='',pollTimer=null,after=0,paired=false,expiresAt=0;
-  var cursor=null,cx=innerWidth/2,cy=innerHeight/2,hoverEl=null,hideTimer=null;
+  var cursor=null,cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy,hoverEl=null,hideTimer=null,rafId=0,lastHoverX=-99,lastHoverY=-99; /* build 202: cx/cy = displayed, tx/ty = target */
   function publish(msg){
     return fetch(PN+'/publish/demo/demo/0/eagle-tv-remote-'+code+'/0/'+encodeURIComponent(JSON.stringify(msg)))
       .then(function(r){return r.json();}).catch(function(){});
@@ -8066,19 +8066,41 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(cursor.parentNode!==document.documentElement)document.documentElement.appendChild(cursor);
     return cursor;
   }
+  function paintCursor(){
+    var c=ensureCursor();
+    c.style.left='0px';c.style.top='0px';
+    c.style.transform='translate3d('+cx+'px,'+cy+'px,0)';
+  }
   function showCursor(){
     var c=ensureCursor();c.style.display='block';
-    c.style.left=cx+'px';c.style.top=cy+'px';
+    paintCursor();
     clearTimeout(hideTimer);
     hideTimer=setTimeout(function(){c.style.display='none';setHover(null);},15000);
   }
+  /* Build 202 stabilise: network packets only move the TARGET.
+     The displayed cursor glides toward it with requestAnimationFrame
+     lerp (0.35/frame), so packet bursts/jitter become smooth motion
+     instead of jumps. Multiple packets per frame coalesce into one
+     target update. Click/scroll use the target, so no lag on action. */
+  function cursorFrame(){
+    rafId=0;
+    var dx=tx-cx,dy=ty-cy;
+    if(Math.abs(dx)<0.6&&Math.abs(dy)<0.6){cx=tx;cy=ty;}
+    else{cx+=dx*0.35;cy+=dy*0.35;}
+    paintCursor();
+    if(Math.abs(cx-lastHoverX)>3||Math.abs(cy-lastHoverY)>3||(cx===tx&&cy===ty)){
+      lastHoverX=cx;lastHoverY=cy;
+      var el=document.elementFromPoint(tx,ty);
+      var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
+      setHover(hit);
+    }
+    if(cx!==tx||cy!==ty)rafId=requestAnimationFrame(cursorFrame);
+  }
   function moveCursor(dx,dy){
-    cx=Math.max(0,Math.min(innerWidth-2,cx+dx));
-    cy=Math.max(0,Math.min(innerHeight-2,cy+dy));
+    tx=Math.max(0,Math.min(innerWidth-2,tx+dx));
+    ty=Math.max(0,Math.min(innerHeight-2,ty+dy));
     showCursor();
-    var el=document.elementFromPoint(cx,cy);
-    var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
-    setHover(hit);
+    if(!rafId)rafId=requestAnimationFrame(cursorFrame);
   }
   function setHover(el){
     if(hoverEl===el)return;
@@ -8088,14 +8110,15 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   }
   function clickCursor(){
     showCursor();
-    var el=document.elementFromPoint(cx,cy);
+    cx=tx;cy=ty;paintCursor(); /* click at target, not lagging display pos */
+    var el=document.elementFromPoint(tx,ty);
     var hit=el&&el.closest?el.closest('button,a,input,select,.ch,[tabindex]'):null;
     if(hit){if(hit.focus)hit.focus();hit.click();}
     else key('Enter',13);
   }
   function scrollList(dy){
     showCursor();
-    var el=document.elementFromPoint(cx,cy),node=el;
+    var el=document.elementFromPoint(tx,ty),node=el;
     while(node&&node!==document.body){
       if(node.scrollHeight>node.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(node).overflowY)){node.scrollTop+=dy;return;}
       node=node.parentElement;
@@ -8154,7 +8177,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
           if(m.pair&&!paired){
             if(Date.now()>expiresAt)return;
             token=m.token;paired=true;lastCmdAt=Date.now();
-            cx=innerWidth/2;cy=innerHeight/2;moveCursor(0,0);
+            cx=tx=innerWidth/2;cy=ty=innerHeight/2;moveCursor(0,0);
             setStatus('Phone connected ✓ — gold cursor is centre screen. Use the phone or the TV remote, both work.');
             if(ui.codeEl)ui.codeEl.textContent='✓';
             publish({from:'tv',ack:true});
@@ -8198,7 +8221,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   }
   if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);setTimeout(function(){clearInterval(iv);},15000);}
   window.__eaglePhoneRemote={exec:exec,start:start,stop:stop,moveCursor:moveCursor,
-    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null};}};
+    state:function(){return{code:code,paired:paired,after:after,cursorX:cx,cursorY:cy,targetX:tx,targetY:ty,cursorVisible:!!(cursor&&cursor.style.display!=='none'),cursorParent:cursor&&cursor.parentNode?cursor.parentNode.tagName:null};}};
 })();
 </script>
 </body>
