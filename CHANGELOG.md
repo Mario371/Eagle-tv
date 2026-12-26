@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🦅 Eagle head in the radio badge (build 237, Ed asked
+  2026-12-26): in radio mode the red eagle head moves from
+  the top-right of the picture into the round station badge
+  next to the station name, replacing the generic radio
+  image. A station's own logo still shows there when it has
+  one. TV mode keeps the eagle overlay on the picture as
+  before. Main player only; Lite untouched.
+
 - 🦅 Red eagle logo, background removed (build 236, Ed asked
   2026-12-26): Ed supplied the eagle with its background
   removed; the same artwork was extracted cleanly at high

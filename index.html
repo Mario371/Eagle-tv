@@ -802,7 +802,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 
 </div><div id="eagleMark" title="Eagle TV" style="position:absolute;top:10px;right:12px;z-index:3;width:66px;height:54px;opacity:.95;pointer-events:none"><img src="logo.svg" alt="Eagle TV" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65));animation:eagleRoll 12s linear infinite"></div>
 <div id="radioFooter" aria-label="Radio player">
-  <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><span class="rf-icon">📻</span><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small></div></div>
+  <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><img class="rf-eagle" src="logo.svg" alt=""><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small></div></div>
   <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span><span style="animation-duration:0.86s;animation-delay:-0.32s"></span><span style="animation-duration:0.73s;animation-delay:-0.01s"></span><span style="animation-duration:0.60s;animation-delay:-0.30s"></span><span style="animation-duration:0.97s;animation-delay:-0.59s"></span><span style="animation-duration:0.84s;animation-delay:-0.28s"></span><span style="animation-duration:0.71s;animation-delay:-0.57s"></span><span style="animation-duration:0.58s;animation-delay:-0.26s"></span><span style="animation-duration:0.95s;animation-delay:-0.55s"></span></div>
   <div class="rf-controls"><button id="rfPrev" class="rf-btn" type="button" aria-label="Previous station" title="Previous station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 5h2.6v14H5.5zM20 5v14L9.2 12z"/></svg></button><button id="rfPlay" type="button" aria-label="Pause radio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg></button><button id="rfNext" class="rf-btn" type="button" aria-label="Next station" title="Next station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.9 5h2.6v14h-2.6zM4 5v14l10.8-7z"/></svg></button></div>
   <div class="rf-side"><button id="rfFav" class="rf-btn" type="button" aria-label="Add to favourites" aria-pressed="false" title="Favourite">☆</button><div class="rf-volume"><span aria-hidden="true">🔊</span><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div></div>
@@ -929,6 +929,7 @@ rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val=
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
 function rfShow(ch,isRadio){
   currentIsRadio=isRadio;
+  document.body.classList.toggle('eagleRadioMode',!!isRadio);
   rf.classList.toggle('show',isRadio);
   now.style.display=isRadio?"none":"";
   if(isRadio){
@@ -4375,6 +4376,12 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .pppBadge img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6))}
 @media(max-width:560px){.pppBadge{width:104px;height:auto}}
 body.eaglePlaying #eagleMark{opacity:.92!important}
+/* Build 237: radio mode — eagle head lives in the station badge
+   (where the radio image was), not top-right of the picture.
+   A real station logo still overlays it when one exists. */
+body.eaglePlaying.eagleRadioMode #eagleMark,body.eagleRadioMode #eagleMark{opacity:0!important}
+.rf-logoWrap img.rf-eagle{background:transparent;padding:10px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+@media(max-width:640px){.rf-logoWrap img.rf-eagle{padding:8px}}
 body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 body.miniNowOn{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 .snowflake{opacity:.10!important;text-shadow:none!important;z-index:0!important}
