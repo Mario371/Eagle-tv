@@ -6,7 +6,13 @@ Free public TV & radio player built from open lists
 No account, no ads from Eagle TV — works on phones and smart TV
 browsers, updated daily.
 
-![Eagle TV](og-image.png)
+<p align="center">
+  <img src="docs/screenshots/tv.png" alt="Eagle TV on a TV / wide screen" width="720">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/phone.png" alt="Eagle TV on a phone" width="260">
+</p>
 
 **▶ Watch now:** https://eagle-tv.pages.dev/
 
