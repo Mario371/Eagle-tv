@@ -78,13 +78,18 @@ label{font-weight:800;display:block;margin-bottom:8px}
 
 <script>
 (function(){
-  var API='./api/remote';
+  var PN='https://ps.pndsn.com';
   var code='',token='',paired=false;
   var statusEl=document.getElementById('status'),status2=document.getElementById('status2');
   function say(m){statusEl.textContent=m;status2.textContent=m;}
-  function post(body){
-    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});});
+  function publish(msg){
+    var ch='eagle-tv-remote-'+code;
+    return fetch(PN+'/publish/demo/demo/0/'+ch+'/0/'+encodeURIComponent(JSON.stringify(msg)))
+      .then(function(r){if(!r.ok)throw new Error('relay HTTP '+r.status);return r.json();});
+  }
+  function subscribeOnce(tt){
+    var ch='eagle-tv-remote-'+code;
+    return fetch(PN+'/subscribe/demo/'+ch+'/0/'+tt).then(function(r){return r.json();});
   }
   var queue=[],sending=false;
   function send(cmd){
@@ -99,25 +104,38 @@ label{font-weight:800;display:block;margin-bottom:8px}
     if(sending||!queue.length)return;
     sending=true;
     var cmd=queue.shift();
-    post({action:'cmd',code:code,token:token,cmd:cmd}).then(function(){
-      sending=false;pump();
-    }).catch(function(e){
-      sending=false;
-      if(/expired/.test(e.message)){paired=false;say('Disconnected — session expired. Pair again with a new code.');document.getElementById('controls').classList.add('hidden');document.getElementById('pairCard').classList.remove('hidden');}
-      else pump();
-    });
+    publish({from:'phone',token:token,cmd:cmd}).then(function(){
+      sending=false;setTimeout(pump,60);
+    }).catch(function(e){sending=false;setTimeout(pump,400);});
   }
   document.getElementById('pairBtn').addEventListener('click',function(){
     code=document.getElementById('code').value.replace(/\D/g,'');
     if(code.length!==6){say('Type the 6 numbers from the TV first.');return;}
     say('Connecting…');
-    post({action:'pair',code:code}).then(function(j){
-      token=j.token;paired=true;
-      document.getElementById('pairCard').classList.add('hidden');
-      document.getElementById('controls').classList.remove('hidden');
-      say('Connected ✓ — phone is controlling Eagle on the TV.');
-      try{localStorage.setItem('eagleRemote',JSON.stringify({code:code,token:token}));}catch(e){}
-    }).catch(function(e){say('Could not connect: '+e.message+'. Check the code on the TV (it expires after 5 minutes).');});
+    token=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(20)),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    var deadline=Date.now()+12000;
+    subscribeOnce(0).then(function(first){
+      var tt=first[1];
+      publish({from:'phone',pair:true,token:token});
+      (function wait(){
+        if(Date.now()>deadline){say('No answer from TV. Check Eagle is open, code is fresh (5 minutes), then try again.');return;}
+        subscribeOnce(tt).then(function(res){
+          tt=res[1];
+          var msgs=res[0]||[];
+          for(var i=0;i<msgs.length;i++){
+            if(msgs[i]&&msgs[i].from==='tv'&&msgs[i].ack){
+              paired=true;
+              document.getElementById('pairCard').classList.add('hidden');
+              document.getElementById('controls').classList.remove('hidden');
+              say('Connected ✓ — phone is controlling Eagle on the TV.');
+              try{localStorage.setItem('eagleRemote',JSON.stringify({code:code,token:token}));}catch(e){}
+              return;
+            }
+          }
+          wait();
+        }).catch(function(){setTimeout(wait,600);});
+      })();
+    }).catch(function(e){say('Could not connect: '+e.message);});
   });
   document.querySelectorAll('[data-cmd]').forEach(function(b){
     b.addEventListener('click',function(){send({t:b.getAttribute('data-cmd')});if(navigator.vibrate)navigator.vibrate(8);});
@@ -131,7 +149,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     if(e.key==='Enter')document.getElementById('searchBtn').click();
   });
   document.getElementById('disconnectBtn').addEventListener('click',function(){
-    post({action:'disconnect',code:code,token:token}).catch(function(){});
+    publish({from:'phone',token:token,cmd:{t:'disconnect'}}).catch(function(){});
     paired=false;token='';
     try{localStorage.removeItem('eagleRemote');}catch(e){}
     document.getElementById('controls').classList.add('hidden');
@@ -188,12 +206,10 @@ label{font-weight:800;display:block;margin-bottom:8px}
     var saved=JSON.parse(localStorage.getItem('eagleRemote')||'null');
     if(saved&&saved.code&&saved.token){
       code=saved.code;token=saved.token;
-      post({action:'cmd',code:code,token:token,cmd:{t:'ping'}}).then(function(){
-        paired=true;
-        document.getElementById('pairCard').classList.add('hidden');
-        document.getElementById('controls').classList.remove('hidden');
-        say('Reconnected ✓');
-      }).catch(function(){});
+      paired=true;
+      document.getElementById('pairCard').classList.add('hidden');
+      document.getElementById('controls').classList.remove('hidden');
+      say('Reconnected ✓ (if TV does not respond, pair again)');
     }
   }catch(e){}
 })();

@@ -8036,12 +8036,12 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
    keys here. Normal TV remote keeps working — phone is extra.
    Relay is the free Pages Function /api/remote (polling). */
 (function(){
-  var API='./api/remote';
+  var PN='https://ps.pndsn.com';
   var code='',token='',pollTimer=null,after=0,paired=false,expiresAt=0;
   var cursor=null,cx=innerWidth/2,cy=innerHeight/2,hoverEl=null,hideTimer=null;
-  function post(body){
-    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});});
+  function publish(msg){
+    return fetch(PN+'/publish/demo/demo/0/eagle-tv-remote-'+code+'/0/'+encodeURIComponent(JSON.stringify(msg)))
+      .then(function(r){return r.json();}).catch(function(){});
   }
   function rand(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
   function makeCode(){var a=rand(4);return String(100000+(((a[0]<<16)|(a[1]<<8)|a[2])%900000));}
@@ -8122,8 +8122,8 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   var ui={};
   function setStatus(m){if(ui.status)ui.status.textContent=m;}
   function stop(msg){
-    if(pollTimer)clearInterval(pollTimer);pollTimer=null;
-    if(code&&token)post({action:'disconnect',code:code,token:token}).catch(function(){});
+    subActive=false;if(pollTimer)clearInterval(pollTimer);pollTimer=null;
+    if(code&&token)publish({from:'tv',ack:false,bye:true});
     code='';token='';paired=false;after=0;
     if(ui.codeEl)ui.codeEl.textContent='';
     if(ui.startBtn)ui.startBtn.hidden=false;
@@ -8131,26 +8131,40 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     setStatus(msg||'Phone remote off.');
     if(cursor)cursor.style.display='none';setHover(null);
   }
-  function poll(){
-    post({action:'poll',code:code,token:token,after:after}).then(function(j){
-      if(j.paired&&!paired){paired=true;setStatus('Phone connected ✓ — use the phone or the TV remote, both work.');if(ui.codeEl)ui.codeEl.textContent='✓';}
-      (j.cmds||[]).forEach(function(c){after=Math.max(after,c.seq);exec(c.cmd);});
-    }).catch(function(e){
-      if(/expired/.test(e.message))stop('Code/session expired — start again for a new code.');
-    });
-    if(!paired&&expiresAt&&Date.now()>expiresAt)stop('Code expired — start again for a new code.');
+  var subTT=0,subActive=false,lastCmdAt=0;
+  function subscribeLoop(){
+    if(!subActive)return;
+    fetch(PN+'/subscribe/demo/eagle-tv-remote-'+code+'/0/'+subTT)
+      .then(function(r){return r.json();})
+      .then(function(res){
+        if(!subActive)return;
+        subTT=res[1];
+        (res[0]||[]).forEach(function(m){
+          if(!m||m.from!=='phone')return;
+          if(m.pair&&!paired){
+            if(Date.now()>expiresAt)return;
+            token=m.token;paired=true;lastCmdAt=Date.now();
+            setStatus('Phone connected ✓ — use the phone or the TV remote, both work.');
+            if(ui.codeEl)ui.codeEl.textContent='✓';
+            publish({from:'tv',ack:true});
+            return;
+          }
+          if(paired&&m.token===token&&m.cmd){lastCmdAt=Date.now();exec(m.cmd);}
+        });
+        if(!paired&&expiresAt&&Date.now()>expiresAt){stop('Code expired — start again for a new code.');return;}
+        if(paired&&Date.now()-lastCmdAt>30*60*1000){stop('Phone remote expired after 30 minutes idle.');return;}
+        subscribeLoop();
+      })
+      .catch(function(){if(subActive)setTimeout(subscribeLoop,800);});
   }
   function start(){
-    code=makeCode();token=makeToken();after=0;paired=false;expiresAt=Date.now()+5*60*1000;
-    setStatus('Starting…');
-    post({action:'create',code:code,token:token}).then(function(){
-      if(ui.codeEl)ui.codeEl.textContent=code;
-      if(ui.startBtn)ui.startBtn.hidden=true;
-      if(ui.stopBtn)ui.stopBtn.hidden=false;
-      setStatus('On your phone open eagle-tv.pages.dev/remote.html and type this code. Code lasts 5 minutes.');
-      if(pollTimer)clearInterval(pollTimer);
-      pollTimer=setInterval(poll,350);poll();
-    }).catch(function(e){setStatus('Could not start: '+e.message);});
+    code=makeCode();token='';after=0;paired=false;subTT=0;
+    expiresAt=Date.now()+5*60*1000;
+    if(ui.codeEl)ui.codeEl.textContent=code;
+    if(ui.startBtn)ui.startBtn.hidden=true;
+    if(ui.stopBtn)ui.stopBtn.hidden=false;
+    setStatus('On your phone open eagle-tv.pages.dev/remote.html and type this code. Code lasts 5 minutes.');
+    subActive=true;subscribeLoop();
   }
   function build(){
     var panel=document.getElementById('settingsPanel');
