@@ -1,8 +1,12 @@
 # Eagle TV 🦅 — Free TV Channels & Radio From Around the World
 
-Watch free public TV channels and listen to free radio stations from
-around the world. No subscription, no account, no ads — just free
-channels and radio, updated daily.
+Free public TV & radio player built from open lists
+([iptv-org](https://github.com/iptv-org/iptv),
+[Free-TV](https://github.com/Free-TV/IPTV) and Radio Browser).
+No account, no ads from Eagle TV — works on phones and smart TV
+browsers, updated daily.
+
+![Eagle TV](og-image.png)
 
 **▶ Watch now:** https://eagle-tv.pages.dev/
 
@@ -11,18 +15,19 @@ channels and radio, updated daily.
 **Backup links:** https://eagle-tv.netlify.app/ ·
 https://mario371.github.io/Eagle-tv/ (GitHub Pages)
 
+**☕ Support:** https://buymeacoffee.com/eagletv
+
 ## What you get
 
 - **12,800+ free TV channels and radio stations** in country drop-downs,
   or browse by category (News, Sport, Movies, Kids, Music…)
-- **▶ YouTube Live / Twitch** — search-only tabs: search by name
-  (YouTube has a Live only option), results play inside Eagle TV
+- **▶ YouTube Live / Twitch** — search-only tabs: search by name —
+  results play inside Eagle TV
   through each service's own embedded player; pasted links play too
-- **✓ Verified tier** — Albanian, Kosovo, Italy and UK channels, plus
-  Albania/Kosovo/Italy/UK/Montenegro radio, proven live on the daily
-  check carry a Verified badge; Channel Up/Down zap sticks to verified
-  channels by default (footer Zap: Stable/All toggle), while search,
-  roulette and number jump reach every channel
+- **✓ Verified tier** — channels proven live on the daily check carry a
+  Verified badge; Channel Up/Down zap sticks to verified channels by
+  default (Settings → Zap: Stable/All), while search, roulette and
+  number jump reach every channel
 - **Radio that plays** — priority-country stations are picked per country,
   HTTPS-first (browsers block plain-HTTP radio), only stations whose
   Radio Browser health check passed with no SSL error, health-checked
@@ -33,15 +38,16 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
   Germany, France, Spain and the United States
 - **Backup streams** — duplicate copies of a channel merge into one entry;
   if the main stream fails, the player tries a backup automatically
-- **Health checks** — Albanian/Kosovo/Italy/UK/Montenegro channels and
-  priority-country radio stations proven dead three daily builds
-  running are hidden until they recover; dead logos are cleaned with
+- **Health checks** — channels proven dead three daily builds running
+  are hidden until they recover; dead logos are cleaned with
   fallbacks; dead-channel auto-skip and auto-reconnect everywhere else
-- **Favourites, recently watched, pinned countries, continue watching**
+- **Favourites, recently watched and pinned countries**
   and country memory (opens where you left off, no IP lookup, nothing
   sent anywhere)
-- **12 themes** including Classic Gold, Daylight Studio, Adriatic Dusk,
-  Velvet Opera, High-Contrast, Synthwave and System auto light/dark
+- **13 themes** including Classic Gold, Liquid Glass, Daylight Studio,
+  Adriatic Dusk, Velvet Opera, High-Contrast, Synthwave and System
+  auto light/dark, plus an ambilight glow behind the picture on wide
+  screens
 - **Live Signal info** (resolution, fps, bitrate, buffer), Cinema/dim,
   Picture-in-Picture, lock-screen controls,
   share channel links, and paste/upload your own M3U
