@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 📂 Own playlist Load always answers (build 243, Ed reported
+  2026-12-26): pressing Load my link could look like nothing
+  happened — empty/invalid links were silent and errors only
+  showed far from the drawer. Now every press answers in the
+  drawer: loading, success with channel count, or a plain
+  reason (paste a full link, web page not a playlist, no
+  channels found, site blocked reading it/CORS, http:// link
+  blocked by the browser, error code, or timeout), with
+  Eagle channels unchanged on failure. Pasted forms are
+  tidied: missing https://, quotes/text around the link, and
+  GitHub blob page links become the raw playlist link;
+  http:// links try their https:// version. Enter in the
+  box loads too. Playlist still stays on the device, not
+  uploaded. Main player only; Lite untouched.
+
 - 🛡️ Child safety, no adult channels (build 242, Ed asked
   2026-12-26): the daily builder now hard-filters adult
   channels by name in English and the other Eagle languages,

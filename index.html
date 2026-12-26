@@ -2373,7 +2373,7 @@ function loadText(text,label){
   }
   try{resolveSharedLink();}catch(e){}
   if(label){
-    document.getElementById('ownStatus').textContent=label+": "+channels.length.toLocaleString("en-GB")+" channels loaded.";
+    document.getElementById('ownStatus').textContent="✅ "+label+": "+channels.length.toLocaleString("en-GB")+" channels loaded. It stays on this device and is not uploaded anywhere.";
     const back=document.getElementById('backToEagleBtn');if(back)back.hidden=false;
     const drawer=document.getElementById('ownDrawer');
     if(drawer){drawer.hidden=false;drawer.classList.add('open');}
@@ -2401,15 +2401,74 @@ async function fetchPlaylistText(url){
     if(timer)clearTimeout(timer);
   }
 }
-async function load(url){
+/* 📂 Own playlist link (build 243, Ed reported Load did nothing):
+   every press answers in the drawer itself — loading, success
+   count, or a plain reason. Common pasted forms are tidied:
+   missing https://, quotes/text around the link, and GitHub
+   "blob" page links (which serve a web page, not the playlist)
+   become the raw file link. The playlist stays on this device. */
+function ownStatus(msg){
+  const el=document.getElementById('ownStatus');
+  if(el)el.textContent=msg;
+}
+function normaliseOwnLink(raw){
+  let u=String(raw||"").trim().replace(/^[\"'<\s]+|[\">\s]+$/g,"");
+  const found=u.match(/https?:\/\/[^\s"'<>]+/i);
+  if(found)u=found[0].replace(/[),.;]+$/,"");
+  if(!u)return "";
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)){
+    if(/^[\w-]+(\.[\w-]+)+([\/?#:]|$)/.test(u))u="https://"+u;
+    else return "";
+  }
+  let url;
+  try{url=new URL(u);}catch(e){return "";}
+  if(url.protocol!=="http:"&&url.protocol!=="https:")return "";
+  if(/(^|\.)github\.com$/i.test(url.hostname)){
+    const m=url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+    if(m)return "https://raw.githubusercontent.com/"+m[1]+"/"+m[2]+"/"+m[3];
+  }
+  return url.href;
+}
+async function load(rawUrl){
+  const status=document.getElementById('ownStatus');
+  const btn=document.getElementById('loadOwn');
+  const input=document.getElementById('own');
+  const url=normaliseOwnLink(rawUrl);
+  if(!url){
+    ownStatus("⚠️ Paste a full M3U link first — it should look like https://example.com/list.m3u — then press Load my link. Your Eagle TV channels are unchanged.");
+    if(input)input.focus();
+    return;
+  }
   const gen=++loadGeneration;
+  const wasHttp=/^http:\/\//i.test(url)&&location.protocol==="https:";
+  const fetchUrl=wasHttp?url.replace(/^http:/i,"https:"):url;
+  ownStatus("⏳ Loading your playlist link…");
   now.textContent="Loading channels…";
+  if(btn){btn.disabled=true;btn.dataset.gen=String(gen);btn.dataset.label=btn.textContent;btn.textContent="Loading…";}
   try{
-    const text=await fetchPlaylistText(url);
+    const text=await fetchPlaylistText(fetchUrl);
     if(gen!==loadGeneration)return;
-    if(!loadText(text,"Your playlist"))throw new Error("no channels");
+    if(!loadText(text,"Your playlist")){
+      const looksHtml=/^\s*(<!doctype|<html)/i.test(text||"");
+      ownStatus(looksHtml
+        ?"⚠️ That link opened a web page, not an M3U playlist. Use the direct/raw playlist link, or upload the M3U file instead. Your Eagle TV channels are unchanged."
+        :"⚠️ No channels found at that link — it may not be an M3U playlist. Check the link, or upload the M3U file instead. Your Eagle TV channels are unchanged.");
+      now.textContent="Select a channel";
+      return;
+    }
+    /* loadText set the success count in the drawer. */
   }catch(e){
-    if(gen===loadGeneration)now.textContent="Could not load that link. Check it and try again.";
+    if(gen!==loadGeneration)return;
+    const msg=String(e&&e.message||"");
+    let why;
+    if(e&&e.name==="AbortError")why="the link took too long to answer (over 15 seconds)";
+    else if(/^fetch failed (\d+)$/.test(msg))why="the link answered with error "+msg.replace("fetch failed ","")+" — it may be wrong or removed";
+    else if(wasHttp)why="browsers block http:// links inside Eagle TV, and the https:// version did not answer either — use an https:// link or upload the M3U file";
+    else why="the site blocked Eagle TV from reading it (CORS), or the link is unreachable — many playlist sites block this. Uploading the M3U file always works";
+    ownStatus("⚠️ Could not load that link: "+why+". Your Eagle TV channels are unchanged.");
+    now.textContent="Select a channel";
+  }finally{
+    if(btn&&btn.dataset.gen===String(gen)){btn.disabled=false;if(btn.dataset.label)btn.textContent=btn.dataset.label;}
   }
 }
 async function loadDefault(){
@@ -2464,9 +2523,11 @@ document.getElementById('q').addEventListener('keydown',e=>{
 (function(){const b=document.getElementById('clearSearchBtn');
   if(b)b.onclick=()=>clearSearch(true);clearSearchSync();})();
 document.getElementById('loadOwn').onclick=()=>{
-  const u=document.getElementById('own').value.trim();
-  if(u)load(u);
+  load(document.getElementById('own').value);
 };
+document.getElementById('own').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();load(e.target.value);}
+});
 (function(){const b=document.getElementById('backToEagleBtn');
   if(b)b.onclick=()=>{b.hidden=true;
     const q=document.getElementById('q');if(q)q.value="";
