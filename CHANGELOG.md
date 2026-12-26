@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🎧 Continuous quiet drums (build 227): Ed asked Claude,
+  who advised against build 226's fade to silence (it draws
+  attention and could sound like the news ended). Same
+  original drums melody, now a seamless 14s loop with the
+  last 2s crossfaded into the first 2s — continuous, no
+  silence gap, no hard cut. Low steady level in the player
+  (50%, ducking to 20% under the presenter, who stays
+  full), fading out once only when the bulletin stops.
+  No slider. Main only; Lite untouched.
+
 - 🎧 Softer drums loop (build 226): Ed asked for the
   standby/Listen drums to fade slowly to silence and back
   instead of cutting at the loop point, and a bit softer.

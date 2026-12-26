@@ -4883,12 +4883,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   window.__eaglePlaybackAudio=function(){setAudioSession('playback');};
   window.__eagleMediaAudio=function(){setAudioSession('playback');};
   window.__eagleRestoreMediaAudio=function(){setAudioSession('playback');};
-  /* Fixed balanced levels: presenter full; drums softer at
-     55%, ducking to about 25% (55% x 45%) while she/he
-     speaks. The drums MP3 itself fades in over its first
-     2.5s and out to silence over its last 2.5s (build 226),
-     so the loop breathes instead of cutting hard. */
-  function musicTarget(){return ducked?0.55*0.45:0.55;}
+  /* Fixed balanced levels (build 227, Claude's advice, Ed
+     approved): presenter full; original drums continuous at
+     a low steady 50%, ducking to 20% (50% x 40%) while
+     she/he speaks — well below the voice. The drums file
+     itself is a seamless 14s loop: its last 2s crossfade
+     into its first 2s, so there is no silence gap and no
+     hard cut at the join (replacing build 226's fade to
+     silence, which could sound like the news had ended).
+     The only fade out is once, when the bulletin stops. */
+  function musicTarget(){return ducked?0.5*0.4:0.5;}
   function fadeMusic(to,ms){
     if(!musicAudio)return;
     clearInterval(musicFadeTimer);
@@ -4932,11 +4936,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!musicOn&&(!musicAudio||musicAudio.paused))return;
     musicOn=false;
     if(musicAudio&&!musicAudio.paused){
-      fadeMusic(0,450);
+      /* Fade out once, gently, only when the bulletin ends. */
+      fadeMusic(0,1200);
       clearTimeout(musicStopTimer);
       musicStopTimer=setTimeout(function(){
         if(!musicWanted&&musicAudio){try{musicAudio.pause();}catch(e){}}
-      },480);
+      },1250);
     }
   }
   window.__eagleStopStandbyMusic=stopMusic;
