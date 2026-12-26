@@ -1,18 +1,18 @@
 {
- "built_at": "2026-12-26T18:27:26Z",
- "build_id": "20261226-1827-2b7069",
- "total": 12798,
+ "built_at": "2026-12-26T18:30:13Z",
+ "build_id": "20261226-1830-2eaecd",
+ "total": 12801,
  "tv": 9662,
- "radio": 3136,
+ "radio": 3139,
  "countries": 207,
  "healthy": true,
- "added": 51,
- "removed": 50,
+ "added": 6,
+ "removed": 3,
  "health": {
   "scope": "priority",
   "probed": 621,
-  "passed": 536,
-  "temporarily_failing": 74,
+  "passed": 537,
+  "temporarily_failing": 73,
   "awaiting_confirmation": 11,
   "hidden_dead": 71
  }
