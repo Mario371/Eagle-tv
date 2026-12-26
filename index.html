@@ -2411,6 +2411,47 @@ function ownStatus(msg){
   const el=document.getElementById('ownStatus');
   if(el)el.textContent=msg;
 }
+/* 📂 Single stream link (build 244, Ed pasted a Bluesky .m3u8):
+   some links are one channel's HLS stream, not a channel list.
+   Detect the stream manifest and load it as one channel instead
+   of "no channels found". */
+function isHlsStreamManifest(text){
+  const t=String(text||"");
+  return /#EXT-X-STREAM-INF/i.test(t)||/#EXT-X-TARGETDURATION/i.test(t)||
+    (/#EXT-X-MEDIA-SEQUENCE/i.test(t)&&/#EXTINF:\s*[\d.]+/i.test(t));
+}
+function streamNameFromUrl(url){
+  try{
+    const u=new URL(url);
+    const generic=/^(playlist|index|live|stream|master|video|audio|chunklist|manifest|hls|tv|channel|main|default)$/i;
+    const segs=u.pathname.split('/').filter(Boolean)
+      .map(s=>{try{return decodeURIComponent(s);}catch(e){return s;}})
+      .map(s=>s.replace(/\.(m3u8?|mpd|ts)$/i,""));
+    for(let i=segs.length-1;i>=0;i--){
+      const s=segs[i].trim();
+      if(s&&!generic.test(s)&&!/^\d+$/.test(s)){
+        return s.replace(/[-_]+/g," ").replace(/\s+/g," ").trim()
+          .replace(/\b\w/g,c=>c.toUpperCase());
+      }
+    }
+    const host=u.hostname.replace(/^www\./i,"").split('.')[0];
+    return host?host.replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()):"My channel";
+  }catch(e){return "My channel";}
+}
+function loadSingleStream(url,note){
+  const name=streamNameFromUrl(url);
+  channels=[{name,grp:"My Channels",url,logo:"",tvgId:"",tvgName:"",
+    backups:[],source:"user",backupSources:[],verified:false,category:""}];
+  try{render();if(!list.children.length)renderFallback();}
+  catch(e){try{renderFallback();}catch(_){}}
+  if(!/^\s*▶/.test(now.textContent||""))now.textContent="Select a channel";
+  ownStatus("✅ 1 channel loaded: "+name+" — that link is a single stream, not a channel list. "+
+    (note?note+" ":"")+"Press the channel to play it. It stays on this device and is not uploaded anywhere.");
+  const back=document.getElementById('backToEagleBtn');if(back)back.hidden=false;
+  const drawer=document.getElementById('ownDrawer');
+  if(drawer){drawer.hidden=false;drawer.classList.add('open');}
+  return 1;
+}
 function normaliseOwnLink(raw){
   let u=String(raw||"").trim().replace(/^[\"'<\s]+|[\">\s]+$/g,"");
   const found=u.match(/https?:\/\/[^\s"'<>]+/i);
@@ -2448,6 +2489,10 @@ async function load(rawUrl){
   try{
     const text=await fetchPlaylistText(fetchUrl);
     if(gen!==loadGeneration)return;
+    if(isHlsStreamManifest(text)&&!parse(text||"",'user').length){
+      loadSingleStream(fetchUrl);
+      return;
+    }
     if(!loadText(text,"Your playlist")){
       const looksHtml=/^\s*(<!doctype|<html)/i.test(text||"");
       ownStatus(looksHtml
@@ -2465,6 +2510,12 @@ async function load(rawUrl){
     else if(/^fetch failed (\d+)$/.test(msg))why="the link answered with error "+msg.replace("fetch failed ","")+" — it may be wrong or removed";
     else if(wasHttp)why="browsers block http:// links inside Eagle TV, and the https:// version did not answer either — use an https:// link or upload the M3U file";
     else why="the site blocked Eagle TV from reading it (CORS), or the link is unreachable — many playlist sites block this. Uploading the M3U file always works";
+    /* A direct .m3u8 stream link can still be tried as one
+       channel even when the site blocks reading it first. */
+    if(/\.m3u8($|[?#])/i.test(fetchUrl)&&!/^fetch failed 404$/.test(msg)){
+      loadSingleStream(fetchUrl,"Eagle TV could not check the link first ("+why+"), so it may not play.");
+      return;
+    }
     ownStatus("⚠️ Could not load that link: "+why+". Your Eagle TV channels are unchanged.");
     now.textContent="Select a channel";
   }finally{

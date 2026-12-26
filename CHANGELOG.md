@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 📂 Single stream link loads as one channel (build 244, Ed
+  pasted a Bluesky .m3u8 2026-12-26): some pasted links are
+  one channel's HLS stream, not a channel list, and found
+  0 channels. Now a stream manifest (EXT-X-STREAM-INF /
+  TARGETDURATION / segments) loads as one channel in
+  My Channels, named from the link (e.g. Bluesky Live),
+  playing through the normal HLS path. A direct .m3u8 link
+  that blocks reading (CORS) is still added as one channel
+  to try, with a plain note it may not play. Channel lists
+  unchanged. Main player only; Lite untouched.
+
 - 📂 Own playlist Load always answers (build 243, Ed reported
   2026-12-26): pressing Load my link could look like nothing
   happened — empty/invalid links were silent and errors only
