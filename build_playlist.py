@@ -2614,7 +2614,7 @@ NEWS_VOICE_STYLE = {
     "female-low": {"rate": "-12%", "pitch": "-10Hz", "volume": "-8%"},
     "male-low": {"rate": "-10%", "pitch": "-6Hz", "volume": "-8%"},
 }
-AUDIO_STYLE_VERSION = "v3-warmer-gb"
+AUDIO_STYLE_VERSION = "v4-speech-prep"
 VOICE_TEST_LINE = ("Good evening, and welcome to Eagle TV News. "
                    "Here are today's headlines, from around the world... "
                    "And later, the sport, with all the latest results.")
@@ -2642,16 +2642,142 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
                  "tr": ("ve", "yüzde")}
 
+# Spoken currency / decimal words per UI language (plural, singular).
+_SPEECH_CURRENCY = {
+    "en": {"£": ("pounds", "pound"), "€": ("euros", "euro"), "$": ("dollars", "dollar")},
+    "sq": {"£": ("paund", "paund"), "€": ("euro", "euro"), "$": ("dollarë", "dollar")},
+    "it": {"£": ("sterline", "sterlina"), "€": ("euro", "euro"), "$": ("dollari", "dollaro")},
+    "de": {"£": ("Pfund", "Pfund"), "€": ("Euro", "Euro"), "$": ("Dollar", "Dollar")},
+    "fr": {"£": ("livres", "livre"), "€": ("euros", "euro"), "$": ("dollars", "dollar")},
+    "es": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
+    "tr": {"£": ("sterlin", "sterlin"), "€": ("euro", "euro"), "$": ("dolar", "dolar")},
+}
+_SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
+                   "fr": "virgule", "es": "coma", "tr": "virgül"}
+_SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
+    "en": {"k": "thousand", "m": "million", "bn": "billion"},
+    "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
+    "it": {"k": "mila", "m": "milioni", "bn": "miliardi"},
+    "de": {"k": "Tausend", "m": "Millionen", "bn": "Milliarden"},
+    "fr": {"k": "mille", "m": "millions", "bn": "milliards"},
+    "es": {"k": "mil", "m": "millones", "bn": "mil millones"},
+    "tr": {"k": "bin", "m": "milyon", "bn": "milyar"},
+}
+
+def _expand_abbreviations(text, lang):
+    """Expand only abbreviations whose meaning is safe in context."""
+    if lang == "en":
+        # St = Saint only before a capitalised name (St Albans, St. Paul);
+        # Street only after a capitalised word at a clause end (Downing St.).
+        text = re.sub(r"\bSt\.?\s+(?=[A-Z][a-z])", "Saint ", text)
+        text = re.sub(r"(?<=\w{2})\s+St\.(?=\s*(?:[,.;:!?]|$))", " Street", text)
+        text = re.sub(r"\bDr\.?\s+(?=[A-Z])", "Doctor ", text)
+        text = re.sub(r"\bProf\.?\s+(?=[A-Z])", "Professor ", text)
+        text = re.sub(r"\bMr\.?\s+(?=[A-Z])", "Mister ", text)
+        text = re.sub(r"\bMrs\.?\s+(?=[A-Z])", "Missus ", text)
+        text = re.sub(r"\bMs\.?\s+(?=[A-Z])", "Miz ", text)
+        text = re.sub(r"(?<=\w{2})\s+Jr\.?(?=\s*(?:[,.;:!?]|$))", " Junior", text)
+        text = re.sub(r"(?<=\w{2})\s+Sr\.?(?=\s*(?:[,.;:!?]|$))", " Senior", text)
+        text = re.sub(r"\bNo\.\s*(?=\d)", "number ", text)
+        text = re.sub(r"\bapprox\.\s*", "approximately ", text, flags=re.I)
+        text = re.sub(r"\be\.g\.\s*", "for example, ", text, flags=re.I)
+        text = re.sub(r"\bi\.e\.\s*", "that is, ", text, flags=re.I)
+        text = re.sub(r"\betc\.", "et cetera", text, flags=re.I)
+        text = re.sub(r"\bvs\.?\s+", "versus ", text, flags=re.I)
+        text = re.sub(r"\bdept\.\s*", "department ", text, flags=re.I)
+        text = re.sub(r"\bgovt\.?\b", "government", text, flags=re.I)
+    elif lang == "sq":
+        text = re.sub(r"\bDr\.?\s+(?=[A-ZËÇ])", "Doktor ", text)
+        text = re.sub(r"\bp\.sh\.\s*", "për shembull, ", text, flags=re.I)
+        text = re.sub(r"\betj\.", "e të tjera", text, flags=re.I)
+    elif lang == "it":
+        text = re.sub(r"\bDott\.\s+(?=[A-Z])", "Dottore ", text)
+        text = re.sub(r"\bSig\.ra\s+(?=[A-Z])", "Signora ", text)
+        text = re.sub(r"\bSig\.\s+(?=[A-Z])", "Signor ", text)
+        text = re.sub(r"\bca\.\s*(?=\d)", "circa ", text, flags=re.I)
+        text = re.sub(r"\becc\.", "eccetera", text, flags=re.I)
+    elif lang == "de":
+        text = re.sub(r"\bDr\.\s+(?=[A-ZÄÖÜ])", "Doktor ", text)
+        text = re.sub(r"\bca\.\s*(?=\d)", "circa ", text, flags=re.I)
+        text = re.sub(r"\bbzw\.\s*", "beziehungsweise ", text, flags=re.I)
+        text = re.sub(r"\bz\.B\.\s*", "zum Beispiel, ", text)
+    elif lang == "fr":
+        text = re.sub(r"\bDr\.?\s+(?=[A-ZÀ-Þ])", "Docteur ", text)
+        text = re.sub(r"\bMme\.?\s+(?=[A-ZÀ-Þ])", "Madame ", text)
+        text = re.sub(r"\bM\.\s+(?=[A-ZÀ-Þ])", "Monsieur ", text)
+        text = re.sub(r"\benv\.\s*(?=\d)", "environ ", text, flags=re.I)
+    elif lang == "es":
+        text = re.sub(r"\bDr\.?\s+(?=[A-ZÁÉÍÓÚÑ])", "Doctor ", text)
+        text = re.sub(r"\bDra\.?\s+(?=[A-ZÁÉÍÓÚÑ])", "Doctora ", text)
+        text = re.sub(r"\bSra\.?\s+(?=[A-ZÁÉÍÓÚÑ])", "Señora ", text)
+        text = re.sub(r"\bSr\.?\s+(?=[A-ZÁÉÍÓÚÑ])", "Señor ", text)
+        text = re.sub(r"\baprox\.\s*", "aproximadamente ", text, flags=re.I)
+    elif lang == "tr":
+        text = re.sub(r"\bDr\.?\s+(?=[A-ZÇĞİÖŞÜ])", "Doktor ", text)
+        text = re.sub(r"\bSn\.\s+(?=[A-ZÇĞİÖŞÜ])", "Sayın ", text)
+        text = re.sub(r"\bvb\.", "ve benzeri", text, flags=re.I)
+    return text
+
 def _clean_speech(text, lang="en"):
     """Make headline text sound spoken, not read off a page."""
     and_word, percent_word = _SPEECH_WORDS.get(lang, _SPEECH_WORDS["en"])
-    text = re.sub(r"https?://\S+|www\.\S+", "", str(text))
+    currency = _SPEECH_CURRENCY.get(lang, _SPEECH_CURRENCY["en"])
+    scale = _SPEECH_SCALE.get(lang, _SPEECH_SCALE["en"])
+    text = html_lib.unescape(str(text))
+    text = re.sub(r"https?://\S+|www\.\S+", "", text)
+    text = _expand_abbreviations(text, lang)
+    # Currency before/after the amount, with optional k/m/bn scale.
+    def _money(m):
+        sym, num, suf = m.group(1), m.group(2), (m.group(3) or "").lower()
+        plural, singular = currency[sym]
+        word = singular if num in ("1", "1.0", "1,0") and not suf else plural
+        num = num.replace(".", "\ue000")
+        return num + (" " + scale[suf] if suf else "") + " " + word
+    text = re.sub(r"([£€$])\s*(\d[\d.,]*\d|\d)\s*(bn|m|k)?\b", _money, text, flags=re.I)
+    def _money_after(m):
+        num, sym = m.group(1), m.group(2)
+        plural, singular = currency[sym]
+        return num.replace(".", "\ue000") + " " + (singular if num in ("1", "1.0", "1,0") else plural)
+    text = re.sub(r"(\d[\d.,]*\d|\d)\s*([£€$])", _money_after, text)
     text = text.replace("&", " " + and_word + " ").replace("|", ", ")
-    text = re.sub(r"\b(\d+)\s*%", r"\1 " + percent_word, text)
+    text = re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"\1 " + percent_word, text)
     if lang == "tr":  # Turkish writes %5, spoken "yüzde 5"
-        text = re.sub(r"%(\d+)", percent_word + r" \1", text)
-    text = re.sub(r"\s+", " ", text).strip(" -–—")
+        text = re.sub(r"%(\d+(?:[.,]\d+)?)", percent_word + r" \1", text)
+    # Decimals spoken naturally; grouped thousands (1,250) are left for
+    # the voice, which reads them correctly. Dates/versions (a.b.c) stay.
+    dec = _SPEECH_DECIMAL.get(lang, "point")
+    text = re.sub(r"(?<!\d)(?<!\d\.)(\d+)\.(\d+)(?!\.\d)(?!\d)",
+                  lambda m: m.group(1) + " " + dec + " " + m.group(2), text)
+    if lang != "en":  # comma decimals in most other UI languages
+        text = re.sub(r"(?<!\d)(\d+),(\d{1,2})(?!\d)",
+                      lambda m: m.group(1) + " " + dec + " " + m.group(2), text)
+    text = text.replace("\ue000", ".")
+    # Brackets/quotes become pauses, not spoken symbols; meaning kept.
+    text = re.sub(r"\s*[\(\[\{]\s*", ", ", text)
+    text = re.sub(r"\s*[\)\]\}]\s*", ", ", text)
+    text = re.sub(r"[“”«»„]", "", text)
+    text = re.sub(r"(?<=\s)'([^']{2,})'(?=[\s,.;:!?]|$)", r"\1", text)
+    text = text.replace("…", "...").replace("—", ", ").replace("–", " - ")
+    text = re.sub(r"\s*;\s*", ", ", text)
+    text = re.sub(r"([!?.,])\1+", r"\1", text)  # !! ?? .. -> single
+    text = re.sub(r"\s*,\s*(?:,\s*)+", ", ", text)
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    text = re.sub(r"\s+", " ", text).strip(" -–—,;")
     return text
+
+def _add_breath(text, threshold=120):
+    """Insert one ellipsis breath near the middle of a long clause."""
+    if len(text) <= threshold or "..." in text:
+        return text
+    mid = len(text) // 2
+    best = None
+    for m in re.finditer(r",\s+|\s+-\s+", text):
+        if 40 < m.start() < len(text) - 40:
+            if best is None or abs(m.start() - mid) < abs(best.start() - mid):
+                best = m
+    if best is None:
+        return text
+    return text[:best.start()].rstrip(" ,-") + "... " + text[best.end():].lstrip()
 
 def _speech_text(title, summary, source=None, lang="en"):
     """Mirror the player's spoken text: title and summary only.
@@ -2663,13 +2789,14 @@ def _speech_text(title, summary, source=None, lang="en"):
     """
     parts = []
     if title:
-        parts.append(_clean_speech(title, lang).rstrip("."))
+        parts.append(_add_breath(_clean_speech(title, lang), 110).rstrip("."))
     if summary:
-        sm = _clean_speech(summary, lang)
+        sm = _add_breath(_clean_speech(summary, lang), 170)
         if len(sm) > 260:
             sm = re.sub(r"\s+\S*$", "", sm[:257]) + "…"
         parts.append(sm.rstrip("."))
     return "... ".join(parts) + "." if parts else ""
+
 
 def render_news_audio(base_dir):
     """Pre-render neural MP3s for every headline in shards/news.json.
