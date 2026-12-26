@@ -2570,6 +2570,27 @@ NEWS_LANGS = {
         "welcome": ("Bine ați venit la știrile Eagle TV. Iată titlurile de astăzi din toată lumea.",
                     "Și mai târziu, sportul, cu cele mai recente rezultate."),
     },
+    # Build 216 (Ed, 2026-12-26): Ukrainian, 11th language.
+    # Verified 2026-12-26: Ukrinform + section feeds (XSPORT,
+    # Ekonomichna Pravda, Mezha, Life Pravda) answered 200 by
+    # curl with real RSS; DW Ukrainian rss-ukr-all checked by
+    # Feeder ~1h before; BBC Ukrainian follows the BBC World
+    # Service feeds.bbci.co.uk/<service>/rss.xml pattern (local
+    # curl blocked by egress proxy). Builder keeps previous
+    # shard if <2 sources answer, player falls back to English.
+    "uk": {
+        "world": "Світові новини",
+        "sources": [(102, "BBC News Україна", "https://feeds.bbci.co.uk/ukrainian/rss.xml"),
+                    (103, "DW українською", "https://rss.dw.com/rdf/rss-ukr-all"),
+                    (104, "Укрінформ", "https://www.ukrinform.ua/rss/block-lastnews")],
+        "sections": [(108, "Спорт", [("XSPORT", "https://xsport.ua/rss")]),
+                     (109, "Економіка", [("Економічна правда", "https://www.epravda.com.ua/rss/")]),
+                     (110, "Технології", [("Межа", "https://mezha.media/feed/")]),
+                     (111, "Культура", [("Life Pravda", "https://life.pravda.com.ua/rss/")])],
+        "voices": {"female": "uk-UA-PolinaNeural", "male": "uk-UA-OstapNeural"},
+        "welcome": ("Ласкаво просимо до новин Eagle TV. Ось сьогоднішні заголовки з усього світу.",
+                    "А пізніше — спорт, з останніми результатами."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2709,7 +2730,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
                  "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة"),
                  "ru": ("и", "процентов"),
-                 "ro": ("și", "la sută")}
+                 "ro": ("și", "la sută"),
+                 "uk": ("і", "відсотків")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2723,10 +2745,11 @@ _SPEECH_CURRENCY = {
     "ar": {"£": ("جنيهات", "جنيه"), "€": ("يورو", "يورو"), "$": ("دولارات", "دولار")},
     "ru": {"£": ("фунтов", "фунт"), "€": ("евро", "евро"), "$": ("долларов", "доллар")},
     "ro": {"£": ("lire sterline", "liră sterlină"), "€": ("euro", "euro"), "$": ("dolari", "dolar")},
+    "uk": {"£": ("фунтів", "фунт"), "€": ("євро", "євро"), "$": ("доларів", "долар")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă"}
+                   "ro": "virgulă", "uk": "кома"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2738,6 +2761,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "ar": {"k": "ألف", "m": "مليون", "bn": "مليار"},
     "ru": {"k": "тысяч", "m": "миллионов", "bn": "миллиардов"},
     "ro": {"k": "mii", "m": "milioane", "bn": "miliarde"},
+    "uk": {"k": "тисяч", "m": "мільйонів", "bn": "мільярдів"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2820,6 +2844,16 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"\betc\.", "și așa mai departe", text, flags=re.I)
         text = re.sub(r"(?<!\w)mil\.", "milioane", text, flags=re.I)
         text = re.sub(r"(?<!\w)mld\.", "miliarde", text, flags=re.I)
+    elif lang == "uk":
+        text = re.sub(r"(?<!\w)м\.\s*(?=[А-ЯІЇЄҐ])", "місто ", text)
+        text = re.sub(r"(?<!\w)вул\.\s*(?=[А-ЯІЇЄҐ])", "вулиця ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)проф\.\s*(?=[А-ЯІЇЄҐ])", "професор ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)д-р\s+(?=[А-ЯІЇЄҐ])", "доктор ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)т\.\s*д\.", "і так далі", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млн\b", "мільйонів", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млрд\b", "мільярдів", text, flags=re.I)
+        text = re.sub(r"(?<!\w)тис\.", "тисяч", text, flags=re.I)
+        text = re.sub(r"(?<!\w)грн\b", "гривень", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):

@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Ukrainian, 11th language (build 216): Ed approved
+  Ukrainian after Romanian. Full Ukrainian UI in the main
+  player and phone remote (every translation key,
+  parity-checked vs English), auto-detected from the device
+  language and pickable in Settings (Українська),
+  left-to-right; Ukrainian channels already sorted top via
+  device region. Ukrainian news shard (shards/news-uk.json)
+  from BBC News Україна, DW українською and Укрінформ with
+  Спорт/Економіка/Технології/Культура sections, free edge-tts
+  presenters Polina (female) and Ostap (male), Ukrainian
+  speech prep. Spoken guide uk-UA, subtitles prefer
+  Ukrainian. Lite untouched. NOTE: workflow git-add lines
+  still need shards/news-uk.json added (browser edit) so the
+  shard persists between Actions runs.
+
 - 🌍 Romanian, 10th language (build 215): Ed approved Romanian
   after Russian. Full Romanian UI in the main player and phone
   remote (every translation key, parity-checked vs English),
