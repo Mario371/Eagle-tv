@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🔥 Living fireplace and tree lights (build 234, Ed asked
+  2026-12-26): the fire in the radio artwork now flickers
+  gently and the Christmas tree lights twinkle softly, both
+  anchored to the artwork itself so they stay in place at
+  phone and TV sizes and crops. Calm and subtle, inside the
+  picture only, pauses when radio pauses or the page hides,
+  off for reduced-motion and weak-device lite tier. No
+  buttons or settings. Main player; Lite untouched.
+
 - 🌴 Reggae radio section (build 233, Ed asked
   2026-12-26): Radio → Categories now has its own Reggae
   section (label in all 19 languages), instead of reggae
