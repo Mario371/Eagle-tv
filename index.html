@@ -7600,5 +7600,158 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   load();
 })();
 </script>
+<script>
+/* 🖱️ Magic Remote wheel scrolling (Ed, build 197): his LG remote
+   has a centre scroll wheel, but in Cinema the page is locked
+   (build 193) and the cursor usually sits over the centre
+   picture, so wheel turns went nowhere. Route every wheel notch
+   to a real scrollable region instead: the one under the pointer
+   (left menu, right rail, Settings overlay, News/Guide bodies,
+   standby/tools), else an open panel, else the focused element's
+   scrollable ancestor, else the right rail/channel list in
+   Cinema. Centre stays locked; preventDefault only when we
+   actually scrolled something. Legacy mousewheel/DOMMouseScroll
+   are listened to as well for older webOS browsers, de-duped
+   against the standard wheel event for the same notch.
+   PageUp/PageDown scroll the open panel / focused list by a
+   page; with nothing scrollable focused they keep their old
+   channel-zap job, so the LG channel rocker still zaps.
+   Touch scrolling, D-pad and clicks are untouched. */
+(function(){
+  var lastType='',lastDir=0,lastAt=0;
+  window.__eagleWheelCount=0;
+  function cinema(){
+    try{return !!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout());}catch(e){}
+    return !!(document.body&&document.body.classList&&document.body.classList.contains('eagleCinemaLayout'));
+  }
+  function overflowY(el){
+    try{
+      var cs=window.getComputedStyle?window.getComputedStyle(el):null;
+      return cs?(cs.overflowY||cs.overflow||''):'';
+    }catch(e){return '';}
+  }
+  function scrollable(el){
+    if(!el||el===document.body||el===document.documentElement)return false;
+    if(!(el.scrollHeight>el.clientHeight+2))return false;
+    var oy=overflowY(el);
+    if(oy)return oy==='auto'||oy==='scroll';
+    /* No computed style (very old browser): trust known regions. */
+    return /^(cinemaRail|eagleSide|eagleRail|settingsPanel|newsBody|guideBody|standbyNews|playerTools)$/.test(el.id||'');
+  }
+  function canMove(el,dy){
+    if(!scrollable(el))return false;
+    if(dy<0)return el.scrollTop>0;
+    if(dy>0)return el.scrollTop<el.scrollHeight-el.clientHeight-1;
+    return false;
+  }
+  function fromNode(node,dy){
+    var el=node;
+    while(el&&el!==document.body&&el!==document.documentElement){
+      if(canMove(el,dy))return el;
+      el=el.parentNode;
+    }
+    return null;
+  }
+  function openPanel(dy){
+    var pairs=[['newsPanel','newsBody'],['guidePanel','guideBody']];
+    for(var i=0;i<pairs.length;i++){
+      var p=document.getElementById(pairs[i][0]);
+      if(p&&p.classList&&p.classList.contains('open')){
+        var b=document.getElementById(pairs[i][1]);
+        if(canMove(b,dy))return b;
+      }
+    }
+    var s=document.getElementById('settingsPanel');
+    if(s&&!s.hidden&&canMove(s,dy))return s;
+    return null;
+  }
+  function route(target,dy,allowRail){
+    return fromNode(target,dy)||openPanel(dy)||
+      fromNode(document.activeElement,dy)||
+      (allowRail&&cinema()?byId('cinemaRail',dy):null);
+  }
+  function byId(id,dy){
+    var el=document.getElementById(id);
+    return canMove(el,dy)?el:null;
+  }
+  function reduced(){
+    try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}
+  }
+  function scrollEl(el,dy,smooth){
+    var before=el.scrollTop;
+    if(smooth&&!reduced()&&el.scrollBy){
+      try{el.scrollBy({top:dy,left:0,behavior:'smooth'});return true;}catch(e){}
+    }
+    el.scrollTop=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,before+dy));
+    return el.scrollTop!==before;
+  }
+  /* Normalise every flavour of wheel event to pixels.
+     LG wheel = discrete notches: one notch -> ~120px (3 rows).
+     Line mode: 3 lines/notch x 40px. Page mode: most of a page.
+     Small pixel deltas (trackpads) pass through untouched. */
+  function deltaPx(e,target){
+    var dy=0,discrete=false;
+    if(typeof e.deltaY==='number'&&e.deltaY!==0){
+      dy=e.deltaY;
+      if(e.deltaMode===1){dy=dy*40;discrete=true;}
+      else if(e.deltaMode===2){
+        var h=(target&&target.clientHeight)||window.innerHeight||600;
+        dy=dy*h*0.85;discrete=true;
+      }else if(Math.abs(dy)>=80){
+        dy=(dy<0?-1:1)*Math.min(480,Math.max(120,Math.abs(dy)));
+        discrete=true;
+      }
+    }else if(typeof e.wheelDelta==='number'&&e.wheelDelta!==0){
+      dy=(e.wheelDelta<0?1:-1)*120;discrete=true; /* wheelDelta: + = up */
+    }else if(typeof e.detail==='number'&&e.detail!==0){
+      dy=e.detail*40;discrete=true; /* DOMMouseScroll lines, + = down */
+    }
+    return {dy:dy,discrete:discrete};
+  }
+  function onWheel(e){
+    if(e.ctrlKey||e.metaKey)return; /* pinch-zoom gesture: leave alone */
+    if(Math.abs(e.deltaX||0)>Math.abs(e.deltaY||0))return;
+    var probe=route(e.target,1,true)||route(e.target,-1,true);
+    var d=deltaPx(e,probe);
+    if(!d.dy)return;
+    /* Chrome/Firefox fire a legacy twin for the same notch:
+       same direction, different type, within 40ms = duplicate. */
+    var now=Date.now(),dir=d.dy<0?-1:1,type=e.type||'wheel';
+    if(type!==lastType&&dir===lastDir&&now-lastAt<40)return;
+    lastType=type;lastDir=dir;lastAt=now;
+    var el=route(e.target,d.dy,true);
+    if(!el)return; /* nothing to scroll: native behaviour, centre locked by CSS */
+    if(scrollEl(el,d.dy,d.discrete)){
+      window.__eagleWheelCount++;
+      if(e.preventDefault)e.preventDefault();
+    }
+  }
+  try{document.addEventListener('wheel',onWheel,{passive:false});}
+  catch(e){document.addEventListener('wheel',onWheel,false);}
+  document.addEventListener('mousewheel',onWheel,false);
+  document.addEventListener('DOMMouseScroll',onWheel,false);
+  /* PageUp/PageDown: scroll the open panel or the focused list
+     by a page. Capture phase so this wins over channel zap
+     only when there is a real scroll target; otherwise the
+     existing zap handler still runs (LG channel rocker). */
+  document.addEventListener('keydown',function(e){
+    var k=e.key||'';
+    var down=(k==='PageDown'||e.keyCode===34),up=(k==='PageUp'||e.keyCode===33);
+    if(!down&&!up)return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target;
+    if(t&&t.matches&&t.matches('input,textarea,select,[contenteditable="true"]'))return;
+    var dy=down?1:-1;
+    var el=openPanel(dy)||fromNode(document.activeElement,dy);
+    if(!el)return; /* keep channel zap */
+    var step=Math.max(120,Math.round((el.clientHeight||600)*0.85))*dy;
+    if(scrollEl(el,step,true)){
+      e.preventDefault();
+      if(e.stopPropagation)e.stopPropagation();
+    }
+  },true);
+  window.__eagleWheel={route:route,deltaPx:deltaPx,scrollable:scrollable};
+})();
+</script>
 </body>
 </html>

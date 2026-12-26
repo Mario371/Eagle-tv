@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 🖱️ Magic Remote wheel scrolling (build 197): Ed's LG remote
+  centre wheel did nothing in Cinema because the page is locked
+  and the cursor sits over the centre picture. Wheel notches now
+  route to the scrollable region under the pointer (left menu,
+  right rail, Settings overlay, News/Guide bodies), else an open
+  panel, else the focused element's scrollable ancestor, else
+  the right rail/channel list in Cinema — centre stays locked,
+  preventDefault only when something actually scrolled. One LG
+  notch maps to ~120px (3 rows); line/page delta modes and
+  legacy mousewheel/DOMMouseScroll (older webOS) are handled and
+  de-duped against the standard wheel event; small trackpad
+  deltas pass through. PageUp/PageDown scroll the open panel or
+  focused list by a page, and keep their channel-zap job when
+  nothing scrollable is focused (LG channel rocker). Touch
+  scroll, D-pad and clicks untouched; Lite untouched. Honest
+  limit: if a TV browser sends no wheel events to web pages at
+  all, no page code can see the wheel — Ed's LG is the test.
+
 - 📺 4K sharpen pass + automatic per-TV quality tiers (build
   196): no setting, no button — the TV picks its own tier from
   screen size x devicePixelRatio (4K >=3000px wide, Full HD
