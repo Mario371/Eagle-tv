@@ -777,6 +777,109 @@ def playlist_stats(entries):
     }
 
 
+# 📊 System Status (Ed, 2026-12-26): tiny status.json written beside
+# the playlist after a validated publish, so Settings can show real
+# figures (counts, build time, added/removed vs the previous list)
+# instead of illustrative ones. Failure never breaks the playlist.
+STATUS_FILE = "status.json"
+_COUNTRY_ALIASES = {
+    "albanian": "albania",
+    "usa": "united states",
+    "united states of america": "united states",
+    "uk": "united kingdom",
+    "great britain": "united kingdom",
+    "united kingdom of great britain and northern ireland": "united kingdom",
+    "brunei darussalam": "brunei",
+    "cabo verde": "cape verde",
+    "coted ivoire": "ivory coast",
+    "czechia": "czech republic",
+    "iran islamic republic of": "iran",
+    "islamic republic of iran": "iran",
+    "republic of korea": "south korea",
+    "democratic peoples republic of korea": "north korea",
+    "republic of moldova": "moldova",
+    "russian federation": "russia",
+    "syrian arab republic": "syria",
+    "taiwan republic of china": "taiwan",
+    "türkiye": "turkiye",
+    "united republic of tanzania": "tanzania",
+    "bolivarian republic of venezuela": "venezuela",
+    "state of palestine": "palestine",
+    "holy see": "vatican city",
+    "lao peoples democratic republic": "laos",
+    "lao people's democratic republic": "laos",
+    "republic of north macedonia": "north macedonia",
+    "republic of the congo": "congo",
+    "democratic republic of the congo": "dr congo",
+}
+_NON_COUNTRY_GROUPS = {"international", "my channels", "other", "undefined", ""}
+
+
+def country_key(group):
+    """Normalised country identity for a TV or radio group label."""
+    name = group or ""
+    if name.startswith(RADIO_PREFIX):
+        name = name[len(RADIO_PREFIX):]
+    name = re.sub(r"\s+", " ", name).strip().casefold()
+    name = re.sub(r"^the\s+", "", name)
+    name = name.replace(",", "")
+    name = _COUNTRY_ALIASES.get(name, name)
+    return "" if name in _NON_COUNTRY_GROUPS else name
+
+
+def playlist_countries(entries):
+    return len({key for key in (country_key(e.group) for e in entries) if key})
+
+
+def _entry_key(group, name, url):
+    return (group or "", re.sub(r"^📻\s*", "", name or "").strip(), url or "")
+
+
+def previous_playlist_keys(path):
+    if not path.exists():
+        return None
+    try:
+        candidates, _malformed = parse_m3u(
+            path.read_text(encoding="utf-8", errors="ignore"))
+    except OSError:
+        return None
+    keys = {_entry_key(c["group"], c["name"], c["url"]) for c in candidates}
+    return keys or None
+
+
+def write_status(base_dir, entries, stats, previous_keys, now=None,
+                 removal_stats=None):
+    """Write status.json for the just-published playlist. Caller wraps
+    in try/except: a status failure must never undo the publish."""
+    now = now or datetime.now(timezone.utc)
+    keys = {_entry_key(e.group, e.name, e.url) for e in entries}
+    payload = {
+        "built_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "total": stats["total"],
+        "tv": stats["tv"],
+        "radio": stats["radio"],
+        "countries": playlist_countries(entries),
+        "healthy": True,
+    }
+    if previous_keys:
+        payload["added"] = len(keys - previous_keys)
+        payload["removed"] = len(previous_keys - keys)
+    if removal_stats and removal_stats.get("health_probed"):
+        payload["health"] = {
+            "scope": "priority",
+            "probed": removal_stats["health_probed"],
+            "passed": removal_stats.get("health_passed", 0),
+            "temporarily_failing": removal_stats.get("health_failing", 0),
+            "awaiting_confirmation": removal_stats.get("health_awaiting", 0),
+            "hidden_dead": removal_stats.get("health_hidden", 0),
+        }
+    _atomic_write_text(
+        Path(base_dir) / STATUS_FILE,
+        json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
+    print(f"Status: {payload}")
+    return payload
+
+
 def validate_entries(entries, previous_stats=None, absolute_floors=None):
     """Raise PlaylistValidationError if entries are unsafe to publish."""
     floors = dict(ABSOLUTE_FLOORS if absolute_floors is None else absolute_floors)
@@ -1300,6 +1403,17 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None):
         )
         verified = bool(ordered) and stream_rank(ordered[0][0])[0] == 0
         all_dead = all(statuses[u] == "dead" for u, _ in pairs)
+        # 📊 Honest health summary for status.json, priority entries
+        # only (the ones actually probed): passed = a stream answered
+        # live, temporarily failing = every stream dead today,
+        # awaiting confirmation = no live answer but not proven dead.
+        stats["health_probed"] += 1
+        if any(statuses[u] == "live" for u, _ in pairs):
+            stats["health_passed"] += 1
+        elif all_dead:
+            stats["health_failing"] += 1
+        else:
+            stats["health_awaiting"] += 1
         if (entry.group in HIDE_DEAD_GROUPS and all_dead
                 and all(new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT
                         for u, _ in pairs)):
@@ -2736,6 +2850,7 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     base_dir = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parent
     output_path = base_dir / "eagle-tv.m3u"
     previous = previous_playlist_stats(output_path)
+    previous_keys = previous_playlist_keys(output_path)
 
     strike_state = load_health_strikes(base_dir)
     entries, removal_stats = build_entries(
@@ -2845,6 +2960,12 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     # Strike counts persist only once a validated playlist has
     # published, so a failed build never counts towards hiding.
     save_health_strikes(base_dir, strike_state)
+    try:
+        write_status(base_dir, entries, stats, previous_keys,
+                     removal_stats=removal_stats)
+    except Exception as exc:
+        print(f"Status write failed ({exc}) — playlist already published",
+              file=sys.stderr)
     print(f"Wrote {stats['total']} channels in {stats['groups']} countries/groups")
     # TV guide for the main countries; failures keep the old guide and
     # never undo the playlist publish above.

@@ -2257,6 +2257,24 @@ function loadText(text,label){
      is tried and any channels already showing stay. */
   if(!label&&parsed.length<1000)return 0;
   channels=parsed;
+  /* 📊 System Status figures (Settings only): computed from the real
+     Eagle playlist just loaded. A visitor's own playlist never
+     overwrites them — the card describes Eagle TV, not their list. */
+  if(!label){
+    try{
+      const ALIAS={"albanian":"albania","usa":"united states","united states of america":"united states","uk":"united kingdom","great britain":"united kingdom","united kingdom of great britain and northern ireland":"united kingdom","brunei darussalam":"brunei","cabo verde":"cape verde","coted ivoire":"ivory coast","czechia":"czech republic","islamic republic of iran":"iran","republic of korea":"south korea","democratic peoples republic of korea":"north korea","republic of moldova":"moldova","russian federation":"russia","syrian arab republic":"syria","taiwan republic of china":"taiwan","türkiye":"turkiye","united republic of tanzania":"tanzania","bolivarian republic of venezuela":"venezuela","state of palestine":"palestine","holy see":"vatican city","lao peoples democratic republic":"laos","republic of north macedonia":"north macedonia","republic of the congo":"congo","democratic republic of the congo":"dr congo"};
+      let tv=0,radio=0;const countries=new Set();
+      parsed.forEach(c=>{
+        const g=c.grp||"";const isR=g.startsWith("📻");
+        if(isR)radio++;else tv++;
+        let name=g.replace(/^📻\s*Radio\s+/i,"").trim().toLowerCase().replace(/\s+/g," ").replace(/^the\s+/,"").replace(/,/g,"");
+        name=ALIAS[name]||name;
+        if(name&&name!=="international"&&name!=="my channels"&&name!=="other"&&name!=="undefined")countries.add(name);
+      });
+      window.__eaglePlaylistStats={total:parsed.length,tv:tv,radio:radio,countries:countries.size,healthy:true};
+      document.dispatchEvent(new Event("eagle-playlist-stats"));
+    }catch(e){}
+  }
   try{resolveSavedTvg();}catch(e){}
   try{
     render();
@@ -6248,6 +6266,18 @@ footer{display:none!important}
 #settingsPanel .settingsInfo{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px;line-height:1.55;font-weight:650}
 #settingsPanel .settingsInfo h3{margin:0 0 6px;font-size:15px;color:#E5B84B}
 #settingsPanel #settingsAboutText,#settingsPanel #settingsShortcutsText{display:block;margin:0!important;opacity:.88;font-size:14px}
+/* 📊 System Status (build 191): small real-figures card inside
+   Settings only — main screen stays clean (Ed removed the count). */
+#settingsPanel .statusHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#settingsPanel .statusHead h3{margin:0}
+#settingsPanel .statusHealth{font-size:13px;font-weight:900;color:#7ee2a0;white-space:nowrap}
+#settingsPanel .statusHealth.loading{color:inherit;opacity:.7}
+#settingsPanel .statusGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#settingsPanel .statusCell{border:1px solid rgba(229,184,75,.32);border-radius:12px;padding:9px 6px;text-align:center;background:rgba(255,255,255,.04)}
+#settingsPanel .statusNum{display:block;font-size:19px;font-weight:900;line-height:1.15}
+#settingsPanel .statusLab{display:block;font-size:11.5px;font-weight:750;opacity:.82;margin-top:2px}
+#settingsPanel .statusMeta{margin-top:9px;font-size:13px;font-weight:700;opacity:.88;line-height:1.5}
+@media(max-width:380px){#settingsPanel .statusNum{font-size:16px}}
 .headerActions #homeBtn{min-height:44px;padding:10px 16px}
 #playerTools #liteBtn{min-height:38px;padding:8px 14px;border:1px solid rgba(229,184,75,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:var(--text,#fff)}
 #playerTools #liteBtn[aria-pressed="true"]{background:linear-gradient(180deg,#f3d27a,#E5B84B);color:#121a3a}
@@ -6293,6 +6323,86 @@ footer{display:none!important}
   }
   var aboutSection=infoSection('settingsAboutSection');
   var shortcutsSection=infoSection('settingsShortcutsSection');
+  /* 📊 System Status (build 191): real figures only. Counts come
+     from the playlist this device actually loaded; build time and
+     added/removed come from the builder's status.json, fetched
+     lazily the first time Settings opens. Until that file exists
+     the card honestly says rebuilt daily at 05:00 UTC. */
+  var statusSection=infoSection('settingsStatusSection');
+  var STATUS={
+    en:{title:'📊 System Status',healthy:'● Healthy',loading:'Loading…',tv:'TV channels',radio:'Radio stations',countries:'Countries & territories',today:'Updated today {t} UTC',on:'Updated {d} {t} UTC',daily:'Rebuilt daily at 05:00 UTC',added:'+{a} new channels added',removed:'−{r} removed',health:'Health checks (priority channels): {p} passed · {f} temporarily failing · {w} awaiting confirmation'},
+    sq:{title:'📊 Gjendja e sistemit',healthy:'● Në rregull',loading:'Duke ngarkuar…',tv:'Kanale TV',radio:'Stacione radio',countries:'Shtete & territore',today:'Përditësuar sot {t} UTC',on:'Përditësuar {d} {t} UTC',daily:'Rindërtohet çdo ditë në 05:00 UTC',added:'+{a} kanale të reja të shtuara',removed:'−{r} të hequra',health:'Kontrolle shëndeti (kanale prioritare): {p} kaluan · {f} dështojnë përkohësisht · {w} presin konfirmim'},
+    it:{title:'📊 Stato del sistema',healthy:'● Funzionante',loading:'Caricamento…',tv:'Canali TV',radio:'Stazioni radio',countries:'Paesi e territori',today:'Aggiornato oggi {t} UTC',on:'Aggiornato {d} {t} UTC',daily:'Ricostruito ogni giorno alle 05:00 UTC',added:'+{a} nuovi canali aggiunti',removed:'−{r} rimossi',health:'Controlli salute (canali prioritari): {p} superati · {f} temporaneamente non funzionanti · {w} in attesa di conferma'},
+    de:{title:'📊 Systemstatus',healthy:'● Läuft',loading:'Lädt…',tv:'TV-Sender',radio:'Radiosender',countries:'Länder & Gebiete',today:'Heute aktualisiert {t} UTC',on:'Aktualisiert {d} {t} UTC',daily:'Täglich um 05:00 UTC neu erstellt',added:'+{a} neue Sender hinzugefügt',removed:'−{r} entfernt',health:'Gesundheitschecks (Prioritätssender): {p} bestanden · {f} vorübergehend ausgefallen · {w} warten auf Bestätigung'},
+    fr:{title:'📊 État du système',healthy:'● Opérationnel',loading:'Chargement…',tv:'Chaînes TV',radio:'Stations radio',countries:'Pays et territoires',today:'Mis à jour aujourd’hui {t} UTC',on:'Mis à jour le {d} {t} UTC',daily:'Reconstruit chaque jour à 05:00 UTC',added:'+{a} nouvelles chaînes ajoutées',removed:'−{r} retirées',health:'Contrôles santé (chaînes prioritaires) : {p} réussis · {f} en échec temporaire · {w} en attente de confirmation'},
+    es:{title:'📊 Estado del sistema',healthy:'● Saludable',loading:'Cargando…',tv:'Canales de TV',radio:'Emisoras de radio',countries:'Países y territorios',today:'Actualizado hoy {t} UTC',on:'Actualizado {d} {t} UTC',daily:'Se reconstruye a diario a las 05:00 UTC',added:'+{a} canales nuevos añadidos',removed:'−{r} eliminados',health:'Controles de salud (canales prioritarios): {p} superados · {f} fallando temporalmente · {w} esperando confirmación'},
+    tr:{title:'📊 Sistem durumu',healthy:'● Sağlıklı',loading:'Yükleniyor…',tv:'TV kanalı',radio:'Radyo istasyonu',countries:'Ülke ve bölgeler',today:'Bugün güncellendi {t} UTC',on:'{d} {t} UTC güncellendi',daily:'Her gün 05:00 UTC’de yenilenir',added:'+{a} yeni kanal eklendi',removed:'−{r} kaldırıldı',health:'Sağlık kontrolleri (öncelikli kanallar): {p} geçti · {f} geçici olarak çalışmıyor · {w} onay bekliyor'},
+  };
+  var LOCALES={en:'en-GB',sq:'sq',it:'it',de:'de',fr:'fr',es:'es',tr:'tr'};
+  var statusFile=null,statusFetched=false;
+  function renderStatus(){
+    var lang=window.__eagleLang||'en',w=STATUS[lang]||STATUS.en;
+    var loc=LOCALES[lang]||'en-GB';
+    var s=window.__eaglePlaylistStats||null;
+    var fmt=function(n){return (typeof n==='number'&&isFinite(n))?n.toLocaleString(loc):'—';};
+    var head=document.createElement('div');head.className='statusHead';
+    var h=document.createElement('h3');h.textContent=w.title;head.appendChild(h);
+    var health=document.createElement('span');
+    health.className='statusHealth'+(s&&s.healthy?'':' loading');
+    health.textContent=s&&s.healthy?w.healthy:w.loading;head.appendChild(health);
+    var grid=document.createElement('div');grid.className='statusGrid';
+    [[s?s.tv:null,w.tv],[s?s.radio:null,w.radio],[s?s.countries:null,w.countries]].forEach(function(pair){
+      var cell=document.createElement('div');cell.className='statusCell';
+      var num=document.createElement('span');num.className='statusNum';num.textContent=fmt(pair[0]);
+      var lab=document.createElement('span');lab.className='statusLab';lab.textContent=pair[1];
+      cell.appendChild(num);cell.appendChild(lab);grid.appendChild(cell);
+    });
+    var meta=document.createElement('div');meta.className='statusMeta';
+    var lines=[];
+    var built=statusFile&&statusFile.built_at?new Date(statusFile.built_at):null;
+    if(built&&!isNaN(built.getTime())){
+      var t=built.toISOString().slice(11,16);
+      var todayUtc=new Date().toISOString().slice(0,10);
+      if(built.toISOString().slice(0,10)===todayUtc)lines.push(w.today.replace('{t}',t));
+      else{
+        var dstr='';try{dstr=built.toLocaleDateString(loc,{day:'numeric',month:'short',timeZone:'UTC'});}catch(e){dstr=built.toISOString().slice(0,10);}
+        lines.push(w.on.replace('{d}',dstr).replace('{t}',t));
+      }
+      if(typeof statusFile.added==='number')
+        lines.push(w.added.replace('{a}',fmt(statusFile.added)));
+      if(typeof statusFile.removed==='number')
+        lines.push(w.removed.replace('{r}',fmt(statusFile.removed)));
+      var hc=statusFile.health;
+      if(hc&&typeof hc.passed==='number')
+        lines.push(w.health.replace('{p}',fmt(hc.passed))
+          .replace('{f}',fmt(hc.temporarily_failing))
+          .replace('{w}',fmt(hc.awaiting_confirmation)));
+      /* Stale status file: the date above stays truthful, and the
+         daily schedule line explains when the next rebuild lands. */
+      if(Date.now()-built.getTime()>48*3600*1000)lines.push(w.daily);
+    }else lines.push(w.daily);
+    lines.forEach(function(line){
+      var div=document.createElement('div');div.textContent=line;meta.appendChild(div);
+    });
+    statusSection.textContent='';
+    statusSection.appendChild(head);statusSection.appendChild(grid);statusSection.appendChild(meta);
+  }
+  function fetchStatus(){
+    if(statusFetched)return;statusFetched=true;
+    var urls=['./status.json','https://raw.githubusercontent.com/Mario371/eagle-tv/main/status.json'];
+    var tryNext=function(i){
+      if(i>=urls.length)return;
+      fetch(urls[i],{cache:'no-store'}).then(function(r){
+        if(!r.ok)throw new Error(r.status);return r.json();
+      }).then(function(j){
+        if(j&&typeof j==='object'){statusFile=j;renderStatus();}
+      }).catch(function(){tryNext(i+1);});
+    };
+    tryNext(0);
+  }
+  renderStatus();
+  document.addEventListener('eagle-playlist-stats',renderStatus);
+  document.addEventListener('eagle-lang-change',renderStatus);
   function infoLabels(){
     var words=INFO[window.__eagleLang]||INFO.en;
     aboutSection.querySelector('h3').textContent=words[0];
@@ -6306,7 +6416,7 @@ footer{display:none!important}
   }
   function gather(){
     ['langPicker','themePicker','voicePicker','zapModeBtn','hideFailedBtn','resetMarksBtn','resetMarksMsg','settingsAboutText','settingsShortcutsText'].forEach(move);
-    panel.appendChild(aboutSection);panel.appendChild(shortcutsSection);
+    panel.appendChild(aboutSection);panel.appendChild(statusSection);panel.appendChild(shortcutsSection);
   }
   infoLabels();document.addEventListener('eagle-lang-change',infoLabels);
   gather();var tries=0;var iv=setInterval(function(){gather();if(++tries>10)clearInterval(iv);},500);
@@ -6317,7 +6427,7 @@ footer{display:none!important}
   var HOME={en:'Home',sq:'Kreu',it:'Home',de:'Start',fr:'Accueil',es:'Inicio',tr:'Ana sayfa'};
   function homeLabel(){if(!homeBtn)return;var l=window.__eagleUiLang?window.__eagleUiLang():'en';homeBtn.textContent=HOME[l]||HOME.en;}
   homeLabel();document.addEventListener('eagle-lang-change',homeLabel);
-  function setOpen(open){panel.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');}
+  function setOpen(open){panel.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');if(open){renderStatus();fetchStatus();}}
   btn.addEventListener('click',function(){setOpen(panel.hidden);});
   document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)setOpen(false);});

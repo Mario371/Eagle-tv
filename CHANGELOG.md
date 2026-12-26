@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 📊 System Status in Settings (build 191): a small card inside
+  Settings only (main screen stays clean) showing real figures —
+  TV channels, radio stations and countries & territories counted
+  from the playlist the device actually loaded, ● Healthy once it
+  loads, in all 7 languages with locale-formatted numbers. The
+  builder now writes a tiny status.json after each validated
+  publish (build time, counts, added/removed vs the previous
+  list; failure never breaks the playlist, workflow commits it),
+  and the card fetches it lazily when Settings first opens to
+  show the last successful build time, new channels added and
+  removed as separate lines, and an honest priority-channel
+  health summary (passed / temporarily failing / awaiting
+  confirmation, from the streams actually probed). Until that
+  file exists — or if it goes stale — it honestly says rebuilt
+  daily at 05:00 UTC. A visitor's own playlist never overwrites
+  the Eagle figures. Main player only, Lite untouched.
+
 - 🧹 Gemini-review polish (build 189): the Eagle Info ticker
   now fades at both edges of its scrolling window, so letters
   soften in and out instead of being hard-cut against the badge
