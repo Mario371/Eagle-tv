@@ -2521,6 +2521,29 @@ NEWS_LANGS = {
         "welcome": ("مرحباً بكم في أخبار Eagle TV. إليكم عناوين اليوم من حول العالم.",
                     "وبعد قليل، الرياضة، مع أحدث النتائج."),
     },
+    # Build 214 (Ed, 2026-12-26): Russian, 9th language. Feeds
+    # checked 2026-12-26 in feed indexes: BBC Russian + Meduza
+    # (100% 48h success), DW Russian rss-ru-news listed/tested;
+    # Euronews Russian via FeedBurner. Sections follow DW/Euronews
+    # patterns + Meduza articles (culture) — builder keeps previous
+    # shard if <2 sources answer, player falls back to English.
+    "ru": {
+        "world": "Мировые новости",
+        "sources": [(102, "Би-би-си Русская служба", "https://feeds.bbci.co.uk/russian/rss.xml"),
+                    (103, "DW на русском", "https://rss.dw.com/xml/rss-ru-news"),
+                    (104, "Медуза", "https://meduza.io/rss/all")],
+        "sections": [(108, "Спорт", [("Euronews Спорт", "https://feeds.feedburner.com/euronews/ru/sport/"),
+                                      ("DW Спорт", "https://rss.dw.com/xml/rss-ru-sport")]),
+                     (109, "Экономика", [("Euronews Экономика", "https://feeds.feedburner.com/euronews/ru/business/"),
+                                          ("DW Экономика", "https://rss.dw.com/xml/rss-ru-eco")]),
+                     (110, "Технологии", [("Euronews Технологии", "https://feeds.feedburner.com/euronews/ru/sci-tech/"),
+                                           ("DW Наука", "https://rss.dw.com/xml/rss-ru-sci")]),
+                     (111, "Культура", [("Медуза Статьи", "https://meduza.io/rss/articles"),
+                                         ("Euronews Культура", "https://feeds.feedburner.com/euronews/ru/culture/")])],
+        "voices": {"female": "ru-RU-SvetlanaNeural", "male": "ru-RU-DmitryNeural"},
+        "welcome": ("Добро пожаловать в новости Eagle TV. Вот сегодняшние заголовки со всего мира.",
+                    "А позже — спорт, с последними результатами."),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2658,7 +2681,8 @@ def _presenter_for(page):
 _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "it": ("e", "per cento"), "de": ("und", "Prozent"),
                  "fr": ("et", "pour cent"), "es": ("y", "por ciento"),
-                 "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة")}
+                 "tr": ("ve", "yüzde"), "ar": ("و", "بالمئة"),
+                 "ru": ("и", "процентов")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2670,9 +2694,10 @@ _SPEECH_CURRENCY = {
     "es": {"£": ("libras", "libra"), "€": ("euros", "euro"), "$": ("dólares", "dólar")},
     "tr": {"£": ("sterlin", "sterlin"), "€": ("euro", "euro"), "$": ("dolar", "dolar")},
     "ar": {"£": ("جنيهات", "جنيه"), "€": ("يورو", "يورو"), "$": ("دولارات", "دولار")},
+    "ru": {"£": ("фунтов", "фунт"), "€": ("евро", "евро"), "$": ("долларов", "доллар")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
-                   "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة"}
+                   "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2682,6 +2707,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "es": {"k": "mil", "m": "millones", "bn": "mil millones"},
     "tr": {"k": "bin", "m": "milyon", "bn": "milyar"},
     "ar": {"k": "ألف", "m": "مليون", "bn": "مليار"},
+    "ru": {"k": "тысяч", "m": "миллионов", "bn": "миллиардов"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2740,6 +2766,17 @@ def _expand_abbreviations(text, lang):
         # د. = Doctor before a name; م.م / هـ style dates left to voice.
         text = re.sub(r"(?<!\w)د\.\s*(?=[\u0600-\u06FF])", "الدكتور ", text)
         text = re.sub(r"(?<!\w)أ\.\s*(?=[\u0600-\u06FF])", "الأستاذ ", text)
+    elif lang == "ru":
+        text = re.sub(r"(?<!\w)г\.\s*(?=[А-ЯЁ])", "город ", text)
+        text = re.sub(r"(?<!\w)ул\.\s*(?=[А-ЯЁ])", "улица ", text)
+        text = re.sub(r"(?<!\w)проф\.\s*(?=[А-ЯЁ])", "профессор ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)д-р\s+(?=[А-ЯЁ])", "доктор ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)т\.\s*е\.\s*", "то есть, ", text, flags=re.I)
+        text = re.sub(r"(?<!\w)т\.\s*д\.", "и так далее", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млн\b", "миллионов", text, flags=re.I)
+        text = re.sub(r"(?<!\w)млрд\b", "миллиардов", text, flags=re.I)
+        text = re.sub(r"(?<!\w)тыс\.", "тысяч", text, flags=re.I)
+        text = re.sub(r"(?<!\w)руб\.", "рублей", text, flags=re.I)
     return text
 
 def _clean_speech(text, lang="en"):
@@ -2757,7 +2794,7 @@ def _clean_speech(text, lang="en"):
         word = singular if num in ("1", "1.0", "1,0") and not suf else plural
         num = num.replace(".", "\ue000")
         return num + (" " + scale[suf] if suf else "") + " " + word
-    text = re.sub(r"([£€$])\s*(\d[\d.,]*\d|\d)\s*(bn|m|k)?\b", _money, text, flags=re.I)
+    text = re.sub(r"([£€$])\s*(\d[\d.,]*\d|\d)(?:\s*(bn|m|k)\b)?", _money, text, flags=re.I)
     def _money_after(m):
         num, sym = m.group(1), m.group(2)
         plural, singular = currency[sym]

@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Russian, 9th language (build 214): Ed asked about Russian
+  after Arabic. Full Russian UI in the main player and phone
+  remote (every translation key, parity-checked vs English),
+  auto-detected from the device language and pickable in
+  Settings (Русский), left-to-right; Russian channels already
+  sorted top via device region. Russian news shard
+  (shards/news-ru.json) from BBC Russian, DW Russian and
+  Meduza with Sport/Economy/Technology/Culture sections,
+  free edge-tts presenters Svetlana (female) and Dmitry
+  (male), Russian speech prep. Spoken guide ru-RU, subtitles
+  prefer Russian. Lite untouched. NOTE: workflow git-add
+  lines still need shards/news-ru.json added (browser edit)
+  so the shard persists between Actions runs.
+
 - 📤 Share Eagle TV (build 213): Ed spotted he could share a
   channel but not Eagle TV itself. Settings now has Share
   Eagle TV in all 8 languages (Arabic RTL included); tapping

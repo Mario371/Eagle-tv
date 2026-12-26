@@ -100,7 +100,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     fr:{waiting:'En attente d’autorisation sur la TV — appuyez sur Oui avec la télécommande TV.',denied:'La TV a dit Non — téléphone non autorisé. Redémarrez sur la TV si c’est votre téléphone.',busy:'Un autre téléphone est déjà connecté à cette TV.',connected:'Connecté ✓ — le téléphone contrôle Eagle sur la TV.',timeout:'Pas de réponse de la TV. Vérifiez qu’Eagle est ouvert, code frais (5 minutes), puis réessayez.'},
     es:{waiting:'Esperando aprobación en la TV — pulsa Sí con el mando de la TV.',denied:'La TV dijo No — teléfono no permitido. Inicia de nuevo en la TV si es tu teléfono.',busy:'Otro teléfono ya está conectado a esa TV.',connected:'Conectado ✓ — el teléfono controla Eagle en la TV.',timeout:'Sin respuesta de la TV. Comprueba que Eagle está abierto, código fresco (5 minutos) y prueba otra vez.'},
     tr:{waiting:'TV’de onay bekleniyor — TV kumandasında Evet’e basın.',denied:'TV Hayır dedi — telefona izin verilmedi. Telefonunuzsa TV’de tekrar başlatın.',busy:'Başka bir telefon zaten bu TV’ye bağlı.',connected:'Bağlandı ✓ — telefon TV’de Eagle’ı kontrol ediyor.',timeout:'TV’den yanıt yok. Eagle’ın açık olduğunu, kodun taze olduğunu (5 dakika) kontrol edip tekrar deneyin.'}
-  ,ar:{"waiting":"بانتظار الموافقة على التلفزيون — اضغط نعم بريموت التلفزيون.","denied":"قال التلفزيون لا — لم يُسمح للهاتف. ابدأ مجدداً على التلفزيون إذا كان هذا هاتفك.","busy":"هاتف آخر متصل بالفعل بذلك التلفزيون.","connected":"متصل ✓ — الهاتف يتحكم في Eagle على التلفزيون.","timeout":"لا رد من التلفزيون. تحقق أن Eagle مفتوح والرمز جديد (5 دقائق)، ثم حاول مجدداً."}};
+  ,ar:{"waiting":"بانتظار الموافقة على التلفزيون — اضغط نعم بريموت التلفزيون.","denied":"قال التلفزيون لا — لم يُسمح للهاتف. ابدأ مجدداً على التلفزيون إذا كان هذا هاتفك.","busy":"هاتف آخر متصل بالفعل بذلك التلفزيون.","connected":"متصل ✓ — الهاتف يتحكم في Eagle على التلفزيون.","timeout":"لا رد من التلفزيون. تحقق أن Eagle مفتوح والرمز جديد (5 دقائق)، ثم حاول مجدداً."},ru:{"waiting": "Ожидание разрешения на телевизоре — нажмите «Да» на пульте телевизора.", "denied": "Телевизор сказал «Нет» — телефон не разрешён. Запустите снова на телевизоре, если это ваш телефон.", "busy": "Другой телефон уже подключён к этому телевизору.", "connected": "Подключено ✓ — телефон управляет Eagle на телевизоре.", "timeout": "Нет ответа от телевизора. Проверьте, что Eagle открыт, код свежий (5 минут), и попробуйте ещё раз."}};
   function msg(k){var l=(navigator.language||'en').slice(0,2).toLowerCase();return (MSG[l]||MSG.en)[k];}
   function setSeekable(sk){
     var b=document.getElementById('seekBackBtn'),f=document.getElementById('seekFwdBtn');
@@ -298,7 +298,7 @@ label{font-weight:800;display:block;margin-bottom:8px}
     fr:{back:'⏪ −10s',fs:'⛶ Plein écran',fwd:'+10s ⏩',note:'Le plein écran marche pour YouTube, Twitch et la TV. −10s / +10s marche sur YouTube et les enregistrements ; TV/Twitch en direct ne se rembobine pas.'},
     es:{back:'⏪ −10s',fs:'⛶ Pantalla completa',fwd:'+10s ⏩',note:'La pantalla completa funciona en YouTube, Twitch y TV. −10s / +10s funciona en YouTube y grabaciones; TV/Twitch en directo no retrocede.'},
     tr:{back:'⏪ −10s',fs:'⛶ Tam ekran',fwd:'+10s ⏩',note:'Tam ekran YouTube, Twitch ve TV için çalışır. −10 sn / +10 sn YouTube ve kayıtlarda çalışır; canlı TV/Twitch geri sarılamaz.'}
-  ,ar:{"back":"⏪ −10 ثوانٍ","fs":"⛶ ملء الشاشة","fwd":"+10 ثوانٍ ⏩","note":"ملء الشاشة يعمل مع YouTube وTwitch والتلفزيون. −10/+10 ثوانٍ يعمل مع YouTube والتسجيلات؛ التلفزيون المباشر/Twitch لا يمكن إرجاعه."}};
+  ,ar:{"back":"⏪ −10 ثوانٍ","fs":"⛶ ملء الشاشة","fwd":"+10 ثوانٍ ⏩","note":"ملء الشاشة يعمل مع YouTube وTwitch والتلفزيون. −10/+10 ثوانٍ يعمل مع YouTube والتسجيلات؛ التلفزيون المباشر/Twitch لا يمكن إرجاعه."},ru:{"back": "⏪ −10 с", "fs": "⛶ На весь экран", "fwd": "+10 с ⏩", "note": "Полный экран работает для YouTube, Twitch и TV. −10 с / +10 с работает на YouTube и записях; прямой эфир TV/Twitch нельзя перемотать."}};
   var lang2=(navigator.language||'en').slice(0,2).toLowerCase();
   var lb=LBL[lang2]||LBL.en;
   document.getElementById('seekBackBtn').textContent=lb.back;
@@ -344,6 +344,29 @@ label{font-weight:800;display:block;margin-bottom:8px}
   document.querySelectorAll('[data-cmd="home"]').forEach(function(b){b.textContent='⌂ الرئيسية';});
   document.querySelectorAll('[data-cmd="mute"]').forEach(function(b){b.textContent='كتم';});
   document.querySelectorAll('[data-cmd="playpause"]').forEach(function(b){b.textContent='⏯ تشغيل';});
+})();
+</script>
+
+<script>
+/* Build 214: Russian phone gets Russian static labels (LTR). */
+(function(){
+  var l=(navigator.language||'en').slice(0,2).toLowerCase();
+  if(l!=='ru')return;
+  document.documentElement.lang='ru';document.documentElement.dir='ltr';
+  var T={subText:'Управляйте Eagle TV на телевизоре с этого телефона. Обычный пульт телевизора тоже продолжает работать.',
+    codeLabel:'Введите 6-значный код из настроек телевизора ← Пульт с телефона',
+    pairBtn:'Подключить',padLabel:'Сенсорная панель — ведите, чтобы двигать курсор на телевизоре, нажмите для клика, быстро ведите для прокрутки',
+    pad:'Ведите здесь 👆',airBtn:'🪄 Воздушная мышь: выкл.',clickBtn:'Клик',
+    airNote:'Воздушная мышь: направьте телефон на телевизор и двигайте запястьем. iPhone сначала спросит разрешение.',
+    airStatus:'Воздушная мышь выключена.',
+    searchLabel:'Поиск на телевизоре — ищет в открытой вкладке (YouTube, Twitch или каналы)',
+    searchBtn:'🔍 Найти',disconnectBtn:'Отключить'};
+  Object.keys(T).forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=T[id];});
+  var ph=document.getElementById('search');if(ph)ph.placeholder='Поиск YouTube / Twitch / каналов…';
+  document.querySelectorAll('[data-cmd="back"]').forEach(function(b){b.textContent='↩ Назад';});
+  document.querySelectorAll('[data-cmd="home"]').forEach(function(b){b.textContent='⌂ Главная';});
+  document.querySelectorAll('[data-cmd="mute"]').forEach(function(b){b.textContent='Без звука';});
+  document.querySelectorAll('[data-cmd="playpause"]').forEach(function(b){b.textContent='⏯ Играть';});
 })();
 </script>
 </body>
