@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🦅 Red eagle logo, background removed (build 236, Ed asked
+  2026-12-26): Ed supplied the eagle with its background
+  removed; the same artwork was extracted cleanly at high
+  resolution as a transparent logo (no navy square, no white
+  halo, stray mark gone). It now shows on the picture
+  overlay, standby poster, header, Cinema sidebar,
+  screensaver, lock-screen artwork, favicon and install
+  icons, plus Lite and the phone remote. Main player, Lite
+  and remote; playlist untouched.
+
 - ❄️ Snow outside the windows (build 235, Ed asked
   2026-12-26): gentle snow now falls outside the windows in
   the radio artwork — the small centre window behind the tree
