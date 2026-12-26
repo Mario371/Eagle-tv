@@ -73,7 +73,7 @@ http://stream.tvdielli.com:8081/dielli/index.m3u8
 https://gjirafa-video-live.gjirafa.net/gjvideo-live/xej-xnb-ba0-kup/index.m3u8
 #EXTINF:-1 eagle-category="entertainment" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/7gold.jpg/960px-7gold.jpg" tvg-id="7Gold.it@SD" group-title="Italy",7 Gold (1080p)
 https://streamcdnr6-dddfac816632463dac50b21109dc1bb3.msvdn.net/live/S58803518/OOZape6Nxp4H/playlist.m3u8
-#EXTINF:-1 eagle-category="music" eagle-source="iptv-org" eagle-verified="1" tvg-id="7RadioVisione.it@HD" group-title="Italy",7 RadioVisione (720p)
+#EXTINF:-1 eagle-category="music" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://radio7note.com/img/favicon/android-icon-192x192.png" tvg-id="7RadioVisione.it@HD" group-title="Italy",7 RadioVisione (720p)
 https://stream10.xdevel.com/video1s976543-1932/stream/playlist.m3u8
 #EXTINF:-1 eagle-category="general" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/mBYxWOg.png" tvg-id="12TVParma.it@SD" group-title="Italy",12 TV Parma (540p) [Not 24/7]
 https://5929b138b139d.streamlock.net/12TVParma/livestream/playlist.m3u8
@@ -459,9 +459,9 @@ https://d2hrvno5bw6tg2.cloudfront.net/smrtv-ch02/smil:ch-02.smil/master.m3u8
 https://senato-live.morescreens.com/SENATO_1_001/playlist.m3u8
 #EXTINF:-1 eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/RPXusvS.png" tvg-id="SophiaTV.it@SD" group-title="Italy",Sophia TV (Italy) (720p)
 https://bild-und-ton.stream/sophiatv-it/smil:sophia-tv-it.smil/playlist.m3u8
-#EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/0CJGGgd.png" tvg-id="Sportitalia.it@SD" group-title="Italy",Sportitalia (1080p)
+#EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/0CJGGgd.png" tvg-id="Sportitalia.it@SD" group-title="Italy",Sportitalia (1080p)
 https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8
-#EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/hu56Ya5.png" tvg-id="SportitaliaSolocalcio.it@SD" group-title="Italy",Sportitalia Solocalcio (1080p)
+#EXTINF:-1 eagle-category="sports" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/hu56Ya5.png" tvg-id="SportitaliaSolocalcio.it@SD" group-title="Italy",Sportitalia Solocalcio (1080p)
 https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8
 #EXTINF:-1 eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/sCDcYFW.png" tvg-id="Stereo5TV.it@SD" group-title="Italy",Stereo 5 TV (720p)
 https://stream1.aswifi.it/stereo5/live/index.m3u8
@@ -667,7 +667,7 @@ https://amg00353-amg00353c30-samsung-au-3440.playouts.now.amagi.tv/playlist.m3u8
 https://amg01753-narrativeentert-greatmovies-samsunguk-7z6eh.amagi.tv/playlist/amg01753-narrativeentert-greatmovies-samsunguk/playlist.m3u8
 #EXTINF:-1 eagle-category="movies" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3643.png" tvg-id="GREATromance.uk@UK" group-title="UK",GREAT! romance (1080p)
 https://amg01753-narrativeentert-greatchristmas-samsunguk-8atls.amagi.tv/playlist/amg01753-narrativeentert-greatchristmas-samsunguk/playlist.m3u8
-#EXTINF:-1 eagle-category="general" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/bM4VZDH.png" tvg-id="HalaLondon.uk@SD" group-title="UK",Hala London (1080p)
+#EXTINF:-1 eagle-category="general" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/bM4VZDH.png" tvg-id="HalaLondon.uk@SD" group-title="UK",Hala London (1080p)
 https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8
 #EXTINF:-1 eagle-category="series" eagle-source="iptv-org" eagle-verified="1" tvg-logo="https://i.imgur.com/P9eT0O9.png" tvg-id="HellsKitchen.us@UK" group-title="UK",Hell's Kitchen (1080p)
 https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8
@@ -877,20 +877,20 @@ https://streaming.radio.co/sd71de59b3/listen
 https://a9.asurahosting.com/listen/radio_marimanga/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.club-fm-shqip.2230d06078" eagle-category="dance" group-title="📻 Radio Albania",📻 Club FM Shqip
 https://cp1.sednastream.com/proxy/radioshqip/stream
+#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-club-fm-tirana-100-4-mhz.195ff15aff" eagle-category="dance" group-title="📻 Radio Albania",📻 Radio Club FM - Tirana 100.4 MHz
+https://cp1.sednastream.com/proxy/clubfm?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-iliria.2f61b9c814" eagle-category="news-talk" group-title="📻 Radio Albania",📻 Radio Iliria
 https://onlineradio.cfd/listen/radio_iliria/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-dashuria.e188e63371" eagle-category="rock" group-title="📻 Radio Albania",📻 Radio Dashuria
 https://play.radioking.io/radiodashuria1
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-mergimi.dc5775f3a2" eagle-category="hiphop" group-title="📻 Radio Albania",📻 Radio Mergimi
 https://radio.radiomergimi.com:8114/stream
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-club-fm-tirana-100-4-mhz.195ff15aff" eagle-category="dance" group-title="📻 Radio Albania",📻 Radio Club FM - Tirana 100.4 MHz
-https://cp1.sednastream.com/proxy/clubfm?mp=/stream
+#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.club-fm-kosova.22521e7975" tvg-logo="https://clubfm.al/wp-content/uploads/2022/01/Kosove-768x432.png" eagle-category="dance" group-title="📻 Radio Albania",📻 Club FM Kosova
+https://cp1.sednastream.com/proxy/clubfmkosova?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.windowradio-de.34d7cf38a7" tvg-logo="https://drive.google.com/file/d/1JXtjD91h8RmszpQiCtSsIagMsekMsj6f/view?usp=drive_link" group-title="📻 Radio Albania",📻 WindowRadio.de
 https://a8.asurahosting.com:8570/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.prime-shqip.c1bfbec82e" eagle-category="pop" group-title="📻 Radio Albania",📻 Prime Shqip
 https://play.primeradio.al/primeshqip
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-koha.278c560719" eagle-category="rock" group-title="📻 Radio Albania",📻 Radio Koha
-https://radiokoha.radioca.st/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.glam-radio.bd774a3157" tvg-logo="https://glamradio.fm/images/Cafe_1637571735_1637577445.png" group-title="📻 Radio Kosovo",📻 Glam Radio
 https://stream.glamradio.fm:8443/glamradio
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radyo-hisar.946fa209c0" tvg-logo="https://www.radyohisar.com/favicon.ico" group-title="📻 Radio Kosovo",📻 Radyo Hisar
@@ -919,8 +919,6 @@ http://fm.radiokfor.com:8080/;
 http://cfm.albaservers.com:8010/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-zeri-i-shtimes.6416899676" group-title="📻 Radio Kosovo",📻 Radio Zëri i Shtimes
 http://radio.1dhe1.com:8090/stream
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-armisa.35baf9edc2" tvg-logo="https://armisa.it/assets/favicon/android-chrome-512x512.png" eagle-category="dance" group-title="📻 Radio Italy",📻 Radio Armisa
-https://onair.armisa.it/listen/armisa/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.virgin-radio-italy.52a26a868f" tvg-logo="https://www.virginradio.it/wp-content/themes/virgin-radio-theme/public/images/VRG-symbol-footer.066739.png" eagle-category="rock" group-title="📻 Radio Italy",📻 Virgin Radio Italy
 https://icy.unitedradio.it/Virgin.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.cafe-roma-lounge-music-jazz-ambient-lounge-and-c.8525a3a915" tvg-logo="https://assets.laut.fm/d6e98e24a0ba02282d04c7e14b8b77ed" eagle-category="chill" group-title="📻 Radio Italy",📻 Cafe Roma Lounge | Music Jazz Ambient Lounge and Chillout 24/7 From Rome
@@ -979,6 +977,8 @@ https://stream.laut.fm/forever90
 https://stream.rcs.revma.com/bn68enmp81uvv.xspf
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.rtl-102-5-best.f3f7dbf042" tvg-logo="https://cloud.rtl.it/assets/play.rtl.it/2.1.5/img/logo/favicon-96x96.png" group-title="📻 Radio Italy",📻 RTL 102.5 Best
 https://streamingv2.shoutcast.com/rtl-1025-best
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-armisa.35baf9edc2" tvg-logo="https://armisa.it/assets/favicon/android-chrome-512x512.png" eagle-category="dance" group-title="📻 Radio Italy",📻 Radio Armisa
+https://onair.armisa.it/listen/armisa/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.bbc-world-service.dc90485daa" tvg-logo="https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg" eagle-category="folk-world" group-title="📻 Radio UK",📻 BBC World Service
 https://stream.live.vc.bbcmedia.co.uk/bbc_world_service
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.heart-80s.5f7971339b" tvg-logo="https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png" eagle-category="news-talk" group-title="📻 Radio UK",📻 Heart 80s
@@ -1035,10 +1035,10 @@ https://worldwide-fm.radiocult.fm/stream
 https://blues-radio-uk-3f77be5c.radiocult.fm/stream
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.tmm-1.e792b4f711" tvg-logo="https://cdn-profiles.tunein.com/s159857/images/logod.png" eagle-category="dance" group-title="📻 Radio UK",📻 TMM 1
 https://listen-msmn.sharp-stream.com/nme1.mp3
-#EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.happy-hardcore.288e131218" eagle-category="dance" group-title="📻 Radio UK",📻 Happy Hardcore
-https://audio-edge-3mayu.fra.h.radiomast.io/73055724-1141-41e2-a69b-24a6ca96c8e7
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.tmm-2.4d7acfe838" tvg-logo="https://cdn-profiles.tunein.com/s155539/images/logod.png" eagle-category="dance" group-title="📻 Radio UK",📻 TMM 2
 https://listen-msmn.sharp-stream.com/nme2.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.happy-hardcore.288e131218" eagle-category="dance" group-title="📻 Radio UK",📻 Happy Hardcore
+https://audio-edge-3mayu.fra.h.radiomast.io/73055724-1141-41e2-a69b-24a6ca96c8e7
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-elmag-folk-gold.b4c8c694fb" eagle-category="folk-world" group-title="📻 Radio Montenegro",📻 Radio Elmag Folk Gold
 https://radio.elmag.me/folkgold.mp3
 #EXTINF:-1 eagle-source="radio-browser" eagle-verified="1" tvg-id="eagle.radio-d-plus.eedee38b25" group-title="📻 Radio Montenegro",📻 Radio D plus
@@ -2909,7 +2909,7 @@ http://tv02.logicahost.com.br:1935/tvdasartes/tvdasartes/playlist.m3u8
 http://tv02.logicahost.com.br:1935/pascoal/pascoal/live.m3u8
 #EXTINF:-1 eagle-category="general" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/yAW2Z5j.jpg" tvg-id="TVDiarioMacapa.br@SD" group-title="Brazil",TV Diario Macapa (1080p) [Not 24/7]
 https://5ad482a77183d.streamlock.net/marliomelohotmail.com/marliomelohotmail.com/playlist.m3u8
-#EXTINF:-1 eagle-category="general" eagle-source="iptv-org" tvg-logo="https://storage.googleapis.com/soultv-prod-media/media/brand/LOGO_TV_DIFUS%C3%83O_100x100px_doiivZN.png" tvg-id="TVDifusao.br@SD" group-title="Brazil",TV Difusao (720p)
+#EXTINF:-1 eagle-category="general" eagle-source="iptv-org" tvg-id="TVDifusao.br@SD" group-title="Brazil",TV Difusao (720p)
 https://tvdsoultv.acessaradios.com.br/tvdsoultv/tvdsoultv.stream/playlist.m3u8
 #EXTINF:-1 eagle-category="entertainment" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/B5ZTMzY.png" tvg-id="TVDigitalBirigui.br@SD" group-title="Brazil",TV Digital Birigui (640p)
 http://wse01.logicahost.com.br:1935/tvdigitalbirigui/_definst_/tvdigitalbirigui/playlist.m3u8
@@ -3955,7 +3955,7 @@ https://tls-cl.cdnz.cl/televida/live/playlist.m3u8
 https://v4.tustreaming.cl/tendenciastv/index.m3u8
 #EXTINF:-1 eagle-category="business" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/FnInQRd.png" tvg-id="Tevex.cl@SD" group-title="Chile",Tevex (1080p)
 https://v2.tustreaming.cl/tevex/index.m3u8
-#EXTINF:-1 eagle-source="iptv-org" tvg-logo="https://www.thematelevision.cl/wp-content/uploads/2019/08/fffffffff.png" tvg-id="ThemaTelevision.cl@SD" group-title="Chile",Thema Television (720p) [Not 24/7]
+#EXTINF:-1 eagle-source="iptv-org" tvg-id="ThemaTelevision.cl@SD" group-title="Chile",Thema Television (720p) [Not 24/7]
 https://unlimited1-us.dps.live/thema/thema.smil/playlist.m3u8
 #EXTINF:-1 eagle-category="religious" eagle-source="iptv-org" tvg-logo="https://i.imgur.com/8QbvXva.png" tvg-id="TNE.cl@SD" group-title="Chile",TNE (720p) [Not 24/7]
 https://v2.tustreaming.cl/tnetv/index.m3u8
@@ -19625,6 +19625,8 @@ https://s3.radio.co/s3a13a855f/listen
 https://radioghazal.com/live.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-nora-oldies.a4ae28c281" eagle-category="classical" group-title="📻 Radio Afghanistan",📻 RADIO NORA OLDIES
 https://streams.norawebstreams.de/nora-oldies/mp3-192/homepage/?mode=preroll&aw_0_req.gdpr=true&aw_0_1st.kuid=vhyh95oqv&aw_0_1st.ksg=[%22tsrazhtr3%22,%22tow60dxfp%22,%22s7lqc5jxe%22,%22upxsvbudn%22,%22uphudti45%22,%22tz4swml9u%22,%22s697d7eir%22,%22s7ljhri17%22,%22s7lo2do21%22,%22s7lqvksor%22,%22s7ltd00sq%22,%22s7lul8vls%22,%22s7lvpn712%22,%22s7lwsqck7%22,%22s78nn0wkd%22,%22s71hrmzou%22,%22s8cm9eyzj%22,%22s8siicaeb%22,%22takaaes6u%22,%22ti505y9ml%22,%22tan9djjrm%22,%22ti54veycf%22,%22tow80eky2%22,%22uchw4pz1v%22]&listenerid=05ee3bdeb60ce97b7b5a8d8261306b0b&awparams=companionAds%3Atrue
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-srood.30f84a77f9" group-title="📻 Radio Afghanistan",📻 Radio Srood
+https://stream.radiosrood.com/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.channel.5bf0cc4cab" eagle-category="classical" group-title="📻 Radio Afghanistan",📻 香港电台第一台
 https://rthkradio1-live.akamaized.net/hls/live/2035313/radio1/master.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bias-radio-flac.00985dec08" eagle-category="pop" group-title="📻 Radio Afghanistan",📻 BIAS radio flac
@@ -19649,8 +19651,6 @@ http://dirtybass.fm:8000/dirtybass.mp3
 http://stream.gayfm.de/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bhakti-world.fe1c66e5f4" eagle-category="classical" group-title="📻 Radio Afghanistan",📻 Bhakti World
 http://gurbani.out.airtime.pro:8000/gurbani_a
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-kabul.49c5c70c85" group-title="📻 Radio Afghanistan",📻 Radio Kabul
-http://23.81.35.187:8054/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.el-bahdja.f14a218e00" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-10/Logo-Bahdja.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 El Bahdja - الجزائر العاصمة
 https://webradio3.tda.dz:8001/ElBahdja_64K.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.chaine-1.31a958d068" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-10/logo-ch1-en-bleu.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Chaine 1 القناة الأولى
@@ -19677,10 +19677,10 @@ https://webradio3.tda.dz:8001/Setif_64K.mp3
 https://webradio1.tda.dz:8001/Annaba_64K.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.zaman-fm.ab130b05c8" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2023-06/logo_zmen_fm.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Zaman FM زمان
 https://webradio2.tda.dz:8001/Zamen_64K.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.chaine-2.13c23314fd" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-09/chaine2.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Chaine 2 القناة الثانية
-https://webradio2.tda.dz:8001/Chaine2_64K.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.constantine.f75c578bca" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-10/wilaya---025.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Constantine قسنطينة
 https://webradio3.tda.dz:8001/Constantine_64K.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.chaine-2.13c23314fd" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-09/chaine2.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Chaine 2 القناة الثانية
+https://webradio2.tda.dz:8001/Chaine2_64K.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.beur-fm.0e6c3b9677" group-title="📻 Radio Algeria",📻 Beur FM
 https://beurfm.ice.infomaniak.ch/beurfm-high.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.culture.3e3bfc5e63" tvg-logo="https://my.radioalgerie.dz/sites/default/files/styles/d02/public/2021-09/culture.png" eagle-category="news-talk" group-title="📻 Radio Algeria",📻 Culture
@@ -19831,10 +19831,10 @@ https://streaming.radiosenlinea.com.ar:10763/live
 https://stream.zeno.fm/mbketaeaqhguv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-deejay-92-5.1283e0fd0c" tvg-logo="https://radioarg.net/storage/radios/7746/9868/conversions/deejay-925-fm-lg.webp" group-title="📻 Radio Argentina",📻 Radio Deejay 92.5
 https://streaming.radiosenlinea.com.ar:10648/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cumbia-ya.2cfe3d5e35" tvg-logo="https://ui-avatars.com/api/?name=Cumbia+Ya%21&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Argentina",📻 Cumbia Ya!
-https://stream.zeno.fm/tcmvfd8c9e9uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-metal.b0b99eef17" tvg-logo="https://i.pinimg.com/736x/cd/fa/41/cdfa4183ecd08577e20eb2932617a414.jpg" eagle-category="rock" group-title="📻 Radio Argentina",📻 ROCK & METAL
 https://cesarradio.realserver.es/listen/rock_y_metal/radio.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cumbia-ya.2cfe3d5e35" tvg-logo="https://ui-avatars.com/api/?name=Cumbia+Ya%21&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Argentina",📻 Cumbia Ya!
+https://stream.zeno.fm/tcmvfd8c9e9uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jaus90.c0453a7651" tvg-logo="https://zeno.fm/_ipx/_/https://images.zeno.fm/Ador4J7gxbsyAxD2z-rJ9DqS1h-tPWtDxtO-e_PojjU/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvNTU4M2VjOGMtNjk1NS00Mzg1LWI0YzAtODNhYzVhYWNmNGRkL2ltYWdlLz91PTE3NTgwMTcxNjQwMDA.webp" eagle-category="dance" group-title="📻 Radio Argentina",📻 Jaus90
 https://stream.zeno.fm/e1th9vchbvxuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.emanuel-jireh.2746ee9c5d" tvg-logo="https://www.facebook.com/photo/?fbid=122137934120997925&set=a.122098824740997925" eagle-category="rock" group-title="📻 Radio Argentina",📻 Emanuel Jireh
@@ -19917,6 +19917,8 @@ https://26343.live.streamtheworld.com/SAM11AAC025.mp3
 https://richnigga.wtf/radio/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.8-bit-remix-radio.9c2fbbe95d" tvg-logo="https://terminal-dystopia.com/images/radio.png" eagle-category="oldies" group-title="📻 Radio Australia",📻 8-bit Remix Radio
 https://terminal-dystopia.com/radio/stream.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.mibl-radio.270126b216" tvg-logo="https://www.miblradio.com.au/LOGO.webp" eagle-category="chill" group-title="📻 Radio Australia",📻 MIBL Radio
+https://www.miblradio.com.au/mibl
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sound-of-hope-australia-mandarin.effcd99bb9" group-title="📻 Radio Australia",📻 Sound of Hope Australia Mandarin
 https://ozvoice.out.airtime.pro/ozvoice_a
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.big-hits-radio-qld-townsville-north-queensland-2.fe35c2ef06" eagle-category="news-talk" group-title="📻 Radio Australia",📻 Big Hits Radio QLD Townsville North Queensland 20220701
@@ -19945,8 +19947,6 @@ https://streaming.abc-cdn.net.au/audio/hls/localperth.m3u8?source=web
 https://mediaserviceslive.akamaized.net/hls/live/2038347/triplejqld/masterhq.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fox-101-9.f540b1e9d6" tvg-logo="https://hit.listnr.com/wp-content/uploads/2024/04/cropped-hit-favicon-180x180.png" group-title="📻 Radio Australia",📻 Fox 101.9
 https://legacy.scahw.com.au/3fox_128
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.pure-hits-retro.c2cecdc5a9" tvg-logo="https://www.purehitsretro.com/branding/customer/www.purehitsretro.com/station/Pure-Hits-RETRO-400x400-logo-01.png" eagle-category="rock" group-title="📻 Radio Australia",📻 Pure Hits RETRO
-https://listen10.as.amplifystreaming.com/listen/pure_hits_retro/retro_128.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.orf-hitradio-o3-hq.6ef1bc54f8" tvg-logo="https://tubestatic.orf.at/mojo/1_3/storyserver//tube/common/images/apple-icons/oe3.png" eagle-category="pop" group-title="📻 Radio Austria",📻 ORF Hitradio Ö3 | HQ
 https://orf-live.ors-shoutcast.at/oe3-q2a
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fm4-orf-hq.cf0594b93e" tvg-logo="https://tubestatic.orf.at/mojo/1_3/storyserver//tube/fm4/images/touch-icon-iphone-retina.png" eagle-category="news-talk" group-title="📻 Radio Austria",📻 FM4 | ORF | HQ
@@ -20033,37 +20033,39 @@ https://a2.asurahosting.com:6650/radio.mp3
 https://live.dinle.az/planetfm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.baku-jazz-radio.9419d59097" tvg-logo="https://cdn-profiles.tunein.com/s354857/images/logod.jpg?t=639109095420000000" eagle-category="jazz" group-title="📻 Radio Azerbaijan",📻 Baku Jazz Radio
 https://a9.asurahosting.com/listen/bakujazzredio/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-space-104fm.c2c533a692" eagle-category="pop" group-title="📻 Radio Azerbaijan",📻 Radio Space 104FM
-https://stream.surfernetwork.com/rxzd8t0l1ivvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.106fm.025f0b0550" eagle-category="pop" group-title="📻 Radio Azerbaijan",📻 106fm
 https://audiostr.atv.az/106fm
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-space-104fm.c2c533a692" eagle-category="pop" group-title="📻 Radio Azerbaijan",📻 Radio Space 104FM
+https://stream.surfernetwork.com/rxzd8t0l1ivvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.usaqlar-radio.4a86c23e71" tvg-logo="https://ui-avatars.com/api/?name=U%C5%9Faqlar+radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Uşaqlar radio
 https://a2.asurahosting.com:7660/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.s-n-gun-ss-n.25f9c566a5" tvg-logo="https://ui-avatars.com/api/?name=S%C9%99n+G%C3%BCn%C9%99%C5%9Fs%C9%99n&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Sən Günəşsən
 https://a5.asurahosting.com:6560/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.azadliq-radiosu-radio-liberty.12a91c7f93" tvg-logo="https://ui-avatars.com/api/?name=Azadliq+Radiosu+-+Radio+Liberty&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Azadliq Radiosu - Radio Liberty
-https://stream.radiojar.com/s90a46bpn3quv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.best-fm.9fe249167f" group-title="📻 Radio Azerbaijan",📻 Best FM
 https://radyo.radyoimza.com:8012/stream
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.azadliq-radiosu-radio-liberty.12a91c7f93" tvg-logo="https://ui-avatars.com/api/?name=Azadliq+Radiosu+-+Radio+Liberty&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Azadliq Radiosu - Radio Liberty
+https://stream.radiojar.com/s90a46bpn3quv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.baku-hit-fm.2cbb91eb1b" eagle-category="pop" group-title="📻 Radio Azerbaijan",📻 Baku Hit FM
 https://stream.bakuradioalliance.az/hitfm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.saglam-radio.c9a88140e3" group-title="📻 Radio Azerbaijan",📻 Sağlam Radio
 https://s24.myradiostream.com/:17446/listen.mp3?nocache=1717082000
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.anti-radio.fa92f86f65" tvg-logo="https://antiradio.net/favicon.ico" group-title="📻 Radio Azerbaijan",📻 Anti Radio
+https://stream.antiradio.net/radio/8000/mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-enerji-101-1-fm.29eb8cf9cf" group-title="📻 Radio Azerbaijan",📻 Radio Enerji 101.1 FM
 https://icecast.livetv.az/antennfm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.xezer-103-fm.ea1f48742d" tvg-logo="https://ui-avatars.com/api/?name=Xezer+103+Fm&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Xezer 103 Fm
 https://s40.myradiostream.com/22546/listen.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.qebele-radio.9c3867b170" tvg-logo="https://ui-avatars.com/api/?name=Qebele+Radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Azerbaijan",📻 Qebele Radio
 https://a5.asurahosting.com:8040/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.anti-radio.fa92f86f65" tvg-logo="https://antiradio.net/favicon.ico" group-title="📻 Radio Azerbaijan",📻 Anti Radio
-https://stream.antiradio.net/radio/8000/mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yalnizfm-com.7019173a46" tvg-logo="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fradioking.com&size=128" group-title="📻 Radio Azerbaijan",📻 yalnizfm.com
+https://listen.radioking.com/radio/103396/stream/142219
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.araz-fm-103-3.cd580ca874" group-title="📻 Radio Azerbaijan",📻 Araz fm 103.3
 https://s14.myradiostream.com/30454/listen.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ictimai-radio-90-fm.e02e43ab38" group-title="📻 Radio Azerbaijan",📻 İctimai Radio – 90 FM
 https://stream.itv.az/rtmp:/radio/playlist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.max-tv-azerbaycan.f4f8c81113" tvg-logo="https://media.licdn.com/dms/image/v2/D4D0BAQFXVzaA2YrWHw/company-logo_200_200/B4DZ1dwTk2IoAI-/0/1775394438234?e=2147483647&v=beta&t=xfU5k86JcUVLsDsDV-OjKEay9YuvLONyb6QcPHo50mk" eagle-category="folk-world" group-title="📻 Radio Azerbaijan",📻 Max tv Azerbaycan
 https://cdn4.yayin.com.tr/maxtv/tracks-v1a1/mono.m3u8
-#EXTINF:-1 eagle-backup="https%3A%2F%2Fradio.day.az%3A9443%2Faac192" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.day-az-radio-48-kbps.dbab4d8008" tvg-logo="https://radio.day.az/covers/default.png" eagle-category="jazz" group-title="📻 Radio Azerbaijan",📻 Day.Az Radio (48 kbps)
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.day-az-radio-48-kbps.dbab4d8008" tvg-logo="https://radio.day.az/covers/default.png" eagle-category="jazz" group-title="📻 Radio Azerbaijan",📻 Day.Az Radio (48 kbps)
 https://radio.day.az:9443/aac48
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.awwab-quran-radio-manama.c090f7bc65" tvg-logo="https://awwabradio.com/icon-512.png" eagle-category="faith" group-title="📻 Radio Bahrain",📻 Awwab Quran Radio Manama - إذاعة أوّاب (أواب، اواب، اوّاب) - القرآن الكريم - المنامة
 https://awwabradio.com/manama
@@ -20331,10 +20333,10 @@ https://emiteradio.com/proxy/cumbia90s?mp=/stream
 https://usa13.fastcast4u.com/proxy/fideslapaz?mp=/1
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-exito-bolivia.c5208f959d" tvg-logo="https://exitonoticias.com.bo/wp-content/uploads/2024/04/radio_exito.jpg" group-title="📻 Radio Bolivia",📻 Radio Éxito (Bolivia)
 https://cast6.my-control-panel.com/proxy/radiostr/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.eres-radio-98-5-fm.eaed8b707b" eagle-category="rock" group-title="📻 Radio Bolivia",📻 Eres Radio 98.5 FM
-https://sp5.servidorrprivado.com/8789/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.red-uyuni-radio-recuerdos.2584b9c22d" group-title="📻 Radio Bolivia",📻 Red Uyuni: Radio Recuerdos
 https://emiteradio.com/proxy/uyuni2?mp=/stream
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.eres-radio-98-5-fm.eaed8b707b" eagle-category="rock" group-title="📻 Radio Bolivia",📻 Eres Radio 98.5 FM
+https://sp5.servidorrprivado.com/8789/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.el-fin-del-silencio.f0fb801a4b" eagle-category="hiphop" group-title="📻 Radio Bolivia",📻 El Fin del Silencio
 https://servidor24-1.brlogic.com:7302/live
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.atlantida-fm-903.d6f58c25ce" tvg-logo="https://atlantidafm903.com/logo-atlantida.png" eagle-category="oldies" group-title="📻 Radio Bolivia",📻 Atlántida FM 903
@@ -20471,10 +20473,10 @@ https://stream.zeno.fm/0c1eg1traeruv
 https://stream.zeno.fm/erbpkq1cz55vv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.psybrazil-electro.d8a6548ce9" tvg-logo="https://blog.psybrazil.com.br/images/electro.jpg" eagle-category="dance" group-title="📻 Radio Brazil",📻 Psybrazil - Electro
 https://radio.psybrazil.com.br/electro
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.antena-1-fm-91-3-mhz-juiz-de-fora-mg.7ada329639" tvg-logo="https://a1media.antena1.com.br/image/album/400x400/default-antena1.jpg" eagle-category="rock" group-title="📻 Radio Brazil",📻 Antena 1 FM 91.3 MHz / Juiz de Fora - MG
-https://stream02.ouveai.com.br:7017/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.maracutaia-fm.6b01a57404" tvg-logo="https://listen.maracutaia.fm/favicon.ico" eagle-category="dance" group-title="📻 Radio Brazil",📻 maracutaia.fm
 https://stream.maracutaia.fm/
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.antena-1-fm-91-3-mhz-juiz-de-fora-mg.7ada329639" tvg-logo="https://a1media.antena1.com.br/image/album/400x400/default-antena1.jpg" eagle-category="rock" group-title="📻 Radio Brazil",📻 Antena 1 FM 91.3 MHz / Juiz de Fora - MG
+https://stream02.ouveai.com.br:7017/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-nova-instrumental.aa078c4529" tvg-logo="https://firebasestorage.googleapis.com/v0/b/radiogalaxy-580f4.appspot.com/o/images%2FIMG_20240706_202435735.jpg?alt=media&token=561c7175-bd0b-42ce-8e0f-5d3723f6e3bd" eagle-category="jazz" group-title="📻 Radio Brazil",📻 Radio Nova Instrumental
 https://streaming.radioempresabrasil.com.br/proxy/novainstrumental/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-caicara.6820b73d3f" eagle-category="pop" group-title="📻 Radio Brazil",📻 Rádio caiçara
@@ -20621,10 +20623,10 @@ https://maggie.torontocast.com:2020/stream/natureradiorain
 https://puma.streemlion.com:2910/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.country-christmas-radio.f32d092350" tvg-logo="https://ui-avatars.com/api/?name=Country+Christmas+Radio&background=c8102e&color=fff&size=128&format=png&rounded=true&bold=true" eagle-category="folk-world" group-title="📻 Radio Canada",📻 Country Christmas Radio
 https://stream.zeno.fm/w5nv6v1yhc9uv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jazu-japanese-jazz.82f608593d" tvg-logo="https://images.zeno.fm/B5kL5oYtdRp0mUtM5v2ifv7geYvtdU5EIB1fP_7Y4DQ/rs:fill:152:152/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMGM0ZTJiYjEtNTMzZC00NmQyLThiMGYtODg3MmI2YWVmYzk4L2ltYWdlLz91PTE3MzM5OTIyNDgwMDA" eagle-category="jazz" group-title="📻 Radio Canada",📻 JAZU - Japanese Jazz
-https://tunein-live-b.cdnstream1.com/3885_128.mp3?aw_0_1st.skey=1733919523&lat=37.751&lon=-97.822&aw_0_1st.abtest=&aw_0_1st.stationId=s321092&aw_0_1st.premium=false&source=TuneIn&aw_0_req.gdpr=true&aw_0_1st.platform=tunein&aw_0_1st.genre_id=g11&aw_0_1st.class=music&aw_0_1st.ads_partner_alias=ce.Other&aw_0_azn.planguage=en&aw_0_1st.is_ondemand=false&aw_0_1st.topicId=na&aw_0_1st.affiliateIds=a38725%2ca40075&aw_0_1st.bandId=16
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ancient-fm.c79d24d3e2" group-title="📻 Radio Canada",📻 Ancient FM
 https://mediaserv73.live-streams.nl:18058/stream
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jazu-japanese-jazz.82f608593d" tvg-logo="https://images.zeno.fm/B5kL5oYtdRp0mUtM5v2ifv7geYvtdU5EIB1fP_7Y4DQ/rs:fill:152:152/q:75/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvMGM0ZTJiYjEtNTMzZC00NmQyLThiMGYtODg3MmI2YWVmYzk4L2ltYWdlLz91PTE3MzM5OTIyNDgwMDA" eagle-category="jazz" group-title="📻 Radio Canada",📻 JAZU - Japanese Jazz
+https://tunein-live-b.cdnstream1.com/3885_128.mp3?aw_0_1st.skey=1733919523&lat=37.751&lon=-97.822&aw_0_1st.abtest=&aw_0_1st.stationId=s321092&aw_0_1st.premium=false&source=TuneIn&aw_0_req.gdpr=true&aw_0_1st.platform=tunein&aw_0_1st.genre_id=g11&aw_0_1st.class=music&aw_0_1st.ads_partner_alias=ce.Other&aw_0_azn.planguage=en&aw_0_1st.is_ondemand=false&aw_0_1st.topicId=na&aw_0_1st.affiliateIds=a38725%2ca40075&aw_0_1st.bandId=16
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1-rdmix-love-songs.affc31ce1a" eagle-category="chill" group-title="📻 Radio Canada",📻 #1 RdMix Love Songs
 https://maggie.torontocast.com:2020/stream/rdmixlovesongs
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.boom-tamil.8613c42209" tvg-logo="https://music.boomtamil.com/covers/boom_tamil_logo.jpg" eagle-category="pop" group-title="📻 Radio Canada",📻 Boom Tamil
@@ -20679,6 +20681,10 @@ https://live.streamthe.world/70s80s90s
 https://sp-us01.mistreamingtv.uno/8010/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.silens-clamor.c3c0e6fee6" tvg-logo="https://www.silensclamor.com/img/logo.png" eagle-category="rock" group-title="📻 Radio Chile",📻 Silens Clamor
 https://www.silensclamor.com/live
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-dulce-casablanca-97-9-fm.b01df20735" tvg-logo="https://dulcefm.cl/wp-content/uploads/elementor/thumbs/logo-web-q0val34wkm3p6wh8gop0g4apeqxdpct5lleoaa1omg.png" eagle-category="pop" group-title="📻 Radio Chile",📻 Radio Dulce CASABLANCA 97.9 FM
+https://stream.zeno.fm/yo6udiulqhbvv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-punto-stereo-chile.7f8e2a1925" tvg-logo="https://ui-avatars.com/api/?name=Radio+Punto+Stereo+Chile&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Chile",📻 Radio Punto Stereo Chile
+https://stream.zeno.fm/ptmc6qm3kuhvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.100-9-play-fm.a022a2025b" tvg-logo="https://ott-assets.mdstrm.com/5c58a34e176c2c0813b22e4b/633db501b938191960de607d/assets/playconfondo.png" eagle-category="rock" group-title="📻 Radio Chile",📻 100.9 Play FM
 https://mdstrm.com/audio/5c8d6406f98fbf269f57c82c/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fm-plus.198f16b2c7" tvg-logo="https://player-conecta.s3.us-east-1.amazonaws.com/production/logos/694aeda2c541c7703780a9b0/1766520465068-h4blxsypuc.png" eagle-category="dance" group-title="📻 Radio Chile",📻 FM Plus
@@ -20709,10 +20715,6 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/ADNAAC.aac
 https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CHILEAAC.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-futuro-fm.a94c1a0269" group-title="📻 Radio Chile",📻 Radio Futuro FM
 https://playerservices.streamtheworld.com/api/livestream-redirect/FUTUROAAC.aac
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-carabineros.1fadb0b63e" group-title="📻 Radio Chile",📻 Radio Carabineros
-https://streaming.prositel.cl/8374/stream/;type=mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kawaii-anime-radio.bb84c18816" tvg-logo="https://i.imgur.com/5ThetMT.png" group-title="📻 Radio Chile",📻 Kawaii Anime Radio
-https://canada1.reliastream.com/proxy/danser?mp=/stream
 #EXTINF:-1 eagle-backup="https%3A%2F%2Flhttp.qingting.fm%2Flive%2F4804%2F64k.mp3|https%3A%2F%2Fstream.zeno.fm%2Fyqawwmweq8mtv|https%3A%2F%2Flhttp.qtfm.cn%2Flive%2F4938%2F64k.mp3" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser|radio-browser" tvg-id="eagle.channel.75ba3a40ef" tvg-logo="https://pic.qtfm.cn/sso/48/1678171152584_a6BwhQSVz.png" eagle-category="news-talk" group-title="📻 Radio China",📻 国际新闻
 https://lhttp.qtfm.cn/live/20500172/64k.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.replay-news-5.503bd86555" eagle-category="news-talk" group-title="📻 Radio China",📻 REPLAY NEWS - 中文 每5分钟播报一次新闻的电台
@@ -20765,14 +20767,14 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/%20LOS40_COLOM
 https://stream.zeno.fm/mtfnuz2day8uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.6-90-radio-romanticas.be8aaf34cd" tvg-logo="https://zeno.fm/_ipx/q_100&fit_cover&s_160x160/https://images.zeno.fm/5J_wBpDSaikw0Pnx7exAbgO6EBQ3kUwiB9zEWIVVz4I/rs:fill:256:256/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJRFE1X204bVFnTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ3d1WlRjMGdnTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTczNTM2MDUwODAwMA.webp" eagle-category="oldies" group-title="📻 Radio Colombia",📻 6.90 RADIO ROMANTICAS
 https://stream.zeno.fm/wdg5vb9hwy8uv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.la-capital-del-reggaeton-medellin.aa52cce1cb" group-title="📻 Radio Colombia",📻 La Capital Del Reggaeton Medellin
+https://stream.zeno.fm/hf24gpx2p0quv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.salsa-de-oro.f619aaea87" tvg-logo="https://ui-avatars.com/api/?name=Salsa+de+Oro&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" eagle-category="folk-world" group-title="📻 Radio Colombia",📻 Salsa de Oro
 https://stream.zeno.fm/dqb76awoj0itv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.blu-radio-bogota-89-9.8176f26d37" tvg-logo="https://caracoltv.brightspotcdn.com/dims4/default/7e7eadf/2147483647/strip/true/crop/44x44+0+0/resize/44x44!/quality/75/?url=http%3A%2F%2Fcaracol-brightspot.s3.us-west-2.amazonaws.com%2Fd8%2Fba%2F2f4320784bfe8c03586592092f12%2Flogo-bluradio-dk-blanco-44.png" eagle-category="news-talk" group-title="📻 Radio Colombia",📻 Blu Radio Bogotá 89.9
 https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-cristiana-colombia.7bb4c7cc2d" tvg-logo="https://zeno.fm/_ipx/q_100&fit_cover&s_160x160/https://images.zeno.fm/jjGuFiSOPKuD2exvaIqaCwSHxdKJhvvHFI1jYLW6Z7A/rs:fill:256:256/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJRHd0TDZaekFvTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ0kzTWVlc0FzTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY4Mzc2NzI1MjAwMA.webp" eagle-category="faith" group-title="📻 Radio Colombia",📻 Radio Cristiana Colombia
 https://stream.zeno.fm/a3y646rxcfhvv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.la-capital-del-reggaeton-medellin.aa52cce1cb" group-title="📻 Radio Colombia",📻 La Capital Del Reggaeton Medellin
-https://stream.zeno.fm/hf24gpx2p0quv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.baladas-rs.d89b4a1dfd" tvg-logo="https://zeno.fm/_ipx/q_100&fit_cover&s_160x160/https://images.zeno.fm/vHd7JN0tysokZBScd0_N9WVaPZRFIrR3sRM1SRY7x8A/rs:fill:256:256/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ1F1ZVhxMndnTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ1EtWi05NmdrTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MTg5OTQ2MzAwMA.webp" eagle-category="pop" group-title="📻 Radio Colombia",📻 Baladas Rs
 https://stream.zeno.fm/fxzt1r5rp2zuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.la-x-96-5-cali.55472e3205" tvg-logo="https://cdn-radiotime-logos.tunein.com/s86611d.png" eagle-category="rock" group-title="📻 Radio Colombia",📻 LA X 96.5 Cali
@@ -20941,12 +20943,12 @@ https://stream.zeno.fm/b4m2tic2ibbtv
 https://securestreams7.autopo.st/?uri=https://icecast.teveo.cu/Nbtz7HT3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-cristiana-cuba.9dfd60709e" eagle-category="faith" group-title="📻 Radio Cuba",📻 Radio Cristiana Cuba
 https://stream.zeno.fm/f2fzx88xcfhvv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.emisora-de-radio-atodamecha.69c5afeded" eagle-category="folk-world" group-title="📻 Radio Cuba",📻 Emisora de Radio ATodaMecha
+https://stream.zeno.fm/gjexooyemj3uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.prensa-latina.2521787a29" eagle-category="classical" group-title="📻 Radio Cuba",📻 Prensa Latina
 https://cdn4.onstream.audio:9267/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-cadena-agramonte-105-3-mhz.16538e2166" tvg-logo="https://www.cadenagramonte.cu/wp-content/uploads/2026/02/Logo-RCA-300x151.png" group-title="📻 Radio Cuba",📻 Radio Cadena Agramonte 105.3 MHz
 https://theonestopradio.com/stream?url=https://icecast.teveo.cu/j99xztkT
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.emisora-de-radio-atodamecha.69c5afeded" eagle-category="folk-world" group-title="📻 Radio Cuba",📻 Emisora de Radio ATodaMecha
-https://stream.zeno.fm/gjexooyemj3uv
 #EXTINF:-1 eagle-backup="http%3A%2F%2Fnap.casthost.net%3A9194%2F" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.cuban-flow-radio.1c3a92690a" tvg-logo="https://play-lh.googleusercontent.com/VP7tk6nSYCYaGxxIIzoj7KICDvMhVnsNfTnSSOmGESvDjk6NfDlPJgcxI6jDH0CeoRM=w240-h480-rw" eagle-category="folk-world" group-title="📻 Radio Cuba",📻 Cuban Flow Radio
 http://nap.casthost.net:9194/stream.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.romance106.98710955ac" tvg-logo="https://cache.usercontentapp.com/logo/138816.jpg" group-title="📻 Radio Cuba",📻 ROMANCE106
@@ -22043,12 +22045,12 @@ https://eu7.fastcast4u.com/proxy/radioashur?mp=/1
 https://radio.shafaq.com/radio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.al-bilad-radio-yaqoubi.9e87acc7be" tvg-logo="https://images.radio.co/station_logos/sb38bf6e66.20180614123831.jpg" eagle-category="faith" group-title="📻 Radio Iraq",📻 Al-bilad Radio/Yaqoubi
 https://streamer.radio.co/sb38bf6e66/listen
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.turkmen-fm.6904b173bc" eagle-category="news-talk" group-title="📻 Radio Iraq",📻 Turkmen FM تركمان إف إم
-https://radyo1.radyo-dinle.tc/8284/stream;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.m-radio-105-5-fm.21df6d108c" group-title="📻 Radio Iraq",📻 M Radio 105.5 FM
 https://usa13.fastcast4u.com/proxy/mradio02?mp=%2F1
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.babylon-fm.174e70f5a0" group-title="📻 Radio Iraq",📻 Babylon FM
 https://eu7.fastcast4u.com/proxy/babylonarabia?mp=%2F1
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.turkmen-fm.6904b173bc" eagle-category="news-talk" group-title="📻 Radio Iraq",📻 Turkmen FM تركمان إف إم
+https://radyo1.radyo-dinle.tc/8284/stream;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.parzink.ba00aeffc1" group-title="📻 Radio Iraq",📻 Parzink
 https://a1.asurahosting.com/listen/parzink/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radyo-sirvan-perwer.e205425321" group-title="📻 Radio Iraq",📻 Radyo Şirvan Perwer
@@ -22113,10 +22115,10 @@ https://wg.cdn.tibus.net/fm104MP3128
 https://onic.dublin.live.stream.broadcasting.news/stream-q102
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.onic-rnb.b1f31f6e54" tvg-logo="https://mmo.aiircdn.com/301/67eed0efb2ee9.png" eagle-category="hiphop" group-title="📻 Radio Ireland",📻 Onic RnB
 https://live.onic.ie/stream-rnb?_=890764
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.raidio-na-gaeltachta.6f0af00929" group-title="📻 Radio Ireland",📻 Raidió na Gaeltachta
-https://liveaudio.rte.ie/hls-radio/rnag/chunklist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.onic-country.6bbcddefab" tvg-logo="https://mmo.aiircdn.com/301/67eece1b64dda.png" eagle-category="folk-world" group-title="📻 Radio Ireland",📻 Onic Country
 https://live.onic.ie/stream-country?_=267164
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.raidio-na-gaeltachta.6f0af00929" group-title="📻 Radio Ireland",📻 Raidió na Gaeltachta
+https://liveaudio.rte.ie/hls-radio/rnag/chunklist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.iran-international-https-stream.cdf5b4ca2e" tvg-logo="https://www.iranintl.com/favicon.ico" group-title="📻 Radio Islamic Republic Of Iran",📻 Iran International (HTTPS stream)
 https://stream.radiojar.com/iintl_c
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-navahang.6af2b7e648" tvg-logo="https://www.navahang.com/apple-touch-icon.png" eagle-category="pop" group-title="📻 Radio Islamic Republic Of Iran",📻 Radio Navahang
@@ -22185,10 +22187,10 @@ https://29073.live.streamtheworld.com/KAN_88.mp3
 https://cdn.cybercdn.live/Radios_100FM/Audio/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.joint-radio-reggae.0c3cf4c1c3" tvg-logo="https://jointil.com/broadcast/images/joint.radio350X350.png" eagle-category="folk-world" group-title="📻 Radio Israel",📻 #Joint Radio Reggae
 https://jointil.com/stream-reggae
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kol-rega-91-5-96.f7469aa278" tvg-logo="https://96fm.co.il/wp-content/uploads/2022/10/cropped-Logo-192x192.png" eagle-category="news-talk" group-title="📻 Radio Israel",📻 Kol Rega קול רגע 91.5/96
-https://cdn.cybercdn.live/Kol_Rega/Live_Audio/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-breslev.a84e32e572" tvg-logo="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fradiobreslev.co.il&size=128" group-title="📻 Radio Israel",📻 Radio Breslev
 https://stream.radiobreslev.co.il/live
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kol-rega-91-5-96.f7469aa278" tvg-logo="https://96fm.co.il/wp-content/uploads/2022/10/cropped-Logo-192x192.png" eagle-category="news-talk" group-title="📻 Radio Israel",📻 Kol Rega קול רגע 91.5/96
+https://cdn.cybercdn.live/Kol_Rega/Live_Audio/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.channel.ce5631cbe5" tvg-logo="https://glz.co.il/Content/assets/favicons/glz/ms-icon-144x144.png" eagle-category="news-talk" group-title="📻 Radio Israel",📻 גלצ
 https://glzwizzlv.bynetcdn.com/glz_mp3?awCollectionId=misc&awEpisodeId=glz
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.galgalatz-91-8-fm.162951b216" eagle-category="folk-world" group-title="📻 Radio Israel",📻 Galgalatz 91.8 FM
@@ -22761,6 +22763,8 @@ http://rdj966.net:8000/rdj966.mp3
 https://live.netradio.pro/listen/jojofm/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.twr-malawi.23ca0c36ea" eagle-category="news-talk" group-title="📻 Radio Malawi",📻 TWR Malawi
 https://host2.streamafrica.net/listen/twr_malawi/radio.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.police-fm.661043dfd3" eagle-category="news-talk" group-title="📻 Radio Malawi",📻 Police FM
+https://c20.radioboss.fm:8493/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.zbs-zodiak-fm.4737aab2f3" eagle-category="sport" group-title="📻 Radio Malawi",📻 ZBS Zodiak FM
 https://ice31.securenetsystems.net/0079
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.times-radio.0fbe87f0a2" eagle-category="news-talk" group-title="📻 Radio Malawi",📻 Times Radio
@@ -23205,7 +23209,7 @@ https://stream.zeno.fm/e9x2n97b9uduv
 https://stream.zeno.fm/xu7hp12tzv8uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.softlife-afrofusion-radio.082f29e8e2" tvg-logo="https://forwardmystream.com/stations/300/softlifeafrofusionradio-6653.jpg" eagle-category="hiphop" group-title="📻 Radio Nigeria",📻 Softlife Afrofusion Radio
 https://a10.asurahosting.com:7540/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.afrobeats-rising-radio.3c5bec5de8" group-title="📻 Radio Nigeria",📻 Afrobeats Rising Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.afrobeats-rising-radio.3c5bec5de8" tvg-logo="https://forwardmystream.com/stations/300/afrobeatsrisingradio-1665.jpg" group-title="📻 Radio Nigeria",📻 Afrobeats Rising Radio
 https://radio.nitro-server.uk/listen/frobeatsisingadio/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fresh-105-9-fm-ibadan.916eaa6378" tvg-logo="https://i0.wp.com/www.freshfmnigeria.com/wp-content/uploads/2019/05/FreshFM-Nigeria1-300x144.png?fit=192,92&ssl=1" eagle-category="news-talk" group-title="📻 Radio Nigeria",📻 Fresh 105.9 FM Ibadan
 https://stream.zenolive.com/e9x2n97b9uduv
@@ -23227,6 +23231,8 @@ https://stream.zeno.fm/ekfhk4jbfvauv
 https://fm.imediaport.com/1radio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.obong-university-radio.00f483519f" tvg-logo="https://www.forwardmystream.com/stations/300/obongradio-7110.jpg" eagle-category="jazz" group-title="📻 Radio Nigeria",📻 Obong University Radio
 https://a10.asurahosting.com:7150/radio.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yes-fm-101-7.bfa1ee56a2" group-title="📻 Radio Nigeria",📻 Yes FM 101.7
+https://stream.zeno.fm/kqgbf9g3mfhvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.throwbackradio9ja.dbe6aae8e6" tvg-logo="https://ui-avatars.com/api/?name=ThrowbackRadio9ja&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Nigeria",📻 ThrowbackRadio9ja
 https://stream.zeno.fm/568yfwna2rhvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.splash-fm-abeokuta.eb5b7d93ff" tvg-logo="https://splashfm1055.com/img/logo.png" group-title="📻 Radio Nigeria",📻 Splash FM Abeokuta
@@ -23235,8 +23241,6 @@ https://stream.zeno.fm/m9x6zr5trp8uv
 https://servidor17-1.brlogic.com:7940/live?source=12124
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radiotiwa.fae8c87bdc" eagle-category="news-talk" group-title="📻 Radio Nigeria",📻 RadioTiwa
 https://stream.zeno.fm/tvqvamkwe5zuv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yes-fm-101-7.bfa1ee56a2" group-title="📻 Radio Nigeria",📻 Yes FM 101.7
-https://stream.zeno.fm/kqgbf9g3mfhvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.diamond-101-1-fm.7c17cb9cc9" tvg-logo="https://diamondfm.net/favicon.ico" eagle-category="news-talk" group-title="📻 Radio Nigeria",📻 Diamond 101.1 FM
 https://cast1.asurahosting.com/proxy/brightb1/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrk-p3.8d7df7bf25" tvg-logo="https://p3.no/wp-content/themes/p3v2/images/favicon/favicon-16x16.png" group-title="📻 Radio Norway",📻 NRK P3
@@ -23255,12 +23259,12 @@ https://live-bauerno.sharp-stream.com/kiss_no_mp3
 https://live-bauerno.sharp-stream.com/radiorock_no_mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-norge.3592b8f19e" tvg-logo="https://www.radionorge.no/favicon.ico" group-title="📻 Radio Norway",📻 Radio Norge
 https://live-bauerno.sharp-stream.com/radionorge_no_mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.klem-fm.f705f201c4" tvg-logo="https://ddjh0q34m0xak.cloudfront.net/mmo/channelimages/dab99854-1427-4d94-a01d-693a75bc9b26.png?h=200" group-title="📻 Radio Norway",📻 Klem FM
+https://p7.p4groupaudio.com/P07_MM
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.p5-hits-mp3-128k.57e5006743" tvg-logo="https://ddjh0q34m0xak.cloudfront.net/mmo/ncl/996f007d-9d5a-4b56-9d3b-ac0d6724599d.png?w=600&ar=1x1" eagle-category="pop" group-title="📻 Radio Norway",📻 P5 Hits (MP3 128k)
 https://p5.p4groupaudio.com/P05_MM
 #EXTINF:-1 eagle-backup="https%3A%2F%2Fp4.p4groupaudio.com%2FP04_AH" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.p4-norge-mp3-128k.d1ddb409b7" tvg-logo="https://ddjh0q34m0xak.cloudfront.net/mmo/ncl/6e2f9c96-a018-424a-b3bf-7be5252d806c.png?w=600&ar=1x1" eagle-category="news-talk" group-title="📻 Radio Norway",📻 P4 Norge (MP3 128k)
 https://p4.p4groupaudio.com/P04_MM
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.klem-fm.f705f201c4" tvg-logo="https://ddjh0q34m0xak.cloudfront.net/mmo/channelimages/dab99854-1427-4d94-a01d-693a75bc9b26.png?h=200" group-title="📻 Radio Norway",📻 Klem FM
-https://p7.p4groupaudio.com/P07_MM
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrk-p2.89fbbb03f9" tvg-logo="https://ui-avatars.com/api/?name=NRK+P2&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Norway",📻 NRK P2
 https://lyd.nrk.no/nrk_radio_p2_mp3_h
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrk-p3-musikk.c93cdcabf7" tvg-logo="https://static.nrk.no/radio/dist/images/channel-logos/nrk-logo-nrk-p3-musikk--stacked-color-light.svg" eagle-category="rock" group-title="📻 Radio Norway",📻 NRK P3 Musikk
@@ -23291,7 +23295,7 @@ https://p7.p4groupaudio.com/P07_AH
 https://stream.radio3.no/Radio3Bodo48?rp_source=1&=&&___cb=322377588283394
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.p5-nonstop-hits-aac-hq.35fd88bc70" tvg-logo="https://ddjh0q34m0xak.cloudfront.net/mmo/ncl/488dff43-6567-45ec-bd55-1813ccf861a4.png?w=600&ar=1x1" eagle-category="pop" group-title="📻 Radio Norway",📻 P5 Nonstop Hits (AAC HQ)
 https://p5n.p4groupaudio.com/P05AAH
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1fm-molde.8c233f885d" group-title="📻 Radio Norway",📻 1FM Molde
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1fm-molde.8c233f885d" tvg-logo="https://www.1fmmolde.com/uploads/1/2/2/5/122527073/editor/1fm-blue-rektangle.png?1539836001" group-title="📻 Radio Norway",📻 1FM Molde
 https://s2.radio.co/s914ffa700/listen?rp_source=1&=&&___cb=962597539110953
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrk-p2-aac-h.e434263e93" tvg-logo="https://gfx.nrk.no/ZeCGB3G5RPX_YQsbB1wz7QvgTeaE3DWcEYY9Ge5yAcyw" group-title="📻 Radio Norway",📻 NRK P2 aac_h
 https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p2_aac_h
@@ -23397,7 +23401,7 @@ https://ams-pioneer02.dedicateware.com:1435/stream
 https://stream.zeno.fm/ptduhpdcd2zuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.la-mega.5cb1fd42ea" group-title="📻 Radio Panama",📻 la mega
 https://usest-sp1.golivestream.net/8022/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.omega-stereo.36b1fb0525" eagle-category="news-talk" group-title="📻 Radio Panama",📻 Omega Stereo
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.omega-stereo.36b1fb0525" tvg-logo="https://pbs.twimg.com/profile_images/1246331679/Twiter_400x400.jpg" eagle-category="news-talk" group-title="📻 Radio Panama",📻 Omega Stereo
 https://www.streaming507.net:8048/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fabulosa-estereo-100-5-fm.0d5d964708" eagle-category="folk-world" group-title="📻 Radio Panama",📻 Fabulosa Estéreo 100.5 FM
 https://www.streaming507.net:8130/stream
@@ -23405,10 +23409,10 @@ https://www.streaming507.net:8130/stream
 https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_PANAAC_SC
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.beat-life-panama.6985f78f22" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/MypDp5LTEv.png" eagle-category="oldies" group-title="📻 Radio Panama",📻 Beat Life Panama
 https://cast4.asurahosting.com/proxy/ondabra2/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tropiq.dfa9642d3a" tvg-logo="https://www.tropiq.com/wp-content/uploads/2018/06/Logo-Tropi-Q.png" group-title="📻 Radio Panama",📻 TropiQ
-https://www.streaming507.net:8140/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.estereo-azul-100-9-fm.5a19d42f15" tvg-logo="https://www.estereoazul.com/wp-content/uploads/2019/03/logo-azul-1.png" eagle-category="folk-world" group-title="📻 Radio Panama",📻 Estéreo Azul 100.9 FM
 https://playerservices.streamtheworld.com/api/livestream-redirect/ESTEREOAZULAAC.aac
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tropiq.dfa9642d3a" tvg-logo="https://www.tropiq.com/wp-content/uploads/2018/06/Logo-Tropi-Q.png" group-title="📻 Radio Panama",📻 TropiQ
+https://www.streaming507.net:8140/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.original-stereo-90-7-fm.49ecc0c18c" eagle-category="folk-world" group-title="📻 Radio Panama",📻 Original Stereo 90.7 FM
 http://rosetta.shoutca.st:8931/;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.yumi-fm.af8a8195fc" tvg-logo="https://yumifm.net/wp-content/uploads/2021/06/Yumi-FM-CORRECT-LOGO.png" eagle-category="folk-world" group-title="📻 Radio Papua New Guinea",📻 Yumi FM
@@ -23423,8 +23427,6 @@ https://stream.zeno.fm/0f4cs2u1krruv
 https://stream.zeno.fm/4neferxbzy8uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tropicalia-93-9fm.b7a8504d33" tvg-logo="https://cdn.radio-addict.com/media/stream/542ed9ce-f3f1-4653-b1f0-f6cd7461bb75_FECA242560FDDD66C4AEE3495E039B2B_apple-touch-icon.png" eagle-category="folk-world" group-title="📻 Radio Paraguay",📻 Tropicalia 93.9FM
 https://rds3.desdeparaguay.net:8002/tropicalia
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.reggaeton-exitos-de-hoy.aaa212d5c1" tvg-logo="https://ui-avatars.com/api/?name=Reggaeton+Exitos+de+Hoy&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Paraguay",📻 Reggaeton Exitos de Hoy
-https://stream.zeno.fm/z6hdhgcpq18uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.terere-mix-paraguay.aef5ecb9fb" tvg-logo="https://zeno.fm/apple-icon-120x120.png" group-title="📻 Radio Paraguay",📻 Tereré Mix Paraguay
 https://stream.zeno.fm/a0z8gjrlucluv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-pop-paraguay.cf8672bbd2" tvg-logo="https://rockandpop.com.py/wp-content/uploads/2020/06/cropped-cropped-logorockas-180x180-1-180x180.png" eagle-category="rock" group-title="📻 Radio Paraguay",📻 Rock&Pop Paraguay
@@ -23441,7 +23443,7 @@ https://stream.zeno.fm/c1skkw28pfeuv
 https://stream-150.zeno.fm/mwxnk1y5btvvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-romanticas-inolvidables-fmlima.326deb8786" tvg-logo="https://i.imgur.com/JG1kYZ7.png" group-title="📻 Radio Peru",📻 Radio Románticas Inolvidables (FMLima)
 https://stream.zeno.fm/6m1ba7yt3vduv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.conexion-kpop-girls-groups.cc95d0ca7b" group-title="📻 Radio Peru",📻 Conexion Kpop Girls groups
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.conexion-kpop-girls-groups.cc95d0ca7b" tvg-logo="https://conexionkpop.com/conexiongirls.png" group-title="📻 Radio Peru",📻 Conexion Kpop Girls groups
 https://stream.laut.fm/conexiongirlsgroups
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-chocolate-rock-pop.ace13b1b8e" eagle-category="rock" group-title="📻 Radio Peru",📻 Radio Chocolate Rock & Pop
 https://stream.zeno.fm/g2w7ukzh64zuv
@@ -23453,7 +23455,7 @@ https://centova.heplayer.com/proxy/pyare?mp=/stream
 https://stream.zeno.fm/4q99spjike0uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.peru-folk-radio.22b9bae433" tvg-logo="https://i.postimg.cc/VkPf5xJY/images.png" eagle-category="folk-world" group-title="📻 Radio Peru",📻 Peru Folk radio
 https://raymistream.net/listen/perufolkradio/live
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-del-amor.daefbf174a" eagle-category="folk-world" group-title="📻 Radio Peru",📻 Radio del Amor
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-del-amor.daefbf174a" tvg-logo="https://fmlima.com/radio-del-amor/img/apple-touch-icon.png" eagle-category="folk-world" group-title="📻 Radio Peru",📻 Radio del Amor
 https://stream.zeno.fm/z7re4u64gd0uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.karolina-fm-te-lleva-a-tu-mejor-epoca.3e449dafa6" tvg-logo="https://i.postimg.cc/D0GTpLrv/images.jpg" group-title="📻 Radio Peru",📻 Karolina fm Te lleva a tu mejor epoca
 https://radio.livestreamingmundial.com:8016/stream
@@ -23517,7 +23519,7 @@ https://myradio24.org/2455
 https://ic2.smcdn.pl/3990-1.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.zloteprzeboje.9517cc3a0f" tvg-logo="https://zloteprzeboje.pl/wp-content/uploads/2022/06/zp-logo-normal-color.png" group-title="📻 Radio Poland",📻 Zloteprzeboje
 https://radiostream.pl/tuba8904-1.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rmf-fm-128-kbps.d4c30a1716" eagle-category="pop" group-title="📻 Radio Poland",📻 RMF FM 128 Kbps
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rmf-fm-128-kbps.d4c30a1716" tvg-logo="https://i.postimg.cc/9FVktSTL/rmf-fm-cc5c0df7.png" eagle-category="pop" group-title="📻 Radio Poland",📻 RMF FM 128 Kbps
 https://rs101-krk.rmfstream.pl/rmf_fm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-eska-warszawa.aa8a8c9215" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/2c/Eska_1049_2.png" group-title="📻 Radio Poland",📻 Radio Eska Warszawa
 https://waw.ic.smcdn.pl/2380-1.mp3
@@ -23535,12 +23537,12 @@ https://n-11-21.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5
 https://ic1.smcdn.pl/2380-1.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tok-fm.71a4aa815e" tvg-logo="https://static.tokfm.pl/prodstatic360/img/logo_tokfm_fb.png" group-title="📻 Radio Poland",📻 Tok FM
 https://radiostream.pl/tuba10-2.mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.antyradio-made-in-poland.85f97706e3" tvg-logo="https://gfx-player.antyradio.pl/design/player_antyradio/images/favicon/apple-touch-icon.png" eagle-category="rock" group-title="📻 Radio Poland",📻 Antyradio Made In Poland
+https://an04.cdn.eurozet.pl/ANTPOL.mp3?t=1668748669557?redirected=04
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-zlote-przeboje-wroclaw.d5d81b6f57" group-title="📻 Radio Poland",📻 Radio Zlote Przeboje Wroclaw
 https://radiostream.pl/tuba8940-1.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.eska-rock.81c6b059fe" tvg-logo="https://static.mytuner.mobi/media/tvos_radios/2LqeyZhdFq.png" eagle-category="rock" group-title="📻 Radio Poland",📻 ESKA ROCK
 https://ic2.smcdn.pl/5380-1.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.antyradio-made-in-poland.85f97706e3" tvg-logo="https://gfx-player.antyradio.pl/design/player_antyradio/images/favicon/apple-touch-icon.png" eagle-category="rock" group-title="📻 Radio Poland",📻 Antyradio Made In Poland
-https://an04.cdn.eurozet.pl/ANTPOL.mp3?t=1668748669557?redirected=04
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.eska-do-pracy.3379cdc0df" eagle-category="dance" group-title="📻 Radio Poland",📻 ESKA - Do Pracy
 https://waw.ic.smcdn.pl/6140-1.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.disco-radio-zawsze-w-rytmie.67013a4c15" tvg-logo="https://www.radiodisco.pl/wp-content/uploads/2024/07/cropped-Frame-80-192x192.png" eagle-category="dance" group-title="📻 Radio Poland",📻 Disco Radio - zawsze w rytmie!
@@ -23573,7 +23575,7 @@ https://online.classicrock.pt/stream
 https://stream-icy.bauermedia.pt/smooth.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-nova-era.5af0a12561" tvg-logo="https://radionovaera.pt/resources/img/favicon/android-icon-192x192.png" group-title="📻 Radio Portugal",📻 Radio Nova Era
 https://centova.radio.com.pt/proxy/478?mp=/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.metalon-the-heavy.be63dde9a3" eagle-category="rock" group-title="📻 Radio Portugal",📻 MetalON - The Heavy
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.metalon-the-heavy.be63dde9a3" tvg-logo="https://metalon.org/wordpress/wp-content/uploads/2017/01/cropped-cropped-metalon-3-9.png" eagle-category="rock" group-title="📻 Radio Portugal",📻 MetalON - The Heavy
 https://radiometalon.com/radio/8000/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jovembsk.ce285c3c50" eagle-category="pop" group-title="📻 Radio Portugal",📻 jovembsk
 https://stream-42.zeno.fm/ppgb4k7vhqztv?zs=c_kj97VBTyuKVVdB2EEdEg
@@ -23719,8 +23721,6 @@ https://freedomice.streamakaci.com/freedom2.mp3
 https://ecmanager4.pro-fhi.net/102fmlatino
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sunlight-fm.b8e8803f60" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/832/austral-fm.a3b2cae3.jpg" group-title="📻 Radio Reunion",📻 Sunlight FM
 https://listen.radioking.com/radio/355933/stream/405250
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-pikan.8fdce568b4" group-title="📻 Radio Reunion",📻 Radio Pikan
-https://stream4.vestaradio.com/RADIOPIKAN?nocache=6650
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rire-et-chansons-reunion.19fb41f359" tvg-logo="https://static2.mytuner.mobi/media/tvos_radios/882/1065-rire-chansons-reunion.1c74c9f1.png" group-title="📻 Radio Reunion",📻 Rire et Chansons Réunion
 https://streaming.nrjaudio.fm/oun3wuqn5eyc
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.exo-fm.b08ecfbcca" tvg-logo="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%3Fid%3DOIP.Zy_N3_PJo7HCVKT1v4e1KQHaHa%26pid%3DApi&f=1&ipt=f66ce81e4c07f2889f8927e37f92e277716bfac06da60f0e1530c2e38d6ec189&ipo=images" group-title="📻 Radio Reunion",📻 Exo FM
@@ -23741,10 +23741,10 @@ https://radio-romantic.ro/stream
 https://mars.streamerr.co/radiomanelevechi
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.deep-house-energy.b46e46cc55" tvg-logo="https://radioenergyfm.com/apple-touch-icon.png" eagle-category="dance" group-title="📻 Radio Romania",📻 Deep House Energy
 https://fra-pioneer01.dedicateware.com:2930/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-disco-mix.855e16bdcd" tvg-logo="https://scontent.fsbz4-1.fna.fbcdn.net/v/t39.30808-6/335841304_737873554406490_4291068825206123225_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Rzwicn1igMAQ7kNvgHp9yeH&_nc_zt=23&_nc_ht=scontent.fsbz4-1.fna&_nc_gid=ASHALMr8ce0swTJpiBYArx9&oh=00_AYBX8OTWi0wbmHhUnFC2SPQI0JiLSzwkiKZ3ia4lBvzHqA&oe=673FD069" eagle-category="dance" group-title="📻 Radio Romania",📻 Radio Disco Mix
-https://play.discomix.ro/8002/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.super-manele.f135d11b23" tvg-logo="https://zeno.fm/_ipx/_/https://images.zeno.fm/cfKVjEjbHnRLCVtXf6rex3gJ_b_eSddr8qU7S4AtXhA/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ1EwN19XaXdvTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ1EwOEthLVFvTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTY2MTcwOTU4OTAwMA.webp" group-title="📻 Radio Romania",📻 Super Manele
 https://stream.zeno.fm/w8461rwck5zuv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-disco-mix.855e16bdcd" tvg-logo="https://scontent.fsbz4-1.fna.fbcdn.net/v/t39.30808-6/335841304_737873554406490_4291068825206123225_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Rzwicn1igMAQ7kNvgHp9yeH&_nc_zt=23&_nc_ht=scontent.fsbz4-1.fna&_nc_gid=ASHALMr8ce0swTJpiBYArx9&oh=00_AYBX8OTWi0wbmHhUnFC2SPQI0JiLSzwkiKZ3ia4lBvzHqA&oe=673FD069" eagle-category="dance" group-title="📻 Radio Romania",📻 Radio Disco Mix
+https://play.discomix.ro/8002/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-folclor.be1a33cc62" tvg-logo="https://cdn-radiotime-logos.tunein.com/s152191g.png" eagle-category="folk-world" group-title="📻 Radio Romania",📻 Radio Folclor
 https://ssl.omegahost.ro/8092/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.dj-radio-romania.95c641cc1d" eagle-category="dance" group-title="📻 Radio Romania",📻 DJ Radio Romania
@@ -23753,10 +23753,10 @@ https://stream.djradio.ro/radio/8000/stream.mp3
 https://live.radioflomanele.ro/8084/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-impuls-cluj-napoca-101-5-fm.684d80757b" tvg-logo="https://cdn.knd.ro/media/521/2942/1773/20065064/1/square-music.webp" eagle-category="pop" group-title="📻 Radio Romania",📻 Radio Impuls -Cluj Napoca 101 5 FM
 https://live.radio-impuls.ro/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.relaxro.4bd80ab241" tvg-logo="https://zeno.fm/_ipx/_/https://images.zeno.fm/mVMzfkguj9gi4S8g7zTzOyeo2WQ7FIjq3_YIQSxJCZI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvY2Y3ZTAxM2EtY2QyYy00M2MzLThhNTMtMDBjYjM4MTRhYWE5L2ltYWdlLz91PTE3MjIzMjMzNDMwMDA.webp" eagle-category="dance" group-title="📻 Radio Romania",📻 RelaxRO
-https://stream.zeno.fm/ubbhw7w46mhuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-folclor-autentic-romania.c4fe399697" tvg-logo="https://zeno.fm/_ipx/_/https://images.zeno.fm/08ix4l1G9paMJzRgnlGKrmLh7UCkDza-q9PxkkFAN2k/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvYWd4emZucGxibTh0YzNSaGRITnlNZ3NTQ2tGMWRHaERiR2xsYm5RWWdJQ0luYk9JMXdnTUN4SU9VM1JoZEdsdmJsQnliMlpwYkdVWWdJQ0lfY1NBbUFnTW9nRUVlbVZ1YncvaW1hZ2UvP3U9MTc1OTUyOTAwOTAwMA.webp" group-title="📻 Radio Romania",📻 RADIO FOLCLOR AUTENTIC ROMÂNIA
 https://stream.zeno.fm/9gmprxrd6nhvv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.relaxro.4bd80ab241" tvg-logo="https://zeno.fm/_ipx/_/https://images.zeno.fm/mVMzfkguj9gi4S8g7zTzOyeo2WQ7FIjq3_YIQSxJCZI/rs:fill:288:288/g:ce:0:0/aHR0cHM6Ly9wcm94eS56ZW5vLmZtL2NvbnRlbnQvc3RhdGlvbnMvY2Y3ZTAxM2EtY2QyYy00M2MzLThhNTMtMDBjYjM4MTRhYWE5L2ltYWdlLz91PTE3MjIzMjMzNDMwMDA.webp" eagle-category="dance" group-title="📻 Radio Romania",📻 RelaxRO
+https://stream.zeno.fm/ubbhw7w46mhuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.profm.6e8c165f7b" tvg-logo="https://www.profm.ro/static/theme-repo/bin/images/profm-logo.svg" eagle-category="news-talk" group-title="📻 Radio Romania",📻 ProFM
 https://edge126.rcs-rds.ro/profm/profm.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-petrecere.35f6465d58" tvg-logo="https://fmradiomanele.ro/favicon.ico" group-title="📻 Radio Romania",📻 RADIO Petrecere
@@ -23845,7 +23845,7 @@ https://stream.ufmradio.com:8003/;
 https://eu10.fastcast4u.com:6300/;?type=http&fbclid=IwY2xjawFqDntleHRuA2FlbQIxMQABHTTxwatDLaI3zkRXdSFYydXbOIRIvpABKZ_UJtqR3_vuCOvdsqzoeP80-Q_aem_slP_LtUYWwu6xNl3wmsesA
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.islamic-tagalog-radio.f9795706bc" tvg-logo="https://salafwayfm.ly/favicon" group-title="📻 Radio Saudi Arabia",📻 Islamic Tagalog Radio
 https://islamicbulletin.site:8030/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.old-time-radio-ksa-720-am.90bf3f16c9" group-title="📻 Radio Saudi Arabia",📻 Old Time Radio KSA 720 AM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.old-time-radio-ksa-720-am.90bf3f16c9" tvg-logo="https://www.wotrradionetwork.com/favicon" group-title="📻 Radio Saudi Arabia",📻 Old Time Radio KSA 720 AM
 https://ais-sa3.cdnstream1.com/2607_128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.universal-health-radio.b047754be7" tvg-logo="https://universalhealthradio.org/favicon.png" eagle-category="news-talk" group-title="📻 Radio Saudi Arabia",📻 Universal Health Radio (العربية)
 https://radio.universalhealthradio.org/uhr-ar.mp3
@@ -23909,7 +23909,7 @@ http://s9.voscast.com:7994/;stream.nsv
 https://naxidigital-exyu128ssl.streaming.rs:8242/;stream.nsv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.naxi-cafe-radio.9af7652343" group-title="📻 Radio Serbia",📻 Naxi Cafe Radio
 https://naxidigital-cafe128ssl.streaming.rs:8022/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tdi-bez-reklama.ef0b91ee16" eagle-category="rock" group-title="📻 Radio Serbia",📻 TDI BEZ REKLAMA
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.tdi-bez-reklama.ef0b91ee16" tvg-logo="https://tdiradio.com/wp-content/uploads/2022/05/TDI-crna-Logo-png-e1647953245156.png" eagle-category="rock" group-title="📻 Radio Serbia",📻 TDI BEZ REKLAMA
 https://streaming.tdiradio.com/tdiradiobezreklama.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-radio-beograd.fcd8b07e04" eagle-category="rock" group-title="📻 Radio Serbia",📻 Rock Radio Beograd
 https://edge9.pink.rs/rockstream/
@@ -23939,7 +23939,7 @@ https://radiobalkan.live/radio/live/narodna.mp3
 https://naxidigital-dance128ssl.streaming.rs:8112/;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kiss-fm-ex-yu.de4225b637" eagle-category="rock" group-title="📻 Radio Serbia",📻 KISS FM EX YU
 https://stream.zeno.fm/abn3hm6w768uv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-karolina.327b49635a" group-title="📻 Radio Serbia",📻 Radio Karolina
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-karolina.327b49635a" tvg-logo="https://player.karolina.rs/img/CD/cd-karolina.png" group-title="📻 Radio Serbia",📻 Radio Karolina
 https://streaming.karolina.rs/karolina.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.moj-radio.75aa3609f6" group-title="📻 Radio Serbia",📻 Moj Radio
 https://eu4.fastcast4u.com/proxy/svidakov?mp=/1
@@ -24077,26 +24077,24 @@ https://stream3.bestfm.sk:8000/160.aac
 https://stream.bauermedia.sk/best-of-80s-hi.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-aktual.1a877d8c06" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCQ6sFF_54LVAt8e_-NZu6ZcsM8y-sOCXL2Uc0STsha-wi4CpRCplw_7k&s=10" group-title="📻 Radio Slovenia",📻 Radio Aktual
 https://live.radio.si/Aktual
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-radio-best-ballads-slo.caf1da00aa" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Rock Radio Best Ballads SLO
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-radio-best-ballads-slo.caf1da00aa" tvg-logo="https://radijskepostaje.si/uploads/img/rock-radio.jpg" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Rock Radio Best Ballads SLO
 https://stream.nextmedia.si/proxy/rocks_1?mp=/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-krka.7002dc4ad6" tvg-logo="https://radiokrka.si/images/favicon.bmp" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Radio KRka
-https://live.radio.si/Krka
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-antena-105-2mhz.e9c41a7268" tvg-logo="https://media.radioantena.si/ico/32.png" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Radio Antena (105.2MHz)
 https://live.radio.si/Antena
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-krka.7002dc4ad6" tvg-logo="https://radiokrka.si/images/favicon.bmp" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Radio KRka
+https://live.radio.si/Krka
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.toti-radio.a9700549b7" tvg-logo="https://media.totiradio.si/toti.jpg" eagle-category="sport" group-title="📻 Radio Slovenia",📻 Toti Radio
 https://live.radio.si/Toti
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.best-fm-ljubljana.d7c14a687a" group-title="📻 Radio Slovenia",📻 Best FM Ljubljana
 https://live.radio.si/BestFM
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-stajerski-val.66ceeff84c" tvg-logo="https://www.stajerskival.si/assets/banners/0855810001603838423.png" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Radio Štajerski val
-https://stream.stajerskival.si:8443/live
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-radio-slovenia.ed551d936e" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Rock Radio Slovenia
 https://stream.nextmedia.si/proxy/rockr1_1?mp=/rock
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-stajerski-val.66ceeff84c" tvg-logo="https://www.stajerskival.si/assets/banners/0855810001603838423.png" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Radio Štajerski val
+https://stream.stajerskival.si:8443/live
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-city.39ce3864b8" group-title="📻 Radio Slovenia",📻 Radio City
 https://stream1.radiocity.si/CityMp3128.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rock-maribor.ac046fe47e" tvg-logo="https://media.radio1.si/ico/rock/32.png" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Rock Maribor
 https://live.radio.si/RockMB?t=1732114443550
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-nula-organic.426d4c1d07" tvg-logo="https://cdn-radiotime-logos.tunein.com/s111827g.png" group-title="📻 Radio Slovenia",📻 Radio Nula Organic
-https://strm.radionula.com/channel2
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radi-frajer.92fd0b7ad1" tvg-logo="https://www.datocms-assets.com/162001/1751630822-frajer-logo.svg" group-title="📻 Radio Slovenia",📻 Radi Frajer
 https://stream2.nextmedia.si/hls/frj/128k/frj-128.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-maribor.563a502420" tvg-logo="https://img.rtvslo.si/_static/novi/bootstrap/public/themes/ramb/icons/favicon-32x32.png" group-title="📻 Radio Slovenia",📻 Radio Maribor
@@ -24111,7 +24109,7 @@ http://live.radio.si/Radio1
 http://stream.rockradio.si:9034/;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-veseljak.d2a072ee66" eagle-category="folk-world" group-title="📻 Radio Slovenia",📻 Radio Veseljak
 http://195.95.158.131:9060/
-#EXTINF:-1 eagle-backup="http%3A%2F%2Fstream3.radiocenter.si%3A8000%2F%3Bcenter%2F1|http%3A%2F%2Fstream2.radiocenter.si%3A8058%2Fstream" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser" tvg-id="eagle.hitradio-center.a79dfe8f35" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Hitradio Center
+#EXTINF:-1 tvg-logo="https://www.radiocenter.si/images/icons/icon_192x192.png" eagle-backup="http%3A%2F%2Fstream3.radiocenter.si%3A8000%2F%3Bcenter%2F1|http%3A%2F%2Fstream2.radiocenter.si%3A8058%2Fstream" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser" tvg-id="eagle.hitradio-center.a79dfe8f35" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Hitradio Center
 http://stream3.radiocenter.si:8000/center
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-rogla.7f07cd6ad9" tvg-logo="https://www.radiorogla.si/wp-content/uploads/2021/01/cropped-logo_rogla.png" eagle-category="rock" group-title="📻 Radio Slovenia",📻 Radio Rogla
 http://193.105.67.24:8010/;?type=http&nocache=3804
@@ -24131,6 +24129,8 @@ http://stream02.exit.si:8000/MEGAMIX?
 http://stream.mister-deejay.com:9008/;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.val-202.17e4724d0b" tvg-logo="https://img.rtvslo.si/_static/novi/bootstrap/public/themes/raval202/icons/apple-touch-icon.png" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Val 202
 http://mp3.rtvslo.si/val202
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-si-radio-slovenija-international.87c33877e4" tvg-logo="https://img.rtvslo.si/_static/novi/bootstrap/public/themes/rasi/icons/favicon-32x32.png" eagle-category="news-talk" group-title="📻 Radio Slovenia",📻 Radio Si - Radio Slovenija International
+http://mp3.rtvslo.si/rsi
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.idaacadda-subaxnimo-voa.a9c41a45a7" eagle-category="news-talk" group-title="📻 Radio Somalia",📻 Idaacadda Subaxnimo VOA
 https://av.voanews.com/clips/VSO/2021/04/29/20210429-033000-VSO065-program_48k.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.darwiish-radio.89ef9ca6cc" eagle-category="news-talk" group-title="📻 Radio Somalia",📻 Darwiish Radio
@@ -24153,7 +24153,7 @@ https://vm65162.streamerr.co/listen/megazone_bollywood_/radio.mp3
 https://streamer.radio.co/s919e54210/listen
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.afrobeats-fm.384afa1afc" tvg-logo="https://afrobeatsfm.com/logo.jpg" group-title="📻 Radio South Africa",📻 AFROBEATS FM
 https://audio.afrobeatsfm.com:8443/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kfm.095ae5aec8" group-title="📻 Radio South Africa",📻 Kfm
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kfm.095ae5aec8" tvg-logo="https://www.primediaplus.com/station/kfm/images/primediaplus_favicon_lightMode.svg" group-title="📻 Radio South Africa",📻 Kfm
 https://27793.live.streamtheworld.com/KFM.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ubuntufm.3d8d70dd0a" tvg-logo="https://www.ubuntu.fm/sites/default/files//favicons/apple-touch-icon.png" eagle-category="jazz" group-title="📻 Radio South Africa",📻 UbuntuFM
 https://streaming.coollective.nl:8443/UbuntuFM
@@ -24177,12 +24177,12 @@ https://edge.iono.fm/xice/362_medium.aac?ref=https%3A%2F%2Fwww.pretoriafm.co.za%
 https://edge.iono.fm/xice/57_high.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.power-98-7.1a16b965bc" eagle-category="news-talk" group-title="📻 Radio South Africa",📻 Power 98.7
 https://edge.iono.fm/xice/65_medium.aac
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.heart-fm.3dc94ee227" group-title="📻 Radio South Africa",📻 Heart FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.heart-fm.3dc94ee227" tvg-logo="https://www.heartfm.co.za/content/uploads/2017/12/logo-dark.png" group-title="📻 Radio South Africa",📻 Heart FM
 https://streaming.fabrik.fm/heartfm/echocast/audio/low/index.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.hot-102-7-fm-rock.6284090bf0" tvg-logo="https://hot1027.co.za/wp-content/uploads/2025/09/hot-rock-stream-icon.png" eagle-category="rock" group-title="📻 Radio South Africa",📻 Hot 102.7 FM Rock
 https://edge.iono.fm/xice/303_high.aac
-#EXTINF:-1 eagle-backup="https%3A%2F%2Fedge.iono.fm%2Fxice%2F51_medium.aac" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.jozi-fm.7c8aa38712" tvg-logo="https://media-cdn.socastsrm.com/uploads/station/1549/mobile_header_logo-6554c07da4068.png" group-title="📻 Radio South Africa",📻 Jozi FM
-https://edge.iono.fm/xice/51_high.aac?starttime=1795920724
+#EXTINF:-1 tvg-logo="https://media-cdn.socastsrm.com/uploads/station/1549/mobile_header_logo-6554c07da4068.png" eagle-backup="https%3A%2F%2Fedge.iono.fm%2Fxice%2F51_high.aac%3Fstarttime%3D1795920724" eagle-source="radio-browser" eagle-backup-source="radio-browser" tvg-id="eagle.jozi-fm.912784ca13" group-title="📻 Radio South Africa",📻 Jozi FM
+https://edge.iono.fm/xice/51_medium.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kaya-fm.e3a5673f45" eagle-category="news-talk" group-title="📻 Radio South Africa",📻 Kaya FM
 https://edge.iono.fm/xice/82_medium.aac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.smile-90-4-fm.fc1bc07abf" group-title="📻 Radio South Africa",📻 Smile 90.4 FM
@@ -24205,10 +24205,10 @@ https://adhandler.kissfmradio.cires21.com/get_link?url=https://bbkissfm.kissfmra
 https://playerservices.streamtheworld.com/api/livestream-redirect/RAC_MES_1.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.los40.8efe7d8613" tvg-logo="https://logo.clearbit.com/los40.com" eagle-category="pop" group-title="📻 Radio Spain",📻 LOS40
 https://20103.live.streamtheworld.com/LOS40_SC
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cadena-ser-madrid.2b26697a6e" tvg-logo="https://firebasestorage.googleapis.com/v0/b/radiogalaxy-580f4.appspot.com/o/images%2FIMG_20240620_210054883.jpg?alt=media&token=175e5ab8-cd0d-47e3-a6cb-6bf5bf6edec2" group-title="📻 Radio Spain",📻 Cadena Ser + Madrid
-https://playerservices.streamtheworld.com/api/livestream-redirect/SER_MAS_MADRID.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-marca.cf8e0480d9" tvg-logo="https://www.marca.com/apple-touch-icon-precomposed.png" group-title="📻 Radio Spain",📻 Radio Marca
 https://www.marca.com/radio/geoblock/getSrcApp.php?dial=Nacional&dist=radiomarcaweb
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cadena-ser-madrid.2b26697a6e" tvg-logo="https://firebasestorage.googleapis.com/v0/b/radiogalaxy-580f4.appspot.com/o/images%2FIMG_20240620_210054883.jpg?alt=media&token=175e5ab8-cd0d-47e3-a6cb-6bf5bf6edec2" group-title="📻 Radio Spain",📻 Cadena Ser + Madrid
+https://playerservices.streamtheworld.com/api/livestream-redirect/SER_MAS_MADRID.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.80-hits-barcelona.43bfcc088e" tvg-logo="https://assets.laut.fm/51443b263d4b82dd4e7c24b811b8ddd7?t=_640x640" eagle-category="dance" group-title="📻 Radio Spain",📻 80 Hits Barcelona
 https://80sexitos.stream.laut.fm/80sexitos?t302=2026-11-14_16-05-22&uuid=99b772f6-e878-453b-39dc-8d9a8ef3405a
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.los-40-urban.45c7508a71" eagle-category="hiphop" group-title="📻 Radio Spain",📻 LOS 40 URBAN
@@ -24235,9 +24235,9 @@ https://live.streamthe.world/absolutehits
 https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL_SC
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cafe-del-mar-radio.7f9c188555" tvg-logo="https://cdmspace.fra1.digitaloceanspaces.com/495c49ed63d48d73585af236c13b19ae.jpg" group-title="📻 Radio Spain",📻 Café del Mar Radio
 https://streams.radio.co/se1a320b47/listen
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.canal-sur-radio-andalucia.5c427b690d" eagle-category="news-talk" group-title="📻 Radio Spain",📻 Canal Sur Radio Andalucía
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.canal-sur-radio-andalucia.5c427b690d" tvg-logo="https://www.canalsur.es/css/cssimg/favicon.ico" eagle-category="news-talk" group-title="📻 Radio Spain",📻 Canal Sur Radio Andalucía
 https://rtva-live-radio.flumotion.com/rtva/csr.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.canal-fiesta-radio.4eff9ae1b5" group-title="📻 Radio Spain",📻 Canal Fiesta Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.canal-fiesta-radio.4eff9ae1b5" tvg-logo="https://www.canalsur.es/css/cssimg/favicon.ico" group-title="📻 Radio Spain",📻 Canal Fiesta Radio
 https://rtva-live-radio.flumotion.com/rtva/cfr.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rac105.45bd05eb52" tvg-logo="https://www.rac105.cat/favicon.ico" eagle-category="pop" group-title="📻 Radio Spain",📻 RAC105
 https://playerservices.streamtheworld.com/api/livestream-redirect/RAC105.mp3
@@ -24251,7 +24251,7 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/RAC_1.mp3
 https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.cope-a-coruna.18500e1294" tvg-logo="https://www.cope.es/favicon/cope/apple-touch-icon-192x192.png" group-title="📻 Radio Spain",📻 COPE A CORUÑA
 https://wecast-bl01.flumotion.com/copesedes/lacoruna.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.pure-ibiza-radio.abdfb49d4c" eagle-category="dance" group-title="📻 Radio Spain",📻 Pure Ibiza Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.pure-ibiza-radio.abdfb49d4c" tvg-logo="https://www.radio.es/images/broadcasts/a2/7d/103588/1/c300.png" eagle-category="dance" group-title="📻 Radio Spain",📻 Pure Ibiza Radio
 https://pureibizaradio.clubbingradios.com:9518/PureIbizaRadio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.hiru-fm.81f3c0b511" tvg-logo="https://image.winudf.com/v2/image1/Y29tLmhpcnVmbS5yZWRyb3NlbWVkaWFfaWNvbl8xNjA0ODM4Njk0XzAyMg/icon.webp?w=280&fakeurl=1&type=.png" eagle-category="news-talk" group-title="📻 Radio Sri Lanka",📻 Hiru FM
 https://radio.lotustechnologieslk.net:2020/stream/hirufmgarden/stream/1/
@@ -24263,7 +24263,7 @@ https://stream.tamilocean.com/isailive/
 https://radio.lotustechnologieslk.net:2020/stream/shaafmgarden
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.slbc-tamil-national-service.5efdc50f14" tvg-logo="https://radiosindia.com/images/favicon.ico" group-title="📻 Radio Sri Lanka",📻 SLBC Tamil National Service
 https://stream-32.zeno.fm/xekhrn4zetzuv?zs=KXT1gTNYSemcxyslV6-vdA
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kiss-fm-sri-lanka.acbc14969d" eagle-category="pop" group-title="📻 Radio Sri Lanka",📻 Kiss FM Sri Lanka
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kiss-fm-sri-lanka.acbc14969d" tvg-logo="https://kissfm.lk/kisslogo.png" eagle-category="pop" group-title="📻 Radio Sri Lanka",📻 Kiss FM Sri Lanka
 https://srv02.onlineradio.voaplus.com/kissfm
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.neth-fm.6e924b842a" tvg-logo="https://nethfm.lk/radio/NETH%20FM%20Live%20Radio_files/neth1.jpg" group-title="📻 Radio Sri Lanka",📻 NETH FM
 https://cp11.serverse.com/proxy/nethfm/stream
@@ -24355,16 +24355,16 @@ https://fm05-ice.stream.khz.se/fm05_mp3
 https://fm09-ice.stream.khz.se/fm09_mp3
 #EXTINF:-1 eagle-backup="https%3A%2F%2Fedge1.sr.se%2Fp3-aac-320|https%3A%2F%2Flive1.sr.se%2Fp3-aac-320" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser" tvg-id="eagle.sveriges-radio-p3-mp3.3573630322" tvg-logo="https://sverigesradio.se/dist/images/apple-touch-icon-p3.png" eagle-category="news-talk" group-title="📻 Radio Sweden",📻 Sveriges radio P3 (mp3)
 https://live1.sr.se/p3-mp3-96
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bandit-irock.98cbba2c4a" eagle-category="rock" group-title="📻 Radio Sweden",📻 Bandit ÍRock
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bandit-irock.98cbba2c4a" tvg-logo="https://www.ilikeradio.se/banditrock/wp-content/themes/ilikeradio/favicon.png" eagle-category="rock" group-title="📻 Radio Sweden",📻 Bandit ÍRock
 https://fm02-ice.stream.khz.se/fm02_mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.go-country.e6143bc490" eagle-category="folk-world" group-title="📻 Radio Sweden",📻 Go Country
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.go-country.e6143bc490" tvg-logo="https://www.ilikeradio.se/wp-content/themes/ilikeradio/favicon.png" eagle-category="folk-world" group-title="📻 Radio Sweden",📻 Go Country
 https://wr14-ice.stream.khz.se/wr14_mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-94-3.ac85c7d730" tvg-logo="https://radio943.se/Logotype.png" eagle-category="chill" group-title="📻 Radio Sweden",📻 Radio 94 3
 https://stream.radio943.se/stream
-#EXTINF:-1 tvg-logo="https://sverigesradio.se/dist/images/apple-touch-icon-default.png" eagle-backup="https%3A%2F%2Flive1.sr.se%2Fp1-aac-320|https%3A%2F%2Flive1.sr.se%2Fp1-aac-32|https%3A%2F%2Fedge1.sr.se%2Fp1-aac-320" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser|radio-browser" tvg-id="eagle.sveriges-radio-p1.6bdb6f6171" group-title="📻 Radio Sweden",📻 Sveriges Radio P1
-https://live1.sr.se/p1-mp3-96
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.p4-plus.c677617851" group-title="📻 Radio Sweden",📻 P4 Plus
 https://live1.sr.se/p4plus-mp3-96
+#EXTINF:-1 tvg-logo="https://sverigesradio.se/dist/images/apple-touch-icon-default.png" eagle-backup="https%3A%2F%2Flive1.sr.se%2Fp1-aac-320|https%3A%2F%2Flive1.sr.se%2Fp1-aac-32|https%3A%2F%2Fedge1.sr.se%2Fp1-aac-320" eagle-source="radio-browser" eagle-backup-source="radio-browser|radio-browser|radio-browser" tvg-id="eagle.sveriges-radio-p1.6bdb6f6171" group-title="📻 Radio Sweden",📻 Sveriges Radio P1
+https://live1.sr.se/p1-mp3-96
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sveriges-radio-p4-vasterbotten.f1e2004cd3" tvg-logo="https://static.mytuner.mobi/media/radios-150px/477/sveriges-radio-p4-vasterbotten.cacc1f69.jpg" group-title="📻 Radio Sweden",📻 Sveriges Radio P4 Västerbotten
 https://live1.sr.se/p4vbtn-mp3-96
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.spinning-seal-fm.6471487717" group-title="📻 Radio Sweden",📻 Spinning Seal FM
@@ -24395,7 +24395,7 @@ https://mp3.radio.ch/radiozuerisee256k
 https://chmedia.streamabc.net/79-rm-mp3-192-7754268?sABC=64726ssr%230%23565o8622n9638n515p1pqq82pnq6q099%23zlghare&aw_0_1st.playerid=mytuner&amsparams=playerid:mytuner;skey:1685221374
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.vintageradio-ch.4664c672b9" group-title="📻 Radio Switzerland",📻 Vintageradio.ch
 https://vintageradio.ice.infomaniak.ch/vintageradio-high.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.music-radio-deep-house.bf3a8bb489" eagle-category="dance" group-title="📻 Radio Switzerland",📻 Music Radio Deep House
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.music-radio-deep-house.bf3a8bb489" tvg-logo="https://musicradio.ai/wp-content/uploads/2025/01/logo-music-radio-avec-flou.png" eagle-category="dance" group-title="📻 Radio Switzerland",📻 Music Radio Deep House
 https://radio.musicradio.ai/listen/music_radio_chillout_deep_house/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.80s-forever-radio-we-keep-the-80s-alive-2-stream.865947f834" tvg-logo="https://www.80sforever.radio/wp-content/uploads/2019/08/80sFOREVER-Logo_Radio_Block2_cmyk-1.jpg" eagle-category="rock" group-title="📻 Radio Switzerland",📻 80s Forever Radio - We Keep The 80s Alive (2. Stream)
 https://s2.ssl-stream.com/listen/80s_forever/64.aac
@@ -24419,6 +24419,8 @@ https://akkinifm-unicast2u.radioca.st/stream
 https://stream.streambase.ch/vrock/mp3-192/chmedia-radio-web/1795358444372_78819457?aw_0_req.userConsentV2=CQuFeUAQuFeUAAfD_BDEC6FgAAAAAAAAAAQ4HvQAwAmgMPAe8AAAAAA.IKRpB9G7caCFDCDJ3YLsAYIQXw1hoZEAgAACAAgABCDKAIAQGEmESIAwAICACABAAIBBAAAAgGAgAAUCAAIAAABCACAAAAAAAIABAACAAQAAACAgIAABgQAAAAAAOAkAAgAAACBIAAIAAAAAACAAAAAAAAAABAAAIACAAAAAQAAAAQAAAgAAAAAAAAAAIAAAIAAAAAAAAAAAAAAAAAAAAACACBAAAEI.YAAAAAAAAAA&amp;metaid=1795358444260_53619227
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-bern1.73e998661c" tvg-logo="https://static.az-cdn.ch/__ip/l0CfiOHmV_gzjlkA8MAghSK6CUs/c8f09de14b2030ffea76cb3ac3a3ab7887770731/remote.adjust.rotate=0&remote.size.w=1080&remote.size.h=1080&local.crop.h=1080&local.crop.w=1080&local.crop.x=0&local.crop.y=0&r=2,radio-162x162" group-title="📻 Radio Switzerland",📻 RADIO BERN1
 https://stream.streambase.ch/radiobern1/mp3-192/direct/
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.back2noize-radio.0ac3f33f45" tvg-logo="https://back2noize.com/wp-content/uploads/2019/08/back2noize-logo-round-300x300.jpg" eagle-category="dance" group-title="📻 Radio Switzerland",📻 Back2Noize Radio
+https://securestreams4.autopo.st:1558/Back2Noize
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.energy-basel-nrj.002f0b6788" eagle-category="news-talk" group-title="📻 Radio Switzerland",📻 Energy Basel (NRJ)
 https://energybasel.ice.infomaniak.ch/energybasel-high.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1-fm-absolute-country-hits-radio.e376ef41bd" tvg-logo="https://cdn.onlineradiobox.com/img/l/0/2730.v5.png" eagle-category="folk-world" group-title="📻 Radio Switzerland",📻 1.FM - Absolute Country Hits Radio
@@ -24427,8 +24429,6 @@ https://strmreg.1.fm/acountry_mobile_mp3
 https://stream.streambase.ch/rm/mp3-192/mytuner/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.gds-fm.a3167025c0" group-title="📻 Radio Switzerland",📻 GDS.FM
 https://live.gds.fm/main.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.back2noize-radio.0ac3f33f45" tvg-logo="https://back2noize.com/wp-content/uploads/2019/08/back2noize-logo-round-300x300.jpg" eagle-category="dance" group-title="📻 Radio Switzerland",📻 Back2Noize Radio
-https://securestreams4.autopo.st:1558/Back2Noize
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.vinyl-valley-rock-radio.e8f57af2e6" tvg-logo="https://image.radioking.io/radios/265822/logo/f46222eb-a1b8-4192-8a00-c6755d10080a.jpeg" eagle-category="jazz" group-title="📻 Radio Switzerland",📻 Vinyl-Valley Rock Radio
 https://listen.radioking.com/radio/265822/stream/311047
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1-fm-absolute-top-40.e52516f959" eagle-category="pop" group-title="📻 Radio Switzerland",📻 1.FM - Absolute TOP 40
@@ -24447,21 +24447,21 @@ https://stream-69.zeno.fm/u1wbm3k7gxquv
 https://radio.farah.fm/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.alasemeh-radio.976be72ba1" tvg-logo="https://asima.airtime.pro/favicon.ico" group-title="📻 Radio Syrian Arab Republic",📻 AlAsemeh Radio
 https://asima.out.airtime.pro/asima_a
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.channel.92fb5dae0c" tvg-logo="https://stream-tools.zenomedia.com/content/users/09706dc2-e6a6-47f9-ba2a-48f3f5c08baf/image/?u=1793260023135" group-title="📻 Radio Syrian Arab Republic",📻 عبد الله سراج الدين
-https://stream.zeno.fm/sq7ntk6zlaquv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.djinni-radio.82eb45a720" group-title="📻 Radio Syrian Arab Republic",📻 Djinni Radio
 https://stream.radiojar.com/x80daa284bkvv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.emaarfm.7597f1b851" group-title="📻 Radio Syrian Arab Republic",📻 EmaarFM
-https://stream.zeno.fm/4luag56o066uv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.channel.92fb5dae0c" tvg-logo="https://stream-tools.zenomedia.com/content/users/09706dc2-e6a6-47f9-ba2a-48f3f5c08baf/image/?u=1793260023135" group-title="📻 Radio Syrian Arab Republic",📻 عبد الله سراج الدين
+https://stream.zeno.fm/sq7ntk6zlaquv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.middle-east-agape-radio.8b4808b5f3" group-title="📻 Radio Syrian Arab Republic",📻 Middle East Agape Radio - صوت المحبة الشرق الأوسط
 https://stream.zeno.fm/sb6wmu58938uv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.emaarfm.7597f1b851" group-title="📻 Radio Syrian Arab Republic",📻 EmaarFM
+https://stream.zeno.fm/4luag56o066uv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.denge-cudi.da2f5cb8f4" group-title="📻 Radio Syrian Arab Republic",📻 denge cudi
 https://denge-cudi.stream.laut.fm/denge-cudi?pl=m3u
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.al-karma-fm.6b33ffc013" tvg-logo="https://cdn-profiles.tunein.com/s352111/images/logod.png" group-title="📻 Radio Syrian Arab Republic",📻 Al Karma FM
 https://broadcast.shoutstream.co.uk/stream/8112
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.althania-tv.a346348842" group-title="📻 Radio Syrian Arab Republic",📻 Althania TV
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.althania-tv.a346348842" tvg-logo="https://www.althania.tv/images/logo2.png" group-title="📻 Radio Syrian Arab Republic",📻 Althania TV
 https://live.kwikmotion.com/syriatvlive/syriatv_audio/playlist.m3u8
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rayan-fm.91f3c34a4f" group-title="📻 Radio Syrian Arab Republic",📻 Rayan FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rayan-fm.91f3c34a4f" tvg-logo="https://rayanfm.net/logo.webp" group-title="📻 Radio Syrian Arab Republic",📻 Rayan FM
 https://broadcast.shoutstream.co.uk:8078/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.syria-tv.dda3086dd5" tvg-logo="https://cdn-profiles.tunein.com/s350400/images/logod.png" group-title="📻 Radio Syrian Arab Republic",📻 Syria TV - راديو تلفزيون سوريا
 https://stream2.syria.fm/syriatv1live/syriatv_audio/icecast.audio
@@ -24483,7 +24483,7 @@ https://stream.radiojar.com/ehzvurp9tv8uv
 https://stream.ginnet.cloud/live0130lo-yfyo/_definst_/fm/playlist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.supreme-master-tv.ee118fbeb6" eagle-category="faith" group-title="📻 Radio Taiwan, Republic Of China",📻 Supreme Master TV
 https://radio.suprememastertv.com/128K
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1.6ec408ec59" group-title="📻 Radio Taiwan, Republic Of China",📻 世新廣播電台-1
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.1.6ec408ec59" tvg-logo="https://myradio.com.tw/_next/image?url=https://image.myradio.com.tw/A4801.jpg&w=256&q=75" group-title="📻 Radio Taiwan, Republic Of China",📻 世新廣播電台-1
 https://stream.ginnet.cloud/live0115lo-89xv/_definst_/fm881/playlist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.rti.fb1bbe9abc" group-title="📻 Radio Taiwan, Republic Of China",📻 RTI 臺灣之音
 https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/chunklist.m3u8
@@ -24503,7 +24503,7 @@ https://n03.rcs.revma.com/044q61ha7a0uv
 https://stream.pbs.gov.tw/live/PBS/playlist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.ai-radio-taiwan-ai.f6fe18df67" tvg-logo="https://cdn.airadiotaiwan.com/stable/Web_logo.svg" eagle-category="news-talk" group-title="📻 Radio Taiwan, Republic Of China",📻 Ai Radio TAIWAN 台灣AI電台
 https://n10.rcs.revma.com/h4ta80hbqwuvv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.needs-radio.0e5c67685e" eagle-category="news-talk" group-title="📻 Radio Taiwan, Republic Of China",📻 Needs Radio 全球華語廣播網
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.needs-radio.0e5c67685e" tvg-logo="https://myradio.com.tw/_next/image?url=https://image.myradio.com.tw/A3101.jpg&w=256&q=75" eagle-category="news-talk" group-title="📻 Radio Taiwan, Republic Of China",📻 Needs Radio 全球華語廣播網
 https://cdn280.ccdntech.com/live-http/_definst_/vod280_Live/needs/chunklist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-icrt.206507bf9f" tvg-logo="https://cdn-radiotime-logos.tunein.com/s7198q.png" group-title="📻 Radio Taiwan, Republic Of China",📻 Radio ICRT
 https://n27a-eu.rcs.revma.com/nkdfurztxp3vv
@@ -24523,7 +24523,7 @@ https://myradio24.org/tamish
 https://coolism-web3rd.cdn.byteark.com/stream/1/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.93-5-top-radio-fm.a4215c0e0c" eagle-category="oldies" group-title="📻 Radio Thailand",📻 93.5 Top Radio FM
 https://a10.asurahosting.com:8250/radio.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.chili-radio-thailand.ec6e3042cb" eagle-category="oldies" group-title="📻 Radio Thailand",📻 Chili Radio Thailand
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.chili-radio-thailand.ec6e3042cb" tvg-logo="https://chiliradio.asia/wp-content/uploads/2021/01/apple-icon-120x120-1.png" eagle-category="oldies" group-title="📻 Radio Thailand",📻 Chili Radio Thailand
 https://stream.chiliradio.app/chiliclassics
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-red-phuket.c57bcfd019" tvg-logo="https://radioredphuket.com/wp-content/uploads/2025/01/logo-red.png.png" eagle-category="chill" group-title="📻 Radio Thailand",📻 Radio Red Phuket
 https://stream.chiliradio.app/radiored
@@ -24547,7 +24547,7 @@ https://radio10.plathong.net/7590/;stream.mp3
 https://cdn-edge.iiptvcdn.com/radio_edge/45d4-d521-cbfc-d686-0123/playlist.m3u8
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fabulous-103.504f3ef078" eagle-category="news-talk" group-title="📻 Radio Thailand",📻 Fabulous 103
 https://fabulous.thailandstreaming.net/fabulous.mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.phuket-global-radio.b9fdcd279c" eagle-category="chill" group-title="📻 Radio Thailand",📻 Phuket Global Radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.phuket-global-radio.b9fdcd279c" tvg-logo="https://phuketglobalradio.online/img/icon-512.png" eagle-category="chill" group-title="📻 Radio Thailand",📻 Phuket Global Radio
 https://radio.spectrummediasolutions.co.uk/listen/phuket_global_radio/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.104-green-fm.04990bea79" tvg-logo="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fradio14.plathong.net&size=128" group-title="📻 Radio Thailand",📻 104 Green Fm
 https://radio14.plathong.net/7072/stream.mp3
@@ -24565,7 +24565,7 @@ https://ozone2.javmemory.com/Forlife.mp3
 https://thainetradio.com:8014/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.flex-104-5.53cfc2a118" group-title="📻 Radio Thailand",📻 Flex 104.5
 https://streaming.flexconnect.net/voiceflex/voiceflex/playlist.m3u8
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bkk-fm.bc83a6538e" eagle-category="dance" group-title="📻 Radio Thailand",📻 BKK.FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.bkk-fm.bc83a6538e" tvg-logo="https://bkk.fm/images/favicons/favicon-32x32.png" eagle-category="dance" group-title="📻 Radio Thailand",📻 BKK.FM
 https://rsas.bkk.fm/radio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.fm-100-5-mhz-mcot-news-network.c1f3189d3d" eagle-category="news-talk" group-title="📻 Radio Thailand",📻 FM 100.5 MHz MCOT news network
 https://play-fm1005.mcot.net/fm1005/fm1005.m3u8
@@ -24743,7 +24743,7 @@ https://icecast.omroep.nl/3fm-bb-mp3
 https://mediacp.audiostreamen.nl:8168/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.npo-klassiek.9ddf3f951b" tvg-logo="https://www.npoklassiek.nl/svg/npo-klassiek-logo.svg" eagle-category="classical" group-title="📻 Radio The Netherlands",📻 NPO Klassiek
 https://icecast.omroep.nl/radio4-bb-mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jungletrain-net-24-7-drum-and-bass.32f8c04a9c" eagle-category="dance" group-title="📻 Radio The Netherlands",📻 jungletrain.net - 24/7 drum and bass
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.jungletrain-net-24-7-drum-and-bass.32f8c04a9c" tvg-logo="https://jungletrain.net/jth-inc/images/jtlogo.png" eagle-category="dance" group-title="📻 Radio The Netherlands",📻 jungletrain.net - 24/7 drum and bass
 https://chat.jungletrain.net/streamtest/;stream/1
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sublime-soul-classics.12064950cb" tvg-logo="https://cdn-profiles.tunein.com/s308316/images/logoq.png" eagle-category="hiphop" group-title="📻 Radio The Netherlands",📻 Sublime Soul Classics
 https://stream.sublime.nl/web22_mp3
@@ -24757,10 +24757,10 @@ https://stream.bnr.nl/bnr_mp3_128_20
 https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.qmusic-nederland.7afb5d527e" tvg-logo="https://qmusic.nl/favicon.ico" group-title="📻 Radio The Netherlands",📻 QMUSIC NEDERLAND
 https://stream.qmusic.nl/qmusic/mp3
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sublime.b0778b1765" group-title="📻 Radio The Netherlands",📻 Sublime
-https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3?dist=sublime_website
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.joe-non-stop.c61d7c0400" tvg-logo="https://cdn-radio.dpgmedia.net/2/b4/49/28/115/JOE_NON-STOP_WEBSITE_LOGO-JOE-NON-STOP_35298ac114.png" group-title="📻 Radio The Netherlands",📻 JOE non-stop
 https://stream.joe.nl/nonstop/mp3
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.sublime.b0778b1765" group-title="📻 Radio The Netherlands",📻 Sublime
+https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3?dist=sublime_website
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.joe.6ad8f12d09" tvg-logo="https://cdn-radio.dpgmedia.net/c/16/a5/32/31/JOE-4-WEBSITE-220x220.png" group-title="📻 Radio The Netherlands",📻 Joe
 https://icecast-qmusicnl-cdp.triple-it.nl/Joe_nl.mp3?aw_0_1st.playerId=redirect
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kerstradio-org.4901e540dd" tvg-logo="https://kerstradio.org/kerstradio-logo.png" group-title="📻 Radio The Netherlands",📻 kerstradio.org
@@ -24829,7 +24829,7 @@ https://radio.jagmusic.com/listen/romyaj_rom_radio/radio.mp3
 https://a5.asurahosting.com:7530/radio.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.dwnx-91-1-rmn-naga.a46de9626d" tvg-logo="https://i0.wp.com/rmn.ph/wp-content/uploads/2019/07/2019-iFM-Naga.png?w=696&ssl=1" eagle-category="news-talk" group-title="📻 Radio The Philippines",📻 DWNX 91.1 RMN Naga
 https://livestream.rmn.ph/dwnxnaga
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.energy-fm-naga.14ce2eebc8" group-title="📻 Radio The Philippines",📻 Energy FM Naga
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.energy-fm-naga.14ce2eebc8" tvg-logo="https://radyoph.com/wp-content/uploads/2024/07/Energy_naga.png" group-title="📻 Radio The Philippines",📻 Energy FM Naga
 https://stream.zeno.fm/klewk28qlqquv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kuya-henry-pancho-iligan.31b3154211" tvg-logo="https://scontent.fcgy3-1.fna.fbcdn.net/v/t39.30808-6/651274322_122167917452832573_2514245086509664878_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=2a1932&_nc_eui2=AeEgouFvzTdiAkXMAsJIg4XpagwwTCUIYRdqDDBMJQhhFxoaFpqSooucTPA3Y--4FgLW_YRDJqVqyR3ysgzIKUbE&_nc_ohc=VQJVxCktoooQ7kNvwF904Ni&_nc_oc=AdpEFv_YYhhOCQnGVC4y_U-IP95u_GuxFVTTvSqBcDeJAksMHQOsNtTXH_EkChUpamQ&_nc_zt=23&_nc_ht=scontent.fcgy3-1.fna&_nc_gid=fJBOSFpenLmmn9yscXMTpQ&_nc_ss=7a3a8&oh=00_Af1JIrT1vTjAPWJEjEhgHjuIz5HoMXh-ZJV-GYJBHmPtqw&oe=69DE5473" group-title="📻 Radio The Philippines",📻 KUYA HENRY PANCHO ILIGAN
 https://stream.zeno.fm/t9opranhul1uv
@@ -25037,10 +25037,10 @@ https://eu8.fastcast4u.com/proxy/clyedupq?mp=/1
 https://stream.radiojar.com/s1mygd1frxquv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.exclusively-abba.c3472d1090" tvg-logo="https://you.radio/cdn-cgi/image/width=400,quality=75/https://manager.uber.radio/static/uploads/station/6b8adb31-5021-4e82-ad27-8f176caf9e91.jpg" eagle-category="dance" group-title="📻 Radio The United Arab Emirates",📻 Exclusively ABBA
 https://2.mystreaming.net/er/abba/icecast.audio
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.exclusively-depeche-mode.af82d8cfb9" tvg-logo="https://s2.qwant.com/thumbr/474x474/c/7/639b274b2bd476723d0162a161c6952c31b4ad5ba6d6f8ef76c1d9dfa101c7/OIP.VhZ8btSxfFH-1DVnQMo7LAHaHa.jpg?u=https%3A%2F%2Ftse.mm.bing.net%2Fth%2Fid%2FOIP.VhZ8btSxfFH-1DVnQMo7LAHaHa%3Fpid%3DApi&q=0&b=1&p=0&a=0" eagle-category="pop" group-title="📻 Radio The United Arab Emirates",📻 Exclusively Depeche Mode
-https://streaming.exclusive.radio/er/depechemode/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.al-khaleejiya-100-9-fm.911479ea8c" eagle-category="pop" group-title="📻 Radio The United Arab Emirates",📻 Al Khaleejiya 100.9 FM
 https://stream.radiojar.com/5wpf9e4erxquv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.exclusively-depeche-mode.af82d8cfb9" tvg-logo="https://s2.qwant.com/thumbr/474x474/c/7/639b274b2bd476723d0162a161c6952c31b4ad5ba6d6f8ef76c1d9dfa101c7/OIP.VhZ8btSxfFH-1DVnQMo7LAHaHa.jpg?u=https%3A%2F%2Ftse.mm.bing.net%2Fth%2Fid%2FOIP.VhZ8btSxfFH-1DVnQMo7LAHaHa%3Fpid%3DApi&q=0&b=1&p=0&a=0" eagle-category="pop" group-title="📻 Radio The United Arab Emirates",📻 Exclusively Depeche Mode
+https://streaming.exclusive.radio/er/depechemode/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.exclusively-led-zeppelin-only-hits.158c2842f4" tvg-logo="https://play.exclusive.radio/static/assets/img/apple-icon-120x120.png" eagle-category="jazz" group-title="📻 Radio The United Arab Emirates",📻 Exclusively Led Zeppelin - Only Hits
 https://streaming.exclusive.radio/er-app/ledzeppelinhits/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.awwab-quran-radio-dubai.8a49686342" tvg-logo="https://awwabradio.com/icon-512.png" eagle-category="faith" group-title="📻 Radio The United Arab Emirates",📻 Awwab Quran Radio Dubai - إذاعة أوّاب (أواب، اواب، اوّاب) - القرآن الكريم - دبي
@@ -25187,10 +25187,10 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_ITUNE
 https://stream.zeno.fm/n76ixlonticvv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.genc-kral-fm.e1a7a7aa43" group-title="📻 Radio Türkiye",📻 GENÇ KRAL FM
 https://anadolu.liderhost.com.tr:10853/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kiss-turk.5fdb7cc7d6" tvg-logo="https://kissapp.com.tr/content/files/IIMG_BE9E7FDE-27B7-466A-BE72-C344A3DCCD4C.jpg" group-title="📻 Radio Türkiye",📻 Kiss Türk
-https://kiss.radyotvonline.net/kissturk
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.harbi-damar-fm.94efd38f1a" tvg-logo="https://resmim.net/cdn/2026/12/08/HsgGnh.png" eagle-category="pop" group-title="📻 Radio Türkiye",📻 Harbi Damar FM
 https://stream.zeno.fm/0mhfv2bgkf9uv
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.kiss-turk.5fdb7cc7d6" tvg-logo="https://kissapp.com.tr/content/files/IIMG_BE9E7FDE-27B7-466A-BE72-C344A3DCCD4C.jpg" group-title="📻 Radio Türkiye",📻 Kiss Türk
+https://kiss.radyotvonline.net/kissturk
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.virgin-radyo.3a4f24d7a0" group-title="📻 Radio Türkiye",📻 VİRGİN RADYO
 https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_ITUNES.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.metro-fm-turkey.a23c4864ae" group-title="📻 Radio Türkiye",📻 Metro fm turkey
@@ -25199,7 +25199,7 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC?
 https://server7.streamserver24.com/proxy/turkiyemfm?mp=/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.azadi-fm.16eeabb43f" group-title="📻 Radio Türkiye",📻 Azadi Fm
 https://amed.ozelip.com/8040/;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radyo-karadeniz.aaccd1f661" group-title="📻 Radio Türkiye",📻 Radyo Karadeniz
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radyo-karadeniz.aaccd1f661" tvg-logo="https://radyokaradeniz.com/uploads/settings/logo_69fcfb84e4cd6.png" group-title="📻 Radio Türkiye",📻 Radyo Karadeniz
 https://radyomar.80.yayin.com.tr/;
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.turkuradyo.f54ec198a1" tvg-logo="https://turkuradyo.net/wp-content/themes/TurkuRadyo/images/logo.png" group-title="📻 Radio Türkiye",📻 TürküRadyo
 https://yayin.turkhosted.com/4591/stream
@@ -25215,10 +25215,10 @@ https://usa4.fastcast4u.com/proxy/radyoizmirfm/mp3stream128
 https://listen.powerapp.com.tr/powerdance/mpeg/icecast.audio
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radyo-ilahi.11e1d495d9" group-title="📻 Radio Türkiye",📻 Radyo İlahi
 https://anadolu.liderhost.com.tr:10994/;
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.arabesk-vadisi.ca64a8c4cb" tvg-logo="https://ui-avatars.com/api/?name=Arabesk+Vadisi&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Türkiye",📻 Arabesk Vadisi
+https://arabeskv.80.yayin.com.tr/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.turk-rock-fm.242d99f3fa" tvg-logo="https://turkrockfm.com/wp-content/uploads/2023/01/turkrockfm-small-logo.png" eagle-category="rock" group-title="📻 Radio Türkiye",📻 Türk Rock FM
 https://yayin5.radyohizmeti.com/8090/stream;
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.axa-rojava.adb8a3eb2c" group-title="📻 Radio Türkiye",📻 Axa Rojava
-https://stream.zeno.fm/h6mn2c8ha8zuv
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.classic-vinyl-hd.c190b760e5" tvg-logo="https://icecast.walmradio.com:8443/classic.jpg" eagle-category="chill" group-title="📻 Radio USA",📻 Classic Vinyl HD
 https://icecast.walmradio.com:8443/classic
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.christmas-vinyl-hd.5edd8dc4d5" tvg-logo="https://icecast.walmradio.com:8443/christmas.png" eagle-category="chill" group-title="📻 Radio USA",📻 Christmas Vinyl HD
@@ -25297,7 +25297,7 @@ https://radiosimba-atunwadigital.streamguys1.com/radiosimba
 https://video.news.sky.com/snr/news/snrnews.mp3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.90-6-busoga-one-fm.73fb4b22b9" tvg-logo="https://static.flashscore.com/res/_fs/image/4_favicons/_mobi/touch-icon-180x180.png?v=8" group-title="📻 Radio Uganda",📻 90.6 Busoga One Fm
 https://stream.zeno.fm/xna2aad7gc9uv
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrg-radio-uganda.0f1ee67c59" group-title="📻 Radio Uganda",📻 NRG Radio Uganda
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.nrg-radio-uganda.0f1ee67c59" tvg-logo="https://www.nrgug.radio/nrg-logo-red.png" group-title="📻 Radio Uganda",📻 NRG Radio Uganda
 https://dc4.serverse.com/proxy/nrgugstream/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.unity-fm-lira-uganda.f30c0b1f4c" tvg-logo="https://ui-avatars.com/api/?name=Unity+FM+Lira+Uganda&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true" group-title="📻 Radio Uganda",📻 Unity FM Lira Uganda
 https://stream.zeno.fm/1g8bb8ueuuhvv
@@ -25305,15 +25305,15 @@ https://stream.zeno.fm/1g8bb8ueuuhvv
 https://christmas-chor-high.rautemusik.fm/?ref=radiobrowser%20Find%20more%20stations%20in%20app%20:%20https://play.google.com/store/apps/details?id=com.atf.radiogalaxy
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.xfm-94-8.d7d324c2f0" tvg-logo="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fhydeinnovations.com&size=128" group-title="📻 Radio Uganda",📻 XFM 94.8
 https://stream.hydeinnovations.com:2020/stream/xfm/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.91-2-capital-fm.c8cf6bd541" group-title="📻 Radio Uganda",📻 91.2 Capital FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.91-2-capital-fm.c8cf6bd541" tvg-logo="https://capitalradio.co.ug/favicon.png" group-title="📻 Radio Uganda",📻 91.2 Capital FM
 https://capitalfm.cloudrad.io/stream
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.gospel-radio-east-africa.4c94982071" eagle-category="faith" group-title="📻 Radio Uganda",📻 Gospel Radio East Africa
 https://c32.radioboss.fm:18451/stream?1641237600584
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.97-0-radio-city.4036713f45" group-title="📻 Radio Uganda",📻 97.0 Radio City
 https://cast1.asurahosting.com/proxy/richar16/stream
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.106-1-nxtradio.1b3cd5a2f0" group-title="📻 Radio Uganda",📻 106.1 NxtRadio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.106-1-nxtradio.1b3cd5a2f0" tvg-logo="https://stream-154.zeno.fm/favicon.ico" group-title="📻 Radio Uganda",📻 106.1 NxtRadio
 https://stream-154.zeno.fm/lbca7zintcnuv?zs=P9UBEqoSSr69riqZniMYMw
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.christian-life-radio.04af65e053" eagle-category="faith" group-title="📻 Radio Uganda",📻 Christian life radio
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.christian-life-radio.04af65e053" tvg-logo="https://www.communitynetradio.org/favicon.ico" eagle-category="faith" group-title="📻 Radio Uganda",📻 Christian life radio
 https://ice64.securenetsystems.net/CLR1MP3
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.94-0-jamaica-fm.a4724323bc" group-title="📻 Radio Uganda",📻 94.0 Jamaica fm
 https://stream.zeno.fm/cub84trbgy5tv
@@ -25465,7 +25465,7 @@ http://213.230.109.7:9000/alo_low
 http://ns10.jethost.uz:8000/yoshlarovoziaac
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.radio-tabassum.30cb85002e" eagle-category="oldies" group-title="📻 Radio Uzbekistan",📻 Radio Tabassum
 http://tabassum.uz:9000/alo_low
-#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.alghad-fm.40e57a5706" group-title="📻 Radio Uzbekistan",📻 alghad FM
+#EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.alghad-fm.40e57a5706" tvg-logo="https://alghad.fm/public/images/favicon.png" group-title="📻 Radio Uzbekistan",📻 alghad FM
 http://s10.voscast.com:9410/
 #EXTINF:-1 eagle-source="radio-browser" tvg-id="eagle.paradise-98fm.0e850ae6c3" tvg-logo="https://vbtc.vu/wp-content/uploads/2025/01/Paradise-FM-Logo.png" eagle-category="pop" group-title="📻 Radio Vanuatu",📻 Paradise 98FM
 https://radio.vbtc.vu/paradisefm
