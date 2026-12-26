@@ -1835,7 +1835,7 @@ function play(ch,el,opts){
     }else ytAutoplayKick(f,ytEmbed.mutedStart);
     now.textContent="▶ "+ch.name;
     document.getElementById('playerMsg').textContent=twLogin?"Playing in Twitch's own player, inside Eagle TV. If the channel is offline, Twitch shows its offline screen.":(ch.url.indexOf('live_stream')>=0?"YouTube live stream — if it is not live right now, YouTube shows the next/upcoming stream.":"Playing in YouTube's own player, inside Eagle TV.");
-    window.scrollTo({top:0,behavior:scrollBehavior()});
+    if(!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});
     return;
   }
   ytFrameRemove();
@@ -1910,14 +1910,14 @@ function play(ch,el,opts){
       cancelFallback();tuneHide();
       now.textContent="▶ Found "+ch.name+" — press play";
       document.getElementById('playerMsg').textContent="Press play to start "+cleanItemName(ch.name)+".";
-      if(el)el.scrollIntoView({behavior:scrollBehavior(),block:'center'});
+      if(el&&!document.body.classList.contains('eagleCinemaLayout'))el.scrollIntoView({behavior:scrollBehavior(),block:'center'});
       return;
     }
     if(err&&err.name==='NotSupportedError')handleFatal(gen,{source:'play-promise',details:err.name,message:err.message||''});
   });
   if(opts.noScroll){}
-  else if(!opts.shared)window.scrollTo({top:0,behavior:scrollBehavior()});
-  else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration)window.scrollTo({top:0,behavior:scrollBehavior()});}).catch(()=>{});
+  else if(!opts.shared&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});
+  else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});}).catch(()=>{});
   };
   teardownPlayer();
   const attachSource=()=>{
@@ -1992,7 +1992,7 @@ function play(ch,el,opts){
       attachSource();
       startPlayback();
     });
-    if(!opts.noScroll&&!opts.shared)window.scrollTo({top:0,behavior:scrollBehavior()});
+    if(!opts.noScroll&&!opts.shared&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});
     return;
   }
   attachSource();
@@ -2499,6 +2499,20 @@ function spatialScore(cur,cand,dir){
 // __SPATIAL_PURE_END__
 function focusRemote(el){
   if(!el)return;
+  if(document.body.classList.contains('eagleCinemaLayout')){
+    /* Build 199 (Ed LG): never scrollIntoView in Cinema — it can
+       pull the document/browser chrome around and strand focus.
+       Focus without scrolling, then move only the element's own
+       scroll box (rail/menu/panel) so the item is visible. */
+    try{el.focus({preventScroll:true});}catch(e){el.focus();}
+    const box=el.closest?el.closest('#cinemaRail,#eagleSide,#settingsPanel,#newsBody,#guideBody'):null;
+    if(box&&box!==el){
+      const er=el.getBoundingClientRect(),br=box.getBoundingClientRect();
+      if(er.top<br.top+8)box.scrollTop=Math.max(0,box.scrollTop-Math.ceil(br.top+8-er.top));
+      else if(er.bottom>br.bottom-8)box.scrollTop=Math.min(box.scrollHeight-box.clientHeight,box.scrollTop+Math.ceil(er.bottom-(br.bottom-8)));
+    }
+    return;
+  }
   el.focus();
   try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:scrollBehavior()});}catch(e){}
 }
@@ -2523,16 +2537,64 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key))return;
+  const cinema=document.body.classList.contains('eagleCinemaLayout');
   if(t&&t.matches&&t.matches('select')&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  if(typing||t===v)return;
+  if(typing){
+    if(!cinema)return;
+    /* Build 199 focus trap: Up/Down in the search box must not
+       escape to the TV browser address bar. Down steps into the
+       list; Up stays put at the top of the rail. */
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')return; /* caret */
+    e.preventDefault();
+    if(e.key==='ArrowDown'){
+      const rail=document.getElementById('cinemaRail');
+      const first=rail?[...rail.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn):not(.pinBtn):not(:disabled)')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none')[0]:null;
+      if(first)focusRemote(first);
+    }
+    return;
+  }
+  if(t===v){
+    if(!cinema||document.fullscreenElement||document.webkitFullscreenElement)return;
+    e.preventDefault();
+    const side=document.getElementById('eagleSide');
+    const first=side?side.querySelector('button:not(:disabled)'):null;
+    if(first)focusRemote(first);
+    return;
+  }
   const items=remoteFocusables();
-  if(!items.length)return;
+  if(!items.length){if(cinema)e.preventDefault();return;}
   let current=document.activeElement;
   if(current&&current.classList&&current.classList.contains('favBtn'))current=current.closest('.ch');
   if(!items.includes(current)){
     e.preventDefault();
-    focusRemote(e.key==='ArrowUp'||e.key==='ArrowLeft'?items[items.length-1]:items[0]);
+    /* Cinema: first arrow always lands inside the page (first
+       rail item, else first menu item) — never the browser bar,
+       and Up no longer jumps to the very last item. */
+    let first=null;
+    if(cinema){
+      const rail=document.getElementById('cinemaRail');
+      if(rail&&rail.getClientRects().length)
+        first=[...rail.querySelectorAll('.ch[tabindex="0"],details.country summary,button:not(.favBtn):not(.pinBtn):not(:disabled)')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none')[0]||null;
+      if(!first){const side=document.getElementById('eagleSide');first=side?side.querySelector('button:not(:disabled)'):null;}
+    }
+    focusRemote(first||(e.key==='ArrowUp'||e.key==='ArrowLeft'?items[items.length-1]:items[0]));
     return;
+  }
+  if(cinema&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+    /* Sequential Up/Down inside the rail/menu (build 199): DOM
+       order, pin/favourite buttons skipped, so Up walks item by
+       item back to the first channel/country and the rail
+       scrolls with it. At the top/bottom focus stays — it can
+       never escape to the browser chrome or wrap to the end. */
+    const box=current.closest?current.closest('#cinemaRail,#eagleSide,#settingsPanel,#newsBody,#guideBody'):null;
+    if(box){
+      e.preventDefault();
+      const list=items.filter(el=>box.contains(el)&&!el.classList.contains('pinBtn')&&!el.classList.contains('favBtn'));
+      const i=list.indexOf(current);
+      const next=list[i+(e.key==='ArrowDown'?1:-1)];
+      focusRemote(next||current);
+      return;
+    }
   }
   const cur=current.getBoundingClientRect();
   let best=null,bestScore=Infinity;
@@ -2556,11 +2618,14 @@ document.addEventListener('keydown',e=>{
       if(col)best=col.querySelector('details.country summary,.ch[tabindex="0"]');
     }
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-      const i=items.indexOf(current),forward=e.key==='ArrowDown';
-      best=items[(i+(forward?1:-1)+items.length)%items.length];
+      if(!cinema){
+        const i=items.indexOf(current),forward=e.key==='ArrowDown';
+        best=items[(i+(forward?1:-1)+items.length)%items.length];
+      }
     }
   }
   if(best){e.preventDefault();focusRemote(best);}
+  else if(cinema){e.preventDefault();focusRemote(current);} /* edge: stay inside the page */
 });
 
 
@@ -3991,7 +4056,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     if(window.__eagleOpenTabList)window.__eagleOpenTabList();
     const q=document.getElementById('q');
-    if(q){q.scrollIntoView({behavior:scrollBehavior(),block:'center'});q.focus({preventScroll:true});q.select();}
+    if(q){if(!document.body.classList.contains('eagleCinemaLayout'))q.scrollIntoView({behavior:scrollBehavior(),block:'center'});q.focus({preventScroll:true});q.select();}
   }else if(key==='b'){
     e.preventDefault();lastChannelBack();
   }else if(key==='m'){
@@ -4043,7 +4108,7 @@ function liteSet(on){
    Guide panels (and ticker/back-to-top/mini bar) position:relative
    in normal flow at the page bottom — News lit gold but no panel
    appeared on screen (Ed, build 179). */
-body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#podMini):not(script):not(style){position:relative;z-index:1}
+body>*:not(.snowflake):not(#eagleSanta):not(#eagleAmbilight):not(#newsPanel):not(#guidePanel):not(#eagleTicker):not(#backTop):not(#miniNow):not(#dvdSaver):not(#shareToast):not(#eagleSide):not(#eagleRail):not(#cinemaRail):not(#cinemaStage):not(#eagleDocSpacer):not(#podMini):not(script):not(style){position:relative;z-index:1}
 #miniNow{z-index:900}#guidePanel{position:fixed;z-index:1200}#newsPanel{position:fixed;z-index:1250;visibility:hidden;pointer-events:none}#newsPanel.open{visibility:visible;pointer-events:auto}#dvdSaver{z-index:950}
 /* Safe areas: keep header/footer clear of notch, home bar and in-app
    browser bars on iPhone; zero on TVs/desktops so nothing shifts there. */
@@ -6469,6 +6534,11 @@ footer{display:none!important}
     lines.forEach(function(line){
       var div=document.createElement('div');div.textContent=line;meta.appendChild(div);
     });
+    /* Build 199 diagnostic (Ed LG wheel): shows whether wheel
+       events reach the page at all. English label on purpose. */
+    var wheelLine=document.createElement('div');wheelLine.id='statusWheelLine';
+    wheelLine.textContent='Last wheel: '+(window.__eagleLastWheel||'none');
+    meta.appendChild(wheelLine);
     statusSection.textContent='';
     statusSection.appendChild(head);statusSection.appendChild(grid);statusSection.appendChild(meta);
   }
@@ -6747,7 +6817,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
   btn.addEventListener('click',function(){
     setOpen(!panel.classList.contains('open'));
     if(panel.classList.contains('open')){
-      panel.scrollIntoView({behavior:'smooth',block:'start'});
+      if(!document.body.classList.contains('eagleCinemaLayout'))panel.scrollIntoView({behavior:'smooth',block:'start'});
     }
   });
   el('podClose').addEventListener('click',function(){
@@ -6967,7 +7037,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(p&&p.catch)p.catch(function(){syncPlayer();});
     setMediaSession();
     syncPlayer();syncMini();render();
-    el('podPlayer').scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(!document.body.classList.contains('eagleCinemaLayout'))el('podPlayer').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   function setMediaSession(){
     if(!current||!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
@@ -7033,7 +7103,7 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var tab=document.querySelector('#eagleTabs button[data-tab="radio"]');
     if(tab)tab.click();
     setOpen(true);
-    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    if(!document.body.classList.contains('eagleCinemaLayout'))panel.scrollIntoView({behavior:'smooth',block:'start'});
   });
   el('podPlayBtn').addEventListener('click',function(){
     if(!current)return;
@@ -7138,8 +7208,24 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
          player flexes to the space left, so D-pad focus can never
          pull the picture/header off screen. Phone Broadcast is
          outside this media query and unchanged. */
-      'html.eagleCinemaLock,html.eagleCinemaLock body{height:100%;overflow:hidden}'+
-      'body.eagleCinemaLayout{display:flex;flex-direction:column;height:100vh;box-sizing:border-box;padding-left:212px;padding-right:372px;padding-bottom:calc(43px + env(safe-area-inset-bottom,0px));overflow:hidden;overscroll-behavior:none}'+ /* build 195: ticker only, Santa lane removed, player regains space */
+      /* Build 199 (Ed LG wheel, third approach): the LG browser
+         wheel apparently only scrolls the main document, never
+         nested boxes (builds 197/198 dead on device). So the
+         document IS scrollable again — a tall invisible spacer
+         (#eagleDocSpacer, height synced to the rail) gives it
+         somewhere to go — while the centre stage, left menu and
+         right rail are all position:fixed, so nothing visually
+         moves except the rail list (build 193 lock preserved).
+         Window scrollY and rail scrollTop are kept in sync by
+         the wheel script. No visible document scrollbar. */
+      'html.eagleCinemaLock{overflow-y:scroll;overflow-x:hidden;scrollbar-width:none}'+
+      'html.eagleCinemaLock::-webkit-scrollbar{display:none;width:0;height:0}'+
+      'body.eagleCinemaLayout{display:block;height:auto;min-height:100vh;box-sizing:border-box;padding:0!important;overflow:visible}'+
+      '#eagleDocSpacer{display:none}'+
+      'body.eagleCinemaLayout #eagleDocSpacer{display:block;width:1px;visibility:hidden;pointer-events:none}'+
+      'body.eagleCinemaLayout #cinemaStage{position:fixed;left:212px;right:372px;top:0;bottom:calc(43px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;z-index:1;box-sizing:border-box}'+
+      'body.eagleCinemaLayout.eagleTabClosed #cinemaStage{right:0}'+
+      'body.eagleFs #cinemaStage{left:0!important;right:0!important;bottom:0!important}'+
       'body.eagleCinemaLayout header{flex:0 0 auto;justify-content:flex-end;padding:6px 20px 4px}'+
       'body.eagleCinemaLayout header .brand{display:none}'+
       'body.eagleFestive.eagleCinemaLayout header{display:flex;align-items:center;gap:16px;padding:6px 20px 4px}'+
@@ -7239,6 +7325,20 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
 
   var rail=document.createElement('aside');
   rail.id='cinemaRail';rail.setAttribute('aria-label','Channels');
+  /* Build 199: centre column lives in a fixed stage so the
+     document can scroll (for the LG wheel) without the picture,
+     header or tools moving a pixel. Same real nodes, moved in
+     and back exactly like the rail movers. */
+  var stage=document.createElement('div');stage.id='cinemaStage';
+  var STAGE_SELECTORS=['header','#liteBanner','#playerWrap','#now','#epgNow','#signalPill','#connectionStatus','#eagleTabs','#playerTools','#settingsPanel','#installHint'];
+  var stageMovers=[];
+  STAGE_SELECTORS.forEach(function(sel){
+    var el=document.querySelector(sel);
+    if(!el||!el.parentNode)return;
+    var mark=document.createComment('cinema-stage:'+sel);
+    el.parentNode.insertBefore(mark,el);
+    stageMovers.push({el:el,mark:mark});
+  });
   var SELECTORS=['.controls','#ytSearchBox','#ytResults','#twSearchBox','#twResults','#browseToggle','#podPanel','#topSections','#list'];
   var movers=[];
   SELECTORS.forEach(function(sel){
@@ -7256,6 +7356,11 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var refocus=(active&&active.id&&movers.some(function(m){return m.el.contains(active);}))?active.id:null;
     if(refocus&&active.blur)active.blur();
     if(want){
+      stageMovers.forEach(function(m){stage.appendChild(m.el);});
+      var amb=document.getElementById('eagleAmbilight');
+      var wrap=document.getElementById('playerWrap');
+      if(amb&&wrap&&amb.parentNode!==stage)stage.insertBefore(amb,wrap);
+      document.body.appendChild(stage);
       movers.forEach(function(m){rail.appendChild(m.el);});
       document.body.appendChild(rail);
       var side=document.getElementById('eagleSide');
@@ -7269,12 +7374,33 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
         if(m.mark.parentNode)m.mark.parentNode.insertBefore(m.el,m.mark.nextSibling);
       });
       if(rail.parentNode)rail.parentNode.removeChild(rail);
+      stageMovers.forEach(function(m){
+        if(m.mark.parentNode)m.mark.parentNode.insertBefore(m.el,m.mark.nextSibling);
+      });
+      var amb2=document.getElementById('eagleAmbilight');
+      var wrap2=document.getElementById('playerWrap');
+      if(amb2&&wrap2&&amb2.parentNode===stage)wrap2.parentNode.insertBefore(amb2,wrap2);
+      if(stage.parentNode)stage.parentNode.removeChild(stage);
       var wx2=document.getElementById('eagleRail');
       if(wx2&&wx2.parentNode&&wx2.parentNode.id==='eagleSide')document.body.appendChild(wx2);
       document.body.classList.remove('eagleCinemaLayout');
       document.documentElement.classList.remove('eagleCinemaLock');
     }
     applied=want;
+    if(want&&!refocus){
+      /* Build 199 focus trap: Cinema always starts with focus
+         inside the page so the first ArrowUp cannot escape to
+         the TV browser address bar (Ed stuck there). Only when
+         nothing is focused yet; never steals focus later. */
+      setTimeout(function(){
+        if(!applied)return;
+        var a=document.activeElement;
+        if(a&&a!==document.body&&a!==document.documentElement)return;
+        var side=document.getElementById('eagleSide');
+        var first=side?side.querySelector('button:not(:disabled)'):null;
+        if(first)try{first.focus({preventScroll:true});}catch(e){first.focus();}
+      },60);
+    }
     if(refocus){
       var again=document.getElementById(refocus);
       if(again&&again.focus)try{again.focus({preventScroll:true});}catch(e){again.focus();}
@@ -7631,10 +7757,23 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
    a no-op on some webOS), window capture listener, pointer-
    coordinate routing, minimum notch step in Cinema, rails
    overflow-y:scroll + tabindex=-1, decorative layers
-   pointer-events:none over the rails. */
+   pointer-events:none over the rails.
+   Build 199 (still dead): the LG browser wheel apparently only
+   scrolls the main document. Cinema now has a tall invisible
+   spacer so the document can scroll, the centre stage/menu/
+   rail are fixed so nothing visually moves, and window
+   scrollY <-> rail scrollTop are synced both ways (guarded).
+   The wheel handler does NOT preventDefault in Cinema, so the
+   native document scroll can happen; JS routing is only a
+   fallback if neither window nor rail moved within ~60ms.
+   Settings/News/Guide overlays keep their own JS-routed scroll
+   and the rail sync pauses while they are open. A tiny
+   Settings > System Status 'Last wheel' line shows whether
+   wheel events reach the page at all. */
 (function(){
   var lastType='',lastDir=0,lastAt=0;
   window.__eagleWheelCount=0;
+  if(!window.__eagleLastWheel)window.__eagleLastWheel='none';
   function cinema(){
     try{return !!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout());}catch(e){}
     return !!(document.body&&document.body.classList&&document.body.classList.contains('eagleCinemaLayout'));
@@ -7741,6 +7880,80 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     if(dy&&cinema()&&Math.abs(dy)<90)dy=(dy<0?-1:1)*90;
     return {dy:dy,discrete:discrete};
   }
+  /* ---- Build 199: document-scroll spacer + sync ---- */
+  var spacer=document.createElement('div');
+  spacer.id='eagleDocSpacer';spacer.setAttribute('aria-hidden','true');
+  document.body.appendChild(spacer);
+  var syncing=false,syncTimer=null;
+  function railEl(){return document.getElementById('cinemaRail');}
+  function overlayOpen(){
+    var st=document.getElementById('settingsPanel');
+    if(st&&!st.hidden)return true;
+    var np=document.getElementById('newsPanel'),gp=document.getElementById('guidePanel');
+    return !!((np&&np.classList.contains('open'))||(gp&&gp.classList.contains('open')));
+  }
+  function updateSpacer(){
+    if(!cinema()){spacer.style.height='0px';return;}
+    var rail=railEl(),range=0;
+    if(rail&&rail.clientHeight>0)range=Math.max(0,rail.scrollHeight-rail.clientHeight);
+    /* Spacer = rail scroll range + one viewport, so the
+       document's max scrollY equals the rail's max scrollTop
+       and the sync below is exact, top to bottom. */
+    var h=Math.max((window.innerHeight||600)+600,range+(window.innerHeight||600));
+    if(spacer.style.height!==h+'px')spacer.style.height=h+'px';
+  }
+  function guardSync(fn){
+    syncing=true;
+    try{fn();}catch(e){}
+    if(syncTimer)clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){syncing=false;},80);
+  }
+  window.addEventListener('scroll',function(){
+    if(syncing||!cinema())return;
+    var rail=railEl();if(!rail)return;
+    if(!rail.clientHeight){guardSync(function(){window.scrollTo(0,0);});return;}
+    if(overlayOpen()){
+      /* Settings/News/Guide own the wheel while open: snap the
+         document back so the rail behind does not drift. */
+      guardSync(function(){window.scrollTo(0,rail.scrollTop||0);});
+      return;
+    }
+    var y=window.scrollY||window.pageYOffset||0;
+    if(Math.abs((rail.scrollTop||0)-y)>1)
+      guardSync(function(){rail.scrollTop=y;});
+  },{passive:true});
+  function bindRail(){
+    var rail=railEl();
+    if(!rail||rail.__eagleWheelSync)return;
+    rail.__eagleWheelSync=true;
+    rail.addEventListener('scroll',function(){
+      if(syncing||!cinema())return;
+      var y=rail.scrollTop||0;
+      if(Math.abs((window.scrollY||0)-y)>1)
+        guardSync(function(){window.scrollTo(0,y);});
+    },{passive:true});
+    try{
+      var moTimer=null;
+      new MutationObserver(function(){
+        if(moTimer)return;
+        moTimer=setTimeout(function(){moTimer=null;updateSpacer();},250);
+      }).observe(rail,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class','style','hidden']});
+    }catch(e){}
+    updateSpacer();
+  }
+  bindRail();
+  window.addEventListener('resize',function(){bindRail();updateSpacer();});
+  window.addEventListener('orientationchange',function(){setTimeout(updateSpacer,200);});
+  setInterval(function(){bindRail();updateSpacer();},2000);
+  updateSpacer();
+  function noteWheel(e,d){
+    var raw=(typeof e.deltaY==='number'&&e.deltaY!==0)?('deltaY '+Math.round(e.deltaY)):
+      (typeof e.wheelDelta==='number'&&e.wheelDelta!==0)?('wheelDelta '+Math.round(e.wheelDelta)):
+      (typeof e.detail==='number'&&e.detail!==0)?('detail '+e.detail):(e.type||'wheel');
+    window.__eagleLastWheel=raw;
+    var line=document.getElementById('statusWheelLine');
+    if(line)line.textContent='Last wheel: '+raw;
+  }
   function onWheel(e){
     if(e.ctrlKey||e.metaKey)return; /* pinch-zoom gesture: leave alone */
     if(Math.abs(e.deltaX||0)>Math.abs(e.deltaY||0))return;
@@ -7753,8 +7966,26 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
     var now=Date.now(),dir=d.dy<0?-1:1,type=e.type||'wheel';
     if(type!==lastType&&dir===lastDir&&now-lastAt<40)return;
     lastType=type;lastDir=dir;lastAt=now;
+    noteWheel(e,d);
+    if(cinema()&&!overlayOpen()){
+      /* Build 199: do NOT preventDefault — let the LG wheel
+         scroll the document natively; the scroll listener
+         syncs the rail. Only if neither window nor rail moved
+         within ~60ms do we fall back to JS routing (desktop
+         trackpads / browsers that deliver events but do not
+         scroll the document for some reason). */
+      var y0=window.scrollY||0,rail0=railEl(),r0=rail0?rail0.scrollTop||0:0,dy=d.dy,tgt=e.target,ev=e;
+      setTimeout(function(){
+        var rail=railEl();
+        if(Math.abs((window.scrollY||0)-y0)>1)return; /* native scroll worked */
+        if(rail&&Math.abs((rail.scrollTop||0)-r0)>1)return;
+        var el=route(tgt,dy,true,ev);
+        if(el&&scrollEl(el,dy))window.__eagleWheelCount++;
+      },60);
+      return;
+    }
     var el=route(e.target,d.dy,true,e);
-    if(!el)return; /* nothing to scroll: native behaviour, centre locked by CSS */
+    if(!el)return; /* nothing to scroll: native behaviour */
     if(scrollEl(el,d.dy)){
       window.__eagleWheelCount++;
       if(e.preventDefault)e.preventDefault();
@@ -7786,7 +8017,9 @@ try{localStorage.removeItem("eagleQuizBest");localStorage.removeItem("eagleSudok
       if(e.stopPropagation)e.stopPropagation();
     }
   },true);
-  window.__eagleWheel={route:route,deltaPx:deltaPx,scrollable:scrollable};
+  window.__eagleWheel={route:route,deltaPx:deltaPx,scrollable:scrollable,
+    updateSpacer:updateSpacer,overlayOpen:overlayOpen,
+    spacerHeight:function(){return spacer.style.height;}};
 })();
 </script>
 </body>

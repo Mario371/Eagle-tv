@@ -2,6 +2,33 @@
 
 ## Unreleased — feature freeze
 
+- 🖱️ Magic Remote wheel, third approach + focus trap (build
+  199): Ed's LG wheel still did nothing (builds 197/198), and
+  ArrowUp could escape to the TV browser address bar / strand
+  him mid-list unable to get back to the first channel. The LG
+  browser wheel apparently only scrolls the main document, so
+  Cinema's document is scrollable again via a tall invisible
+  spacer (height synced to the right rail's scroll range),
+  while the centre stage (header/player/tools), left menu and
+  right rail are all position:fixed — nothing visually moves
+  except the rail list, preserving the build 193 lock. Window
+  scrollY and rail scrollTop sync both ways with a loop guard;
+  the wheel handler no longer preventDefaults in Cinema (JS
+  routing is only a fallback if nothing moved within ~60ms),
+  and Settings/News/Guide keep their own scroll with the rail
+  sync paused while open. No visible document scrollbar;
+  phone/fullscreen/ticker untouched; playing a channel no
+  longer scrolls the document (which would yank the rail to
+  the top). Focus trap: Cinema starts with focus inside the
+  page, first arrow lands on the first rail/menu item, Up/Down
+  walk sequentially through rail/menu/panel items (pin/
+  favourite skipped) so Up reaches the first channel with the
+  rail scrolling back to the top, and at every edge focus
+  stays inside the page — never the browser chrome, never
+  wrapping to the end. Settings > System Status gains a tiny
+  'Last wheel: none / deltaY x' diagnostic line. Lite
+  untouched. Ed's LG is the test.
+
 - 🖱️ Magic Remote wheel, second attempt (build 198): Ed's LG
   wheel still did nothing with the pointer over the countries
   list. Likely webOS causes fixed together: direct scrollTop
