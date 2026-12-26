@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 📰 Standby headline time removed (build 239, Ed asked
+  2026-12-26): the standby news source line now shows the
+  source name only (e.g. AL JAZEERA), with no time after it.
+  Teletext pages keep their times. Main player only; Lite
+  untouched.
+
 - 🦅 No eagle over the picture (build 238, Ed asked
   2026-12-26): the red eagle overlay is removed everywhere
   over picture/content — TV, radio, standby/news (clock

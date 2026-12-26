@@ -4757,7 +4757,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false,loadGen=0;
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
-  function when(t){if(!t)return'';var d=new Date(t);if(isNaN(d))return'';return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
   function tickClock(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
   function safeLink(u){
     try{var x=new URL(String(u||''));return (x.protocol==='https:'||x.protocol==='http:')?x.href:'';}
@@ -4779,7 +4778,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     sum.style.display=it.summary?'':'none';
     meta.innerHTML='';
     var b=document.createElement('b');b.textContent=it.source||'World News';meta.appendChild(b);
-    if(it.time)meta.appendChild(document.createTextNode(' · '+when(it.time)));
     tickClock();
   }
   function advance(){
