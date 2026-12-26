@@ -8284,7 +8284,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
      Those need the person at the TV with the normal remote. */
   function blockedTarget(el){
     if(!el||!el.closest)return false;
-    if(el.closest('#ownToggle,#ownDrawer,#settingsPanel,#settingsBtn,#shareBtn,#diagBtn,#installBtn,#installDismiss,#liteBtn,footer'))return true;
+    if(el.closest('#ownToggle,#ownDrawer,#settingsPanel,#settingsReportSection,#settingsBtn,#shareBtn,#diagBtn,#installBtn,#installDismiss,#liteBtn,footer'))return true;
     if(el.closest('input[type="file"]'))return true;
     var a=el.closest('a[href]');
     if(a&&/^https?:/i.test(a.getAttribute('href')||''))return true;
@@ -8555,22 +8555,40 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     stateTimer=setInterval(function(){sendSeekState(false);},3000);
   }
   /* Build 204: local QR generator (byte mode, EC level M,
-     versions 1-6, mask 0) — no external service, works offline.
-     Verified by decoding generated matrices in tests. */
+     mask 0) — no external service, works offline. Build 210
+     extends it to versions 1-20 so the longer prefilled
+     Report-a-problem GitHub URL fits; versions 1-6 produce
+     exactly the same matrices as before. EC rows are
+     [total codewords, EC per block, [[blocks, data each],...]]
+     (unequal block groups from version 8 up). Verified by
+     decoding generated matrices in tests. */
   function qrMatrix(text){
-    var EC=[[26,10,1],[44,16,1],[70,26,1],[100,18,2],[134,24,2],[172,16,4]];
-    var ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+    var EC=[[26,10,[[1,16]]],[44,16,[[1,28]]],[70,26,[[1,44]]],
+      [100,18,[[2,32]]],[134,24,[[2,43]]],[172,16,[[4,27]]],
+      [196,18,[[4,31]]],[242,22,[[2,38],[2,39]]],
+      [292,22,[[3,36],[2,37]]],[346,26,[[4,43],[1,44]]],
+      [404,30,[[1,50],[4,51]]],[466,22,[[6,36],[2,37]]],
+      [532,22,[[8,37],[1,38]]],[581,24,[[4,40],[5,41]]],
+      [655,24,[[5,41],[5,42]]],[733,28,[[7,45],[3,46]]],
+      [815,28,[[10,46],[1,47]]],[901,26,[[9,43],[4,44]]],
+      [991,26,[[3,44],[11,45]]],[1085,26,[[3,41],[13,42]]]];
+    var ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],
+      [6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],
+      [6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],
+      [6,30,56,82],[6,30,58,86],[6,34,62,90]];
     var bytes=[],i,j;
     for(i=0;i<text.length;i++){var c=text.charCodeAt(i);
       if(c<128)bytes.push(c);
       else if(c<2048)bytes.push(192|(c>>6),128|(c&63));
       else bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}
     var ver=0,dataCw=0;
-    for(var v=1;v<=6;v++){var dc=EC[v-1][0]-EC[v-1][1]*EC[v-1][2];
-      if(12+bytes.length*8<=dc*8){ver=v;dataCw=dc;break;}}
+    for(var v=1;v<=20;v++){var dc=0;
+      EC[v-1][2].forEach(function(g){dc+=g[0]*g[1];});
+      var hdr=4+(v>=10?16:8); /* byte-mode length field grows at v10 */
+      if(hdr+bytes.length*8<=dc*8){ver=v;dataCw=dc;break;}}
     if(!ver)return null;
     var bits=[];function put(val,len){for(var k=len-1;k>=0;k--)bits.push((val>>>k)&1);}
-    put(4,4);put(bytes.length,8);bytes.forEach(function(b){put(b,8);});
+    put(4,4);put(bytes.length,ver>=10?16:8);bytes.forEach(function(b){put(b,8);});
     for(i=0;i<4&&bits.length<dataCw*8;i++)bits.push(0);
     while(bits.length%8)bits.push(0);
     var data=[];for(i=0;i<bits.length;i+=8){var b=0;for(j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
@@ -8592,14 +8610,17 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       });
       return res;
     }
-    var ecLen=EC[ver-1][1],nBlk=EC[ver-1][2],blkLen=dataCw/nBlk,blocks=[],ecs=[];
-    for(var b2=0;b2<nBlk;b2++){var blk=data.slice(b2*blkLen,(b2+1)*blkLen);
-      blocks.push(blk);ecs.push(rsEc(blk,ecLen));}
+    var ecLen=EC[ver-1][1],blocks=[],ecs=[],pos=0,maxBlk=0;
+    EC[ver-1][2].forEach(function(g){
+      for(var n=0;n<g[0];n++){var blk=data.slice(pos,pos+g[1]);pos+=g[1];
+        blocks.push(blk);ecs.push(rsEc(blk,ecLen));
+        if(g[1]>maxBlk)maxBlk=g[1];}});
     var cw=[];
-    for(i=0;i<blkLen;i++)for(j=0;j<nBlk;j++)cw.push(blocks[j][i]);
-    for(i=0;i<ecLen;i++)for(j=0;j<nBlk;j++)cw.push(ecs[j][i]);
+    for(i=0;i<maxBlk;i++)for(j=0;j<blocks.length;j++)
+      if(i<blocks[j].length)cw.push(blocks[j][i]);
+    for(i=0;i<ecLen;i++)for(j=0;j<ecs.length;j++)cw.push(ecs[j][i]);
     var fb=[];cw.forEach(function(b){for(var k=7;k>=0;k--)fb.push((b>>>k)&1);});
-    var rem=[0,7,7,7,7,7][ver-1];for(i=0;i<rem;i++)fb.push(0);
+    var rem=[0,7,7,7,7,7,0,0,0,0,0,0,0,3,3,3,3,3,3,3][ver-1];for(i=0;i<rem;i++)fb.push(0);
     var size=17+4*ver,m=[],fn=[];
     for(i=0;i<size;i++){m.push([]);fn.push([]);
       for(j=0;j<size;j++){m[i].push(0);fn[i].push(false);}}
@@ -8615,6 +8636,12 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       for(var dr=-2;dr<=2;dr++)for(var dc=-2;dc<=2;dc++)
         set(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1?1:0);
     });});
+    if(ver>=7){var vrem=ver;
+      for(i=0;i<12;i++)vrem=(vrem<<1)^(((vrem>>11)&1)?0x1F25:0);
+      var vinfo=(ver<<12)|vrem;
+      for(i=0;i<18;i++){var vbit=(vinfo>>>i)&1;
+        set(Math.floor(i/3),size-11+(i%3),vbit);
+        set(size-11+(i%3),Math.floor(i/3),vbit);}}
     for(i=0;i<9;i++){if(!fn[8][i])set(8,i,0);if(!fn[i][8])set(i,8,0);}
     for(i=0;i<8;i++){if(!fn[8][size-1-i])set(8,size-1-i,0);
       if(!fn[size-1-i][8])set(size-1-i,8,0);}
@@ -9074,6 +9101,157 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
   },true);
   document.addEventListener('eagle-lang-change',render);
   window.__eagleA11y={guide:function(){return guideOn;},large:function(){return largeOn;},subs:function(){return subsOn;},speak:speak,stop:stopSpeech};
+})();
+</script>
+<style>
+/* 🐞 Report a problem (build 210, Ed approved): Settings panel
+   with a QR code + tappable link to a prefilled GitHub issue.
+   Nothing is sent until the visitor presses Submit on GitHub. */
+#settingsPanel .reportSection{flex:1 1 100%;box-sizing:border-box;border-top:1px solid rgba(229,184,75,.28);padding-top:12px}
+#settingsPanel .reportSection h3{margin:0 0 8px;font-size:15px;color:#E5B84B}
+#settingsPanel .reportFlex{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+#settingsPanel .reportQrBox{flex:0 0 auto;text-align:center}
+#settingsPanel .reportQr{background:#fff;border-radius:12px;padding:10px;width:232px;height:232px;box-sizing:border-box}
+#settingsPanel .reportQr svg{display:block;width:100%;height:100%}
+#settingsPanel .reportQrCap{font-size:13px;font-weight:800;opacity:.9;margin-top:6px;max-width:232px}
+#settingsPanel .reportBody{flex:1 1 240px;min-width:220px;font-size:14px;line-height:1.55;font-weight:650}
+#settingsPanel .reportBody p{margin:0 0 10px}
+#settingsPanel .reportLink{display:inline-block;font-weight:900;color:#121a3a;background:linear-gradient(180deg,#f3d27a,#E5B84B);border-radius:999px;padding:10px 18px;text-decoration:none}
+#settingsPanel .reportLink:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#settingsPanel .reportWarn{margin-top:10px;font-size:13px;opacity:.88}
+#settingsPanel .reportShort{margin-top:8px;font-size:13px;font-weight:800;opacity:.85;word-break:break-all}
+</style>
+<script>
+/* 🐞 Report a problem (build 210, Ed approved — GitHub, not a
+   Google Form): Settings shows a QR code (same local generator
+   as the phone remote) and a tappable link, both pointing at a
+   prefilled GitHub new-issue form for Mario371/Eagle-tv. The
+   visitor checks/edits it and presses Submit there; nothing is
+   sent automatically and no personal data, IP or location is
+   included — only a coarse device type + browser family and,
+   when known, the playlist version. Reports are public on
+   GitHub, and the panel says so in 7 languages. The phone-
+   remote cursor cannot activate it (inside #settingsPanel and
+   an outside https link, both already blocked). */
+(function(){
+  var W={
+    en:{title:'🐞 Report a problem',desc:'Something not working? On a phone, just tap the button below — no scanning needed. On a TV, scan this QR code with your phone camera. A GitHub form opens already filled in — check it, edit it, then press Submit there. Nothing is sent until you do.',scan:'For TV only: scan to report a problem — this is not the phone-remote QR code above',open:'Open report form on GitHub',warn:'Reports are public on GitHub. Please do not include names, passwords or contact details.'},
+    sq:{title:'🐞 Raporto një problem',desc:'Diçka nuk po punon? Në telefon, thjesht shtyp butonin më poshtë — pa skanim. Në TV, skano këtë kod QR me kamerën e telefonit. Hapet një formular GitHub i plotësuar — kontrolloje, ndryshoje, pastaj shtyp Submit atje. Asgjë nuk dërgohet derisa ta bësh ti.',scan:'Vetëm për TV: skano për të raportuar një problem — ky nuk është kodi QR i telekomandës së telefonit më sipër',open:'Hap formularin e raportimit në GitHub',warn:'Raportet janë publike në GitHub. Mos përfshij emra, fjalëkalime ose të dhëna kontakti.'},
+    it:{title:'🐞 Segnala un problema',desc:'Qualcosa non funziona? Sul telefono, tocca semplicemente il pulsante qui sotto: nessuna scansione. Sulla TV, scansiona questo codice QR con la fotocamera del telefono. Si apre un modulo GitHub già compilato: controllalo, modificalo, poi premi Submit lì. Niente viene inviato finché non lo fai tu.',scan:'Solo per TV: scansiona per segnalare un problema — non è il codice QR del telecomando telefono qui sopra',open:'Apri il modulo di segnalazione su GitHub',warn:'Le segnalazioni sono pubbliche su GitHub. Non includere nomi, password o dati di contatto.'},
+    de:{title:'🐞 Problem melden',desc:'Funktioniert etwas nicht? Auf dem Handy einfach auf die Schaltfläche unten tippen — kein Scannen nötig. Am TV diesen QR-Code mit der Handykamera scannen. Ein bereits ausgefülltes GitHub-Formular öffnet sich — prüfen, ändern, dann dort auf Submit drücken. Nichts wird gesendet, bis du das tust.',scan:'Nur für TV: scannen, um ein Problem zu melden — dies ist nicht der Handy-Fernbedienungs-QR-Code oben',open:'Meldeformular auf GitHub öffnen',warn:'Meldungen sind auf GitHub öffentlich. Bitte keine Namen, Passwörter oder Kontaktdaten eintragen.'},
+    fr:{title:'🐞 Signaler un problème',desc:'Quelque chose ne fonctionne pas ? Sur un téléphone, touchez simplement le bouton ci-dessous — aucun scan nécessaire. Sur une TV, scannez ce code QR avec l’appareil photo du téléphone. Un formulaire GitHub déjà rempli s’ouvre — vérifiez-le, modifiez-le, puis appuyez sur Submit là-bas. Rien n’est envoyé avant cela.',scan:'TV uniquement : scannez pour signaler un problème — ce n’est pas le code QR de la télécommande téléphone ci-dessus',open:'Ouvrir le formulaire de signalement sur GitHub',warn:'Les signalements sont publics sur GitHub. N’incluez pas de noms, mots de passe ou coordonnées.'},
+    es:{title:'🐞 Informar de un problema',desc:'¿Algo no funciona? En un teléfono, toca simplemente el botón de abajo: no hace falta escanear. En una TV, escanea este código QR con la cámara del teléfono. Se abre un formulario de GitHub ya rellenado: revísalo, edítalo y luego pulsa Submit allí. No se envía nada hasta que lo hagas.',scan:'Solo para TV: escanea para informar de un problema — no es el código QR del mando del teléfono de arriba',open:'Abrir el formulario de informe en GitHub',warn:'Los informes son públicos en GitHub. No incluyas nombres, contraseñas ni datos de contacto.'},
+    tr:{title:'🐞 Sorun bildir',desc:'Bir şey çalışmıyor mu? Telefonda aşağıdaki düğmeye dokunmanız yeterli — tarama gerekmez. TV’de bu QR kodu telefon kamerasıyla tarayın. Önceden doldurulmuş bir GitHub formu açılır — kontrol edin, düzenleyin, sonra orada Submit’e basın. Siz basmadan hiçbir şey gönderilmez.',scan:'Yalnızca TV için: sorun bildirmek için tarayın — bu, yukarıdaki telefon kumandası QR kodu değildir',open:'GitHub’da bildirim formunu aç',warn:'Bildirimler GitHub’da herkese açıktır. Lütfen isim, şifre veya iletişim bilgisi eklemeyin.'}
+  };
+  function w(){return W[window.__eagleLang]||W.en;}
+  /* Coarse device only: type + browser family. Never the full
+     user-agent string, model, IP or location. */
+  function deviceInfo(ua,touch){
+    ua=String(ua||'');
+    var type;
+    if(/smart-?tv|hbbtv|webos|web0s|tizen|netcast|viera|bravia|aft[a-z]*\b|android tv|googletv|crkey|roku|appletv|apple tv/i.test(ua))type='TV';
+    else if(/ipad|tablet/i.test(ua)||(/macintosh/i.test(ua)&&touch>1))type='Tablet';
+    else if(/mobi|iphone|ipod|android/i.test(ua))type='Phone';
+    else type='Computer';
+    var browser;
+    if(/webos|web0s/i.test(ua))browser='webOS browser';
+    else if(/tizen/i.test(ua))browser='Tizen browser';
+    else if(/edg(a|ios)?\//i.test(ua))browser='Edge';
+    else if(/opr\/|opera/i.test(ua))browser='Opera';
+    else if(/firefox|fxios/i.test(ua))browser='Firefox';
+    else if(/crios|chrome|chromium/i.test(ua))browser='Chrome';
+    else if(/safari/i.test(ua))browser='Safari';
+    else browser='other browser';
+    return type+' - '+browser;
+  }
+  var playlistVersion='';
+  function enc(t){return encodeURIComponent(t).replace(/%20/g,'+');}
+  function buildUrl(){
+    var lines=[
+      'What went wrong? Delete the others:',
+      "- Channel won't play",
+      '- No sound or picture',
+      '- Buttons or remote',
+      '- Search',
+      '- Other',
+      'Channel (if any): ',
+      'What happened: ',
+      'Device: '+deviceInfo(navigator.userAgent,navigator.maxTouchPoints||0)
+    ];
+    if(playlistVersion)lines.push('Playlist version: '+playlistVersion);
+    lines.push('No names, passwords or contact details please. Reports are public on GitHub.');
+    return 'https://github.com/Mario371/Eagle-tv/issues/new?title='+
+      enc('Eagle TV problem report')+'&body='+enc(lines.join('\n'));
+  }
+  var ui={};
+  function render(){
+    if(!ui.sec)return;
+    var t=w(),url=buildUrl();
+    ui.title.textContent=t.title;
+    ui.desc.textContent=t.desc;
+    ui.cap.textContent=t.scan;
+    ui.link.textContent=t.open;
+    ui.link.href=url;
+    ui.warn.textContent=t.warn;
+    var qr=(window.__eaglePhoneRemote&&window.__eaglePhoneRemote.qrSvg)
+      ?window.__eaglePhoneRemote.qrSvg(url):'';
+    ui.qr.innerHTML=qr;
+    ui.qrBox.style.display=qr?'':'none';
+  }
+  /* Playlist version from status.json, fetched lazily the first
+     time Settings opens (same sources as System Status). */
+  var versionTried=false;
+  function fetchVersion(){
+    if(versionTried)return;versionTried=true;
+    var urls=['./status.json','https://raw.githubusercontent.com/Mario371/eagle-tv/main/status.json'];
+    (function next(i){
+      if(i>=urls.length)return;
+      fetch(urls[i],{cache:'no-store'}).then(function(r){
+        if(!r.ok)throw new Error(r.status);return r.json();
+      }).then(function(j){
+        if(j&&typeof j.build_id==='string'&&/^[\w.-]{1,40}$/.test(j.build_id)){
+          playlistVersion=j.build_id;render();
+        }
+      }).catch(function(){next(i+1);});
+    })(0);
+  }
+  function build(){
+    var panel=document.getElementById('settingsPanel');
+    if(!panel||document.getElementById('settingsReportSection'))return !!panel;
+    var sec=document.createElement('section');
+    sec.className='reportSection';sec.id='settingsReportSection';
+    sec.innerHTML='<h3 class="reportTitle"></h3>'+
+      '<div class="reportFlex">'+
+      '<div class="reportQrBox"><div class="reportQr"></div>'+
+      '<div class="reportQrCap"></div></div>'+
+      '<div class="reportBody"><p class="reportDesc"></p>'+
+      '<a class="reportLink" target="_blank" rel="noopener noreferrer"></a>'+
+      '<div class="reportShort">github.com/Mario371/Eagle-tv/issues</div>'+
+      '<p class="reportWarn"></p></div></div>';
+    panel.appendChild(sec);
+    ui.sec=sec;
+    ui.title=sec.querySelector('.reportTitle');
+    ui.desc=sec.querySelector('.reportDesc');
+    ui.qrBox=sec.querySelector('.reportQrBox');
+    ui.qr=sec.querySelector('.reportQr');
+    ui.cap=sec.querySelector('.reportQrCap');
+    ui.link=sec.querySelector('.reportLink');
+    ui.warn=sec.querySelector('.reportWarn');
+    render();
+    document.addEventListener('eagle-lang-change',render);
+    if(!panel.hidden)fetchVersion();
+    else if(window.MutationObserver){
+      var mo=new MutationObserver(function(){
+        if(!panel.hidden){fetchVersion();mo.disconnect();}
+      });
+      mo.observe(panel,{attributes:true,attributeFilter:['hidden']});
+    }
+    return true;
+  }
+  if(!build()){var iv=setInterval(function(){if(build())clearInterval(iv);},500);
+    setTimeout(function(){clearInterval(iv);},15000);}
+  window.__eagleReport={url:buildUrl,device:deviceInfo,
+    version:function(){return playlistVersion;}};
 })();
 </script>
 </body>

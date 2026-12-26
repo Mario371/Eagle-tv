@@ -2,6 +2,28 @@
 
 ## Unreleased — feature freeze
 
+- 🐞 Report a problem (build 210): Ed asked how visitors can
+  report problems; Claude suggested a Google Form, but Ed has
+  no Google account in use, so it goes to GitHub instead.
+  Settings gains a Report a problem panel (7 languages) with
+  a QR code and a tappable button + short readable link
+  (github.com/Mario371/Eagle-tv/issues), both opening a
+  prefilled GitHub new-issue form: what-went-wrong choices to
+  delete, channel, what happened, coarse device type +
+  browser family only (no personal data, IP or location) and
+  playlist version when known. Nothing is sent automatically
+  — the visitor edits and presses Submit on GitHub — and the
+  panel warns reports are public and not to include names,
+  passwords or contact details. The QR is clearly labelled
+  "For TV only … not the phone-remote QR code above": on a
+  phone the button is tapped directly, no scanning your own
+  phone. The local QR generator now covers versions 1-20
+  (was 1-6) so the longer prefilled URL fits; versions 1-6
+  are unchanged, and generated codes were verified by
+  decoding them in tests. The phone-remote cursor cannot
+  activate the report link (inside Settings, outside link).
+  Lite untouched.
+
 - 💬 Subtitles always on (build 209): Ed asked about deaf
   viewers. Honest answer: sign language comes from the
   broadcaster, Eagle cannot add an interpreter — said in
