@@ -286,6 +286,7 @@ details.topSec{border-color:#3a4a86}
 #guideTitle{flex:1;min-width:0;font-size:20px;font-weight:900;color:var(--accent,#f5c542);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #guideSub{font-size:13px;opacity:.8;font-weight:700}
 #guideClose{flex:0 0 auto;border-radius:999px;padding:8px 13px;cursor:pointer}
+#guideCountry{flex:0 1 auto;max-width:46vw;border-radius:999px;padding:8px 10px;cursor:pointer;font-weight:800;background:var(--surface2,#16203f);color:var(--text,#fff);border:1px solid var(--borderStrong,#3a4a86)}
 #guideBody{overflow:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
 #guideMsg{padding:18px 8px;font-size:16px;line-height:1.5;opacity:.9}
 .guideScroll{overflow-x:auto}
@@ -846,7 +847,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
   <button id="miniNowPlay" type="button" aria-label="Pause">❚❚</button>
 </div>
 <aside id="guidePanel" role="dialog" aria-modal="false" aria-labelledby="guideTitle" aria-hidden="true">
-  <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
+  <div id="guideHead"><div style="flex:1;min-width:0"><div id="guideTitle">📺 TV Guide</div><div id="guideSub">Now &amp; Next · UK time</div></div><select id="guideCountry" aria-label="Guide country"></select><button id="guideClose" type="button" aria-label="Close TV guide">✕ Close</button></div>
   <div id="guideBody"><div id="guideMsg">Loading guide…</div><div id="guideGrid"></div></div>
 </aside>
 <aside id="newsPanel" role="dialog" aria-labelledby="newsTitle" aria-hidden="true">
@@ -3838,11 +3839,64 @@ signalSet(signalOn);
 // the current country, using the same daily EPG files as the Now/Next
 // line (Albanian, Kosovo, UK, Italy). Other countries get a plain
 // no-guide message. Clicking a channel/programme plays it. Esc closes.
-let guideOpen=false,guideTimer=null,guideReturnFocus=null,guideSeq=0;
+let guideOpen=false,guideTimer=null,guideReturnFocus=null,guideSeq=0,guideCurrentGroup=null;
+// Build 240 (Ed): the guide opens on the country of the channel you are
+// on — TV or radio (LBC -> UK) — never a pinned/last-watched country
+// while something is playing. Only with nothing playing does it fall
+// back to the country you are browsing, then last watched, then your
+// pinned/own country, then UK. A country dropdown inside the guide
+// switches between all 24 guide countries; reopening returns to the
+// current channel's country.
+// __GUIDE_COUNTRY_PURE_START__
+function guideTvGroup(g){
+  if(!g||typeof g!=='string')return null;
+  if(EPG_GROUPS[g])return g;
+  if(g.startsWith('📻')){
+    const code=FLAG_MAP[normCountry(g)];
+    const hit=code?Object.keys(EPG_GROUPS).find(k=>EPG_GROUPS[k]===code.toLowerCase()):null;
+    if(hit)return hit;
+    return cleanItemName(g).replace(/^Radio\s+/,'')||null;
+  }
+  return g;
+}
+function guideGroupFor(currentGroup,last,focused,preferred){
+  const cur=guideTvGroup(currentGroup);
+  if(cur)return cur;
+  const foc=guideTvGroup(focused);
+  if(foc&&EPG_GROUPS[foc])return foc;
+  const lst=guideTvGroup(last);
+  if(lst&&EPG_GROUPS[lst])return lst;
+  if(preferred&&EPG_GROUPS[preferred])return preferred;
+  return 'UK';
+}
+// __GUIDE_COUNTRY_PURE_END__
+const GUIDE_L10N={en:['Guide','Guide country','Now & Next'],sq:['Guida','Shteti i guidës','Tani & Më pas'],it:['Guida','Paese della guida','Ora e dopo'],de:['Guide','Guide-Land','Jetzt & danach'],fr:['Guide','Pays du guide','Maintenant et ensuite'],es:['Guía','País de la guía','Ahora y después'],tr:['Rehber','Rehber ülkesi','Şimdi ve Sonra'],ar:['الدليل','بلد الدليل','الآن والتالي'],ru:['Гид','Страна гида','Сейчас и далее'],ro:['Ghid','Țara ghidului','Acum și urmează'],uk:['Гід','Країна гіда','Зараз і далі'],be:['Гід','Краіна гіда','Цяпер і далей'],zh:['节目指南','指南国家','现在与接下来'],ja:['番組ガイド','ガイドの国','現在と次'],hi:['गाइड','गाइड देश','अभी और आगे'],pt:['Guia','País do guia','Agora e a seguir'],pl:['Przewodnik','Kraj przewodnika','Teraz i następnie'],ur:['گائیڈ','گائیڈ ملک','ابھی اور آگے'],sr:['Vodič','Zemlja vodiča','Sada i sledeće']};
+function guideL10n(){return GUIDE_L10N[window.__eagleLang]||GUIDE_L10N.en;}
+function guideCountryLabel(groupName){
+  const code=EPG_GROUPS[groupName]||((FLAG_MAP[normCountry(groupName)]||'').toLowerCase()||null);
+  let name=cleanItemName(groupName);
+  if(code){try{name=new Intl.DisplayNames([window.__eagleLang||'en'],{type:'region'}).of(code.toUpperCase())||name;}catch(e){}}
+  const flag=flagFor(groupName);
+  return (flag?flag+' ':'')+name;
+}
 function guideGroupName(){
-  const g=numJumpResolveGroup();
-  if(g&&EPG_GROUPS[g])return g;
-  return orderWithPins(orderedGroups().filter(x=>!x.startsWith('📻'))).find(x=>EPG_GROUPS[x])||g||'UK';
+  let focused=null;
+  try{const det=document.activeElement&&document.activeElement.closest?document.activeElement.closest('details.country[data-group]'):null;
+    if(det&&det.dataset)focused=det.dataset.group||null;}catch(e){}
+  const tvGroups=orderedGroups().filter(x=>!x.startsWith('📻'));
+  let preferred=null;
+  try{preferred=(pinnedCountries.tv||[]).find(g=>EPG_GROUPS[g])||null;}catch(e){}
+  if(!preferred){const region=deviceRegionGroup(tvGroups);if(region&&EPG_GROUPS[region])preferred=region;}
+  return guideGroupFor(currentItem?currentItem.grp:null,lastGroup,focused,preferred);
+}
+function guideSyncCountrySelect(selected){
+  const sel=document.getElementById('guideCountry');if(!sel)return;
+  const L=guideL10n();sel.setAttribute('aria-label',L[1]);sel.title=L[1];
+  sel.textContent='';
+  const groups=Object.keys(EPG_GROUPS).sort((a,b)=>guideCountryLabel(a).localeCompare(guideCountryLabel(b),window.__eagleLang||'en'));
+  if(selected&&!EPG_GROUPS[selected])groups.unshift(selected);
+  groups.forEach(g=>{const op=document.createElement('option');op.value=g;op.textContent=guideCountryLabel(g);sel.appendChild(op);});
+  sel.value=selected||'UK';
 }
 function guideClose(){
   guideOpen=false;guideSeq++;
@@ -3858,8 +3912,8 @@ function guideRender(groupName,map){
   const msg=document.getElementById('guideMsg'),grid=document.getElementById('guideGrid'),
         title=document.getElementById('guideTitle'),sub=document.getElementById('guideSub');
   if(!msg||!grid)return;
-  const label=cleanItemName(groupName);
-  if(title)title.textContent='📺 '+label+' Guide';
+  const label=guideCountryLabel(groupName);
+  if(title)title.textContent='📺 '+label+' '+guideL10n()[0];
   const pool=channels.filter(c=>c.grp===groupName);
   const nowMs=Date.now(),winStart=nowMs-30*60*1000,winEnd=nowMs+150*60*1000,span=winEnd-winStart;
   const rows=[];
@@ -3868,7 +3922,7 @@ function guideRender(groupName,map){
     const progs=slots.filter(sl=>{const a=Date.parse(sl.s),b=Date.parse(sl.e);return !Number.isNaN(a)&&!Number.isNaN(b)&&b>winStart&&a<winEnd;});
     if(progs.length)rows.push({ch:ch,idx:idx,progs:progs});
   });
-  if(sub)sub.textContent='Now & Next · UK time · '+rows.length.toLocaleString('en-GB')+' of '+pool.length.toLocaleString('en-GB')+' channels with guide';
+  if(sub)sub.textContent=guideL10n()[2]+' · UK time · '+rows.length.toLocaleString('en-GB')+' of '+pool.length.toLocaleString('en-GB')+' channels with guide';
   grid.textContent='';
   if(!rows.length){
     msg.style.display='block';
@@ -3922,26 +3976,22 @@ function guideRender(groupName,map){
   inner.appendChild(line);
   scroll.appendChild(inner);grid.appendChild(scroll);
 }
-function guideShow(){
-  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn'),
-        msg=document.getElementById('guideMsg'),grid=document.getElementById('guideGrid'),
+function guideLoadGroup(groupName){
+  const msg=document.getElementById('guideMsg'),grid=document.getElementById('guideGrid'),
         title=document.getElementById('guideTitle'),sub=document.getElementById('guideSub');
-  if(!panel)return;
-  guideReturnFocus=document.activeElement;
-  guideOpen=true;
-  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
-  if(btn)btn.setAttribute('aria-pressed','true');
-  const closeBtn=document.getElementById('guideClose');if(closeBtn)closeBtn.focus();
-  const groupName=guideGroupName(),label=cleanItemName(groupName);
+  guideCurrentGroup=groupName;guideSeq++;
+  if(guideTimer){clearInterval(guideTimer);guideTimer=null;}
+  guideSyncCountrySelect(groupName);
+  const label=guideCountryLabel(groupName);
   const code=EPG_GROUPS[groupName]||null;
-  if(title)title.textContent='📺 '+label+' Guide';
+  if(title)title.textContent='📺 '+label+' '+guideL10n()[0];
   if(grid)grid.textContent='';
   if(!channels.length){
     if(msg){msg.style.display='block';msg.textContent='Channels are still loading — try the guide again in a moment.';}
     return;
   }
   if(!code){
-    if(sub)sub.textContent='Now & Next · UK time';
+    if(sub)sub.textContent=guideL10n()[2]+' · UK time';
     if(msg){msg.style.display='block';msg.textContent='No TV guide for '+label+' yet — guide data covers 24 countries including Albanian, Kosovo, UK, Italy, Montenegro, Germany, France, Spain and the United States. Channels still play as normal.';}
     return;
   }
@@ -3961,11 +4011,22 @@ function guideShow(){
   if(guideTimer)clearInterval(guideTimer);
   guideTimer=setInterval(()=>{if(guideOpen&&seq===guideSeq)load();},60000);
 }
+function guideShow(){
+  const panel=document.getElementById('guidePanel'),btn=document.getElementById('guideBtn');
+  if(!panel)return;
+  guideReturnFocus=document.activeElement;
+  guideOpen=true;
+  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+  if(btn)btn.setAttribute('aria-pressed','true');
+  guideLoadGroup(guideGroupName());
+  const closeBtn=document.getElementById('guideClose');if(closeBtn)closeBtn.focus();
+}
 function guideToggle(){if(guideOpen)guideClose();else guideShow();}
 (function(){
-  const b=document.getElementById('guideBtn'),c=document.getElementById('guideClose');
+  const b=document.getElementById('guideBtn'),c=document.getElementById('guideClose'),sel=document.getElementById('guideCountry');
   if(b)b.onclick=guideToggle;
   if(c)c.onclick=guideClose;
+  if(sel)sel.onchange=()=>{if(guideOpen&&sel.value)guideLoadGroup(sel.value);};
 })();
 document.addEventListener('keydown',e=>{
   if(guideOpen&&e.key==='Escape'){e.preventDefault();e.stopPropagation();guideClose();}

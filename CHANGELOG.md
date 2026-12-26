@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Guide opens on your channel's country (build 240, Ed
+  reported 2026-12-26): pressing Guide while on a UK channel
+  or LBC radio showed the Albanian guide, because the guide
+  fell back to pinned/last-watched country. Now it opens on
+  the current channel's country first (radio too), then the
+  country being browsed, last watched, pinned/own country,
+  then UK — Albanian is never forced. A country dropdown
+  inside the guide switches between all 24 guide countries,
+  with country names and labels in the UI language; a
+  current country with no guide data says so plainly and
+  still lets you switch. Main player only; Lite has no
+  guide and is untouched.
+
 - 📰 Standby headline time removed (build 239, Ed asked
   2026-12-26): the standby news source line now shows the
   source name only (e.g. AL JAZEERA), with no time after it.
