@@ -2622,6 +2622,31 @@ NEWS_LANGS = {
         "welcome": ("Сардэчна запрашаем у навіны Eagle TV. Вось сённяшнія загалоўкі з усяго свету.",
                     "А пазней — спорт, з апошнімі вынікамі."),
     },
+    # Build 218 (Ed, 2026-12-26): Chinese Simplified, 13th.
+    # Feeds: BBC 中文简体 exact URL index-verified (Inoreader
+    # 48h 100% success, 121 posts/week), DW中文 rss-chi-all
+    # catalog-verified, 自由亚洲电台 curl 200 and parsed real
+    # items locally. BBC/DW hosts blocked by local egress
+    # proxy. Section feeds are category-pattern guesses;
+    # builder drops dead sections safely.
+    # Voices verified in Microsoft live edge list 2026-12-26.
+    "zh": {
+        "world": "世界新闻",
+        "sources": [(102, "BBC中文", "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"),
+                    (103, "德国之声中文", "https://rss.dw.com/rdf/rss-chi-all"),
+                    (104, "自由亚洲电台", "https://www.rfa.org/mandarin/rss")],
+        "sections": [(108, "体育", [("BBC中文体育", "https://feeds.bbci.co.uk/zhongwen/simp/sport/rss.xml"),
+                                     ("德国之声体育", "https://rss.dw.com/rdf/rss-chi-sports")]),
+                     (109, "经济", [("BBC中文经济", "https://feeds.bbci.co.uk/zhongwen/simp/business/rss.xml"),
+                                     ("德国之声经济", "https://rss.dw.com/rdf/rss-chi-eco")]),
+                     (110, "科技", [("BBC中文科技", "https://feeds.bbci.co.uk/zhongwen/simp/science/rss.xml"),
+                                     ("德国之声科技", "https://rss.dw.com/rdf/rss-chi-sci")]),
+                     (111, "文化", [("BBC中文文化", "https://feeds.bbci.co.uk/zhongwen/simp/culture/rss.xml"),
+                                     ("德国之声文化", "https://rss.dw.com/rdf/rss-chi-cul")])],
+        "voices": {"female": "zh-CN-XiaoxiaoNeural", "male": "zh-CN-YunxiNeural"},
+        "welcome": ("欢迎收听Eagle TV新闻。这是今天来自世界各地的头条新闻。",
+                    "稍后是体育新闻，带来最新赛果。"),
+    },
 }
 NEWS_LANG_MAX_BYTES = 90_000
 
@@ -2763,7 +2788,8 @@ _SPEECH_WORDS = {"en": ("and", "percent"), "sq": ("dhe", "për qind"),
                  "ru": ("и", "процентов"),
                  "ro": ("și", "la sută"),
                  "uk": ("і", "відсотків"),
-                 "be": ("і", "працэнтаў")}
+                 "be": ("і", "працэнтаў"),
+                 "zh": ("和", "百分之")}
 
 # Spoken currency / decimal words per UI language (plural, singular).
 _SPEECH_CURRENCY = {
@@ -2779,10 +2805,11 @@ _SPEECH_CURRENCY = {
     "ro": {"£": ("lire sterline", "liră sterlină"), "€": ("euro", "euro"), "$": ("dolari", "dolar")},
     "uk": {"£": ("фунтів", "фунт"), "€": ("євро", "євро"), "$": ("доларів", "долар")},
     "be": {"£": ("фунтаў", "фунт"), "€": ("еўра", "еўра"), "$": ("долараў", "долар")},
+    "zh": {"£": ("英镑", "英镑"), "€": ("欧元", "欧元"), "$": ("美元", "美元")},
 }
 _SPEECH_DECIMAL = {"en": "point", "sq": "pikë", "it": "virgola", "de": "Komma",
                    "fr": "virgule", "es": "coma", "tr": "virgül", "ar": "فاصلة", "ru": "запятая",
-                   "ro": "virgulă", "uk": "кома", "be": "коска"}
+                   "ro": "virgulă", "uk": "кома", "be": "коска", "zh": "点"}
 _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "en": {"k": "thousand", "m": "million", "bn": "billion"},
     "sq": {"k": "mijë", "m": "milionë", "bn": "miliardë"},
@@ -2796,6 +2823,7 @@ _SPEECH_SCALE = {  # £1.5m / €2bn style suffixes
     "ro": {"k": "mii", "m": "milioane", "bn": "miliarde"},
     "uk": {"k": "тисяч", "m": "мільйонів", "bn": "мільярдів"},
     "be": {"k": "тысяч", "m": "мільёнаў", "bn": "мільярдаў"},
+    "zh": {"k": "千", "m": "百万", "bn": "十亿"},
 }
 
 def _expand_abbreviations(text, lang):
@@ -2898,6 +2926,10 @@ def _expand_abbreviations(text, lang):
         text = re.sub(r"(?<!\w)млрд\b", "мільярдаў", text, flags=re.I)
         text = re.sub(r"(?<!\w)тыс\.", "тысяч", text, flags=re.I)
         text = re.sub(r"(?<!\w)руб\.", "рублёў", text, flags=re.I)
+    elif lang == "zh":
+        text = re.sub(r"(?<!\w)etc\.", "等等", text, flags=re.I)
+        text = re.sub(r"(?<!\w)GDP(?![A-Za-z])", "国内生产总值", text)
+        text = re.sub(r"(?<!\w)AI(?![A-Za-z])", "人工智能", text)
     return text
 
 def _clean_speech(text, lang="en"):
@@ -2915,14 +2947,17 @@ def _clean_speech(text, lang="en"):
         word = singular if num in ("1", "1.0", "1,0") and not suf else plural
         num = num.replace(".", "\ue000")
         return num + (" " + scale[suf] if suf else "") + " " + word
-    text = re.sub(r"([£€$])\s*(\d[\d.,]*\d|\d)(?:\s*(bn|m|k)\b)?", _money, text, flags=re.I)
+    text = re.sub(r"([£€$])\s*(\d[\d.,]*\d|\d)(?:\s*(bn|m|k)(?![a-z]))?", _money, text, flags=re.I)
     def _money_after(m):
         num, sym = m.group(1), m.group(2)
         plural, singular = currency[sym]
         return num.replace(".", "\ue000") + " " + (singular if num in ("1", "1.0", "1,0") else plural)
     text = re.sub(r"(\d[\d.,]*\d|\d)\s*([£€$])", _money_after, text)
     text = text.replace("&", " " + and_word + " ").replace("|", ", ")
-    text = re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"\1 " + percent_word, text)
+    if lang == "zh":  # Chinese speaks percent first: 百分之五
+        text = re.sub(r"(\d+(?:[.,]\d+)?)\s*%", percent_word + r"\1", text)
+    else:
+        text = re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"\1 " + percent_word, text)
     if lang in ("tr", "ar"):  # Turkish/Arabic write %5 / ٪٥, spoken percent-first in text order
         text = text.replace("٪", "%")
         text = re.sub(r"%(\d+(?:[.,]\d+)?)", r"\1 " + percent_word, text)

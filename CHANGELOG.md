@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Chinese Simplified, 13th language (build 218): Ed
+  approved Chinese after Belarusian. Full Simplified Chinese
+  UI in the main player and phone remote (every translation
+  key, parity-checked vs English), auto-detected from the
+  device language and pickable in Settings (中文（简体）),
+  left-to-right; Chinese channels sorted top via device
+  region (zh→CN). Chinese news shard (shards/news-zh.json)
+  from BBC中文, 德国之声中文 and 自由亚洲电台 with
+  体育/经济/科技/文化 sections, presenters
+  zh-CN-XiaoxiaoNeural (female) and zh-CN-YunxiNeural
+  (male), verified in Microsoft's live edge voice list, and
+  Chinese speech prep (percent spoken first, 百分之…). Lite
+  untouched. NOTE: workflow git-add lines still need
+  shards/news-zh.json added (browser edit) so the shard
+  persists between Actions runs.
+
 - 🌍 Belarusian, 12th language (build 217): Ed approved
   Belarusian after Ukrainian. Full Belarusian UI in the main
   player and phone remote (every translation key,
