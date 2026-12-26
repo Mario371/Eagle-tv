@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Standby headline counter removed (Ed, build 184): the
+  "3 / 75" counter beside the standby progress bar is gone
+  completely — no counter anywhere on the standby screen.
+  Headlines, presenter voice and their sync, Tap headline,
+  progress bar, Listen + Mute, watchdog, removals, banner,
+  zoom lock, Santa, Eagle Info, tabs, favourites, own
+  playlist TV only, radio, Podcasts and playlist unchanged.
+  Main player only, Lite untouched.
+
 - 🎙️ Standby headlines synced to the presenter (Ed, build
   183): the headlines were moving faster than the voice, so
   the speaker ended up two stories behind the screen. While

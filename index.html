@@ -4475,12 +4475,12 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">P101 World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><span class="snCount"></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snMute" aria-pressed="false" aria-label="Mute presenter and music">🔊 Mute</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snHint">Tap headline to read ↗</span><span class="snSelect">Select a channel below</span><span class="snBar"><i></i></span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snMute" aria-pressed="false" aria-label="Mute presenter and music">🔊 Mute</button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),bar=box.querySelector('.snBar'),
-      count=box.querySelector('.snCount'),hint=box.querySelector('.snHint'),
+      hint=box.querySelector('.snHint'),
       listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false;
   var reduced=false;
@@ -4510,7 +4510,6 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     meta.innerHTML='';
     var b=document.createElement('b');b.textContent=it.source||'World News';meta.appendChild(b);
     if(it.time)meta.appendChild(document.createTextNode(' · '+when(it.time)));
-    count.textContent=(idx%items.length+1)+' / '+items.length;
     tickClock();
     bar.classList.remove('run');
     if(!reduced&&active&&!rotationHeld){void bar.offsetWidth;bar.classList.add('run');}
