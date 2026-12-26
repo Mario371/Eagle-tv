@@ -988,8 +988,14 @@ function sourceOf(ch){
 let currentCodecInfo='';
 let userPausedCurrent=false,connectionOffline=(typeof navigator!=='undefined'&&navigator.onLine===false),connectionGraceUntil=0,offlineResume=null,reconnectTimer=null;
 let teardownSuppressUntil=0,lastDiagnostic=null,lastPlayerKind="none";
-// 💬 Subtitles preference, remembered per device (default off until chosen)
+// 💬 Subtitles preference, remembered per device (default off until chosen).
+// Build 209: Settings -> Accessibility "Subtitles always on" is this same
+// preference. When it is on, subtitles turn themselves on on every channel
+// that provides them. Pressing CC to turn them off on one channel is a
+// temporary override for that play only; the next zap/backup reapplies.
 let ccOn=false;try{ccOn=localStorage.getItem('eagleTvCc')==='1';}catch(e){}
+let ccTempOffGen=-1;
+function ccEffectiveOn(){return ccOn&&ccTempOffGen!==playGeneration;}
 function pruneDead(){const cutoff=Date.now()-DEAD_MS;let changed=false;Object.keys(deadMap).forEach(id=>{if(!deadMap[id]||deadMap[id]<cutoff){delete deadMap[id];changed=true;}});const ids=Object.keys(deadMap);if(ids.length>1000){ids.sort((a,b)=>deadMap[a]-deadMap[b]).slice(0,ids.length-1000).forEach(id=>delete deadMap[id]);changed=true;}if(changed)saveDead();}
 function saveDead(){try{localStorage.setItem(LS_DEAD,JSON.stringify(deadMap))}catch(e){}}
 function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!t&&t>=Date.now()-DEAD_MS;}
@@ -1669,6 +1675,13 @@ function ytEmbedUrl(raw){
     u.searchParams.set('playsinline','1');
     u.searchParams.set('rel','0');
     u.searchParams.set('enablejsapi','1');
+    // Build 209: subtitles-always-on also asks YouTube for captions
+    // in the viewer's language where the video provides them.
+    if(typeof ccOn!=='undefined'&&ccOn){
+      u.searchParams.set('cc_load_policy','1');
+      const ccLang=String(window.__eagleLang||'').toLowerCase().split('-')[0];
+      if(ccLang)u.searchParams.set('cc_lang_pref',ccLang);
+    }
     if(location.origin&&location.origin!=='null')
       u.searchParams.set('origin',location.origin);
     const gesture=!!(navigator.userActivation&&navigator.userActivation.isActive);
@@ -2965,6 +2978,21 @@ function qualityLevelLabel(level,index){
   return 'Level '+(index+1);
 }
 function isCaptionKind(kind){return kind==='subtitles'||kind==='captions';}
+// Pick the subtitle track to show: viewer's UI language first (by track
+// lang/language, base code), non-forced before forced, else first track.
+function pickSubtitleTrackIndex(tracks,uiLang){
+  if(!Array.isArray(tracks)||!tracks.length)return -1;
+  const want=String(uiLang||'').toLowerCase().split('-')[0];
+  const langOf=t=>String((t&&(t.lang||t.language))||'').toLowerCase().split('-')[0];
+  if(want){
+    let i=tracks.findIndex(t=>langOf(t)===want&&!(t&&t.forced));
+    if(i>=0)return i;
+    i=tracks.findIndex(t=>langOf(t)===want);
+    if(i>=0)return i;
+  }
+  const j=tracks.findIndex(t=>!(t&&t.forced));
+  return j>=0?j:0;
+}
 // Connection-aware quality: data-saver / slow networks cap Auto quality.
 // Returns max height (0 = no cap). User cap and connection cap combine
 // by taking the lower of the two.
@@ -3097,28 +3125,49 @@ function ccAvailable(){
   return nativeCaptionTracks().length>0;
 }
 function ccApply(){
+  const on=ccEffectiveOn();
+  const uiLang=(window.__eagleLang||document.documentElement.lang||'en');
   if(hls){
     try{
-      hls.subtitleDisplay=ccOn;
-      if(ccOn&&hls.subtitleTracks&&hls.subtitleTracks.length&&hls.subtitleTrack<0)hls.subtitleTrack=0;
-      if(!ccOn)hls.subtitleTrack=-1;
+      hls.subtitleDisplay=on;
+      if(on&&hls.subtitleTracks&&hls.subtitleTracks.length){
+        const pick=pickSubtitleTrackIndex(hls.subtitleTracks,uiLang);
+        if(pick>=0&&hls.subtitleTrack!==pick)hls.subtitleTrack=pick;
+      }
+      if(!on)hls.subtitleTrack=-1;
     }catch(e){}
     return;
   }
   const tracks=nativeCaptionTracks();
-  tracks.forEach((t,i)=>{try{t.mode=(ccOn&&i===0)?'showing':'hidden';}catch(e){}});
+  const pick=on?pickSubtitleTrackIndex(tracks,uiLang):-1;
+  tracks.forEach((t,i)=>{try{t.mode=(i===pick)?'showing':'hidden';}catch(e){}});
 }
+// Bridge for the Accessibility switch (build 209): one preference, shared
+// with the CC button, applied immediately and on every zap/backup.
+window.__eagleCc={
+  get:function(){return ccOn;},
+  set:function(on){
+    ccOn=!!on;ccTempOffGen=-1;
+    try{localStorage.setItem('eagleTvCc',ccOn?'1':'0');}catch(e){}
+    ccAppliedSig='';ccSync();ccApply();
+    try{document.dispatchEvent(new Event('eagle-cc-change'));}catch(e){}
+  }
+};
 function ccSync(){
   const btn=document.getElementById('ccBtn');
   if(!btn)return;
   if(!ccAvailable()){btn.classList.remove('show');return;}
   btn.classList.add('show');
-  btn.setAttribute('aria-pressed',ccOn?'true':'false');
-  btn.textContent=ccOn?'CC On':'CC';
-  btn.title=ccOn?'Subtitles on — tap to turn off':'Subtitles available — tap to turn on';
-  // Apply the remembered preference once per new track set, so a viewer's
-  // own change in the native controls is not fought every few seconds.
-  const sig=(currentItem?keyOf(currentItem):'')+'|'+(hls?('hls'+hls.subtitleTracks.length):('nat'+nativeCaptionTracks().length));
+  const effOn=ccEffectiveOn();
+  btn.setAttribute('aria-pressed',effOn?'true':'false');
+  btn.textContent=effOn?'CC On':'CC';
+  btn.title=effOn?'Subtitles on — tap to turn off for this channel':'Subtitles available — tap to turn on';
+  // Apply once per play + track set (zap, backup stream and late-arriving
+  // tracks all reapply; signature carries track languages so a better
+  // language track arriving later is picked). A viewer's own change in
+  // the native controls is not fought every few seconds.
+  const trackLangs=(hls?(hls.subtitleTracks||[]):nativeCaptionTracks()).map(t=>String((t&&(t.lang||t.language))||'')).join(',');
+  const sig=playGeneration+'|'+(currentItem?keyOf(currentItem):'')+'|'+(hls?'hls':'nat')+trackLangs+'|'+(effOn?'1':'0');
   if(sig!==ccAppliedSig){ccAppliedSig=sig;ccApply();}
 }
 // 🔊 Audio language switcher: hidden unless the stream really carries
@@ -3215,11 +3264,19 @@ document.addEventListener('mouseout',e=>{
     }
   }catch(e){}
   if(btn)btn.onclick=()=>{
-    ccOn=!ccOn;
-    try{localStorage.setItem('eagleTvCc',ccOn?'1':'0');}catch(e){}
-    ccAppliedSig='';ccSync();ccApply();
     const msg=document.getElementById('playerMsg');
-    if(msg)msg.textContent=ccOn?'💬 Subtitles on.':'💬 Subtitles off.';
+    if(ccEffectiveOn()){
+      // Manual off on this channel only: the always-on preference stays,
+      // so the next channel gets subtitles again by itself.
+      ccTempOffGen=playGeneration;
+      if(msg)msg.textContent='💬 Subtitles off for this channel.';
+    }else{
+      ccOn=true;ccTempOffGen=-1;
+      try{localStorage.setItem('eagleTvCc','1');}catch(e){}
+      if(msg)msg.textContent='💬 Subtitles on.';
+    }
+    ccAppliedSig='';ccSync();ccApply();
+    try{document.dispatchEvent(new Event('eagle-cc-change'));}catch(e){}
   };
   const audio=document.getElementById('audioSel');
   if(audio)audio.onchange=()=>{
@@ -8809,13 +8866,13 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
    last message, X stops speech, Mute stops speech too. */
 (function(){
   var W={
-    en:{guide:'🔊 Spoken guide',large:'🔠 Large text',on:'On',off:'Off',a11y:'♿ Accessibility',loading:'Loading',playing:'Playing',fail:"This channel isn't working",guideOn:'Spoken guide on. Use arrows to choose, then press OK. Press V to repeat, X to stop speech.',guideOff:'Spoken guide off',noTts:'Spoken guide is not available in this browser.',help:'Spoken guide speaks the button or channel you move to. V repeats, X stops speech, Mute stops speech. Sound cannot start before your first press — that is a browser rule.'},
-    sq:{guide:'🔊 Udhëzuesi me zë',large:'🔠 Tekst i madh',on:'Ndezur',off:'Fikur',a11y:'♿ Aksesueshmëria',loading:'Duke ngarkuar',playing:'Duke luajtur',fail:'Ky kanal nuk po punon',guideOn:'Udhëzuesi me zë u ndez. Përdor shigjetat për të zgjedhur, pastaj shtyp OK. Shtyp V për ta përsëritur, X për ta ndalur zërin.',guideOff:'Udhëzuesi me zë u fik',noTts:'Udhëzuesi me zë nuk është i disponueshëm në këtë shfletues.',help:'Udhëzuesi me zë lexon butonin ose kanalin ku shkon. V përsërit, X ndal zërin, Mute ndal zërin. Zëri nuk mund të fillojë para shtypjes së parë — ky është rregull i shfletuesit.'},
-    it:{guide:'🔊 Guida vocale',large:'🔠 Testo grande',on:'On',off:'Off',a11y:'♿ Accessibilità',loading:'Caricamento',playing:'In riproduzione',fail:'Questo canale non funziona',guideOn:'Guida vocale attiva. Usa le frecce per scegliere, poi premi OK. Premi V per ripetere, X per fermare la voce.',guideOff:'Guida vocale disattivata',noTts:'La guida vocale non è disponibile in questo browser.',help:'La guida vocale legge il pulsante o il canale selezionato. V ripete, X ferma la voce, Mute ferma la voce. Il suono non può partire prima della prima pressione: è una regola del browser.'},
-    de:{guide:'🔊 Gesprochene Anleitung',large:'🔠 Großer Text',on:'An',off:'Aus',a11y:'♿ Barrierefreiheit',loading:'Lädt',playing:'Läuft',fail:'Dieser Sender funktioniert nicht',guideOn:'Gesprochene Anleitung an. Mit den Pfeilen wählen, dann OK drücken. V wiederholt, X stoppt die Sprache.',guideOff:'Gesprochene Anleitung aus',noTts:'Die gesprochene Anleitung ist in diesem Browser nicht verfügbar.',help:'Die gesprochene Anleitung liest den Knopf oder Sender vor, zu dem du gehst. V wiederholt, X stoppt die Sprache, Stumm stoppt die Sprache. Ton kann vor dem ersten Drücken nicht starten — das ist eine Browser-Regel.'},
-    fr:{guide:'🔊 Guide vocal',large:'🔠 Grand texte',on:'On',off:'Off',a11y:'♿ Accessibilité',loading:'Chargement',playing:'Lecture en cours',fail:'Cette chaîne ne fonctionne pas',guideOn:'Guide vocal activé. Utilisez les flèches pour choisir, puis appuyez sur OK. V répète, X arrête la voix.',guideOff:'Guide vocal désactivé',noTts:'Le guide vocal n’est pas disponible dans ce navigateur.',help:'Le guide vocal lit le bouton ou la chaîne sélectionné. V répète, X arrête la voix, Muet arrête la voix. Le son ne peut pas démarrer avant la première pression : c’est une règle du navigateur.'},
-    es:{guide:'🔊 Guía hablada',large:'🔠 Texto grande',on:'On',off:'Off',a11y:'♿ Accesibilidad',loading:'Cargando',playing:'Reproduciendo',fail:'Este canal no funciona',guideOn:'Guía hablada activada. Usa las flechas para elegir y pulsa OK. V repite, X detiene la voz.',guideOff:'Guía hablada desactivada',noTts:'La guía hablada no está disponible en este navegador.',help:'La guía hablada lee el botón o canal al que vas. V repite, X detiene la voz, Silencio detiene la voz. El sonido no puede empezar antes de la primera pulsación: es una regla del navegador.'},
-    tr:{guide:'🔊 Sesli rehber',large:'🔠 Büyük metin',on:'Açık',off:'Kapalı',a11y:'♿ Erişilebilirlik',loading:'Yükleniyor',playing:'Oynatılıyor',fail:'Bu kanal çalışmıyor',guideOn:'Sesli rehber açık. Seçmek için okları kullan, sonra OK’ye bas. V tekrarlar, X sesi durdurur.',guideOff:'Sesli rehber kapalı',noTts:'Sesli rehber bu tarayıcıda kullanılamıyor.',help:'Sesli rehber, gittiğin düğmeyi veya kanalı okur. V tekrarlar, X sesi durdurur, Sessiz sesi durdurur. Ses ilk basıştan önce başlayamaz — bu bir tarayıcı kuralıdır.'}
+    en:{guide:'🔊 Spoken guide',large:'🔠 Large text',on:'On',off:'Off',a11y:'♿ Accessibility',loading:'Loading',playing:'Playing',fail:"This channel isn't working",guideOn:'Spoken guide on. Use arrows to choose, then press OK. Press V to repeat, X to stop speech.',guideOff:'Spoken guide off',noTts:'Spoken guide is not available in this browser.',help:'Spoken guide speaks the button or channel you move to. V repeats, X stops speech, Mute stops speech. Sound cannot start before your first press — that is a browser rule.',subs:'💬 Subtitles always on',subsHelp:'Subtitles always on turns subtitles on by themselves on every channel that provides them, your language first. Pressing CC turns them off for that channel only. Sign language comes from the broadcaster — Eagle cannot add it.'},
+    sq:{guide:'🔊 Udhëzuesi me zë',large:'🔠 Tekst i madh',on:'Ndezur',off:'Fikur',a11y:'♿ Aksesueshmëria',loading:'Duke ngarkuar',playing:'Duke luajtur',fail:'Ky kanal nuk po punon',guideOn:'Udhëzuesi me zë u ndez. Përdor shigjetat për të zgjedhur, pastaj shtyp OK. Shtyp V për ta përsëritur, X për ta ndalur zërin.',guideOff:'Udhëzuesi me zë u fik',noTts:'Udhëzuesi me zë nuk është i disponueshëm në këtë shfletues.',help:'Udhëzuesi me zë lexon butonin ose kanalin ku shkon. V përsërit, X ndal zërin, Mute ndal zërin. Zëri nuk mund të fillojë para shtypjes së parë — ky është rregull i shfletuesit.',subs:'💬 Titrat gjithmonë të ndezur',subsHelp:'Titrat gjithmonë të ndezur i ndez vetë titrat në çdo kanal që i ofron, gjuha jote e para. Shtypja e CC i fik vetëm për atë kanal. Gjuha e shenjave vjen nga transmetuesi — Eagle nuk mund ta shtojë.'},
+    it:{guide:'🔊 Guida vocale',large:'🔠 Testo grande',on:'On',off:'Off',a11y:'♿ Accessibilità',loading:'Caricamento',playing:'In riproduzione',fail:'Questo canale non funziona',guideOn:'Guida vocale attiva. Usa le frecce per scegliere, poi premi OK. Premi V per ripetere, X per fermare la voce.',guideOff:'Guida vocale disattivata',noTts:'La guida vocale non è disponibile in questo browser.',help:'La guida vocale legge il pulsante o il canale selezionato. V ripete, X ferma la voce, Mute ferma la voce. Il suono non può partire prima della prima pressione: è una regola del browser.',subs:'💬 Sottotitoli sempre attivi',subsHelp:'I sottotitoli sempre attivi si accendono da soli su ogni canale che li offre, prima la tua lingua. Premere CC li spegne solo per quel canale. La lingua dei segni viene dall’emittente: Eagle non può aggiungerla.'},
+    de:{guide:'🔊 Gesprochene Anleitung',large:'🔠 Großer Text',on:'An',off:'Aus',a11y:'♿ Barrierefreiheit',loading:'Lädt',playing:'Läuft',fail:'Dieser Sender funktioniert nicht',guideOn:'Gesprochene Anleitung an. Mit den Pfeilen wählen, dann OK drücken. V wiederholt, X stoppt die Sprache.',guideOff:'Gesprochene Anleitung aus',noTts:'Die gesprochene Anleitung ist in diesem Browser nicht verfügbar.',help:'Die gesprochene Anleitung liest den Knopf oder Sender vor, zu dem du gehst. V wiederholt, X stoppt die Sprache, Stumm stoppt die Sprache. Ton kann vor dem ersten Drücken nicht starten — das ist eine Browser-Regel.',subs:'💬 Untertitel immer an',subsHelp:'Untertitel immer an schaltet Untertitel bei jedem Sender, der sie anbietet, von selbst ein, deine Sprache zuerst. CC drücken schaltet sie nur für diesen Sender aus. Gebärdensprache kommt vom Sender — Eagle kann sie nicht hinzufügen.'},
+    fr:{guide:'🔊 Guide vocal',large:'🔠 Grand texte',on:'On',off:'Off',a11y:'♿ Accessibilité',loading:'Chargement',playing:'Lecture en cours',fail:'Cette chaîne ne fonctionne pas',guideOn:'Guide vocal activé. Utilisez les flèches pour choisir, puis appuyez sur OK. V répète, X arrête la voix.',guideOff:'Guide vocal désactivé',noTts:'Le guide vocal n’est pas disponible dans ce navigateur.',help:'Le guide vocal lit le bouton ou la chaîne sélectionné. V répète, X arrête la voix, Muet arrête la voix. Le son ne peut pas démarrer avant la première pression : c’est une règle du navigateur.',subs:'💬 Sous-titres toujours activés',subsHelp:'Les sous-titres toujours activés s’allument tout seuls sur chaque chaîne qui les propose, votre langue d’abord. Appuyer sur CC les éteint pour cette chaîne seulement. La langue des signes vient du diffuseur : Eagle ne peut pas l’ajouter.'},
+    es:{guide:'🔊 Guía hablada',large:'🔠 Texto grande',on:'On',off:'Off',a11y:'♿ Accesibilidad',loading:'Cargando',playing:'Reproduciendo',fail:'Este canal no funciona',guideOn:'Guía hablada activada. Usa las flechas para elegir y pulsa OK. V repite, X detiene la voz.',guideOff:'Guía hablada desactivada',noTts:'La guía hablada no está disponible en este navegador.',help:'La guía hablada lee el botón o canal al que vas. V repite, X detiene la voz, Silencio detiene la voz. El sonido no puede empezar antes de la primera pulsación: es una regla del navegador.',subs:'💬 Subtítulos siempre activados',subsHelp:'Los subtítulos siempre activados se encienden solos en cada canal que los ofrece, tu idioma primero. Pulsar CC los apaga solo en ese canal. La lengua de señas viene de la emisora: Eagle no puede añadirla.'},
+    tr:{guide:'🔊 Sesli rehber',large:'🔠 Büyük metin',on:'Açık',off:'Kapalı',a11y:'♿ Erişilebilirlik',loading:'Yükleniyor',playing:'Oynatılıyor',fail:'Bu kanal çalışmıyor',guideOn:'Sesli rehber açık. Seçmek için okları kullan, sonra OK’ye bas. V tekrarlar, X sesi durdurur.',guideOff:'Sesli rehber kapalı',noTts:'Sesli rehber bu tarayıcıda kullanılamıyor.',help:'Sesli rehber, gittiğin düğmeyi veya kanalı okur. V tekrarlar, X sesi durdurur, Sessiz sesi durdurur. Ses ilk basıştan önce başlayamaz — bu bir tarayıcı kuralıdır.',subs:'💬 Altyazılar her zaman açık',subsHelp:'Altyazılar her zaman açık, altyazı sunan her kanalda kendiliğinden açılır, önce senin dilin. CC’ye basmak yalnızca o kanal için kapatır. İşaret dili yayıncıdan gelir — Eagle ekleyemez.'}
   };
   var LOC={en:'en-GB',sq:'sq-AL',it:'it-IT',de:'de-DE',fr:'fr-FR',es:'es-ES',tr:'tr-TR'};
   function lang(){var l=window.__eagleLang||'en';return W[l]?l:'en';}
@@ -8824,6 +8881,7 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
   function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   var guideOn=read('eagleTvSpokenGuide')==='1';
   var largeOn=read('eagleTvLargeText')==='1';
+  var subsOn=read('eagleTvCc')==='1';
   var dismissed=read('eagleTvSpokenGuideBtnDone')==='1';
   if(!dismissed&&!guideOn){
     try{var rec=JSON.parse(read('eagleTvRecent')||'[]');if(rec&&rec.length)dismissed=true;}catch(e){}
@@ -8844,7 +8902,8 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
   var row=document.createElement('div');row.className='a11yRow';sec.appendChild(row);
   var guideBtn=document.createElement('button');guideBtn.type='button';guideBtn.id='spokenGuideToggle';
   var largeBtn=document.createElement('button');largeBtn.type='button';largeBtn.id='largeTextToggle';
-  row.appendChild(guideBtn);row.appendChild(largeBtn);
+  var subsBtn=document.createElement('button');subsBtn.type='button';subsBtn.id='subtitlesAlwaysToggle';
+  row.appendChild(guideBtn);row.appendChild(largeBtn);row.appendChild(subsBtn);
   var help=document.createElement('div');help.className='a11yHelp';sec.appendChild(help);
   function mountSettings(){
     var panel=document.getElementById('settingsPanel');
@@ -8864,7 +8923,10 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     largeBtn.textContent=t.large+': '+(largeOn?t.on:t.off);
     largeBtn.setAttribute('aria-pressed',largeOn?'true':'false');
     largeBtn.setAttribute('aria-label',t.large);
-    help.textContent=t.help;
+    subsBtn.textContent=t.subs+': '+(subsOn?t.on:t.off);
+    subsBtn.setAttribute('aria-pressed',subsOn?'true':'false');
+    subsBtn.setAttribute('aria-label',t.subs);
+    help.textContent=t.help+' '+t.subsHelp;
     document.body.classList.toggle('eagleLargeText',largeOn);
   }
   /* Speech: opt-in only, debounced, previous cancelled. */
@@ -8903,6 +8965,17 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     if(guideOn){var off=w().guideOff;speakNow(off);setTimeout(function(){setGuide(false,false);},50);}
     else setGuide(true,true);
   });
+  subsBtn.addEventListener('click',function(){
+    subsOn=!subsOn;
+    if(window.__eagleCc&&window.__eagleCc.set)window.__eagleCc.set(subsOn);
+    else store('eagleTvCc',subsOn?'1':'0');
+    render();
+    if(guideOn)speak(subsBtn.textContent,60);
+  });
+  document.addEventListener('eagle-cc-change',function(){
+    subsOn=(window.__eagleCc&&window.__eagleCc.get)?window.__eagleCc.get():(read('eagleTvCc')==='1');
+    render();
+  });
   largeBtn.addEventListener('click',function(){
     largeOn=!largeOn;store('eagleTvLargeText',largeOn?'1':'0');render();
     if(guideOn)speak(largeBtn.textContent,60);
@@ -8934,7 +9007,7 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     }
   },true);
   /* Speak focused button/channel (debounced). */
-  function clean(s){return String(s||'').replace(/[🦅📺📻⭐☆⚡🔊🔠☕📂🌍🗂️📤📶⚙️🎨⌨️ℹ️📊♿▶⏸🔇🙈↻✕●]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);}
+  function clean(s){return String(s||'').replace(/[🦅📺📻⭐☆⚡🔊🔠💬☕📂🌍🗂️📤📶⚙️🎨⌨️ℹ️📊♿▶⏸🔇🙈↻✕●]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);}
   function labelOf(el){
     if(!el||!el.closest)return '';
     var ch=el.closest('.ch');
@@ -9000,7 +9073,7 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     if(e.target&&e.target.closest&&e.target.closest('.snMute'))stopSpeech();
   },true);
   document.addEventListener('eagle-lang-change',render);
-  window.__eagleA11y={guide:function(){return guideOn;},large:function(){return largeOn;},speak:speak,stop:stopSpeech};
+  window.__eagleA11y={guide:function(){return guideOn;},large:function(){return largeOn;},subs:function(){return subsOn;},speak:speak,stop:stopSpeech};
 })();
 </script>
 </body>

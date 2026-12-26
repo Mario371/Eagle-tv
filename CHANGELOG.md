@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 💬 Subtitles always on (build 209): Ed asked about deaf
+  viewers. Honest answer: sign language comes from the
+  broadcaster, Eagle cannot add an interpreter — said in
+  Settings in 7 languages. New switch in Settings ->
+  Accessibility, OFF by default, sharing the remembered CC
+  preference: when on, subtitles turn themselves on on every
+  channel/video that provides them, viewer's language first
+  (else first track), reapplied on zap, backup stream and
+  late-arriving tracks. Pressing CC turns them off for that
+  channel only; the next channel gets them again. Headlines
+  and Teletext already give deaf viewers the news in writing.
+  Lite untouched.
+
 - ♿ Spoken guide + Large text (build 208): from Claude's
   accessibility review, Ed approved both, optional and OFF by
   default, per device, 7 languages. A tidy “🔊 Spoken guide”
