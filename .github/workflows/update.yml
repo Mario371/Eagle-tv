@@ -1,7 +1,6 @@
 name: Update playlist
 on:
   schedule:
-    - cron: '0 5 * * *'
     - cron: '0 */3 * * *'
   workflow_dispatch:
   push:
@@ -15,7 +14,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: github.event.schedule != '0 */3 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,20 +29,3 @@ jobs:
           git add eagle-tv.m3u epg/al.json health-strikes.json epg/at.json epg/be.json epg/bg.json epg/ca.json epg/ch.json epg/de.json epg/es.json epg/fr.json epg/gb.json epg/gr.json epg/hr.json epg/hu.json epg/it.json epg/me.json epg/nl.json epg/pl.json epg/pt.json epg/ro.json epg/rs.json epg/se.json epg/tr.json epg/us.json epg/xk.json shards/news.json shards/news-sq.json shards/news-it.json shards/news-de.json shards/news-fr.json shards/news-es.json shards/news-tr.json status.json shards/news-ar.json shards/news-*.json
           git add -A shards/audio
           if ! git diff --cached --quiet; then git commit -m "Update playlist"; git pull --rebase; git push; fi
-  news:
-    if: github.event.schedule == '0 */3 * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install edge-tts
-      - run: python build_playlist.py --news-only
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add shards/news.json shards/news-sq.json shards/news-it.json shards/news-de.json shards/news-fr.json shards/news-es.json shards/news-tr.json shards/news-ar.json shards/news-*.json
-          git add -A shards/audio
-          if ! git diff --cached --quiet; then git commit -m "Update news"; git pull --rebase; git push; fi
