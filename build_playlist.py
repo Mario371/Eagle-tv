@@ -352,7 +352,7 @@ RADIO_HEALTH_GROUPS = tuple(
 VERIFIED_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 HEALTH_SWEEP_DAYS = 1  # every candidate probed every build
 HEALTH_TIMEOUT_SECONDS = 4
-HEALTH_WORKERS = 96
+HEALTH_WORKERS = 192  # build 253: deeper CORS/segment probe
 MAX_BACKUP_STREAMS = 3
 # Strike counter: soft-dead (5xx/timeout/connection) channels are
 # hidden after this many consecutive dead sweeps; hard-dead
@@ -1693,7 +1693,7 @@ def _hls_child_verdict(url, timeout, depth):
     """Follow one HLS level: variant playlist then a segment
     (and a key when the playlist names one). Every level must
     answer 2xx WITH CORS for Eagle, exactly as hls.js needs."""
-    status, headers, body, final = _probe_fetch(url, timeout, 262144)
+    status, headers, body, final = _probe_fetch(url, timeout, 65536)
     verdict = _status_verdict(status)
     if verdict != "live":
         return verdict
@@ -1732,7 +1732,7 @@ def _probe_once(url, timeout):
     'hard' (404/410 or DNS gone), 'soft' (5xx/timeout/refused),
     'geo' (403/451: alive, may play in its own country) or
     'uncertain' (401/429/SSL — not proven working)."""
-    status, headers, body, final = _probe_fetch(url, timeout, 262144)
+    status, headers, body, final = _probe_fetch(url, timeout, 65536)
     verdict = _status_verdict(status)
     if verdict != "live":
         return verdict
