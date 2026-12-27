@@ -197,6 +197,29 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 Hot Hits UK",
      "url": "https://443-1.autopo.st/54/stream.mp3",
      "category": "pop"},
+    # Heart Colchester + Radio Essex + Actual Radio (Ed,
+    # 2026-12-27, same approved freeze exception, pasted
+    # from streamurl.link). Heart Colchester is Global's
+    # Heart Essex Colchester stream (MP3 128 kbps, CORS *,
+    # icy-name "Heart Essex - Colchester"). Ed's Radio
+    # Essex link (playoutonestreaming.com/proxy/essex) is
+    # dead — it returns a lander page, no audio — so this
+    # is the station's current Aiir stream from Radio
+    # Browser (MP3 256 kbps, CORS *, icy-name "Radio
+    # Essex - HQ Stream"; Aiir redirects to a short-lived
+    # signed host, so never hard-code the redirect target).
+    # Actual Radio is the Essex online station (MP3
+    # 128 kbps, CORS *, icy-name "Actual Radio"). All
+    # checked live 2026-12-27; none was in the playlist.
+    {"group": "📻 Radio UK", "name": "📻 Heart Colchester",
+     "url": "https://media-ssl.musicradio.com/HeartColchesterMP3",
+     "category": "pop"},
+    {"group": "📻 Radio UK", "name": "📻 Radio Essex",
+     "url": "https://stream.aiir.com/ujzy590c3stvv",
+     "category": "pop"},
+    {"group": "📻 Radio UK", "name": "📻 Actual Radio",
+     "url": "https://securestreams.autopo.st:1174/stream",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the

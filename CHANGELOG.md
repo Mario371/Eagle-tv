@@ -13,7 +13,12 @@
   Main LBC upgraded the same evening to Global's stereo
   AAC stream as primary, with the previous mono MP3 kept
   as its backup stream (curated stations can now carry
-  backups, checked like primaries).
+  backups, checked like primaries). Heart Colchester,
+  Radio Essex and Actual Radio also added to Radio UK
+  (Pop & Hits folder) the same evening; Ed's pasted
+  Radio Essex link was dead (lander page, no audio), so
+  the station's current Aiir stream is listed instead
+  (MP3 256 kbps). All checked live 2026-12-27.
 
 - 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
   Pri Radio added (Ed, 2026-12-27, approved exception
