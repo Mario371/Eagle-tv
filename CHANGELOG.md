@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🟢 Green dot means browser-playable (Ed, 2026-12-27, build
+  253): some green-dot channels still did not load — the probe
+  only checked a server answered, but hls.js also needs CORS
+  on the manifest, variant, segment and key. Sample of the
+  verified list: 20/316 TV manifests had no usable CORS (e.g.
+  Pluto via jmp2.uk). The builder now probes with Eagle's
+  Origin and follows variant + segment (+ key); HLS without
+  CORS is published without the green dot like geo-alive and
+  counted as browser_blocked_nocors in status.json. Native
+  MP3/AAC/MP4 needs no CORS and is unaffected. In the player,
+  a channel that fails on a device after its backups is
+  remembered there for 7 days, loses its dot and stays hidden
+  while Hide failed is on (Reset channel marks clears it).
+
 - 🌍 Hide country-only channels by country (Ed, 2026-12-27,
   build 252): geo-alive channels (alive, no green dot, may only
   play in their own country) no longer load for nothing abroad.

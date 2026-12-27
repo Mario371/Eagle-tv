@@ -1058,6 +1058,8 @@ def write_status(base_dir, entries, stats, previous_keys, now=None,
             "verified": removal_stats.get("health_verified_total", 0),
             "proven_working": removal_stats.get("health_proven", 0),
             "geo_alive": removal_stats.get("health_geo", 0),
+            "browser_blocked_nocors": removal_stats.get(
+                "health_nocors", 0),
             "unpublished_unverified": removal_stats.get(
                 "health_unpublished", 0),
         }
@@ -1624,56 +1626,139 @@ def merge_duplicate_channels(entries, stats):
     return result
 
 
-def _probe_once(url, timeout):
-    """One probe attempt: 'live', 'hard' (404/410 or DNS name gone —
-    the stream itself no longer exists), 'soft' (5xx, timeout,
-    connection refused/reset — dead today, may recover), 'geo'
-    (403/451 geo-blocked: alive, may play in its own country) or
-    'uncertain' (401/429/SSL trouble — not proven working)."""
+# Build 253 (Ed): a green dot must mean "plays in a browser",
+# not merely "a server answered". hls.js fetches HLS manifests,
+# variant playlists, segments and keys with fetch/XHR, so every
+# one needs CORS allowing Eagle's origin; a manifest that
+# answers 200 without Access-Control-Allow-Origin loads for
+# nothing on LG/Chromium (sample 2026-12-27: 20/316 verified TV
+# manifests had no usable CORS, e.g. Pluto via jmp2.uk sending
+# ACAO http://pluto.tv). Native <video>/<audio> streams (MP3,
+# AAC, MP4) need no CORS and are not penalised for lacking it.
+EAGLE_ORIGIN = "https://eagle-tv.pages.dev"
+
+
+def _cors_allows_eagle(headers):
+    value = (headers.get("Access-Control-Allow-Origin") or "").strip()
+    return value == "*" or value == EAGLE_ORIGIN
+
+
+def _probe_fetch(url, timeout, read_bytes):
+    """(status-or-error-kind, headers, body, final_url)."""
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "EagleTV/1.0 health-check",
-                 "Range": "bytes=0-2047"},
+        headers={"User-Agent": "Mozilla/5.0 EagleTV/1.0 health-check",
+                 "Origin": EAGLE_ORIGIN,
+                 "Range": f"bytes=0-{read_bytes - 1}"},
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            response.read(512)
-            return "live" if 200 <= response.status < 300 else "uncertain"
+            return (response.status, response.headers,
+                    response.read(read_bytes), response.geturl())
     except urllib.error.HTTPError as exc:
-        if exc.code in (404, 410):
-            return "hard"
-        if exc.code >= 500:
-            return "soft"
-        if exc.code in (403, 451):
-            # Geo-blocked/restricted: the stream exists and may
-            # play in its own country, but is not proven working
-            # from here — published separately from Verified.
-            return "geo"
-        # 401 (expired token/auth), 429 and friends: not proven.
-        return "uncertain"
+        return exc.code, exc.headers, b"", url
     except (ssl.SSLError, ssl.CertificateError):
-        return "uncertain"
+        return "uncertain", {}, b"", url
     except urllib.error.URLError as exc:
-        # DNS name no longer resolves: the host is gone for good.
         if isinstance(getattr(exc, "reason", None), socket.gaierror):
-            return "hard"
-        return "soft"
+            return "hard", {}, b"", url
+        return "soft", {}, b"", url
     except (socket.timeout, TimeoutError, ConnectionError, OSError):
-        return "soft"
+        return "soft", {}, b"", url
     except Exception:
-        return "uncertain"
+        return "uncertain", {}, b"", url
+
+
+def _status_verdict(status):
+    if isinstance(status, str):
+        return status
+    if 200 <= status < 300:
+        return "live"
+    if status in (404, 410):
+        return "hard"
+    if status >= 500:
+        return "soft"
+    if status in (403, 451):
+        return "geo"
+    return "uncertain"
+
+
+def _hls_child_verdict(url, timeout, depth):
+    """Follow one HLS level: variant playlist then a segment
+    (and a key when the playlist names one). Every level must
+    answer 2xx WITH CORS for Eagle, exactly as hls.js needs."""
+    status, headers, body, final = _probe_fetch(url, timeout, 262144)
+    verdict = _status_verdict(status)
+    if verdict != "live":
+        return verdict
+    if not _cors_allows_eagle(headers):
+        return "nocors"
+    if depth <= 0 or b"#EXTM3U" not in body[:512]:
+        return "live"
+    text = body.decode("utf-8", "ignore")
+    lines = [line.strip() for line in text.splitlines()
+             if line.strip() and not line.startswith("#")]
+    if not lines:
+        return "soft"  # empty playlist: nothing to play
+    # Last entry is the freshest segment; for a master playlist
+    # it is a variant. Either way it must load in the browser.
+    child = urllib.parse.urljoin(final, lines[-1])
+    verdict = _hls_child_verdict(child, timeout, depth - 1)
+    if verdict != "live":
+        return verdict
+    keys = re.findall(r'#EXT-X-KEY:[^\n]*URI="([^"]+)"', text)
+    if keys:
+        kstatus, kheaders, _kbody, _kfinal = _probe_fetch(
+            urllib.parse.urljoin(final, keys[0]), timeout, 512)
+        kverdict = _status_verdict(kstatus)
+        if kverdict != "live":
+            return kverdict
+        if not _cors_allows_eagle(kheaders):
+            return "nocors"
+    return "live"
+
+
+def _probe_once(url, timeout):
+    """One probe attempt: 'live' (browser-playable: for HLS the
+    manifest, a variant and a segment all answer 2xx with CORS
+    allowing Eagle), 'nocors' (alive but hls.js cannot fetch
+    it — published without the green dot, like geo-alive),
+    'hard' (404/410 or DNS gone), 'soft' (5xx/timeout/refused),
+    'geo' (403/451: alive, may play in its own country) or
+    'uncertain' (401/429/SSL — not proven working)."""
+    status, headers, body, final = _probe_fetch(url, timeout, 262144)
+    verdict = _status_verdict(status)
+    if verdict != "live":
+        return verdict
+    is_hls = (b"#EXTM3U" in body[:512]
+              or ".m3u8" in url.lower().split("?", 1)[0]
+              or ".mpd" in url.lower().split("?", 1)[0])
+    if not is_hls:
+        return "live"  # native media: no CORS needed
+    if not _cors_allows_eagle(headers):
+        return "nocors"
+    if b"#EXTM3U" not in body[:512]:
+        return "live"  # DASH manifest with CORS; segments vary
+    text = body.decode("utf-8", "ignore")
+    lines = [line.strip() for line in text.splitlines()
+             if line.strip() and not line.startswith("#")]
+    if not lines:
+        return "soft"
+    child = urllib.parse.urljoin(final, lines[-1])
+    return _hls_child_verdict(child, timeout, 2)
 
 
 # Weakest evidence wins when two attempts disagree, so one flaky
 # answer never hides a channel.
-_PROBE_RANK = {"live": 0, "geo": 1, "uncertain": 2, "soft": 3, "hard": 4}
+_PROBE_RANK = {"live": 0, "geo": 1, "nocors": 2, "uncertain": 3,
+               "soft": 4, "hard": 5}
 
 
 def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
-    """'live', 'geo', 'hard', 'soft' or 'uncertain'. A hard
-    verdict needs two hard attempts; soft-dead gets one attempt
-    per build and the strike/grace rules protect channels from
-    a single timeout."""
+    """'live', 'geo', 'nocors', 'hard', 'soft' or 'uncertain'.
+    A hard verdict needs two hard attempts; soft-dead gets one
+    attempt per build and the strike/grace rules protect
+    channels from a single timeout."""
     result = _probe_once(url, timeout)
     if result == "hard":
         second = _probe_once(url, timeout)
@@ -1778,6 +1863,9 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
       grace): alive but geo-blocked from the probe, may play in
       its own country. Published WITHOUT the Verified badge and
       counted separately — never claimed as verified working.
+      Build 253: HLS that answers but without CORS for Eagle
+      (manifest, variant, segment or key) is the same tier —
+      alive, but hls.js cannot fetch it, so no green dot.
     Everything else is NOT published: dead, soft-failing beyond
     grace, 401/429/SSL-uncertain, never-probed-live, and
     HTTP-only streams (they cannot play in the browser anyway).
@@ -1797,7 +1885,9 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
     # inside the Actions timeout: HTTP streams can never publish
     # (browser-blocked) so they are not probed, and backup streams
     # are only probed when the entry's first HTTPS stream is not
-    # live/geo. Unprobed backups keep their grace state.
+    # live (build 253: a geo/no-CORS primary still gets its
+    # backups probed — one may be browser-playable and earn the
+    # green dot). Unprobed backups keep their grace state.
     def https_streams(entry):
         return [u for u in (entry.url,) + entry.backups
                 if u.lower().startswith("https://")]
@@ -1816,7 +1906,7 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
     phase2 = []
     for entry in targets:
         streams = https_streams(entry)
-        if streams and statuses.get(streams[0]) not in ("live", "geo"):
+        if streams and statuses.get(streams[0]) != "live":
             for url in streams[1:]:
                 if url not in seen_urls:
                     seen_urls.add(url)
@@ -1832,7 +1922,7 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             statuses.setdefault(url, "uncertain")
 
     answered = sum(1 for s in statuses.values()
-                   if s in ("live", "geo", "uncertain"))
+                   if s in ("live", "geo", "nocors", "uncertain"))
     probe_distrusted = bool(
         len(urls) >= 1000
         and answered < len(urls) * HEALTH_MIN_ANSWERED_FRACTION)
@@ -1844,9 +1934,10 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
     def stream_rank(url):
         https = url.lower().startswith("https://")
         tier = {("live", True): 0, ("geo", True): 1,
-                ("uncertain", True): 2, ("live", False): 3,
-                ("geo", False): 4, ("uncertain", False): 5}.get(
-                    (statuses[url], https), 6)
+                ("nocors", True): 2, ("uncertain", True): 3,
+                ("live", False): 4, ("geo", False): 5,
+                ("nocors", False): 6, ("uncertain", False): 7}.get(
+                    (statuses[url], https), 8)
         hls = 0 if ".m3u8" in url.lower().split("?", 1)[0] else 1
         return (tier, hls)
 
@@ -1872,12 +1963,14 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             if status in ("hard", "soft"):
                 new_strikes[url] = min(
                     previous_strikes.get(url, 0) + 1, HEALTH_STRIKE_LIMIT)
-            elif status in ("live", "geo"):
+            elif status in ("live", "geo", "nocors"):
                 new_strikes.pop(url, None)
             if status == "live" and https:
                 new_verified[url] = today.isoformat()
                 new_geo.pop(url, None)
-            elif status == "geo" and https:
+            elif status in ("geo", "nocors") and https:
+                # Alive but not browser-proven here (geo-blocked
+                # or no CORS): grace state, never verified.
                 new_geo[url] = today.isoformat()
 
     result = []
@@ -1898,7 +1991,8 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
                        if u.lower().startswith("https://")]
         stats["health_probed"] += 1
         proven_today = any(statuses[u] == "live" for u, _ in https_pairs)
-        geo_today = any(statuses[u] == "geo" for u, _ in https_pairs)
+        geo_today = any(statuses[u] in ("geo", "nocors") for u, _ in https_pairs)
+        nocors_today = any(statuses[u] == "nocors" for u, _ in https_pairs)
         all_hard = all(statuses[u] == "hard" for u, _ in pairs)
         all_dead = all(statuses[u] in ("hard", "soft") for u, _ in pairs)
         struck_out = all_dead and all(
@@ -1951,6 +2045,8 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             stats["health_proven"] += 1
         else:
             stats["health_geo"] += 1
+            if nocors_today:
+                stats["health_nocors"] += 1
         if badge:
             stats[f"verified_{entry.group}"] += 1
         result.append(_with_streams(entry, ordered, verified=badge))
@@ -1962,7 +2058,8 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
           f"awaiting {stats['health_awaiting']}; "
           f"published proven {stats['health_proven']} "
           f"(badge {stats['health_verified_total']}), "
-          f"geo-alive {stats['health_geo']}, "
+          f"geo-alive {stats['health_geo']} "
+          f"(no-CORS {stats['health_nocors']}), "
           f"unpublished {stats['health_unpublished']} "
           f"(dead {stats['health_hidden']}, "
           f"hard {stats['health_hidden_hard']})")

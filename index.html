@@ -1050,11 +1050,15 @@ function isDead(ch){if(!ch)return false;const t=deadMap[shareIdOf(ch)];return !!
 function markDead(ch){if(!ch)return;deadMap[shareIdOf(ch)]=Date.now();pruneDead();saveDead();refreshDeadCards();}
 function clearDead(ch){if(!ch)return;const id=shareIdOf(ch);let changed=false;if(deadMap[id]){delete deadMap[id];saveDead();changed=true;}if(blockedMap[id]){delete blockedMap[id];saveBlocked();changed=true;}if(changed)refreshDeadCards();}
 // Browser-blocked (likely CORS / mixed-content) is kept separately from
-// dead: session-only, 2 hours, honest "Didn't play here" badge. The stream
-// may be alive in a TV app even though this browser cannot play it.
-const BLOCKED_MS=2*60*60*1000;
-let blockedMap=(()=>{try{const x=JSON.parse(sessionStorage.getItem(SS_BLOCKED)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
-function saveBlocked(){try{sessionStorage.setItem(SS_BLOCKED,JSON.stringify(blockedMap))}catch(e){}}
+// dead, honest "Didn't play here" badge. The stream may be alive in a
+// TV app even though this browser cannot play it. Build 253 (Ed): a
+// green-dot channel that fails here after its backups is remembered
+// on this device for 7 days (was session-only 2 hours), loses its
+// dot and stays hidden while Hide failed is on; Reset channel marks
+// clears it, and playing it successfully clears it too.
+const BLOCKED_MS=7*24*60*60*1000;
+let blockedMap=(()=>{try{const x=JSON.parse(localStorage.getItem(SS_BLOCKED)||sessionStorage.getItem(SS_BLOCKED)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch(e){return{}}})();
+function saveBlocked(){try{localStorage.setItem(SS_BLOCKED,JSON.stringify(blockedMap))}catch(e){}}
 function pruneBlocked(){const cutoff=Date.now()-BLOCKED_MS;let changed=false;Object.keys(blockedMap).forEach(id=>{if(!blockedMap[id]||blockedMap[id]<cutoff){delete blockedMap[id];changed=true;}});if(changed)saveBlocked();}
 function isBlocked(ch){if(!ch)return false;const t=blockedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-BLOCKED_MS;}
 /* 🚫 HTTP-only channels can never play on this HTTPS page
@@ -1082,8 +1086,8 @@ let verifiedMap=(()=>{try{const x=JSON.parse(localStorage.getItem(LS_VERIFIED)||
 let zapStable=true;try{zapStable=localStorage.getItem(LS_ZAPMODE)!=="all";}catch(e){}
 function saveVerified(){try{localStorage.setItem(LS_VERIFIED,JSON.stringify(verifiedMap))}catch(e){}}
 function pruneVerified(){const cutoff=Date.now()-VERIFIED_MS;let changed=false;Object.keys(verifiedMap).forEach(id=>{if(!verifiedMap[id]||verifiedMap[id]<cutoff){delete verifiedMap[id];changed=true;}});const ids=Object.keys(verifiedMap);if(ids.length>1000){ids.sort((a,b)=>verifiedMap[a]-verifiedMap[b]).slice(0,ids.length-1000).forEach(id=>delete verifiedMap[id]);changed=true;}if(changed)saveVerified();}
-function isVerified(ch){if(!ch)return false;if(ch.verified)return true;const t=verifiedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-VERIFIED_MS;}
-function refreshVerifiedCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const on=card.dataset.verified==='1'||(!!verifiedMap[card.dataset.shareId]&&verifiedMap[card.dataset.shareId]>=Date.now()-VERIFIED_MS);card.classList.toggle('verified',on);});}
+function isVerified(ch){if(!ch)return false;if(isDead(ch)||isBlocked(ch))return false;if(ch.verified)return true;const t=verifiedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-VERIFIED_MS;}
+function refreshVerifiedCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const failed=(!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS)||(!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS);const on=!failed&&(card.dataset.verified==='1'||(!!verifiedMap[card.dataset.shareId]&&verifiedMap[card.dataset.shareId]>=Date.now()-VERIFIED_MS));card.classList.toggle('verified',on);});}
 function markVerifiedLocal(ch){if(!ch||isVerified(ch))return;verifiedMap[shareIdOf(ch)]=Date.now();pruneVerified();saveVerified();refreshVerifiedCards();}
 pruneVerified();
 // __VERIFIED_PURE_START__
@@ -1114,7 +1118,7 @@ try{
 }catch(e){}
 function formatCount(items,label){const dead=items.filter(isDead).length;const blocked=items.filter(c=>!isDead(c)&&isBlocked(c)).length;const alive=items.length-dead-blocked;const notes=[];if(dead)notes.push(dead+" didn't play");if(blocked)notes.push(blocked+" browser-blocked");return notes.length?alive+" available · "+notes.join(" · "):items.length+" "+label;}
 function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
-function refreshDeadCards(){document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
+function refreshDeadCards(){if(typeof refreshVerifiedCards==='function')refreshVerifiedCards();document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
 function cancelFallback(){fallbackState=null;}
 // ↺ Reset channel marks: clears only dead (24h) + browser-blocked (session)
 // marks on this device. Favourites, recent, pins and settings are untouched.
@@ -1123,7 +1127,7 @@ function resetChannelMarks(){
   const cleared=new Set([...Object.keys(deadMap),...Object.keys(blockedMap)]).size;
   deadMap={};blockedMap={};
   try{localStorage.removeItem(LS_DEAD);}catch(e){}
-  try{sessionStorage.removeItem(SS_BLOCKED);}catch(e){}
+  try{sessionStorage.removeItem(SS_BLOCKED);}catch(e){}try{localStorage.removeItem(SS_BLOCKED);}catch(e){}
   cancelFallback();
   if(typeof prewarmCancel==='function')prewarmCancel();
   refreshDeadCards();
