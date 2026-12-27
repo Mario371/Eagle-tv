@@ -5090,8 +5090,9 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     }
     if(page==='112'){fbStart();return;}
     clearInterval(fbTimer);
-    if(!pg||!pg.items||!pg.items.length){content.innerHTML='<p>No headlines on this page right now.</p>';return;}
-    content.innerHTML=pg.items.map(function(it){
+    var gentleItems=(pg&&pg.items||[]).filter(function(it){return it.gentle!==false;});
+    if(!gentleItems.length){content.innerHTML='<p>No headlines on this page right now.</p>';return;}
+    content.innerHTML=gentleItems.map(function(it){
       return '<article class="newsItem"><h3>'+esc(it.title)+'</h3>'+(it.summary?'<p>'+esc(it.summary)+'</p>':'')+
         '<div class="newsMeta"><b>'+esc(it.source)+'</b>'+(it.time?' · '+esc(when(it.time)):'')+'</div></article>';
     }).join('');
@@ -5215,7 +5216,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
           var score=(m.hs==null||m.as==null)?'versus':m.hs+' , '+m.as;
           return {title:m.league+'. '+m.home+' '+score+' '+m.away,summary:fbWhen(m)};
         });}
-      var pg2=data.pages[page];return (pg2&&pg2.items)||[];
+      var pg2=data.pages[page];return ((pg2&&pg2.items)||[]).filter(function(it){return it.gentle!==false;});
     },
     showPage:function(p){window.__eagleVoiceDriving=true;try{show(p);}finally{window.__eagleVoiceDriving=false;}},
     highlight:function(i){

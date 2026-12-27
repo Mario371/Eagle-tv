@@ -3004,7 +3004,7 @@ def _news_time(value):
 # 📰 Gentle standby filter (build 264, Claude/Ed): sexual violence,
 # child abuse, suicide/self-harm and graphic violence are flagged
 # gentle=False — skipped on the home-screen standby cycle and its
-# Listen presenter, kept complete in Teletext (a deliberate press).
+# Listen presenter and Teletext too (Claude/Ed superseded).
 # War/killed/dead/attack stay, or normal news disappears. Lists are
 # phrases/stems (* = any ending) per language; English also checked
 # in every shard. Drafted translations, not native-verified.
@@ -3350,7 +3350,7 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     if football:
         pages["112"] = {"title": "Football", "matches": football}
     flagged = flag_gentle_pages(pages, "en")
-    print(f"News gentle filter: {flagged} flagged for standby skip (Teletext complete)")
+    print(f"News gentle filter: {flagged} flagged, skipped standby/Teletext/Listen")
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

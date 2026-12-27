@@ -5,7 +5,7 @@
 - 📰 News safety + Claude final check (Ed, 2026-12-27, build
   264): home-screen news is OFF for everybody by default —
   Settings switch "News on home screen" turns it on, remembered
-  per device; Teletext stays complete when pressed for. Builder
+  per device; upsetting stories are skipped in Teletext too. Builder
   flags sexual-violence/child-abuse/suicide/graphic stories in
   all 19 languages (headline + summary) and standby/Listen skip
   them; war/killed/dead/attack stay. About/Eagle Info now say
