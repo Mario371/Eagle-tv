@@ -2,6 +2,11 @@
 
 ## Unreleased — feature freeze
 
+- ❄️ Header snowflakes moved (Ed, 2026-12-27, build 272,
+  Claude advice): festive banner snowflakes now sit to
+  the right of the "Eagle TV" name and behind the banner
+  text, so the name stays easy to read on phone and TV.
+
 - 🧹 More menu polish (Ed, 2026-12-27, build 271,
   Claude advice): Less shows one ▲ only (the icon; the
   word is just "Less"); Horoscope uses the gold line
