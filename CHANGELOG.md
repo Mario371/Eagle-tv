@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- ✨ Build 276 (Ed, Android report): Horoscope now opens a
+  written card — sign, dates, date and the full reading —
+  with sound only from its Listen button. Choosing a sign no
+  longer starts audio. While horoscope audio plays, TV/radio
+  pauses first (never two sounds together); stopping, ending
+  or closing the card resumes the same channel if still
+  loaded. Labels in 19 languages; card is keyboard/screen-
+  reader accessible with Escape/Close returning focus.
+
 - 📻 Build 275 fix: LBC guide lookup now resolves curated
   eagle.* ids and lbc/talksport/1xtra aliases, guide fetch is
   cache-busted per 3-hour rebuild, LBC slogan prefix is stripped

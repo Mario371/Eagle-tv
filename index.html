@@ -5514,6 +5514,21 @@ html[data-lite="1"] #cosyFx{display:none!important}
 .snFoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;color:#94A3B8;font-size:13px;font-weight:700}
 @media(max-width:560px){#standbyNews{padding:13px 15px 12px}.snHead{font-size:12px}.snSummary{-webkit-line-clamp:2}.snSelect{display:none}.snFoot{gap:7px}.snListen,.snMute,.snHoro,.snSpeaker{padding:7px 11px;font-size:12px;min-height:36px}.snHoroChange{min-height:36px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.snBody{transition:none}}
+/* Build 276: written horoscope card — text always shown,
+   sound only when Listen is pressed. */
+.snHoroReading{margin-top:12px;background:#0F1626;border:1px solid #2A3654;border-left:4px solid #E5B84B;border-radius:12px;padding:14px 16px;color:#F1F5F9;text-align:left}
+.snHoroReading[hidden]{display:none}
+.snHoroReading h3{margin:0;font-size:20px;line-height:1.25}
+.snHoroReading h3:focus-visible{outline:2px solid #E5B84B;outline-offset:3px;border-radius:4px}
+.snHoroMeta{margin-top:4px;color:#94A3B8;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.snHoroText{margin:10px 0 0;font-size:16px;line-height:1.55;color:#E2E8F0;white-space:pre-wrap;overflow-wrap:break-word}
+body.eagleLargeText .snHoroText{font-size:19px}
+.snHoroActions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.snHoroListen,.snHoroClose{min-height:42px;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.snHoroListen{background:#E5B84B;border:1px solid #E5B84B;color:#0B0F19}
+.snHoroListen[aria-pressed="true"]{background:#C8333A;border-color:#C8333A;color:#fff}
+.snHoroClose{background:#141B2D;border:1px solid #2A3654;color:#F1F5F9}
+.snHoroListen:focus-visible,.snHoroClose:focus-visible{outline:2px solid #E5B84B;outline-offset:2px}
 </style>
 <script>
 /* Standby news cycle: rotates Teletext headlines on the pre-play
@@ -5525,12 +5540,12 @@ html[data-lite="1"] #cosyFx{display:none!important}
   var box=document.createElement('div');box.id='standbyNews';
   box.innerHTML='<div class="snHead"><span>🦅 Eagle TV</span><span class="snSection">World News</span><span class="snClock"></span></div>'+
     '<div class="snBody"><a class="snHeadline" target="_blank" rel="noopener noreferrer"></a><p class="snSummary"></p><div class="snMeta"></div></div>'+
-    '<div class="snFoot"><span class="snSelect">Select a channel below</span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snMute" aria-pressed="false" aria-label="Mute presenter and music"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><span>Mute</span></button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div></div>';
+    '<div class="snFoot"><span class="snSelect">Select a channel below</span><button type="button" class="snListen eagleListenBtn" aria-pressed="false" aria-label="Listen to the news with music">Listen with music</button><button type="button" class="snMute" aria-pressed="false" aria-label="Mute presenter and music"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><span>Mute</span></button><button type="button" class="snHoro" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Pick your horoscope sign">Horoscope</button><button type="button" class="snHoroChange" hidden aria-label="Change your pinned horoscope sign" title="Change sign">✎</button></div><div class="snSignPicker" hidden><div class="snSignTitle">Pick your sign — pinned on this device</div><div class="snSignGrid"></div><section class="snHoroReading" hidden aria-labelledby="snHoroTitle"><h3 id="snHoroTitle" tabindex="-1"></h3><div class="snHoroMeta"></div><p class="snHoroText" aria-live="polite"></p><div class="snHoroActions"><button type="button" class="snHoroListen" aria-pressed="false">Listen</button><button type="button" class="snHoroClose">Close</button></div></section></div>';
   poster.appendChild(box);
   var body=box.querySelector('.snBody'),head=box.querySelector('.snHeadline'),
       sum=box.querySelector('.snSummary'),meta=box.querySelector('.snMeta'),
       clock=box.querySelector('.snClock'),
-      listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
+      listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),horoReading=box.querySelector('.snHoroReading'),horoTitle=box.querySelector('#snHoroTitle'),horoMeta=box.querySelector('.snHoroMeta'),horoText=box.querySelector('.snHoroText'),horoListenBtn=box.querySelector('.snHoroListen'),horoCloseBtn=box.querySelector('.snHoroClose'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false,loadGen=0;
   /* Build 264 cosy standby (Claude/Ed): news off shows a calm
      fireplace picture where the news card was + Select a channel,
@@ -5923,6 +5938,27 @@ html[data-lite="1"] #cosyFx{display:none!important}
      button opens the 12-sign picker instead of reading Aries. */
   var ZODIAC=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
   var PICK_LABEL={en:'Pick your sign — pinned on this device',sq:'Zgjidh shenjën tënde — ruhet në këtë pajisje',it:'Scegli il tuo segno — salvato su questo dispositivo',de:'Wähle dein Sternzeichen — auf diesem Gerät gespeichert',fr:'Choisis ton signe — enregistré sur cet appareil',es:'Elige tu signo — guardado en este dispositivo',tr:'Burcunu seç — bu cihazda saklanır',ar:"اختر برجك — يُحفظ على هذا الجهاز",ru:"Выберите свой знак — сохраняется на этом устройстве",ro:"Alege-ți zodia — se salvează pe acest dispozitiv",uk:"Оберіть свій знак — зберігається на цьому пристрої",be:"Абярыце свой знак — захоўваецца на гэтай прыладзе",zh:"选择您的星座 — 保存在此设备上",ja:"星座を選んでください — この端末に保存されます",hi:"अपनी राशि चुनें — इस डिवाइस पर सेव होती है",pt:"Escolha o seu signo — guardado neste dispositivo",pl:"Wybierz swój znak — zapisany na tym urządzeniu",ur:"اپنا برج چنیں — اس آلے پر محفوظ ہوتا ہے",sr:"Izaberi svoj znak — sačuvano na ovom uređaju"};
+  var HORO_LABELS={
+    en:{daily:'Daily horoscope',listen:'Listen',stop:'Stop',close:'Close',unavailable:'No horoscope right now.',loading:'Loading horoscope…'},
+    sq:{daily:'Horoskopi ditor',listen:'Dëgjo',stop:'Ndalo',close:'Mbyll',unavailable:'Nuk ka horoskop tani.',loading:'Duke ngarkuar horoskopin…'},
+    it:{daily:'Oroscopo del giorno',listen:'Ascolta',stop:'Ferma',close:'Chiudi',unavailable:'Nessun oroscopo ora.',loading:'Caricamento oroscopo…'},
+    de:{daily:'Tageshoroskop',listen:'Anhören',stop:'Stopp',close:'Schließen',unavailable:'Gerade kein Horoskop.',loading:'Horoskop wird geladen…'},
+    fr:{daily:'Horoscope du jour',listen:'Écouter',stop:'Arrêter',close:'Fermer',unavailable:'Pas d’horoscope pour le moment.',loading:'Chargement de l’horoscope…'},
+    es:{daily:'Horóscopo diario',listen:'Escuchar',stop:'Parar',close:'Cerrar',unavailable:'No hay horóscopo ahora.',loading:'Cargando horóscopo…'},
+    tr:{daily:'Günlük burç',listen:'Dinle',stop:'Durdur',close:'Kapat',unavailable:'Şu anda burç yorumu yok.',loading:'Burç yükleniyor…'},
+    ar:{daily:'الأبراج اليومية',listen:'استمع',stop:'إيقاف',close:'إغلاق',unavailable:'لا توجد أبراج الآن.',loading:'جارٍ تحميل الأبراج…'},
+    ru:{daily:'Гороскоп на день',listen:'Слушать',stop:'Стоп',close:'Закрыть',unavailable:'Сейчас гороскопа нет.',loading:'Загрузка гороскопа…'},
+    ro:{daily:'Horoscopul zilei',listen:'Ascultă',stop:'Oprește',close:'Închide',unavailable:'Nu există horoscop acum.',loading:'Se încarcă horoscopul…'},
+    uk:{daily:'Гороскоп на день',listen:'Слухати',stop:'Стоп',close:'Закрити',unavailable:'Зараз гороскопа немає.',loading:'Завантаження гороскопа…'},
+    be:{daily:'Гараскоп на дзень',listen:'Слухаць',stop:'Стоп',close:'Закрыць',unavailable:'Зараз гараскопа няма.',loading:'Загрузка гараскопа…'},
+    zh:{daily:'每日运势',listen:'收听',stop:'停止',close:'关闭',unavailable:'目前没有运势。',loading:'正在加载运势…'},
+    ja:{daily:'今日の運勢',listen:'聞く',stop:'停止',close:'閉じる',unavailable:'現在、運勢はありません。',loading:'運勢を読み込んでいます…'},
+    hi:{daily:'दैनिक राशिफल',listen:'सुनें',stop:'रोकें',close:'बंद करें',unavailable:'अभी राशिफल उपलब्ध नहीं है।',loading:'राशिफल लोड हो रहा है…'},
+    pt:{daily:'Horóscopo diário',listen:'Ouvir',stop:'Parar',close:'Fechar',unavailable:'Sem horóscopo agora.',loading:'A carregar horóscopo…'},
+    pl:{daily:'Horoskop dzienny',listen:'Słuchaj',stop:'Stop',close:'Zamknij',unavailable:'Brak horoskopu.',loading:'Ładowanie horoskopu…'},
+    ur:{daily:'روزانہ زائچہ',listen:'سنیں',stop:'روکیں',close:'بند کریں',unavailable:'ابھی زائچہ دستیاب نہیں۔',loading:'زائچہ لوڈ ہو رہا ہے…'},
+    sr:{daily:'Dnevni horoskop',listen:'Slušaj',stop:'Zaustavi',close:'Zatvori',unavailable:'Trenutno nema horoskopa.',loading:'Učitavanje horoskopa…'}};
+  function horoLabels(){return HORO_LABELS[window.__eagleLang]||HORO_LABELS.en;}
   function pinnedSign(){
     var saved='';try{saved=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
     return ZODIAC.indexOf(saved)>=0?saved:'';
@@ -5931,17 +5967,37 @@ html[data-lite="1"] #cosyFx{display:none!important}
     var sign=pinnedSign();
     if(horoBtn){
       horoBtn.textContent=sign?sign:'Horoscope';
-      horoBtn.setAttribute('aria-label',sign?'Horoscope: '+sign+'. Open to listen or change sign':'Pick your horoscope sign');
+      horoBtn.setAttribute('aria-label',sign?'Horoscope: '+sign+'. Open to read, listen or change sign':'Pick your horoscope sign');
       horoBtn.title=sign?sign+' pinned on this device':'Pick your sign';
     }
     if(horoChangeBtn)horoChangeBtn.hidden=!sign;
+    if(window.__eagleNewsVoice&&window.__eagleNewsVoice.refreshLabels)window.__eagleNewsVoice.refreshLabels();
+  }
+  function renderHoroReading(){
+    if(!horoReading)return;
+    var L=horoLabels(),sign=pinnedSign();
+    var sel=sign?signs.filter(function(x){return x.sign===sign;})[0]:null;
+    if(!sign){horoReading.hidden=true;return;}
+    horoReading.hidden=false;
+    horoTitle.textContent=sel?sel.sign+(sel.dates?' · '+sel.dates:''):sign;
+    var dateText='';
+    if(sel&&sel.date)dateText=sel.date;
+    else{try{dateText=new Intl.DateTimeFormat(window.__eagleLang||'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());}catch(e){dateText=new Date().toLocaleDateString();}}
+    horoMeta.textContent=L.daily+(dateText?' · '+dateText:'');
+    horoText.textContent=sel?(sel.text||L.unavailable):(signs.length?L.unavailable:L.loading);
+    if(horoListenBtn){
+      horoListenBtn.disabled=!(sel&&sel.audio);
+      horoListenBtn.setAttribute('aria-label',(horoListenBtn.getAttribute('aria-pressed')==='true'?L.stop:L.listen)+': '+sign);
+      if(horoListenBtn.getAttribute('aria-pressed')!=='true')horoListenBtn.textContent=L.listen;
+    }
+    if(horoCloseBtn){horoCloseBtn.textContent=L.close;horoCloseBtn.setAttribute('aria-label',L.close);}
     if(window.__eagleNewsVoice&&window.__eagleNewsVoice.refreshLabels)window.__eagleNewsVoice.refreshLabels();
   }
   function renderSignPicker(){
     if(!signGrid)return;
     if(signTitle)signTitle.textContent=PICK_LABEL[window.__eagleLang]||PICK_LABEL.en;
     var sign=pinnedSign();
-    if(!signs.length){signGrid.innerHTML='<span style="color:#94A3B8;font-weight:700">Loading signs…</span>';return;}
+    if(!signs.length){signGrid.innerHTML='<span style="color:#94A3B8;font-weight:700">'+horoLabels().loading+'</span>';renderHoroReading();return;}
     var ordered=sign?signs.filter(function(x){return x.sign===sign;}).concat(signs.filter(function(x){return x.sign!==sign;})):signs;
     signGrid.innerHTML='';
     ordered.forEach(function(x){
@@ -5953,12 +6009,17 @@ html[data-lite="1"] #cosyFx{display:none!important}
       var sm=document.createElement('small');sm.textContent=x.dates||'';b.appendChild(sm);
       b.addEventListener('click',function(e){
         e.preventDefault();e.stopPropagation();
+        var changing=pinnedSign()!==x.sign;
         try{localStorage.setItem('eagle_horoscope_sign',x.sign);}catch(err){}
-        closeSignPicker();updateHoroBtn();
-        if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
+        /* Build 276: choosing a sign shows the writing first.
+           Sound starts only from the card's Listen button. */
+        if(changing&&window.__eagleNewsVoice&&window.__eagleNewsVoice.isHoroscope())window.__eagleNewsVoice.stop();
+        updateHoroBtn();renderSignPicker();
+        if(horoTitle)horoTitle.focus();
       });
       signGrid.appendChild(b);
     });
+    renderHoroReading();
   }
   function openSignPicker(){
     if(!signPicker)return;
@@ -5966,13 +6027,25 @@ html[data-lite="1"] #cosyFx{display:none!important}
     signPicker.hidden=false;
     if(horoBtn)horoBtn.setAttribute('aria-expanded','true');
     clearInterval(timer);timer=0;
-    var first=signGrid&&signGrid.querySelector('button');
-    if(first)first.focus();
+    if(pinnedSign()&&horoTitle&&horoReading&&!horoReading.hidden)horoTitle.focus();
+    else{var first=signGrid&&signGrid.querySelector('button');if(first)first.focus();}
   }
-  function closeSignPicker(){
+  function closeSignPicker(stopAudio){
+    if(stopAudio&&window.__eagleNewsVoice&&window.__eagleNewsVoice.isHoroscope())window.__eagleNewsVoice.stop();
     if(signPicker)signPicker.hidden=true;
     if(horoBtn)horoBtn.setAttribute('aria-expanded','false');
   }
+  if(horoListenBtn)horoListenBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
+  });
+  if(horoCloseBtn)horoCloseBtn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();closeSignPicker(true);
+    if(horoBtn)horoBtn.focus();
+  });
+  if(signPicker)signPicker.addEventListener('keydown',function(e){
+    if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();e.stopPropagation();closeSignPicker(true);if(horoBtn)horoBtn.focus();}
+  });
   if(horoChangeBtn)horoChangeBtn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
     if(signPicker&&!signPicker.hidden){closeSignPicker();return;}
@@ -5984,15 +6057,10 @@ html[data-lite="1"] #cosyFx{display:none!important}
   });
   if(horoBtn)horoBtn.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
-    if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isHoroscope()){window.__eagleNewsVoice.toggleHoroscope();return;}
-    if(!pinnedSign()){
-      if(signPicker&&!signPicker.hidden)closeSignPicker();else openSignPicker();
-      return;
-    }
-    /* Build 270: sign change lives inside Horoscope — tapping
-       it opens the sign picker (pinned sign first); choosing
-       a sign pins it and plays it. No tiny pencil button. */
-    if(signPicker&&!signPicker.hidden){closeSignPicker();return;}
+    /* Build 276: Horoscope opens the written card (sign picker
+       above it). It never starts sound by itself; closing the
+       card stops horoscope audio and resumes the channel. */
+    if(signPicker&&!signPicker.hidden){closeSignPicker(true);return;}
     openSignPicker();
   });
   window.__eagleStandbyNews={
@@ -6002,11 +6070,11 @@ html[data-lite="1"] #cosyFx{display:none!important}
       var sign=pinnedSign();if(!sign)return null;
       var sel=signs.filter(function(x){return x.sign===sign;})[0]||null;
       if(!sel)return null;
-      return {title:sel.sign+' · '+sel.dates,summary:sel.text,audio:sel.audio,sign:sel.sign};
+      return {title:sel.sign+' · '+sel.dates,summary:sel.text,text:sel.text,dates:sel.dates,date:sel.date,audio:sel.audio,sign:sel.sign};
     },
     pinnedSign:pinnedSign,
     signs:function(){return signs;},
-    refreshHoroscopeButton:updateHoroBtn,
+    refreshHoroscopeButton:updateHoroBtn,refreshHoroscopeCard:renderSignPicker,
     index:function(){return idx;},
     isActive:function(){return active;},
     isRotationHeld:function(){return rotationHeld;},
@@ -6092,7 +6160,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
       head.textContent=(window.__eagleI18n&&window.__eagleI18n.loadingNews)||'Loading headlines…';
       sum.textContent='';sum.style.display='none';meta.innerHTML='';
     }
-    load(true);syncMuteBtn();
+    load(true);syncMuteBtn();if(signPicker&&!signPicker.hidden)renderSignPicker();
   });
   document.addEventListener('eagle-news-merged',function(e){
     var j=e&&e.detail;
@@ -6149,7 +6217,8 @@ html[data-lite="1"] #cosyFx{display:none!important}
     es:["Escuchar","Dejar de escuchar","Escuchar el boletín de noticias","Dejar de escuchar las noticias","Fuente","🎙️ Voces de noticias ","♀ Presentadora","♂ Presentador","Auto","Horóscopo","Parar horóscopo","Escucha tu horóscopo","Parar horóscopo","Escuchar con música","Parar","Escuchar las noticias con música","Parar escucha y música"],
     tr:["Dinle","Dinlemeyi durdur","Haber bültenini dinle","Haberleri dinlemeyi durdur","Kaynak","🎙️ Haber sesleri ","♀ Kadın sunucu","♂ Erkek sunucu","Otomatik","Burç","Burcu durdur","Burcunu dinle","Burcu durdur","Müzikle dinle","Durdur","Haberleri müzikle dinle","Dinlemeyi ve müziği durdur"],ar:["استمع","إيقاف الاستماع","استمع إلى نشرة الأخبار","إيقاف الاستماع إلى الأخبار","المصدر","🎙️ أصوات الأخبار ","♀ مذيعة","♂ مذيع","تلقائي","الأبراج","إيقاف الأبراج","استمع إلى برجك","إيقاف الأبراج","استمع مع الموسيقى","إيقاف","استمع إلى الأخبار مع الموسيقى","إيقاف الاستماع والموسيقى"],ru:["Слушать", "Остановить", "Слушать выпуск новостей", "Остановить прослушивание новостей", "Источник", "🎙️ Голоса новостей ", "♀ Женский голос", "♂ Мужской голос", "Авто", "Гороскоп", "Остановить гороскоп", "Слушать свой гороскоп", "Остановить гороскоп", "Слушать с музыкой", "Стоп", "Слушать новости с музыкой", "Остановить новости и музыку"],ro:["Ascultă", "Oprește ascultarea", "Ascultă buletinul de știri", "Oprește ascultarea știrilor", "Sursa", "🎙️ Vocile știrilor ", "♀ Prezentatoare", "♂ Prezentator", "Automat", "Horoscop", "Oprește horoscopul", "Ascultă-ți horoscopul", "Oprește horoscopul", "Ascultă cu muzică", "Stop", "Ascultă știrile cu muzică", "Oprește știrile și muzica"],uk:["Слухати", "Зупинити", "Слухати випуск новин", "Зупинити прослуховування новин", "Джерело", "🎙️ Голоси новин ", "♀ Жіночий голос", "♂ Чоловічий голос", "Авто", "Гороскоп", "Зупинити гороскоп", "Слухати свій гороскоп", "Зупинити гороскоп", "Слухати з музикою", "Стоп", "Слухати новини з музикою", "Зупинити новини й музику"],be:["Слухаць", "Спыніць", "Слухаць выпуск навін", "Спыніць праслухоўванне навін", "Крыніца", "🎙️ Галасы навін ", "♀ Жаночы голас", "♂ Мужчынскі голас", "Аўта", "Гараскоп", "Спыніць гараскоп", "Слухаць свой гараскоп", "Спыніць гараскоп", "Слухаць з музыкай", "Стоп", "Слухаць навіны з музыкай", "Спыніць навіны і музыку"],zh:["收听", "停止收听", "收听新闻简报", "停止收听新闻", "来源", "🎙️ 新闻声音 ", "♀ 女主持人", "♂ 男主持人", "自动", "星座运势", "停止星座运势", "收听您的星座运势", "停止星座运势", "带音乐收听", "停止", "带音乐收听新闻", "停止收听和音乐"],ja:["聞く", "聞くのをやめる", "ニュースブリーフィングを聞く", "ニュースを聞くのをやめる", "出典", "🎙️ ニュースの声 ", "♀ 女性プレゼンター", "♂ 男性プレゼンター", "自動", "星占い", "星占いをやめる", "星占いを聞く", "星占いをやめる", "音楽と一緒に聞く", "停止", "音楽と一緒にニュースを聞く", "聞くのと音楽をやめる"],hi:["सुनें", "सुनना बंद करें", "समाचार ब्रीफिंग सुनें", "समाचार सुनना बंद करें", "स्रोत", "🎙️ समाचार आवाज़ ", "♀ महिला प्रस्तोता", "♂ पुरुष प्रस्तोता", "ऑटो", "राशिफल", "राशिफल बंद करें", "अपना राशिफल सुनें", "राशिफल बंद करें", "संगीत के साथ सुनें", "रोकें", "संगीत के साथ समाचार सुनें", "सुनना और संगीत बंद करें"],pt:["Ouvir", "Parar de ouvir", "Ouvir o resumo de notícias", "Parar de ouvir as notícias", "Fonte", "🎙️ Vozes das notícias ", "♀ Apresentadora", "♂ Apresentador", "Automático", "Horóscopo", "Parar horóscopo", "Ouvir o seu horóscopo", "Parar horóscopo", "Ouvir com música", "Parar", "Ouvir notícias com música", "Parar de ouvir e a música"],pl:["Słuchaj", "Przestań słuchać", "Słuchaj przeglądu wiadomości", "Przestań słuchać wiadomości", "Źródło", "🎙️ Głosy wiadomości ", "♀ Prezenterka", "♂ Prezenter", "Auto", "Horoskop", "Zatrzymaj horoskop", "Słuchaj swojego horoskopu", "Zatrzymaj horoskop", "Słuchaj z muzyką", "Stop", "Słuchaj wiadomości z muzyką", "Przestań słuchać i muzykę"],ur:["سنیں", "سننا بند کریں", "خبروں کا خلاصہ سنیں", "خبریں سننا بند کریں", "ماخذ", "🎙️ خبروں کی آوازیں ", "♀ خاتون پیش کنندہ", "♂ مرد پیش کنندہ", "خودکار", "زائچہ", "زائچہ بند کریں", "اپنا زائچہ سنیں", "زائچہ بند کریں", "موسیقی کے ساتھ سنیں", "روکیں", "موسیقی کے ساتھ خبریں سنیں", "سننا اور موسیقی بند کریں"],sr:["Slušaj", "Zaustavi slušanje", "Slušaj bilten vesti", "Zaustavi slušanje vesti", "Izvor", "🎙️ Glasovi vesti ", "♀ Ženski prezenter", "♂ Muški prezenter", "Auto", "Horoskop", "Zaustavi horoskop", "Slušaj svoj horoskop", "Zaustavi horoskop", "Slušaj uz muziku", "Zaustavi", "Slušaj vesti uz muziku", "Zaustavi slušanje i muziku"]};
   var TARGET={en:"en-GB",sq:"sq-AL",it:"it-IT",de:"de-DE",fr:"fr-FR",es:"es-ES",tr:"tr-TR",ar:"ar-SA",ru:"ru-RU",ro:"ro-RO",uk:"uk-UA",be:"be-BY",zh:"zh-CN",ja:"ja-JP",hi:"hi-IN",pt:"pt-PT",pl:"pl-PL",ur:"ur-PK",sr:"sr-RS"};
-  var mode=null,gen=0,gapTimer=0,horoFrom=null;
+  var mode=null,gen=0,gapTimer=0,horoFrom=null,pausedMediaSrc=null;
+  var mediaEl=document.getElementById('v');
   function labels(){return LABELS[window.__eagleLang]||LABELS.en;}
   function sync(){
     var L=labels();
@@ -6167,10 +6236,18 @@ html[data-lite="1"] #cosyFx{display:none!important}
     var pinned='';try{pinned=localStorage.getItem('eagle_horoscope_sign')||'';}catch(e){}
     if(['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'].indexOf(pinned)<0)pinned='';
     Array.prototype.forEach.call(document.querySelectorAll('.snHoro'),function(b){
-      var mine=(mode==='horoscope'&&horoFrom==='standby');
+      /* Build 276: the Horoscope button opens/closes the written
+         card, so it keeps its sign name while audio plays. The
+         card's own Listen/Stop button carries the sound state. */
+      b.setAttribute('aria-pressed','false');
+      b.textContent=pinned?pinned:L[9];
+      b.setAttribute('aria-label',pinned?L[9]+': '+pinned:L[11]);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.snHoroListen'),function(b){
+      var mine=(mode==='horoscope');
       b.setAttribute('aria-pressed',mine?'true':'false');
-      b.textContent=mine?L[10]:(pinned?pinned:L[9]);
-      b.setAttribute('aria-label',mine?L[12]:(pinned?L[9]+': '+pinned:L[11]));
+      b.textContent=mine?L[10]:L[0];
+      b.setAttribute('aria-label',(mine?L[12]:L[11])+(pinned?': '+pinned:''));
     });
   }
   function stopAudio(){if(window.__eagleStopVoice)window.__eagleStopVoice();}
@@ -6233,10 +6310,28 @@ html[data-lite="1"] #cosyFx{display:none!important}
     if(!it)return stop();
     speak(it,myGen,function(){stop();},'107');
   }
+  function pauseMediaForHoroscope(){
+    pausedMediaSrc=null;
+    if(mediaEl&&mediaEl.getAttribute('src')&&!mediaEl.paused&&!mediaEl.ended){
+      pausedMediaSrc=mediaEl.getAttribute('src');
+      try{mediaEl.pause();}catch(e){}
+    }
+  }
+  function resumeMediaAfterHoroscope(){
+    if(!pausedMediaSrc)return;
+    var src=pausedMediaSrc;pausedMediaSrc=null;
+    if(mediaEl&&mediaEl.getAttribute('src')===src&&mediaEl.paused&&!mediaEl.ended){
+      try{var pr=mediaEl.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+    }
+  }
   function start(m){
     if(window.__eaglePlaybackAudio)window.__eaglePlaybackAudio();
     stop(true);
     mode=m;window.__eagleVoiceOn=true;var myGen=++gen;
+    /* Build 276 (Ed, Android): never two sounds together.
+       Horoscope audio pauses TV/radio first; stop/end/close
+       resumes the same channel if it is still loaded. */
+    if(m==='horoscope')pauseMediaForHoroscope();
     if(window.__eagleDuckStandbyMusic)window.__eagleDuckStandbyMusic(true);
     /* Listen with music (Ed, ?new=164): one standby button
        starts presenters and the exact drums together, drums
@@ -6257,7 +6352,8 @@ html[data-lite="1"] #cosyFx{display:none!important}
     if((was==='standby'||(was==='horoscope'&&horoFrom==='standby'))&&window.__eagleStandbyNews)window.__eagleStandbyNews.resumeRotation();
     if(!keepMode){horoFrom=null;window.__eagleVoiceOn=false;
       if(was&&window.__eagleStopStandbyMusic)window.__eagleStopStandbyMusic();
-      if(window.__eagleRestoreMediaAudio)window.__eagleRestoreMediaAudio();}
+      if(window.__eagleRestoreMediaAudio)window.__eagleRestoreMediaAudio();
+      resumeMediaAfterHoroscope();}
     if(window.__eagleTeletext)window.__eagleTeletext.clearHighlight();
     sync();
   }
