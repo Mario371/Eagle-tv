@@ -335,6 +335,15 @@ function parsePlaylist(text) {
 }
 /* PARSE-END */
 
+function isHttpOnlyLite(ch) {
+  return window.location.protocol === "https:" &&
+    ch.grp !== "My Channels" &&
+    !/^https:\/\//i.test(ch.url) &&
+    !(ch.backups || []).some(function (u) {
+      return /^https:\/\//i.test(u);
+    });
+}
+
 function buildGroups() {
   var priority = ["My Channels", "Albanian", "Kosovo", "Italy", "UK", "Montenegro",
     "📻 Radio Albania", "📻 Radio Kosovo", "📻 Radio Italy", "📻 Radio UK", "📻 Radio Montenegro"];
@@ -342,6 +351,11 @@ function buildGroups() {
   var g;
   groupMap = {};
   for (i = 0; i < channels.length; i++) {
+    /* Build 248: HTTP-only channels can never play on this HTTPS
+       page (mixed content) — hide them from the lists instead of
+       loading for nothing. They stay in the M3U for IPTV apps;
+       My Channels is never filtered. */
+    if (isHttpOnlyLite(channels[i])) { continue; }
     g = channels[i].grp;
     if (!groupMap[g]) { groupMap[g] = []; }
     groupMap[g].push(channels[i]);
@@ -408,8 +422,9 @@ function doSearch() {
   currentIndex = -1;
   var i;
   for (i = 0; i < channels.length; i++) {
-    if (channels[i].name.toLowerCase().indexOf(q) >= 0 ||
-        channels[i].grp.toLowerCase().indexOf(q) >= 0) {
+    if (!isHttpOnlyLite(channels[i]) &&
+        (channels[i].name.toLowerCase().indexOf(q) >= 0 ||
+        channels[i].grp.toLowerCase().indexOf(q) >= 0)) {
       currentList.push(channels[i]);
     }
   }
@@ -623,7 +638,8 @@ function surpriseChannel() {
   var tries;
   for (tries = 0; tries < 20; tries++) {
     pick = channels[Math.floor(Math.random() * channels.length)];
-    if (!currentChannel || favKey(pick) !== favKey(currentChannel)) { break; }
+    if (!isHttpOnlyLite(pick) &&
+        (!currentChannel || favKey(pick) !== favKey(currentChannel))) { break; }
   }
   setStatus("Surprise: " + pick.name);
   playObjectInGroup(pick);

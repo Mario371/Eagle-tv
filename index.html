@@ -858,7 +858,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
   <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
   <div id="newsFoot"></div>
 </aside>
-<footer><span id="settingsAboutText">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads. © 2026 Eagle TV. Free to watch — please do not copy or resell Eagle TV. No adult channels. Parents, please supervise children — normal channels may show late-night films.</span><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead priority channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option><option value="glass">Liquid Glass</option></select></label><div id="settingsShortcutsText" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
+<footer><span id="settingsAboutText">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads. © 2026 Eagle TV. Free to watch — please do not copy or resell Eagle TV. No adult channels. Parents, please supervise children — normal channels may show late-night films.</span><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to ✓ Verified channels that are known to play; All zaps through every channel. Search, roulette and number jump always reach everything.">✓ Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option><option value="glass">Liquid Glass</option></select></label><div id="settingsShortcutsText" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -1056,9 +1056,18 @@ let blockedMap=(()=>{try{const x=JSON.parse(sessionStorage.getItem(SS_BLOCKED)||
 function saveBlocked(){try{sessionStorage.setItem(SS_BLOCKED,JSON.stringify(blockedMap))}catch(e){}}
 function pruneBlocked(){const cutoff=Date.now()-BLOCKED_MS;let changed=false;Object.keys(blockedMap).forEach(id=>{if(!blockedMap[id]||blockedMap[id]<cutoff){delete blockedMap[id];changed=true;}});if(changed)saveBlocked();}
 function isBlocked(ch){if(!ch)return false;const t=blockedMap[shareIdOf(ch)];return !!t&&t>=Date.now()-BLOCKED_MS;}
-function isUnavailable(ch){return isDead(ch)||isBlocked(ch);}
-// ✅ Verified tier: builder tags live-HTTPS Albanian/Kosovo/Italy/UK
-// channels (eagle-verified), and a channel that plays successfully on
+/* 🚫 HTTP-only channels can never play on this HTTPS page
+   (mixed content) — build 248 (Ed): they no longer show in the
+   default country/category lists and zap, roulette and Try-next
+   skip them, instead of loading for nothing. They stay in the
+   M3U for IPTV apps, and in favourites/recent/own playlist. */
+function hasHttpsStream(ch){return allStreamsOf(ch).some(u=>/^https:\/\//i.test(u));}
+function isHttpOnly(ch){try{return location.protocol==='https:'&&!!ch&&!ch.youtube&&!ch.twitch&&!hasHttpsStream(ch);}catch(e){return false;}}
+function isUnavailable(ch){return isDead(ch)||isBlocked(ch)||isHttpOnly(ch);}
+// ✅ Verified tier: builder health-probes priority channels daily
+// and every other channel on a rotating sweep (build 248), tags
+// live-HTTPS ones (eagle-verified), and a channel that plays
+// successfully on
 // this device earns a local verified mark too. Channel zap defaults to
 // Stable (verified, not dead, not browser-blocked); the footer toggle
 // switches to All. Search, roulette and number jump always reach all.
@@ -2153,7 +2162,12 @@ let groupCacheFor=null,groupCache=null;
 function channelsByGroup(){
   if(groupCacheFor===channels&&groupCache)return groupCache;
   const map=new Map();
-  channels.forEach(c=>{if(!map.has(c.grp))map.set(c.grp,[]);map.get(c.grp).push(c);});
+  channels.forEach(c=>{
+    /* Default lists show only channels that can play here:
+       HTTP-only entries (browser-blocked) stay in the M3U for
+       IPTV apps. The viewer's own playlist is never filtered. */
+    if(isHttpOnly(c)&&c.source!=='user'&&c.grp!=="My Channels")return;
+    if(!map.has(c.grp))map.set(c.grp,[]);map.get(c.grp).push(c);});
   groupCacheFor=channels;groupCache=map;return map;
 }
 function orderedGroups(){
@@ -2356,7 +2370,7 @@ function renderInner(){
     const movieByLang=new Map();
     channels.forEach(c=>{
       if(isRadio(c.grp||"")||c.youtube||c.twitch)return;
-      if(!/^https:\/\//i.test(c.url||""))return;
+      if(!hasHttpsStream(c))return;
       const key=tvThemeOf(c);
       if(key==="movies"){
         const lang=movieLanguageOf(c);
@@ -2397,7 +2411,7 @@ function renderInner(){
   if(browseMode==="categories"){
     channels.forEach(c=>{
       if(!isRadio(c.grp||""))return;
-      if(!/^https:\/\//i.test(c.url||""))return;
+      if(!hasHttpsStream(c))return;
       const label=radioThemeLabel(radioThemeOf(c));
       if(!radioCatMap.has(label))radioCatMap.set(label,[]);
       radioCatMap.get(label).push(c);
@@ -4275,7 +4289,7 @@ function guideRender(groupName,map){
   if(!msg||!grid)return;
   const label=guideCountryLabel(groupName);
   if(title)title.textContent='📺 '+label+' '+guideL10n()[0];
-  const pool=channels.filter(c=>c.grp===groupName);
+  const pool=channels.filter(c=>c.grp===groupName&&!isHttpOnly(c));
   const nowMs=Date.now(),winStart=nowMs-30*60*1000,winEnd=nowMs+150*60*1000,span=winEnd-winStart;
   const rows=[];
   pool.forEach((ch,idx)=>{

@@ -2,6 +2,31 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Dead channels cleaned up properly (Ed, 2026-12-27, build
+  248): the health check only probed ~625 priority channels, so
+  the other ~12,100 were never checked and dead ones loaded for
+  nothing. Now priority groups probe daily and every other
+  channel joins a rotating sweep in GitHub Actions — a third of
+  the list per day, whole playlist checked every 3 days.
+  Hard-dead streams (404/410 or DNS gone, double-probed, every
+  backup dead too) hide on one sweep; soft-dead (5xx, timeout,
+  connection refused) hide after 2 consecutive dead sweeps
+  (was 3). Geo-blocked/restricted answers (401/403/451/429)
+  are never punished — they may play in their own country.
+  Hidden channels return automatically when they recover.
+  Live HTTPS channels earn the ✓ Verified badge in every
+  country now (badge persists between sweeps), so Stable zap
+  works worldwide. Probe-outage guards: a group losing over
+  half its probed channels, or a sweep where under 35% of
+  streams answer at all, hides nothing that run.
+  Player: 2,118 HTTP-only channels (1,844 TV + 274 radio) can
+  never play on the HTTPS page, so they no longer show in
+  country/category/guide lists and zap, roulette and Try-next
+  skip them (main + Lite). They stay in the M3U for IPTV apps
+  and in favourites/recent/own playlist. No channel deleted
+  from the playlist by this build; the sweep removes proven
+  dead from the next daily builds.
+
 - 🗂️ TV categories sorted properly (Ed, 2026-12-27, build
   247): same scored filing as radio build 246. iptv-org's raw
   29 folders (486 channels in several at once, 1,128 untagged,
