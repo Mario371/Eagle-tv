@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ Radio categories sorted properly (Ed, 2026-12-27, build
+  246): builder categorisation is now scored (exact tag strong,
+  keyword-in-tag weaker, name strong) instead of first-match,
+  so one incidental tag no longer misfiles a station. Sport
+  must clearly win over news/talk; "public radio" no longer
+  puts Heart/Gold in News & Talk and BBC World Service leaves
+  Folk & World. New 🪩 Disco & Funk folder; Dance renamed
+  House, Dance & Electronic; Reggae renamed Reggae &
+  Dancehall (reggaeton stays Latin, never reggae). 571 radio
+  stations re-filed, none lost. Curated additions must carry
+  a valid category folder or it is auto-detected from the
+  name/tags, so future stations land in the right folder
+  automatically on every rebuild.
+
 - 📻 talkSPORT + talkSPORT 2 radio added (Ed, 2026-12-27):
   the link Ed pasted was the talkSPORT TV channel on LG
   Channels via Wurl, already dead (404). talkSPORT TV only

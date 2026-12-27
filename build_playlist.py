@@ -80,7 +80,10 @@ RADIO_PER_COUNTRY = 30
 # here is a verified free HTTPS stream added to its radio group on
 # every rebuild (LBC: MP3 48 kbps, CORS *, checked live 2026-12-26).
 # Dedupe in build_entries keeps exactly one copy if Radio Browser
-# later lists a playable HTTPS version itself.
+# later lists a playable HTTPS version itself. Every entry needs
+# a "category" folder (see _curated_category): a missing/invalid
+# one is auto-detected from the name, so future additions land
+# in the right folder with no manual sorting.
 EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 LBC",
      "url": "https://media-ice.musicradio.com/LBCLondonMP3Low",
@@ -1256,40 +1259,96 @@ def _radio_sort_key(station):
 # station name is the fallback. Stored as eagle-category="<key>",
 # which ordinary IPTV apps ignore; the player turns keys into
 # localised theme names (Chill & Ambient, Jazz & Blues, ...).
+# Order is the tie-break only (specific genres first, generic
+# pop/news last); the score in _radio_theme decides. Keywords are
+# matched against Radio Browser tags (exact tag = strong, keyword
+# inside a tag = weaker) and the station name. Weak/generic words
+# that used to misfile stations are deliberately absent: "public
+# radio" put Heart 80s/Gold/Heart Dance in News & Talk, and the
+# name word "world" put BBC World Service in Folk & World.
 RADIO_THEMES = [
+    ("sport", ("sport", "sports", "football", "soccer", "calcio",
+               "futbol", "fútbol", "deporte", "deportes", "esporte",
+               "basketball", "tennis", "cricket", "rugby", "racing",
+               "motorsport", "formula 1", "baseball", "hockey",
+               "golf", "boxing", "mma", "ufc", "espn", "talksport")),
+    # Reggae & Dancehall: decided by _is_reggae_station below, so
+    # a station that merely carries a reggae tag among many
+    # (BBC 6 Music, KEXP) stays in its real theme and reggaeton
+    # never counts as reggae (it is Latin, under folk-world).
+    ("reggae", ("reggae", "dancehall", "rocksteady")),
+    ("disco", ("disco", "funk", "boogie", "italo disco",
+               "nu disco", "disco funk")),
+    ("dance", ("dance", "electronic", "house", "deep house",
+               "tech house", "techno", "trance", "edm", "electro",
+               "dubstep", "drum and bass", "dnb", "garage",
+               "hardstyle", "hardcore", "rave", "ibiza", "minimal", "club",
+               "progressive", "amapiano", "bass music")),
+    ("hiphop", ("hip hop", "hip-hop", "rap", "rnb", "r&b", "soul",
+                "urban", "grime", "trap")),
+    ("jazz", ("jazz", "blues", "swing", "bossa", "bossa nova",
+              "smooth jazz")),
+    ("classical", ("classical", "opera", "baroque", "symphony",
+                   "orchestral")),
+    ("rock", ("rock", "metal", "punk", "alternative", "indie",
+              "grunge", "emo", "classic rock", "hard rock")),
     ("chill", ("chillout", "chill", "ambient", "lounge", "relax",
                "meditation", "mantra", "yoga", "sleep", "spa",
                "downtempo", "lofi", "lo-fi", "easy listening",
-               "new age")),
-    ("jazz", ("jazz", "blues", "swing", "bossa")),
-    ("classical", ("classical", "opera", "baroque", "symphony")),
-    ("sport", ("sport", "football", "soccer")),
-    ("news-talk", ("news", "talk", "speech", "information",
-                   "public radio", "politics")),
-    ("dance", ("dance", "electronic", "house", "techno", "trance",
-               "edm", "disco", "club", "electro", "drum and bass",
-               "dubstep")),
-    ("hiphop", ("hip hop", "hip-hop", "rap", "rnb", "r&b", "soul",
-                "funk", "urban")),
-    ("rock", ("rock", "metal", "punk", "alternative", "indie")),
+               "new age", "birdsong", "nature sounds")),
+    ("folk-world", ("folk", "world music", "country", "latin",
+                    "salsa", "merengue", "cumbia", "bachata",
+                    "reggaeton", "tropical", "ethnic",
+                    "traditional", "bollywood", "celtic",
+                    "flamenco", "tango", "afrobeat",
+                    "african music", "balkan", "americana",
+                    "bluegrass")),
+    ("faith", ("religious", "gospel", "christian", "islam",
+               "islamic", "quran", "holy quran", "church",
+               "spiritual", "worship", "catholic", "evangelical",
+               "adhan", "muslim", "buddhist", "hindu")),
+    ("kids", ("kids", "children", "childrens", "family", "baby")),
     ("oldies", ("oldies", "retro", "classic hits", "golden",
-                "evergreen", "schlager", "1960s", "1970s", "1980s",
-                "1990s", "60s", "70s", "80s", "90s")),
-    # Reggae section (Ed, 2026-12-26): its own theme, decided by
-    # _is_reggae_station below rather than the generic word match,
-    # so a station that merely carries a reggae tag among many
-    # (BBC 6 Music, KEXP) stays in its real theme and reggaeton
-    # never counts as reggae.
-    ("reggae", ("reggae", "dancehall", "rocksteady")),
-    ("folk-world", ("folk", "world", "country", "latin", "salsa",
-                    "ethnic", "traditional", "bollywood",
-                    "celtic", "flamenco")),
-    ("kids", ("kids", "children", "family", "baby")),
-    ("faith", ("religious", "gospel", "christian", "islam", "quran",
-               "church", "spiritual", "worship")),
-    ("pop", ("pop", "hits", "top 40", "chart", "adult contemporary",
-             "hot ac", "variety", "entertainment")),
+                "evergreen", "schlager", "nostalgia",
+                "golden oldies")),
+    ("pop", ("pop", "hits", "top 40", "chart", "charts",
+             "adult contemporary", "hot ac", "k-pop", "kpop")),
+    ("news-talk", ("news", "talk", "speech", "politics",
+                   "current affairs", "noticias", "nachrichten",
+                   "news talk", "comedy")),
 ]
+
+# Decade tags/names are oldies evidence, but weak: a pop station
+# tagged only "1980s" (Heart 80s) must not outscore its pop tag.
+_RADIO_DECADE_WORDS = ("1960s", "1970s", "1980s", "1990s", "2000s",
+                       "60s", "70s", "80s", "90s")
+
+# Name words too generic to score from the name alone (they still
+# score as exact Radio Browser tags).
+_RADIO_NAME_WEAK = {"family", "golden", "latin", "traditional",
+                    "spiritual", "urban", "chart", "charts", "club"}
+
+# Known stations whose tags/name mislead, by normalised name
+# (lowercase, punctuation stripped). Checked before scoring.
+RADIO_CATEGORY_OVERRIDES = {
+    "bbc world service": "news-talk",
+    "bbc arabic": "news-talk",
+    "bbc radio 5 live": "sport",
+    "bbc radio 5 live sports extra": "sport",
+    "heart 80s": "oldies",
+    "heart 90s": "oldies",
+    "heart dance": "dance",
+    "gold": "oldies",
+    "magic radio uk": "pop",
+    "smooth christmas": "pop",
+    "magic christmas uk": "pop",
+    "liquid dnb": "dance",
+    "birdsong radio": "chill",
+    "classic fm christmas": "classical",
+    "worldwide fm": "jazz",
+    "rte radio 1": "news-talk",
+    "rté radio 1": "news-talk",
+}
 
 
 _REGGAE_TAGS = {
@@ -1318,22 +1377,98 @@ def _is_reggae_station(station):
     return family > 0 and family * 2 >= len(tags)
 
 
+def _radio_word_in(word, hay):
+    return re.search(r"(?<![a-z0-9])" + re.escape(word) +
+                     r"(?![a-z0-9])", hay) is not None
+
+
 def _radio_theme(station):
-    """Theme key for a Radio Browser station, or "" if unknown."""
+    """Theme key for a Radio Browser station, or "" if unknown.
+
+    Scored, not first-match (Ed, 2026-12-27): an exact tag is
+    strong evidence (4), a keyword inside a longer tag weaker
+    (2, e.g. "classic rock" -> rock, "local news" -> news), a
+    name keyword strong (3). A station needs 3+ to join a
+    folder, so one incidental tag among many cannot misfile it
+    and generic stations stay in More radio.
+    """
+    raw_name = (station.get("name") or "").strip()
+    plain = re.sub(r"\s+", " ", re.sub(
+        r"[^a-z0-9&+ à-ÿ-]+", " ", raw_name.lower())).strip()
+    plain = plain.replace("📻", "").strip()
+    if plain in RADIO_CATEGORY_OVERRIDES:
+        return RADIO_CATEGORY_OVERRIDES[plain]
     if _is_reggae_station(station):
         return "reggae"
-    hay = " " + re.sub(
-        r"[^a-z0-9&+ -]+", " ",
-        f"{station.get('tags') or ''} {station.get('name') or ''}".lower(),
-    ) + " "
+    tags = [t.strip().lower()
+            for t in (station.get("tags") or "").split(",") if t.strip()]
+    name_hay = " " + re.sub(r"[^a-z0-9&+ -]+", " ",
+                            raw_name.lower()) + " "
+    # Keyword-stuffed names (DJ chart spam listing every genre)
+    # carry no signal; only their tags count.
+    if len(raw_name) > 90:
+        name_hay = " "
+    scores = {}
     for key, words in RADIO_THEMES:
         if key == "reggae":
             continue  # decided above; a stray tag must not pull it in
+        score = 0
         for word in words:
-            if re.search(r"(?<![a-z0-9])" + re.escape(word) +
-                         r"(?![a-z0-9])", hay):
-                return key
-    return ""
+            if word in tags:
+                score += 4
+            elif any(_radio_word_in(word, " " + tag + " ")
+                     for tag in tags):
+                score += 2
+            if _radio_word_in(word, name_hay):
+                score += 2 if word in _RADIO_NAME_WEAK else 3
+        if key == "oldies":
+            for word in _RADIO_DECADE_WORDS:
+                if word in tags or _radio_word_in(word, name_hay):
+                    score += 3 if score == 0 else 1
+                    break
+        if score:
+            scores[key] = score
+    if not scores:
+        return ""
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1])
+    best_key, best_score = ranked[0]
+    # Sport must clearly win: general stations often carry one
+    # sports tag beside news/talk (ADN, Blu Radio, ZBS) and are
+    # not sport stations. A sport name, or a clear margin over
+    # the runner-up (Radio Marca, talkSPORT), still qualifies.
+    if best_key == "sport" and len(ranked) > 1 and \
+            best_score - ranked[1][1] < 2 and not any(
+                _radio_word_in(w, name_hay)
+                for w in dict(RADIO_THEMES)["sport"]):
+        best_key, best_score = ranked[1]
+    return best_key if best_score >= 3 else ""
+
+
+def _curated_category(station):
+    """Folder for a curated EXTRA_RADIO_STATIONS entry.
+
+    Future additions (Ed, 2026-12-27): whatever Ed adds must land
+    straight in its correct category folder automatically. Give
+    each curated entry a "category" from RADIO_THEMES (sport,
+    reggae, disco, dance, hiphop, jazz, classical, rock, chill,
+    folk-world, faith, kids, oldies, pop, news-talk). If it is
+    missing or not a real folder, the folder is auto-detected
+    from the station name (and "tags" if supplied) with the same
+    scoring as Radio Browser stations — no manual sorting, and
+    it survives every daily rebuild either way.
+    """
+    cat = (station.get("category") or "").strip().lower()
+    if cat in {key for key, _ in RADIO_THEMES}:
+        return cat
+    detected = _radio_theme({
+        "name": station.get("name", ""),
+        "tags": station.get("tags", ""),
+    })
+    if not detected:
+        print(f"curated radio {station.get('name')!r}: no valid "
+              f"category and none detected — More radio",
+              file=sys.stderr)
+    return detected
 
 
 def load_my_blocked(base_dir):
@@ -1983,8 +2118,21 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             or (ident.startswith(key)
                 and not ident[len(key):len(key) + 1].isdigit())
         ]
-        if any(entry.url.lower().startswith("https://")
-               for entry in existing):
+        https_existing = [entry for entry in existing
+                          if entry.url.lower().startswith("https://")]
+        if https_existing:
+            # Radio Browser copy wins, but the curated folder is
+            # authoritative (Ed, 2026-12-27): retag it so e.g. a
+            # reggae filler can never drift out of Reggae.
+            cat = _curated_category(station)
+            if cat:
+                for entry in https_existing:
+                    entry.text = re.sub(
+                        r' eagle-category="[^"]*"', "", entry.text,
+                        count=1)
+                    entry.text = entry.text.replace(
+                        ' group-title=',
+                        f' eagle-category="{cat}" group-title=', 1)
             continue
         for entry in existing:
             by_group[group].remove(entry)
@@ -1992,7 +2140,7 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         add(accept_candidate(
             {"group": group, "name": station["name"],
              "url": station["url"], "source": "user",
-             "category": station.get("category", ""),
+             "category": _curated_category(station),
              "logo": station.get("logo", "")},
             seen,
             my_blocked,
