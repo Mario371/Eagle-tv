@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🔗 Round share button (Ed, 2026-12-27, build 259, Claude
+  advice adapted): the big "Share this channel" pill is gone.
+  One round connected-dots share button sits next to the star
+  in the radio footer, and at the end of the tools row
+  (LIVE · Settings · More · share) for TV — moved, never
+  duplicated. "Share this channel" stays as its label in all
+  19 languages for the spoken guide. On iPhone/iPad the radio
+  speaker and volume slider are hidden because iOS ignores
+  web-page volume (side buttons own it); desktop, Android and
+  TVs keep the slider because it works there. Phone-remote
+  cursor stays blocked from Share. Bonus fix found while
+  checking the 19 labels: the Serbian dictionary was nested
+  inside Urdu by a missing brace, so Serbian fell back to
+  English — now all 19 languages really apply.
+
 - 🇦🇱 TV Apollon and Vizion Plus removed (Ed, 2026-12-27,
   build 258): Apollon's only stream needs a token key (403
   without it, and tokens die when changed) and Vizion Plus's
