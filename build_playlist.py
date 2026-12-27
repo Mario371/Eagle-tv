@@ -22,6 +22,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # Eagle TV: free public channels from around the world, grouped by country.
+# Run 82 (2026-12-27) failed at publish: a queued run built on a stale
+# commit and clashed with the previous run's bot commit. The workflow
+# now syncs to latest main before building and retries publishing
+# with a rebase where this run's generated files win.
 # Geo-blocked and premium-looking channels are removed automatically.
 # The finished playlist is validated in memory before eagle-tv.m3u is replaced.
 # If validation fails, the previous playlist is left untouched and this script
