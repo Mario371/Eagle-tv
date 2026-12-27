@@ -372,6 +372,10 @@ html[data-theme="contrast"] #guidePanel{box-shadow:none}html[data-theme="contras
 .rf-icon{font-size:26px;color:#E5B84B;line-height:1}
 .rf-brand strong{display:block;font-size:18px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .rf-brand small{display:flex;align-items:center;gap:7px;color:#E5B84B;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;text-transform:uppercase}
+#rfNow{display:none;margin-top:5px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+#rfNow.show{display:block}
+@media(max-width:640px){#rfNow{font-size:12px;max-width:62vw}}
+body.eagleLargeText #rfNow{font-size:16px;white-space:normal}
 .rf-live{display:inline-flex;align-items:center;color:#ff5b6a;font-weight:800;letter-spacing:.12em}
 .rf-live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2438;margin-right:5px;box-shadow:0 0 10px #ff2438;animation:rfPulse 1.4s ease-in-out infinite}
 @keyframes rfPulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -818,7 +822,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 
 
 </div><div id="radioFooter" aria-label="Radio player">
-  <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><img class="rf-eagle" src="logo.svg" alt=""><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small></div></div>
+  <div class="rf-brand"><span class="rf-logoWrap" aria-hidden="true"><img class="rf-eagle" src="logo.svg" alt=""><img id="rfLogo" alt="" hidden></span><div><strong id="rfName">Radio</strong><small><span class="rf-live"><i></i>LIVE</span><span id="rfSub">LIVE RADIO</span></small><div id="rfNow" aria-live="polite" hidden></div></div></div>
   <div id="rfEq" class="paused" aria-hidden="true"><span style="animation-duration:0.50s;animation-delay:-0.00s"></span><span style="animation-duration:0.87s;animation-delay:-0.29s"></span><span style="animation-duration:0.74s;animation-delay:-0.58s"></span><span style="animation-duration:0.61s;animation-delay:-0.27s"></span><span style="animation-duration:0.98s;animation-delay:-0.56s"></span><span style="animation-duration:0.85s;animation-delay:-0.25s"></span><span style="animation-duration:0.72s;animation-delay:-0.54s"></span><span style="animation-duration:0.59s;animation-delay:-0.23s"></span><span style="animation-duration:0.96s;animation-delay:-0.52s"></span><span style="animation-duration:0.83s;animation-delay:-0.21s"></span><span style="animation-duration:0.70s;animation-delay:-0.50s"></span><span style="animation-duration:0.57s;animation-delay:-0.19s"></span><span style="animation-duration:0.94s;animation-delay:-0.48s"></span><span style="animation-duration:0.81s;animation-delay:-0.17s"></span><span style="animation-duration:0.68s;animation-delay:-0.46s"></span><span style="animation-duration:0.55s;animation-delay:-0.15s"></span><span style="animation-duration:0.92s;animation-delay:-0.44s"></span><span style="animation-duration:0.79s;animation-delay:-0.13s"></span><span style="animation-duration:0.66s;animation-delay:-0.42s"></span><span style="animation-duration:0.53s;animation-delay:-0.11s"></span><span style="animation-duration:0.90s;animation-delay:-0.40s"></span><span style="animation-duration:0.77s;animation-delay:-0.09s"></span><span style="animation-duration:0.64s;animation-delay:-0.38s"></span><span style="animation-duration:0.51s;animation-delay:-0.07s"></span><span style="animation-duration:0.88s;animation-delay:-0.36s"></span><span style="animation-duration:0.75s;animation-delay:-0.05s"></span><span style="animation-duration:0.62s;animation-delay:-0.34s"></span><span style="animation-duration:0.99s;animation-delay:-0.03s"></span><span style="animation-duration:0.86s;animation-delay:-0.32s"></span><span style="animation-duration:0.73s;animation-delay:-0.01s"></span><span style="animation-duration:0.60s;animation-delay:-0.30s"></span><span style="animation-duration:0.97s;animation-delay:-0.59s"></span><span style="animation-duration:0.84s;animation-delay:-0.28s"></span><span style="animation-duration:0.71s;animation-delay:-0.57s"></span><span style="animation-duration:0.58s;animation-delay:-0.26s"></span><span style="animation-duration:0.95s;animation-delay:-0.55s"></span></div>
   <div class="rf-controls"><button id="rfPrev" class="rf-btn" type="button" aria-label="Previous station" title="Previous station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 5h2.6v14H5.5zM20 5v14L9.2 12z"/></svg></button><button id="rfPlay" type="button" aria-label="Pause radio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 5h4.2v14H6.5zM13.3 5h4.2v14h-4.2z"/></svg></button><button id="rfNext" class="rf-btn" type="button" aria-label="Next station" title="Next station"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.9 5h2.6v14h-2.6zM4 5v14l10.8-7z"/></svg></button></div>
   <div class="rf-side"><button id="rfFav" class="rf-btn" type="button" aria-label="Add to favourites" aria-pressed="false" title="Favourite">☆</button><div class="rf-volume"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><input id="rfVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Radio volume"></div></div>
@@ -949,6 +953,7 @@ function rfLabelsSync(){const L=window.__eagleRadioLabels?window.__eagleRadioLab
 document.addEventListener('eagle-lang-change',function(){setTimeout(rfLabelsSync,0);if(typeof refreshStars==='function')refreshStars();});
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
 function rfShow(ch,isRadio){
+  if(!isRadio&&window.__eagleRadioNowStop)window.__eagleRadioNowStop();
   currentIsRadio=isRadio;
   rf.classList.toggle('show',isRadio);
   now.style.display=isRadio?"none":"";
@@ -1486,6 +1491,7 @@ renderTop();
 
 // 📺 EPG Now/Next + guide grid (guide files built daily, fetched lazily per country)
 const EPG_GROUPS={"Albanian":"al","Kosovo":"xk","Italy":"it","UK":"gb","Montenegro":"me","Germany":"de","France":"fr","Spain":"es","Portugal":"pt","Netherlands":"nl","Poland":"pl","Turkiye":"tr","United States":"us","Romania":"ro","Serbia":"rs","Greece":"gr","Bulgaria":"bg","Croatia":"hr","Hungary":"hu","Sweden":"se","Belgium":"be","Austria":"at","Switzerland":"ch","Canada":"ca"};
+const EPG_RADIO_GROUPS={"📻 Radio Albania":"al","📻 Radio Kosovo":"xk","📻 Radio Italy":"it","📻 Radio UK":"gb","📻 Radio Montenegro":"me","📻 Radio Germany":"de","📻 Radio France":"fr","📻 Radio Spain":"es","📻 Radio Portugal":"pt","📻 Radio The Netherlands":"nl","📻 Radio Poland":"pl","📻 Radio USA":"us","📻 Radio Romania":"ro","📻 Radio Serbia":"rs","📻 Radio Greece":"gr","📻 Radio Bulgaria":"bg","📻 Radio Croatia":"hr","📻 Radio Hungary":"hu","📻 Radio Sweden":"se","📻 Radio Belgium":"be","📻 Radio Austria":"at","📻 Radio Switzerland":"ch","📻 Radio Canada":"ca"};
 const EPG_TTL_MS=15*60*1000;
 const epgCache=new Map(); // code -> {at, promise}
 let epgTimer=null;
@@ -1496,9 +1502,12 @@ function epgNormName(value){
     .replace(/\b\d{3,4}p\b/g," ")
     .split(/[^a-z0-9]+/).filter(t=>t&&!["hd","fhd","uhd","4k","8k","sd","hevc","h264","aac"].includes(t)).join("");
 }
+function epgIsRadio(ch){
+  return !!ch&&(((ch.grp||"").startsWith("📻"))||(ch.name||"").startsWith("📻"));
+}
 function epgCodeFor(ch){
   if(!ch)return null;
-  if((ch.grp||"").startsWith("📻")||(ch.name||"").startsWith("📻"))return null;
+  if(epgIsRadio(ch))return EPG_RADIO_GROUPS[ch.grp]||null;
   return EPG_GROUPS[ch.grp]||null;
 }
 function epgValidMap(map){
@@ -1562,6 +1571,7 @@ function epgUkTime(iso){
   }catch(e){return "";}
 }
 function epgClear(){
+  if(window.__eagleRadioNowStop)window.__eagleRadioNowStop();
   if(epgTimer){clearTimeout(epgTimer);epgTimer=null;}
   const el=document.getElementById('epgNow');
   if(el){el.textContent="";el.classList.remove('show');}
@@ -1590,6 +1600,10 @@ function epgRender(ch,gen,map){
 }
 function epgShow(ch,gen){
   epgClear();
+  if(epgIsRadio(ch)){
+    if(window.__eagleRadioNowStart)window.__eagleRadioNowStart(ch,gen);
+    return;
+  }
   const code=epgCodeFor(ch);
   if(!code)return;
   epgLoad(code).then(map=>{
@@ -1597,6 +1611,136 @@ function epgShow(ch,gen){
     epgRender(ch,gen,map);
   });
 }
+
+/* 📻 On now / Now playing (build 274, Ed/Claude 2026-12-27).
+   Priority: guide schedule ("On now: Paul Brand · until 12:00")
+   over the stream's own song text ("Now playing: …") over nothing.
+   The line is hidden completely when there is no data — no
+   "unavailable", no empty box — so stations without data look
+   exactly as before. Albanian/Kosovo radio has no guide schedule
+   anywhere free; ~45% send a real song title in the stream.
+   Polls every 30s only while that station is actually playing and
+   the page is visible; stops on pause, Home and station change.
+   A race token makes late replies from a previous station harmless.
+   Titles are untrusted: textContent only, length-capped, URLs and
+   ad/slogan junk hidden (server filters too). */
+(function(){
+  var LABELS={
+    en:["On now: {t}","Now playing: {t}"," · until {t}"],
+    sq:["Po transmetohet tani: {t}","Duke luajtur tani: {t}"," · deri në {t}"],
+    it:["In onda ora: {t}","In riproduzione: {t}"," · fino alle {t}"],
+    de:["Jetzt läuft: {t}","Läuft jetzt: {t}"," · bis {t}"],
+    fr:["À l'antenne : {t}","En cours : {t}"," · jusqu'à {t}"],
+    es:["En antena ahora: {t}","Reproduciendo ahora: {t}"," · hasta las {t}"],
+    tr:["Şu an yayında: {t}","Şu an çalıyor: {t}"," · {t}'e kadar"],
+    ar:["يُبث الآن: {t}","يُعرض الآن: {t}"," · حتى {t}"],
+    ru:["Сейчас в эфире: {t}","Сейчас играет: {t}"," · до {t}"],
+    ro:["În direct acum: {t}","Se redă acum: {t}"," · până la {t}"],
+    uk:["Зараз в ефірі: {t}","Зараз грає: {t}"," · до {t}"],
+    be:["Зараз у эфіры: {t}","Цяпер грае: {t}"," · да {t}"],
+    zh:["正在播出：{t}","正在播放：{t}"," · 至 {t}"],
+    ja:["放送中：{t}","再生中：{t}"," · {t}まで"],
+    hi:["अभी प्रसारित: {t}","अभी चल रहा है: {t}"," · {t} तक"],
+    pt:["No ar agora: {t}","A tocar agora: {t}"," · até às {t}"],
+    pl:["Teraz na antenie: {t}","Teraz gra: {t}"," · do {t}"],
+    ur:["اب نشر ہو رہا ہے: {t}","ابھی چل رہا ہے: {t}"," · {t} تک"],
+    sr:["Sada u programu: {t}","Sada se pušta: {t}"," · do {t}"]
+  };
+  var seq=0,timer=null,state=null;
+  function lang(){return (window.__eagleLang||document.documentElement.lang||'en').toLowerCase().split('-')[0];}
+  function L(){return LABELS[lang()]||LABELS.en;}
+  function el(){return document.getElementById('rfNow');}
+  function hide(){
+    var e=el();if(e){e.textContent='';e.hidden=true;e.classList.remove('show');}
+    if(state)state.shown=null;
+  }
+  function show(kind,title,untilIso){
+    var e=el();if(!e)return;
+    var text=L()[kind].replace('{t}',title);
+    if(kind===0&&untilIso){
+      var d=new Date(untilIso);
+      if(!isNaN(d.getTime())){
+        var t='';
+        try{t=new Intl.DateTimeFormat(document.documentElement.lang||'en',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}catch(err){}
+        if(t)text+=L()[2].replace('{t}',t);
+      }
+    }
+    if(state)state.shown={kind:kind,title:title,until:untilIso||null};
+    e.textContent=text;e.hidden=false;e.classList.add('show');
+  }
+  function cleanClientTitle(raw,station){
+    var t=String(raw||'').replace(/\s+/g,' ').trim();
+    if(t.length<3||t.length>120)return null;
+    if(/https?:\/\/|www\./i.test(t))return null;
+    if(/adbreak|hour\s+of\s+silence/i.test(t))return null;
+    if(station&&t.toLowerCase()===String(station).replace(/^📻\s*/,'').trim().toLowerCase())return null;
+    return t;
+  }
+  function schedule(ms){
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(tick,ms);
+  }
+  function alive(mySeq,ch,gen){
+    return mySeq===seq&&gen===playGeneration&&currentItem===ch&&currentIsRadio;
+  }
+  function tick(){
+    timer=null;
+    if(!state)return;
+    var mySeq=state.seq,ch=state.ch,gen=state.gen;
+    if(!alive(mySeq,ch,gen))return;
+    if(v.paused||v.ended||document.hidden){schedule(30000);return;}
+    var code=epgCodeFor(ch);
+    var guideStep=code?epgLoad(code).then(function(map){
+      if(!alive(mySeq,ch,gen))return false;
+      var nn=map?epgNowNext(epgSlotsFor(map,ch)):null;
+      if(nn&&nn.now&&nn.now.t){
+        show(0,String(nn.now.t).slice(0,120),nn.now.e);
+        return true;
+      }
+      return false;
+    }).catch(function(){return false;}):Promise.resolve(false);
+    guideStep.then(function(hasGuide){
+      if(!alive(mySeq,ch,gen))return;
+      if(hasGuide){schedule(30000);return;}
+      var url=streamUrlOf(ch);
+      if(!url||/\.m3u8($|[?#])/i.test(url)){hide();schedule(30000);return;}
+      fetch('https://eagle-tv.pages.dev/api/nowplaying',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({url:url,station:ch.name||''})
+      }).then(function(r){return r.ok?r.json():null;})
+        .then(function(d){
+          if(!alive(mySeq,ch,gen))return;
+          var title=d?cleanClientTitle(d.title,ch.name):null;
+          if(title)show(1,title,null);else hide();
+          schedule(30000);
+        }).catch(function(){
+          if(!alive(mySeq,ch,gen))return;
+          hide();schedule(30000);
+        });
+    });
+  }
+  window.__eagleRadioNowStart=function(ch,gen){
+    seq++;
+    state={seq:seq,ch:ch,gen:gen,shown:null};
+    hide();
+    schedule(1200);
+  };
+  window.__eagleRadioNowStop=function(){
+    seq++;
+    state=null;
+    if(timer){clearTimeout(timer);timer=null;}
+    hide();
+  };
+  v.addEventListener('pause',function(){if(timer){clearTimeout(timer);timer=null;}});
+  v.addEventListener('play',function(){if(state&&!timer)schedule(800);});
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&state&&!timer)schedule(800);
+  });
+  document.addEventListener('eagle-lang-change',function(){
+    if(state&&state.shown)show(state.shown.kind,state.shown.title,state.shown.until);
+  });
+})();
+
 // Old favourites/recent saved before tvg-id was kept: re-resolve from list
 function resolveSavedTvg(){
   const fix=item=>{
@@ -6209,7 +6353,7 @@ setText(byId("pipBtn"),d.pip);setText(byId("castBtn"),d.cast);
  var hf=byId("hideFailedBtn");if(hf)setText(hf,hf.getAttribute("aria-pressed")==="true"?d.hideFailedOn:d.hideFailedOff);
  if(window.__eagleCountryOnlySync)window.__eagleCountryOnlySync(lang);if(window.__eagleNewsHomeSync)window.__eagleNewsHomeSync(lang);
  var about=byId("settingsAboutText");
- var _child=({"en": "YouTube, Twitch and your own playlist are outside Eagle’s list and may show adult material. Parents, please supervise children. Home-screen news is off unless you turn it on in Settings. ", "sq": "YouTube, Twitch dhe lista jote janë jashtë listës së Eagle dhe mund të tregojnë përmbajtje për të rritur. Prindër, mbikëqyrni fëmijët. Lajmet në ekranin kryesor janë të fikura nëse nuk i ndez te Cilësimet. ", "it": "YouTube, Twitch e la tua playlist sono fuori dall’elenco Eagle e possono mostrare contenuti per adulti. Genitori, sorvegliate i bambini. Le notizie in home sono spente finché non le attivi nelle Impostazioni. ", "de": "YouTube, Twitch und deine eigene Playlist sind außerhalb der Eagle-Liste und können Inhalte für Erwachsene zeigen. Eltern, bitte Kinder beaufsichtigen. Nachrichten auf der Startseite sind aus, bis du sie in den Einstellungen einschaltest. ", "fr": "YouTube, Twitch et votre playlist sont hors de la liste Eagle et peuvent montrer des contenus pour adultes. Parents, surveillez les enfants. Les actualités sur l’accueil sont désactivées sauf activation dans les Réglages. ", "es": "YouTube, Twitch y tu lista están fuera de la lista de Eagle y pueden mostrar contenido para adultos. Padres, supervisad a los niños. Las noticias en inicio están apagadas hasta activarlas en Ajustes. ", "tr": "YouTube, Twitch ve kendi listen Eagle listesinin dışındadır ve yetişkin içeriği gösterebilir. Ebeveynler, çocukları gözetin. Ana ekran haberleri Ayarlar’dan açmadıkça kapalıdır. ", "ar": "يوتيوب وتويتش وقائمتك خارج قائمة Eagle وقد تعرض محتوى للبالغين. على الوالدين مراقبة الأطفال. أخبار الشاشة الرئيسية متوقفة ما لم تشغّلها في الإعدادات. ", "ru": "YouTube, Twitch и ваш плейлист вне списка Eagle и могут показывать контент для взрослых. Родители, присматривайте за детьми. Новости на главном экране выключены, пока не включите в Настройках. ", "ro": "YouTube, Twitch și lista ta sunt în afara listei Eagle și pot arăta conținut pentru adulți. Părinți, supravegheați copiii. Știrile pe ecranul principal sunt oprite până le pornești în Setări. ", "uk": "YouTube, Twitch і ваш плейлист поза списком Eagle і можуть показувати контент для дорослих. Батьки, наглядайте за дітьми. Новини на головному екрані вимкнено, доки не увімкнете в Налаштуваннях. ", "be": "YouTube, Twitch і ваш плэйліст па-за спісам Eagle і могуць паказваць кантэнт для дарослых. Бацькі, наглядайце за дзецьмі. Навіны на галоўным экране выключаны, пакуль не ўключыце ў Наладах. ", "zh": "YouTube、Twitch 和您自己的播放列表不在 Eagle 列表内，可能显示成人内容。家长请看护儿童。主屏幕新闻默认关闭，可在设置中打开。 ", "ja": "YouTube、Twitch、あなたのプレイリストは Eagle のリスト外で、成人向け内容が表示される場合があります。保護者はお子様を見守ってください。ホーム画面のニュースは設定でオンにするまでオフです。 ", "hi": "YouTube, Twitch और आपकी प्लेलिस्ट Eagle की सूची से बाहर हैं और वयस्क सामग्री दिखा सकते हैं। माता-पिता बच्चों पर ध्यान दें। होम स्क्रीन समाचार सेटिंग्स में चालू करने तक बंद है। ", "pt": "YouTube, Twitch e a sua playlist estão fora da lista Eagle e podem mostrar conteúdo para adultos. Pais, supervisionem as crianças. As notícias no ecrã inicial estão desligadas até as ligar nas Definições. ", "pl": "YouTube, Twitch i Twoja playlista są poza listą Eagle i mogą pokazywać treści dla dorosłych. Rodzice, pilnujcie dzieci. Wiadomości na ekranie głównym są wyłączone do włączenia w Ustawieniach. ", "ur": "YouTube، Twitch اور آپ کی پلے لسٹ Eagle کی فہرست سے باہر ہیں اور بالغ مواد دکھا سکتے ہیں۔ والدین بچوں کی نگرانی کریں۔ ہوم اسکرین خبریں سیٹنگز میں چالو کرنے تک بند ہیں۔ ", "sr": "YouTube, Twitch i tvoja lista su van Eagle liste i mogu prikazati sadržaj za odrasle. Roditelji, nadgledajte decu. Vesti na početnom ekranu su isključene dok ih ne uključiš u Podešavanjima. "}[lang]||"YouTube, Twitch and your own playlist are outside Eagle’s list and may show adult material. Parents, please supervise children. Home-screen news is off unless you turn it on in Settings. ");var _gd=(window.__eagleGreenDotAbout&&(window.__eagleGreenDotAbout[lang]||window.__eagleGreenDotAbout.en))||'';if(about&&about.textContent!==d.footer+(ABOUT[lang]||ABOUT.en)+_child+_gd+(d.adsNote||''))about.textContent=d.footer+(ABOUT[lang]||ABOUT.en)+_child+_gd+(d.adsNote||'');
+ var _child=({"en": "YouTube, Twitch and your own playlist are outside Eagle’s list and may show adult material. Parents, please supervise children. Home-screen news is off unless you turn it on in Settings. ", "sq": "YouTube, Twitch dhe lista jote janë jashtë listës së Eagle dhe mund të tregojnë përmbajtje për të rritur. Prindër, mbikëqyrni fëmijët. Lajmet në ekranin kryesor janë të fikura nëse nuk i ndez te Cilësimet. ", "it": "YouTube, Twitch e la tua playlist sono fuori dall’elenco Eagle e possono mostrare contenuti per adulti. Genitori, sorvegliate i bambini. Le notizie in home sono spente finché non le attivi nelle Impostazioni. ", "de": "YouTube, Twitch und deine eigene Playlist sind außerhalb der Eagle-Liste und können Inhalte für Erwachsene zeigen. Eltern, bitte Kinder beaufsichtigen. Nachrichten auf der Startseite sind aus, bis du sie in den Einstellungen einschaltest. ", "fr": "YouTube, Twitch et votre playlist sont hors de la liste Eagle et peuvent montrer des contenus pour adultes. Parents, surveillez les enfants. Les actualités sur l’accueil sont désactivées sauf activation dans les Réglages. ", "es": "YouTube, Twitch y tu lista están fuera de la lista de Eagle y pueden mostrar contenido para adultos. Padres, supervisad a los niños. Las noticias en inicio están apagadas hasta activarlas en Ajustes. ", "tr": "YouTube, Twitch ve kendi listen Eagle listesinin dışındadır ve yetişkin içeriği gösterebilir. Ebeveynler, çocukları gözetin. Ana ekran haberleri Ayarlar’dan açmadıkça kapalıdır. ", "ar": "يوتيوب وتويتش وقائمتك خارج قائمة Eagle وقد تعرض محتوى للبالغين. على الوالدين مراقبة الأطفال. أخبار الشاشة الرئيسية متوقفة ما لم تشغّلها في الإعدادات. ", "ru": "YouTube, Twitch и ваш плейлист вне списка Eagle и могут показывать контент для взрослых. Родители, присматривайте за детьми. Новости на главном экране выключены, пока не включите в Настройках. ", "ro": "YouTube, Twitch și lista ta sunt în afara listei Eagle și pot arăta conținut pentru adulți. Părinți, supravegheați copiii. Știrile pe ecranul principal sunt oprite până le pornești în Setări. ", "uk": "YouTube, Twitch і ваш плейлист поза списком Eagle і можуть показувати контент для дорослих. Батьки, наглядайте за дітьми. Новини на головному екрані вимкнено, доки не увімкнете в Налаштуваннях. ", "be": "YouTube, Twitch і ваш плэйліст па-за спісам Eagle і могуць паказваць кантэнт для дарослых. Бацькі, наглядайце за дзецьмі. Навіны на галоўным экране выключаны, пакуль не ўключыце ў Наладах. ", "zh": "YouTube、Twitch 和您自己的播放列表不在 Eagle 列表内，可能显示成人内容。家长请看护儿童。主屏幕新闻默认关闭，可在设置中打开。 ", "ja": "YouTube、Twitch、あなたのプレイリストは Eagle のリスト外で、成人向け内容が表示される場合があります。保護者はお子様を見守ってください。ホーム画面のニュースは設定でオンにするまでオフです。 ", "hi": "YouTube, Twitch और आपकी प्लेलिस्ट Eagle की सूची से बाहर हैं और वयस्क सामग्री दिखा सकते हैं। माता-पिता बच्चों पर ध्यान दें। होम स्क्रीन समाचार सेटिंग्स में चालू करने तक बंद है। ", "pt": "YouTube, Twitch e a sua playlist estão fora da lista Eagle e podem mostrar conteúdo para adultos. Pais, supervisionem as crianças. As notícias no ecrã inicial estão desligadas até as ligar nas Definições. ", "pl": "YouTube, Twitch i Twoja playlista są poza listą Eagle i mogą pokazywać treści dla dorosłych. Rodzice, pilnujcie dzieci. Wiadomości na ekranie głównym są wyłączone do włączenia w Ustawieniach. ", "ur": "YouTube، Twitch اور آپ کی پلے لسٹ Eagle کی فہرست سے باہر ہیں اور بالغ مواد دکھا سکتے ہیں۔ والدین بچوں کی نگرانی کریں۔ ہوم اسکرین خبریں سیٹنگز میں چالو کرنے تک بند ہیں۔ ", "sr": "YouTube, Twitch i tvoja lista su van Eagle liste i mogu prikazati sadržaj za odrasle. Roditelji, nadgledajte decu. Vesti na početnom ekranu su isključene dok ih ne uključiš u Podešavanjima. "}[lang]||"YouTube, Twitch and your own playlist are outside Eagle’s list and may show adult material. Parents, please supervise children. Home-screen news is off unless you turn it on in Settings. ");var _np=({"en":"Radio song titles are read through Eagle TV while you listen and are not stored. ","sq":"Titujt e këngëve në radio lexohen përmes Eagle TV ndërsa dëgjon dhe nuk ruhen. ","it":"I titoli delle canzoni radio vengono letti tramite Eagle TV mentre ascolti e non vengono salvati. ","de":"Radiosongtitel werden beim Hören über Eagle TV gelesen und nicht gespeichert. ","fr":"Les titres des chansons radio sont lus via Eagle TV pendant l'écoute et ne sont pas conservés. ","es":"Los títulos de canciones de radio se leen a través de Eagle TV mientras escuchas y no se guardan. ","tr":"Radyo şarkı başlıkları dinlerken Eagle TV üzerinden okunur ve saklanmaz. ","ar":"تُقرأ عناوين أغاني الراديو عبر Eagle TV أثناء الاستماع ولا تُحفظ. ","ru":"Названия песен на радио читаются через Eagle TV во время прослушивания и не сохраняются. ","ro":"Titlurile melodiilor radio sunt citite prin Eagle TV în timp ce asculți și nu sunt salvate. ","uk":"Назви пісень на радіо читаються через Eagle TV під час прослуховування і не зберігаються. ","be":"Назвы песень на радыё чытаюцца праз Eagle TV падчас праслухоўвання і не захоўваюцца. ","zh":"收听时，电台歌曲标题会通过 Eagle TV 读取，不会保存。","ja":"ラジオの曲名は再生中に Eagle TV 経由で読み取られ、保存されません。","hi":"रेडियो गीतों के शीर्षक सुनते समय Eagle TV के माध्यम से पढ़े जाते हैं और सहेजे नहीं जाते। ","pt":"Os títulos das músicas de rádio são lidos através do Eagle TV enquanto ouve e não são guardados. ","pl":"Tytuły piosenek radiowych są odczytywane przez Eagle TV podczas słuchania i nie są zapisywane. ","ur":"ریڈیو گانوں کے عنوان سنتے وقت Eagle TV کے ذریعے پڑھے جاتے ہیں اور محفوظ نہیں کیے جاتے۔ ","sr":"Naslovi radio pesama čitaju se preko Eagle TV dok slušaš i ne čuvaju se. "}[lang]||"Radio song titles are read through Eagle TV while you listen and are not stored. ");var _gd=(window.__eagleGreenDotAbout&&(window.__eagleGreenDotAbout[lang]||window.__eagleGreenDotAbout.en))||'';if(about&&about.textContent!==d.footer+(ABOUT[lang]||ABOUT.en)+_child+_np+_gd+(d.adsNote||''))about.textContent=d.footer+(ABOUT[lang]||ABOUT.en)+_child+_np+_gd+(d.adsNote||'');
  var sc=byId("settingsShortcutsText");
  if(sc&&sc.textContent!==d.shortcuts)sc.textContent=d.shortcuts;
  var tp=byId("themePicker");if(tp&&tp.firstChild&&tp.firstChild.textContent!==d.theme)tp.firstChild.textContent=d.theme;

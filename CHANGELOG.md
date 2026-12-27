@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 📻 On now / Now playing (Ed/Claude, 2026-12-27, build 274):
+  radio footer shows one small line under the station name.
+  Guide schedule wins ("On now: Paul Brand · until 12:00" for
+  LBC, talkSPORT, BBC Radio 1Xtra and other radio in the 24
+  country guide files — builder now matches radio entries too,
+  stricter than TV so a TV channel never lends its schedule to
+  a same-named station). Otherwise the stream's own song text
+  ("Now playing: …", read by a small Cloudflare function with
+  an Eagle-playlist allowlist, junk/ad-marker filtering and a
+  64 KB cap; ~45% of Albanian/Kosovo radio sends a real song).
+  No data = line hidden completely, stations look as before.
+  Polls every 30s only while playing; late replies from a
+  previous station are ignored. Labels in 19 languages;
+  About explains song titles pass through Eagle and are not
+  stored. Misfiled Brazilian "93 FM" removed from Radio
+  Albania (verified live: Rádio 93 FM 93.1, Portuguese titles).
+
 - 🏠 Home black screen fixed (Ed, 2026-12-27, build 273):
   after playing a channel, tapping Home could leave a
   black screen instead of the cosy standby picture.

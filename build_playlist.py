@@ -291,6 +291,38 @@ EPG_GROUPS = {  # playlist group -> guide code (Kosovo rides on Albania)
     "Switzerland": "ch",
     "Canada": "ca",
 }
+# Radio groups whose country guide file also carries radio schedules
+# (build 274, Ed/Claude 2026-12-27): the same Open-EPG files used for
+# the TV guide contain e.g. LBC.uk, TalkSport.uk and BBCRadio1Xtra.uk
+# with today's real listings. Albanian/Kosovo radio publishes no
+# schedule in any free guide (the Albania file is TV-only), so those
+# stations stay honestly blank for "On now" and rely on the stream's
+# own now-playing song text instead. No hand-typed timetables.
+EPG_RADIO_GROUPS = {
+    "📻 Radio Albania": "al",
+    "📻 Radio Kosovo": "xk",
+    "📻 Radio Italy": "it",
+    "📻 Radio UK": "gb",
+    "📻 Radio Montenegro": "me",
+    "📻 Radio Germany": "de",
+    "📻 Radio France": "fr",
+    "📻 Radio Spain": "es",
+    "📻 Radio Portugal": "pt",
+    "📻 Radio The Netherlands": "nl",
+    "📻 Radio Poland": "pl",
+    "📻 Radio USA": "us",
+    "📻 Radio Romania": "ro",
+    "📻 Radio Serbia": "rs",
+    "📻 Radio Greece": "gr",
+    "📻 Radio Bulgaria": "bg",
+    "📻 Radio Croatia": "hr",
+    "📻 Radio Hungary": "hu",
+    "📻 Radio Sweden": "se",
+    "📻 Radio Belgium": "be",
+    "📻 Radio Austria": "at",
+    "📻 Radio Switzerland": "ch",
+    "📻 Radio Canada": "ca",
+}
 EPG_GROUP_SOURCE = {code: code for code in EPG_GROUPS.values()}
 EPG_GROUP_SOURCE["xk"] = "al"  # Kosovo rides on the Albania guide file
 # Matched-channel floors: below these a guide is treated as collapsed.
@@ -502,6 +534,16 @@ def is_blocked(name, group="", urls=()):
     if (group or "").strip().lower() == "📻 radio uganda" and \
             "talksport" in re.sub(r"[^a-z]", "", (name or "").lower()):
         return True
+    # Misfiled 93 FM (build 274): Radio Browser lists a Brazilian
+    # station (icy-name "Rádio 93 FM 93.1 MHz", Portuguese song
+    # titles) under Radio Albania. Verified live 2026-12-27.
+    # Block that exact stream in that group only; a genuine
+    # Albanian 93 FM on another stream could still be added.
+    if (group or "").strip().lower() == "📻 radio albania" and \
+            compact_name == "93fm":
+        _urls = (urls,) if isinstance(urls, str) else tuple(urls or ())
+        if any("stream.zeno.fm/nxlpc8voddftv" in (u or "") for u in _urls):
+            return True
     text = f"{group} {name}"
     if (
         BLOCKED.search(text)
@@ -2772,7 +2814,7 @@ def fetch_epg_bytes(url):
 
 
 def index_xmltv(xml_bytes, window_start, window_end):
-    """Return (slots_by_id, ids_by_norm_name, ids_by_stem)."""
+    """Return (slots_by_id, ids_by_norm_name, ids_by_stem, names_by_id)."""
     root = ET.fromstring(xml_bytes)
     names_by_id = {}
     for channel in root.findall("channel"):
@@ -2819,12 +2861,46 @@ def index_xmltv(xml_bytes, window_start, window_end):
         stem = re.sub(r"\.[a-z]{2,3}$", "", cid)
         if stem and stem != cid:
             ids_by_stem.setdefault(stem, set()).add(cid)
-    return slots_by_id, ids_by_name, ids_by_stem
+    return slots_by_id, ids_by_name, ids_by_stem, names_by_id
 
 
-def match_epg_slots(entry, index):
-    """Exact stripped tvg-id, then unique stem, then unique cleaned name."""
-    slots_by_id, ids_by_name, ids_by_stem = index
+# Curated radio guide ids (build 274): stations Ed asked for by name,
+# verified in the UK guide file 2026-12-27. Keyed by cleaned name so
+# the curated EXTRA_RADIO_STATIONS entries (eagle.* tvg-ids) match.
+EPG_RADIO_CURATED = {
+    "lbc": "lbc.uk",
+    "talksport": "talksport.uk",
+    "bbcradio1xtra": "bbcradio1xtra.uk",
+}
+# Guide entries that are plainly TV must never lend their schedule to a
+# radio station that happens to share a name (e.g. MyMusic.al TV is
+# not My Music Radio; Gold.al TV is not Top Gold Radio).
+_EPG_TVISH = re.compile(
+    r"(?i)(?:\btv\b|television|cinema|movies?|films?|channel)")
+
+
+def match_epg_slots(entry, index, radio=False):
+    """Exact stripped tvg-id, then unique stem, then unique cleaned name.
+
+    Radio (build 274) is stricter: curated ids first, then a unique
+    cleaned-name match whose guide entry is not plainly a TV channel.
+    A wrong schedule is worse than a blank line."""
+    slots_by_id, ids_by_name, ids_by_stem, names_by_id = index
+    if radio:
+        norm = epg_norm_name(entry.name)
+        curated = EPG_RADIO_CURATED.get(norm)
+        if curated and curated in slots_by_id:
+            return norm, slots_by_id[curated]
+        if len(norm) < 3:
+            return None, None
+        candidates = ids_by_name.get(norm, set())
+        if len(candidates) != 1:
+            return None, None
+        cid = next(iter(candidates))
+        display = " ".join(names_by_id.get(cid, []))
+        if _EPG_TVISH.search(cid) or _EPG_TVISH.search(display):
+            return None, None
+        return norm, slots_by_id[cid]
     attrs = dict(ATTR_RE.findall(entry.text.splitlines()[0])) if entry.text else {}
     tvg_id = epg_strip_feed(attrs.get("tvg-id", ""))
     if tvg_id and tvg_id in slots_by_id:
@@ -2878,7 +2954,7 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
     window_end = now + timedelta(hours=26)  # ~28h of schedule from build
     by_group = {}
     for entry in entries:
-        code = EPG_GROUPS.get(entry.group)
+        code = EPG_GROUPS.get(entry.group) or EPG_RADIO_GROUPS.get(entry.group)
         if code:
             by_group.setdefault(code, []).append(entry)
     # Fetch/index the needed sources in parallel (bounded: some country
@@ -2912,7 +2988,9 @@ def update_epg(base_dir, entries, epg_fetcher=fetch_epg_bytes, now=None):
             guide = {}
             matched = 0
             for entry in group_entries:
-                key, slots = match_epg_slots(entry, indexes[source])
+                key, slots = match_epg_slots(
+                    entry, indexes[source],
+                    radio=entry.group in EPG_RADIO_GROUPS)
                 if key and slots:
                     guide[key] = slots
                     matched += 1
