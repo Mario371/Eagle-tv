@@ -3000,6 +3000,63 @@ def _news_time(value):
             pass
     return ""
 
+
+# 📰 Gentle standby filter (build 264, Claude/Ed): sexual violence,
+# child abuse, suicide/self-harm and graphic violence are flagged
+# gentle=False — skipped on the home-screen standby cycle and its
+# Listen presenter, kept complete in Teletext (a deliberate press).
+# War/killed/dead/attack stay, or normal news disappears. Lists are
+# phrases/stems (* = any ending) per language; English also checked
+# in every shard. Drafted translations, not native-verified.
+GENTLE_TERMS = {
+ "en": ["rape","raped","rapist","sexual abuse","sexual assault","sexual violence","child abuse","child sexual","paedophil*","pedophil*","grooming","suicide","self-harm","self harm","behead*","dismember*","tortur*","massacre*","mutilat*","active shooter"],
+ "sq": ["përdhun*","abuzim seksual","abuzim i fëmijëve","abuzimi i fëmijëve","pedofil*","vetëvras*","vetëdëmt*","prerje koke","tortur*","masakr*"],
+ "it": ["stupr*","violenza sessuale","abusi sessuali","abuso sessuale","abusi sui minori","pedofil*","suicid*","autolesion*","decapit*","tortur*","massacr*"],
+ "de": ["vergewaltig*","kindesmissbrauch","missbrauch von kindern","sexueller missbrauch","sexuelle gewalt","pädophil*","suizid","selbstmord","selbstverletz*","enthaupt*","folter*","massaker"],
+ "fr": ["viol","violée","violées","agression sexuelle","abus sexuel","abus sur mineur","pédophil*","suicid*","automutil*","décapit*","tortur*","massacre"],
+ "es": ["violación","violada","violadas","violado","agresión sexual","abuso sexual","abuso infantil","pederast*","pedófil*","suicid*","autolesion*","decapit*","descuartiz*","tortur*","masacre"],
+ "tr": ["tecavüz","cinsel istismar","cinsel saldırı","çocuk istismarı","pedofil*","intihar","kendine zarar","kafa kesme","işkence","katliam"],
+ "ar": ["اغتصاب","اعتداء جنسي","عنف جنسي","إساءة للأطفال","اعتداء على الأطفال","انتحار","إيذاء النفس","قطع رأس","تعذيب","مجزرة"],
+ "ru": ["изнасилован*","сексуальное насилие","сексуального насилия","жестокое обращение с детьми","педофил*","самоубийств*","самоповрежд*","обезглавл*","пытк*","резня"],
+ "ro": ["viol","agresiune sexuală","abuz sexual","abuz asupra copiilor","pedofil*","sinucid*","automutil*","decapit*","tortur*","masacr*"],
+ "uk": ["зґвалтуван*","сексуальне насильство","сексуального насильства","жорстоке поводження з дітьми","педофіл*","самогубств*","самоушкодж*","обезголовл*","катуван*","різанина"],
+ "be": ["згвалтаван*","сэксуальны гвалт","жорсткае абыходжанне з дзецьмі","педафіл*","самагубств*","самапашкодж*","абезгалоўл*","катаван*","разня"],
+ "zh": ["强奸","性侵犯","性虐待","虐待儿童","儿童性","恋童癖","自杀","自残","斩首","酷刑","屠杀"],
+ "ja": ["強姦","レイプ","性的虐待","性的暴行","児童虐待","小児性愛","自殺","自傷","斬首","拷問","虐殺"],
+ "hi": ["बलात्कार","यौन शोषण","यौन हिंसा","बाल शोषण","पीडोफाइल","आत्महत्या","आत्म-हानि","सिर कलम","यातना","नरसंहार"],
+ "pt": ["estupr*","abuso sexual","violência sexual","abuso infantil","pedófil*","suicíd*","automutil*","decapit*","esquartej*","tortur*","massacre"],
+ "pl": ["zgwałc*","przemoc seksualna","wykorzystywanie seksualne","krzywdzenie dzieci","pedofil*","samobój*","samookalecz*","dekapitac*","tortur*","masakr*"],
+ "ur": ["عصمت دری","جنسی زیادتی","جنسی تشدد","بچوں سے زیادتی","خودکشی","خود کو نقصان","سر قلم","اذیت","قتل عام"],
+ "sr": ["silovanj*","seksualno zlostavljanje","zlostavljanje dece","pedofil*","samoubistv*","samopovređivanj*","odrubljivanje glave","mučenj*","masakr*"],
+}
+def _gentle_norm(text):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(text or "").lower())
+    return "".join(c for c in t if not unicodedata.combining(c))
+def gentle_ok(title, summary, lang="en"):
+    """False when a story is too distressing for the home screen."""
+    text = _gentle_norm(f"{title} {summary}")
+    terms = list(GENTLE_TERMS.get(lang) or []) + list(GENTLE_TERMS["en"])
+    for term in terms:
+        t = _gentle_norm(term)
+        if t.endswith("*"):
+            if re.search(r"(?<!\w)" + re.escape(t[:-1]), text):
+                return False
+        elif " " in t or not t.isascii():
+            if t in text:
+                return False
+        elif re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", text):
+            return False
+    return True
+def flag_gentle_pages(pages, lang="en"):
+    flagged = 0
+    for page in (pages or {}).values():
+        for item in (page.get("items") or []):
+            ok = gentle_ok(item.get("title"), item.get("summary"), lang)
+            item["gentle"] = ok
+            flagged += 0 if ok else 1
+    return flagged
+
 def parse_news_feed(xml_bytes, source, limit=8):
     root = ET.fromstring(xml_bytes)
     items = []
@@ -3274,6 +3331,7 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
                 payload.setdefault("pages", {}).update(sections)
                 if football:
                     payload["pages"]["112"] = {"title": "Football", "matches": football}
+                flag_gentle_pages(payload["pages"], "en")
                 payload["pages"] = dict(sorted(payload["pages"].items()))
                 rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
                 if len(rendered.encode()) <= NEWS_MAX_BYTES:
@@ -3291,6 +3349,8 @@ def update_news(base_dir, news_fetcher=fetch_news_bytes, now=None):
     pages.update(sections)
     if football:
         pages["112"] = {"title": "Football", "matches": football}
+    flagged = flag_gentle_pages(pages, "en")
+    print(f"News gentle filter: {flagged} flagged for standby skip (Teletext complete)")
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -3729,6 +3789,8 @@ def update_news_lang(base_dir, lang, news_fetcher=fetch_news_bytes, now=None):
     mixed.sort(key=lambda i: i.get("time") or "", reverse=True)
     pages["101"] = {"title": spec["world"], "items": mixed[:10]}
     pages.update(sections)
+    flagged = flag_gentle_pages(pages, lang)
+    print(f"News {lang} gentle filter: {flagged} flagged")
     payload = {"updated": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                "lang": lang, "pages": dict(sorted(pages.items()))}
     rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

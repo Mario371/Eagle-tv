@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 📰 News safety + Claude final check (Ed, 2026-12-27, build
+  264): home-screen news is OFF for everybody by default —
+  Settings switch "News on home screen" turns it on, remembered
+  per device; Teletext stays complete when pressed for. Builder
+  flags sexual-violence/child-abuse/suicide/graphic stories in
+  all 19 languages (headline + summary) and standby/Listen skip
+  them; war/killed/dead/attack stay. About/Eagle Info now say
+  YouTube/Twitch/own playlist are outside Eagle's list and may
+  show adult material. Star and radio-control labels in 19
+  languages with channel names; channel cards no longer nest a
+  button inside a button role. "Live" tab renamed "YouTube",
+  P101 removed from the home screen (Teletext pages keep their
+  numbers), plainer broken-channel wording, and the festive
+  header's small lines are bigger.
+
 - 🔇 Gold mute icon (Ed, 2026-12-27, build 263, Claude
   advice): the Mute button's emoji is replaced by Claude's
   drawn gold speaker-with-X — same on every phone and TV,
