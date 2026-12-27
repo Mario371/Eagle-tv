@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Build 275 fix: LBC guide lookup now resolves curated
+  eagle.* ids and lbc/talksport/1xtra aliases, guide fetch is
+  cache-busted per 3-hour rebuild, LBC slogan prefix is stripped
+  from stream text, and the radio line wraps instead of
+  truncating mid-word.
+
 - 📻 On now / Now playing (Ed/Claude, 2026-12-27, build 274):
   radio footer shows one small line under the station name.
   Guide schedule wins ("On now: Paul Brand · until 12:00" for

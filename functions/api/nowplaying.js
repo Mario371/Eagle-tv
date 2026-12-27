@@ -131,6 +131,8 @@ function cleanTitle(raw) {
   if (/^[_.\-–—|·•*\s]+$/.test(t)) return null;
   if (/^(unknown|untitled|no\s+title|stream\s*title|now\s+playing|live|radio)$/i.test(t)) return null;
   if (/best\s+shows|shows\s+of\s+the\s+week|listen\s+live|your\s+.*\bradio\b/i.test(t)) return null;
+  t = t.replace(/^leading britain'?s conversation\s*[-–—|:]\s*/i, '').trim();
+  if (t.length < 3) return null;
   return t;
 }
 async function fetchTitle(url) {
