@@ -2051,12 +2051,12 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             stats["health_proven"] += 1
         else:
             stats["health_geo"] += 1
-            if nocors_today:
-                stats["health_nocors"] += 1
+        if nocors_today and not badge:
+            stats["health_nocors"] += 1
         if badge:
             stats[f"verified_{entry.group}"] += 1
         result.append(_with_streams(entry, ordered,
-            verified=badge or ("nocors" if nocors_today and not proven else False)))
+            verified=badge or ("nocors" if nocors_today else False)))  # grace no-CORS still hides
     stats["health_verified_total"] = sum(
         1 for entry in result if entry.verified)
     print(f"Health check: probed {stats['health_probed']} entries, "
