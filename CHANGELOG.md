@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🚫 Pluto TV via the jmp2.uk redirector blocked in the
+  builder's FAST filter (Ed, 2026-12-27): ~960
+  jmp2.uk/plu- channels removed, same policy as pluto.tv
+  (FAST-app streams, no usable CORS for Eagle). Scoped
+  to the /plu- path only, so non-Pluto channels that
+  merely had a Pluto copy as backup (Love Nature,
+  Euronews English) keep their real stream and logo.
+
 - 📻 LBC News and Hot Hits UK added to Radio UK (Ed,
   2026-12-27, approved exception to the feature freeze):
   LBC News is Global's rolling-news station, separate

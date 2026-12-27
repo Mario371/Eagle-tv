@@ -758,6 +758,20 @@ def classify_clean_stream(url, block=None):
         return None  # valid_stream_url() handles invalid URLs separately
     if _host_matches(parsed.hostname, FAST_SCRAPER_HOSTS):
         return "fast-host"
+    # Pluto via the jmp2.uk redirector (Ed, 2026-12-27):
+    # iptv-org lists ~960 Pluto TV channels as
+    # jmp2.uk/plu-<id>.m3u8, which redirects to Pluto's own
+    # CDN (no usable CORS for Eagle's origin — the build
+    # 253 sample). Same FAST-scraper policy as pluto.tv
+    # above, scoped to the /plu- path only: jmp2.uk also
+    # carries other platforms' redirects (e.g. /stvp- for
+    # Samsung TV Plus), and a non-Pluto channel that merely
+    # has a Pluto copy as a duplicate (Love Nature,
+    # Euronews English) keeps its real stream and logo —
+    # only the Pluto copy/backup is dropped.
+    if _host_matches(parsed.hostname, ("jmp2.uk",)) and \
+            parsed.path.lower().startswith("/plu-"):
+        return "fast-host"
     if parsed.username or parsed.password:
         return "tokenized"  # embedded credentials
     if _JWT_RE.search(f"{parsed.path}?{parsed.query}"):
