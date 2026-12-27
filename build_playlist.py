@@ -242,6 +242,13 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 Capital Anthems",
      "url": "https://media-ssl.musicradio.com/CapitalAnthemsMP3",
      "category": "pop"},
+    # Big Hits Radio (Ed, 2026-12-27, same approved freeze
+    # exception): UK oldies/pop online station, pasted by
+    # Ed. MP3 128 kbps, CORS *, token-free, checked live
+    # 2026-12-27. Not in the published playlist.
+    {"group": "📻 Radio UK", "name": "📻 Big Hits Radio",
+     "url": "https://listen2.streamaudio.co/stream/bighitsradiouk",
+     "category": "oldies"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the

@@ -23,7 +23,9 @@
   evening. Capital UK and Capital Anthems added to
   Radio UK (Pop & Hits folder, Global MP3 128 kbps,
   CORS *); the misfiled Capital Anthems copy under
-  Radio Mexico is blocked. All checked live 2026-12-27.
+  Radio Mexico is blocked. Big Hits Radio added to
+  Radio UK (Oldies & Classics folder, MP3 128 kbps,
+  CORS *) the same evening. All checked live 2026-12-27.
 
 - 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
   Pri Radio added (Ed, 2026-12-27, approved exception
