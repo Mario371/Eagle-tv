@@ -859,7 +859,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
   <div id="newsBody"><div id="newsMsg">Loading headlines…</div><div id="newsContent"></div></div>
   <div id="newsFoot"></div>
 </aside>
-<footer><span id="settingsAboutText">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads. © 2026 Eagle TV. Free to watch — please do not copy or resell Eagle TV. No adult channels. Parents, please supervise children — normal channels may show late-night films. A green dot means the channel is verified working.</span><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to green-dot channels (verified working); All zaps through every channel. Search, roulette and number jump always reach everything.">Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option><option value="glass">Liquid Glass</option></select></label><div id="settingsShortcutsText" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
+<footer><span id="settingsAboutText">Eagle TV is a player for free public streams. Channels stream from the broadcasters. Playlist updates daily. Eagle TV has no ads. YouTube and Twitch play in their own players, which may show their own ads. © 2026 Eagle TV. Free to watch — please do not copy or resell Eagle TV. No adult channels. Parents, please supervise children — normal channels may show late-night films. A green dot means the channel is verified working.</span><button id="zapModeBtn" type="button" aria-pressed="true" title="Channel zap: Stable sticks to green-dot channels (verified working); All zaps through every channel. Search, roulette and number jump always reach everything.">Zap: Stable</button><button id="hideFailedBtn" type="button" aria-pressed="true" title="Hide channels that failed to play on this device. Proven-dead channels are also hidden in the daily update until they recover.">🙈 Hide failed: On</button><button id="countryOnlyBtn" type="button" aria-pressed="false" title="Country-only channels are alive but may only play in their own country (no green dot). By default Eagle shows them only when that country matches this device's timezone. Turn this on to show them all.">🌍 Show country-only channels: Off</button><button id="resetMarksBtn" type="button" title="Clear 'Didn't play' marks on this device only. Favourites, recently watched, pinned countries and settings are kept.">↺ Reset channel marks</button><span id="resetMarksMsg" aria-live="polite"></span><label id="themePicker">🎨 Theme <select id="themeSel" aria-label="Eagle TV theme"><option value="classic">Classic Gold</option><option value="system">System (auto light/dark)</option><option value="daylight">Daylight Studio</option><option value="adriatic">Adriatic Dusk</option><option value="velvet">Velvet Opera</option><option value="contrast">High-Contrast</option><option value="synthwave">Synthwave</option><option value="midnight">Midnight Cinema</option><option value="retro">Retro Broadcast</option><option value="teletext">Teletext</option><option value="nordic">Nordic Fog</option><option value="phosphor">Phosphor Night</option><option value="glass">Liquid Glass</option></select></label><div id="settingsShortcutsText" style="margin-top:8px;opacity:.75;font-size:.85em">⌨️ Shortcuts: Arrow keys move · Enter play · <b>Channel ↑/↓</b> zap · <b>0–9</b> channel number in current country (Enter jump, Esc cancel) · <b>B</b> last channel · <b>F</b> favourite · <b>S</b> search · <b>Space</b> play/pause · <b>M</b> mute · <b>D</b> Cinema · <b>U</b> clock local/UTC · <b>R</b> roulette · <b>I</b> signal info · <b>G</b> TV guide · <b>T</b> News · Esc back</div></footer>
 <script>
 /* 🎨 Theme picker: quiet footer control, remembered on this device. */
 (function(){
@@ -1064,7 +1064,7 @@ function isBlocked(ch){if(!ch)return false;const t=blockedMap[shareIdOf(ch)];ret
    M3U for IPTV apps, and in favourites/recent/own playlist. */
 function hasHttpsStream(ch){return allStreamsOf(ch).some(u=>/^https:\/\//i.test(u));}
 function isHttpOnly(ch){try{return location.protocol==='https:'&&!!ch&&!ch.youtube&&!ch.twitch&&!hasHttpsStream(ch);}catch(e){return false;}}
-function isUnavailable(ch){return isDead(ch)||isBlocked(ch)||isHttpOnly(ch);}
+function isUnavailable(ch){return isDead(ch)||isBlocked(ch)||isHttpOnly(ch)||isCountryOnlyHidden(ch);}
 // ✅ Verified tier: builder health-probes priority channels daily
 // and every other channel on a rotating sweep (build 248), tags
 // live-HTTPS ones (eagle-verified), and a channel that plays
@@ -1340,6 +1340,71 @@ function flagFor(group){
   if(!code)return "";
   return [...code].map(ch=>String.fromCodePoint(0x1F1E6+ch.charCodeAt(0)-65)).join("");
 }
+
+/* 🌍 Build 252 (Ed): hide country-only channels that don't work
+   here, keep the ones that work in the viewer's country.
+   Geo-alive channels (alive, 403/451 from the daily probe, no
+   green dot) may only play at home, so in the UK they just load
+   for nothing. By default they show only when the channel's
+   country matches the viewer's likely country from the device
+   timezone (Intl timeZone -> country, no GPS/location/IP),
+   falling back to the device language region, then the
+   language's home country. Unknown viewer country hides them.
+   Settings switch "Show country-only channels" (per device)
+   shows them all. Green-dot verified always show; favourites,
+   recent and the viewer's own playlist are never hidden.
+   Hidden from browse, categories, search, guide, zap,
+   roulette, Try-next and number jump. */
+// __GEO_PURE_START__
+const TZ_COUNTRY={"Africa/Abidjan":"CI","Africa/Accra":"GH","Africa/Addis_Ababa":"ET","Africa/Algiers":"DZ","Africa/Asmara":"ER","Africa/Asmera":"ER","Africa/Bamako":"ML","Africa/Bangui":"CF","Africa/Banjul":"GM","Africa/Bissau":"GW","Africa/Blantyre":"MW","Africa/Brazzaville":"CG","Africa/Bujumbura":"BI","Africa/Cairo":"EG","Africa/Casablanca":"MA","Africa/Ceuta":"ES","Africa/Conakry":"GN","Africa/Dakar":"SN","Africa/Dar_es_Salaam":"TZ","Africa/Djibouti":"DJ","Africa/Douala":"CM","Africa/El_Aaiun":"EH","Africa/Freetown":"SL","Africa/Gaborone":"BW","Africa/Harare":"ZW","Africa/Johannesburg":"ZA","Africa/Juba":"SS","Africa/Kampala":"UG","Africa/Khartoum":"SD","Africa/Kigali":"RW","Africa/Kinshasa":"CD","Africa/Lagos":"NG","Africa/Libreville":"GA","Africa/Lome":"TG","Africa/Luanda":"AO","Africa/Lubumbashi":"CD","Africa/Lusaka":"ZM","Africa/Malabo":"GQ","Africa/Maputo":"MZ","Africa/Maseru":"LS","Africa/Mbabane":"SZ","Africa/Mogadishu":"SO","Africa/Monrovia":"LR","Africa/Nairobi":"KE","Africa/Ndjamena":"TD","Africa/Niamey":"NE","Africa/Nouakchott":"MR","Africa/Ouagadougou":"BF","Africa/Porto-Novo":"BJ","Africa/Sao_Tome":"ST","Africa/Tripoli":"LY","Africa/Tunis":"TN","Africa/Windhoek":"NA","America/Adak":"US","America/Anchorage":"US","America/Anguilla":"AI","America/Antigua":"AG","America/Araguaina":"BR","America/Argentina/Buenos_Aires":"AR","America/Argentina/Catamarca":"AR","America/Argentina/Cordoba":"AR","America/Argentina/Jujuy":"AR","America/Argentina/La_Rioja":"AR","America/Argentina/Mendoza":"AR","America/Argentina/Rio_Gallegos":"AR","America/Argentina/Salta":"AR","America/Argentina/San_Juan":"AR","America/Argentina/San_Luis":"AR","America/Argentina/Tucuman":"AR","America/Argentina/Ushuaia":"AR","America/Aruba":"AW","America/Asuncion":"PY","America/Atikokan":"CA","America/Bahia":"BR","America/Bahia_Banderas":"MX","America/Barbados":"BB","America/Belem":"BR","America/Belize":"BZ","America/Blanc-Sablon":"CA","America/Boa_Vista":"BR","America/Bogota":"CO","America/Boise":"US","America/Cambridge_Bay":"CA","America/Campo_Grande":"BR","America/Cancun":"MX","America/Caracas":"VE","America/Cayenne":"GF","America/Cayman":"KY","America/Chicago":"US","America/Chihuahua":"MX","America/Ciudad_Juarez":"MX","America/Costa_Rica":"CR","America/Coyhaique":"CL","America/Creston":"CA","America/Cuiaba":"BR","America/Curacao":"CW","America/Danmarkshavn":"GL","America/Dawson":"CA","America/Dawson_Creek":"CA","America/Denver":"US","America/Detroit":"US","America/Dominica":"DM","America/Edmonton":"CA","America/Eirunepe":"BR","America/El_Salvador":"SV","America/Fort_Nelson":"CA","America/Fortaleza":"BR","America/Glace_Bay":"CA","America/Godthab":"GL","America/Goose_Bay":"CA","America/Grand_Turk":"TC","America/Grenada":"GD","America/Guadeloupe":"GP","America/Guatemala":"GT","America/Guayaquil":"EC","America/Guyana":"GY","America/Halifax":"CA","America/Havana":"CU","America/Hermosillo":"MX","America/Indiana/Indianapolis":"US","America/Indiana/Knox":"US","America/Indiana/Marengo":"US","America/Indiana/Petersburg":"US","America/Indiana/Tell_City":"US","America/Indiana/Vevay":"US","America/Indiana/Vincennes":"US","America/Indiana/Winamac":"US","America/Inuvik":"CA","America/Iqaluit":"CA","America/Jamaica":"JM","America/Juneau":"US","America/Kentucky/Louisville":"US","America/Kentucky/Monticello":"US","America/Kralendijk":"BQ","America/La_Paz":"BO","America/Lima":"PE","America/Los_Angeles":"US","America/Lower_Princes":"SX","America/Maceio":"BR","America/Managua":"NI","America/Manaus":"BR","America/Marigot":"MF","America/Martinique":"MQ","America/Matamoros":"MX","America/Mazatlan":"MX","America/Menominee":"US","America/Merida":"MX","America/Metlakatla":"US","America/Mexico_City":"MX","America/Miquelon":"PM","America/Moncton":"CA","America/Monterrey":"MX","America/Montevideo":"UY","America/Montserrat":"MS","America/Nassau":"BS","America/New_York":"US","America/Nome":"US","America/Noronha":"BR","America/North_Dakota/Beulah":"US","America/North_Dakota/Center":"US","America/North_Dakota/New_Salem":"US","America/Nuuk":"GL","America/Ojinaga":"MX","America/Panama":"PA","America/Paramaribo":"SR","America/Phoenix":"US","America/Port-au-Prince":"HT","America/Port_of_Spain":"TT","America/Porto_Velho":"BR","America/Puerto_Rico":"PR","America/Punta_Arenas":"CL","America/Rankin_Inlet":"CA","America/Recife":"BR","America/Regina":"CA","America/Resolute":"CA","America/Rio_Branco":"BR","America/Santarem":"BR","America/Santiago":"CL","America/Santo_Domingo":"DO","America/Sao_Paulo":"BR","America/Scoresbysund":"GL","America/Sitka":"US","America/St_Barthelemy":"BL","America/St_Johns":"CA","America/St_Kitts":"KN","America/St_Lucia":"LC","America/St_Thomas":"VI","America/St_Vincent":"VC","America/Swift_Current":"CA","America/Tegucigalpa":"HN","America/Thule":"GL","America/Tijuana":"MX","America/Toronto":"CA","America/Tortola":"VG","America/Vancouver":"CA","America/Whitehorse":"CA","America/Winnipeg":"CA","America/Yakutat":"US","Antarctica/Casey":"AQ","Antarctica/Davis":"AQ","Antarctica/DumontDUrville":"AQ","Antarctica/Macquarie":"AU","Antarctica/Mawson":"AQ","Antarctica/McMurdo":"AQ","Antarctica/Palmer":"AQ","Antarctica/Rothera":"AQ","Antarctica/Syowa":"AQ","Antarctica/Troll":"AQ","Antarctica/Vostok":"AQ","Arctic/Longyearbyen":"SJ","Asia/Aden":"YE","Asia/Almaty":"KZ","Asia/Amman":"JO","Asia/Anadyr":"RU","Asia/Aqtau":"KZ","Asia/Aqtobe":"KZ","Asia/Ashgabat":"TM","Asia/Atyrau":"KZ","Asia/Baghdad":"IQ","Asia/Bahrain":"BH","Asia/Baku":"AZ","Asia/Bangkok":"TH","Asia/Barnaul":"RU","Asia/Beirut":"LB","Asia/Bishkek":"KG","Asia/Brunei":"BN","Asia/Calcutta":"IN","Asia/Chita":"RU","Asia/Colombo":"LK","Asia/Damascus":"SY","Asia/Dhaka":"BD","Asia/Dili":"TL","Asia/Dubai":"AE","Asia/Dushanbe":"TJ","Asia/Famagusta":"CY","Asia/Gaza":"PS","Asia/Hebron":"PS","Asia/Ho_Chi_Minh":"VN","Asia/Hong_Kong":"HK","Asia/Hovd":"MN","Asia/Irkutsk":"RU","Asia/Jakarta":"ID","Asia/Jayapura":"ID","Asia/Jerusalem":"IL","Asia/Kabul":"AF","Asia/Kamchatka":"RU","Asia/Karachi":"PK","Asia/Kathmandu":"NP","Asia/Khandyga":"RU","Asia/Kolkata":"IN","Asia/Krasnoyarsk":"RU","Asia/Kuala_Lumpur":"MY","Asia/Kuching":"MY","Asia/Kuwait":"KW","Asia/Macau":"MO","Asia/Magadan":"RU","Asia/Makassar":"ID","Asia/Manila":"PH","Asia/Muscat":"OM","Asia/Nicosia":"CY","Asia/Novokuznetsk":"RU","Asia/Novosibirsk":"RU","Asia/Omsk":"RU","Asia/Oral":"KZ","Asia/Phnom_Penh":"KH","Asia/Pontianak":"ID","Asia/Pyongyang":"KP","Asia/Qatar":"QA","Asia/Qostanay":"KZ","Asia/Qyzylorda":"KZ","Asia/Rangoon":"MM","Asia/Riyadh":"SA","Asia/Saigon":"VN","Asia/Sakhalin":"RU","Asia/Samarkand":"UZ","Asia/Seoul":"KR","Asia/Shanghai":"CN","Asia/Singapore":"SG","Asia/Srednekolymsk":"RU","Asia/Taipei":"TW","Asia/Tashkent":"UZ","Asia/Tbilisi":"GE","Asia/Tehran":"IR","Asia/Tel_Aviv":"IL","Asia/Thimphu":"BT","Asia/Tokyo":"JP","Asia/Tomsk":"RU","Asia/Ulaanbaatar":"MN","Asia/Urumqi":"CN","Asia/Ust-Nera":"RU","Asia/Vientiane":"LA","Asia/Vladivostok":"RU","Asia/Yakutsk":"RU","Asia/Yangon":"MM","Asia/Yekaterinburg":"RU","Asia/Yerevan":"AM","Atlantic/Azores":"PT","Atlantic/Bermuda":"BM","Atlantic/Canary":"ES","Atlantic/Cape_Verde":"CV","Atlantic/Faeroe":"FO","Atlantic/Faroe":"FO","Atlantic/Madeira":"PT","Atlantic/Reykjavik":"IS","Atlantic/South_Georgia":"GS","Atlantic/St_Helena":"SH","Atlantic/Stanley":"FK","Australia/Adelaide":"AU","Australia/Brisbane":"AU","Australia/Broken_Hill":"AU","Australia/Canberra":"AU","Australia/Darwin":"AU","Australia/Eucla":"AU","Australia/Hobart":"AU","Australia/Lindeman":"AU","Australia/Lord_Howe":"AU","Australia/Melbourne":"AU","Australia/Perth":"AU","Australia/Sydney":"AU","Brazil/East":"BR","Canada/Atlantic":"CA","Canada/Central":"CA","Canada/Eastern":"CA","Canada/Mountain":"CA","Canada/Newfoundland":"CA","Canada/Pacific":"CA","Chile/Continental":"CL","Europe/Amsterdam":"NL","Europe/Andorra":"AD","Europe/Astrakhan":"RU","Europe/Athens":"GR","Europe/Belfast":"GB","Europe/Belgrade":"RS","Europe/Berlin":"DE","Europe/Bratislava":"SK","Europe/Brussels":"BE","Europe/Bucharest":"RO","Europe/Budapest":"HU","Europe/Busingen":"DE","Europe/Chisinau":"MD","Europe/Copenhagen":"DK","Europe/Dublin":"IE","Europe/Gibraltar":"GI","Europe/Guernsey":"GG","Europe/Helsinki":"FI","Europe/Isle_of_Man":"IM","Europe/Istanbul":"TR","Europe/Jersey":"JE","Europe/Kaliningrad":"RU","Europe/Kiev":"UA","Europe/Kirov":"RU","Europe/Kyiv":"UA","Europe/Lisbon":"PT","Europe/Ljubljana":"SI","Europe/London":"GB","Europe/Luxembourg":"LU","Europe/Madrid":"ES","Europe/Malta":"MT","Europe/Mariehamn":"AX","Europe/Minsk":"BY","Europe/Monaco":"MC","Europe/Moscow":"RU","Europe/Oslo":"NO","Europe/Paris":"FR","Europe/Podgorica":"ME","Europe/Prague":"CZ","Europe/Riga":"LV","Europe/Rome":"IT","Europe/Samara":"RU","Europe/San_Marino":"SM","Europe/Sarajevo":"BA","Europe/Saratov":"RU","Europe/Simferopol":"UA","Europe/Skopje":"MK","Europe/Sofia":"BG","Europe/Stockholm":"SE","Europe/Tallinn":"EE","Europe/Tirane":"AL","Europe/Ulyanovsk":"RU","Europe/Vaduz":"LI","Europe/Vatican":"VA","Europe/Vienna":"AT","Europe/Vilnius":"LT","Europe/Volgograd":"RU","Europe/Warsaw":"PL","Europe/Zagreb":"HR","Europe/Zurich":"CH","Indian/Antananarivo":"MG","Indian/Chagos":"IO","Indian/Christmas":"CX","Indian/Cocos":"CC","Indian/Comoro":"KM","Indian/Kerguelen":"TF","Indian/Mahe":"SC","Indian/Maldives":"MV","Indian/Mauritius":"MU","Indian/Mayotte":"YT","Indian/Reunion":"RE","Mexico/General":"MX","Pacific/Apia":"WS","Pacific/Auckland":"NZ","Pacific/Bougainville":"PG","Pacific/Chatham":"NZ","Pacific/Chuuk":"FM","Pacific/Easter":"CL","Pacific/Efate":"VU","Pacific/Fakaofo":"TK","Pacific/Fiji":"FJ","Pacific/Funafuti":"TV","Pacific/Galapagos":"EC","Pacific/Gambier":"PF","Pacific/Guadalcanal":"SB","Pacific/Guam":"GU","Pacific/Honolulu":"US","Pacific/Kanton":"KI","Pacific/Kiritimati":"KI","Pacific/Kosrae":"FM","Pacific/Kwajalein":"MH","Pacific/Majuro":"MH","Pacific/Marquesas":"PF","Pacific/Midway":"UM","Pacific/Nauru":"NR","Pacific/Niue":"NU","Pacific/Norfolk":"NF","Pacific/Noumea":"NC","Pacific/Pago_Pago":"AS","Pacific/Palau":"PW","Pacific/Pitcairn":"PN","Pacific/Pohnpei":"FM","Pacific/Ponape":"FM","Pacific/Port_Moresby":"PG","Pacific/Rarotonga":"CK","Pacific/Saipan":"MP","Pacific/Tahiti":"PF","Pacific/Tarawa":"KI","Pacific/Tongatapu":"TO","Pacific/Truk":"FM","Pacific/Wake":"UM","Pacific/Wallis":"WF","US/Alaska":"US","US/Arizona":"US","US/Central":"US","US/Eastern":"US","US/Hawaii":"US","US/Mountain":"US","US/Pacific":"US"};
+function viewerCountryFrom(tz,langs){
+  if(tz&&TZ_COUNTRY[tz])return TZ_COUNTRY[tz];
+  const langHome={ar:"SA",sq:"AL",it:"IT",de:"DE",fr:"FR",es:"ES",tr:"TR",pt:"PT",nl:"NL",pl:"PL",ro:"RO",el:"GR",bg:"BG",hr:"HR",hu:"HU",sv:"SE",da:"DK",nb:"NO",nn:"NO",no:"NO",fi:"FI",cs:"CZ",sk:"SK",sl:"SI",sr:"RS",bs:"BA",mk:"MK",uk:"UA",ru:"RU",be:"BY",zh:"CN",ja:"JP",ko:"KR",hi:"IN",id:"ID",vi:"VN",th:"TH",fa:"IR",ur:"PK",bn:"BD"};
+  for(const raw of (langs||[])){
+    const parts=String(raw||"").split("-").filter(Boolean);
+    if(!parts.length)continue;
+    const region=parts.slice(1).find(x=>/^[A-Za-z]{2}$/.test(x));
+    if(region)return region.toUpperCase();
+    const home=langHome[parts[0].toLowerCase()];
+    if(home)return home;
+  }
+  return null;
+}
+function countryOnlyHiddenFor(verified,channelCountry,viewerCountry,showAll,exempt){
+  if(showAll||exempt||verified)return false;
+  if(!channelCountry)return true;
+  return channelCountry!==viewerCountry;
+}
+// __GEO_PURE_END__
+const LS_COUNTRY_ONLY="eagleTvShowCountryOnly";
+let showCountryOnly=false;try{showCountryOnly=localStorage.getItem(LS_COUNTRY_ONLY)==="1";}catch(e){}
+const VIEWER_COUNTRY=(()=>{try{
+  const tz=(Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||"";
+  const langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+  return viewerCountryFrom(tz,langs);
+}catch(e){return null;}})();
+function channelCountryOf(ch){return FLAG_MAP[normCountry(ch&&ch.grp)]||null;}
+function isCountryOnlyHidden(ch){
+  if(!ch||ch.youtube||ch.twitch)return false;
+  const exempt=ch.source==="user"||ch.grp==="My Channels";
+  return countryOnlyHiddenFor(isVerified(ch),channelCountryOf(ch),VIEWER_COUNTRY,showCountryOnly,exempt);
+}
+const COUNTRY_ONLY_LABEL={en:["🌍 Show country-only channels: Off","🌍 Show country-only channels: On"],sq:["🌍 Shfaq kanalet vetëm për vendin: Jo","🌍 Shfaq kanalet vetëm për vendin: Po"],it:["🌍 Mostra canali solo per il paese: No","🌍 Mostra canali solo per il paese: Sì"],de:["🌍 Nur-im-Land-Kanäle zeigen: Aus","🌍 Nur-im-Land-Kanäle zeigen: Ein"],fr:["🌍 Afficher les chaînes réservées au pays : Non","🌍 Afficher les chaînes réservées au pays : Oui"],es:["🌍 Mostrar canales solo del país: No","🌍 Mostrar canales solo del país: Sí"],tr:["🌍 Yalnızca ülke kanallarını göster: Kapalı","🌍 Yalnızca ülke kanallarını göster: Açık"],ar:["🌍 إظهار قنوات البلد فقط: إيقاف","🌍 إظهار قنوات البلد فقط: تشغيل"],ru:["🌍 Показывать каналы только для страны: Выкл","🌍 Показывать каналы только для страны: Вкл"],ro:["🌍 Arată canalele doar pentru țară: Oprit","🌍 Arată canalele doar pentru țară: Pornit"],uk:["🌍 Показувати канали лише для країни: Вимк","🌍 Показувати канали лише для країни: Увімк"],be:["🌍 Паказваць каналы толькі для краіны: Выкл","🌍 Паказваць каналы толькі для краіны: Укл"],zh:["🌍 显示仅限本国的频道：关","🌍 显示仅限本国的频道：开"],ja:["🌍 国内限定チャンネルを表示：オフ","🌍 国内限定チャンネルを表示：オン"],hi:["🌍 केवल देश के चैनल दिखाएँ: बंद","🌍 केवल देश के चैनल दिखाएँ: चालू"],pt:["🌍 Mostrar canais só do país: Não","🌍 Mostrar canais só do país: Sim"],pl:["🌍 Pokaż kanały tylko dla kraju: Wył.","🌍 Pokaż kanały tylko dla kraju: Wł."],ur:["🌍 صرف ملک کے چینل دکھائیں: بند","🌍 صرف ملک کے چینل دکھائیں: چالو"],sr:["🌍 Prikaži kanale samo za zemlju: Isključeno","🌍 Prikaži kanale samo za zemlju: Uključeno"]};
+function countryOnlySync(lang){
+  const b=document.getElementById('countryOnlyBtn');if(!b)return;
+  const pair=COUNTRY_ONLY_LABEL[lang||window.__eagleLang||"en"]||COUNTRY_ONLY_LABEL.en;
+  b.textContent=pair[showCountryOnly?1:0];
+  b.setAttribute('aria-pressed',showCountryOnly?'true':'false');
+}
+window.__eagleCountryOnlySync=countryOnlySync;
+(function(){const b=document.getElementById('countryOnlyBtn');if(b)b.onclick=()=>{
+  showCountryOnly=!showCountryOnly;
+  try{localStorage.setItem(LS_COUNTRY_ONLY,showCountryOnly?'1':'0');}catch(e){}
+  groupCacheFor=null;groupCache=null;
+  countryOnlySync();render();
+  const msg=document.getElementById('resetMarksMsg');
+  if(msg)msg.textContent=b.textContent;
+};countryOnlySync();})();
 // 🎰 Channel Roulette (R): random TV or radio, avoiding didn't-play marks
 // __ROULETTE_PURE_START__
 function roulettePick(items,current,unavailable,rand){
@@ -2173,6 +2238,7 @@ function channelsByGroup(){
        HTTP-only entries (browser-blocked) stay in the M3U for
        IPTV apps. The viewer's own playlist is never filtered. */
     if(isHttpOnly(c)&&c.source!=='user'&&c.grp!=="My Channels")return;
+    if(isCountryOnlyHidden(c))return;
     if(!map.has(c.grp))map.set(c.grp,[]);map.get(c.grp).push(c);});
   groupCacheFor=channels;groupCache=map;return map;
 }
@@ -2377,6 +2443,7 @@ function renderInner(){
     channels.forEach(c=>{
       if(isRadio(c.grp||"")||c.youtube||c.twitch)return;
       if(!hasHttpsStream(c))return;
+      if(isCountryOnlyHidden(c))return;
       const key=tvThemeOf(c);
       if(key==="movies"){
         const lang=movieLanguageOf(c);
@@ -2418,6 +2485,7 @@ function renderInner(){
     channels.forEach(c=>{
       if(!isRadio(c.grp||""))return;
       if(!hasHttpsStream(c))return;
+      if(isCountryOnlyHidden(c))return;
       const label=radioThemeLabel(radioThemeOf(c));
       if(!radioCatMap.has(label))radioCatMap.set(label,[]);
       radioCatMap.get(label).push(c);
@@ -2508,7 +2576,7 @@ function renderInner(){
     colAppend(det);
     });
   });
-  const anyMatch=!q||channels.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q))||
+  const anyMatch=!q||channels.some(c=>!isCountryOnlyHidden(c)&&(c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q)))||
     favourites.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q))||
     recent.some(c=>c.name.toLowerCase().includes(q)||(c.grp||"").toLowerCase().includes(q));
   if(q&&channels.length&&!anyMatch){
@@ -2528,7 +2596,7 @@ function renderFallback(){
   // render step hit a browser quirk. No share-id/dead-mark dependencies.
   list.innerHTML="";
   const groups=new Map();
-  channels.forEach(c=>{const g=c.grp||"Other";if(!groups.has(g))groups.set(g,[]);groups.get(g).push(c);});
+  channels.forEach(c=>{if(isCountryOnlyHidden(c))return;const g=c.grp||"Other";if(!groups.has(g))groups.set(g,[]);groups.get(g).push(c);});
   const allNames=[...groups.keys()];
   const names=[...orderWithPins(allNames.filter(g=>!g.startsWith("📻"))),
                ...orderWithPins(allNames.filter(g=>g.startsWith("📻")))];
@@ -4096,7 +4164,7 @@ function numJumpCommit(){
     if(msg)msg.textContent='🔢 Channels are still loading — try the number again in a moment.';
     return;
   }
-  const r=numJumpTarget(channels,group,digits);
+  const r=numJumpTarget(channels.filter(c=>!(isHttpOnly(c)&&c.source!=='user'&&c.grp!=="My Channels")&&!isCountryOnlyHidden(c)),group,digits);
   if(!r.ok){
     const label=cleanItemName(r.group||group||'this country');
     numJumpFlash(digits,'No channel '+digits+' in '+label);
@@ -4295,7 +4363,7 @@ function guideRender(groupName,map){
   if(!msg||!grid)return;
   const label=guideCountryLabel(groupName);
   if(title)title.textContent='📺 '+label+' '+guideL10n()[0];
-  const pool=channels.filter(c=>c.grp===groupName&&!isHttpOnly(c));
+  const pool=channels.filter(c=>c.grp===groupName&&!isHttpOnly(c)&&!isCountryOnlyHidden(c));
   const nowMs=Date.now(),winStart=nowMs-30*60*1000,winEnd=nowMs+150*60*1000,span=winEnd-winStart;
   const rows=[];
   pool.forEach((ch,idx)=>{
@@ -5882,6 +5950,7 @@ setText(byId("pipBtn"),d.pip);setText(byId("castBtn"),d.cast);
  Array.prototype.forEach.call(document.querySelectorAll(".verifiedDot"),function(el){var t=window.__eagleVerifiedDotLabel?window.__eagleVerifiedDotLabel(lang):"Verified working";el.title=t;el.setAttribute("aria-label",t);});
  setText(byId("resetMarksBtn"),d.resetMarks);
  var hf=byId("hideFailedBtn");if(hf)setText(hf,hf.getAttribute("aria-pressed")==="true"?d.hideFailedOn:d.hideFailedOff);
+ if(window.__eagleCountryOnlySync)window.__eagleCountryOnlySync(lang);
  var about=byId("settingsAboutText");
  var _gd=(window.__eagleGreenDotAbout&&(window.__eagleGreenDotAbout[lang]||window.__eagleGreenDotAbout.en))||'';if(about&&about.textContent!==d.footer+(ABOUT[lang]||ABOUT.en)+_gd+(d.adsNote||''))about.textContent=d.footer+(ABOUT[lang]||ABOUT.en)+_gd+(d.adsNote||'');
  var sc=byId("settingsShortcutsText");
@@ -7228,7 +7297,7 @@ footer{display:none!important}
     if(el.parentNode!==target)target.appendChild(el);
   }
   function gather(){
-    ['langPicker','themePicker','voicePicker','zapModeBtn','hideFailedBtn','resetMarksBtn','resetMarksMsg','settingsAboutText','settingsShortcutsText'].forEach(move);
+    ['langPicker','themePicker','voicePicker','zapModeBtn','hideFailedBtn','countryOnlyBtn','resetMarksBtn','resetMarksMsg','settingsAboutText','settingsShortcutsText'].forEach(move);
     panel.appendChild(aboutSection);panel.appendChild(statusSection);panel.appendChild(shortcutsSection);
   }
   infoLabels();document.addEventListener('eagle-lang-change',infoLabels);

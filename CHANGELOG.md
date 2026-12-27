@@ -2,6 +2,25 @@
 
 ## Unreleased — feature freeze
 
+- 🌍 Hide country-only channels by country (Ed, 2026-12-27,
+  build 252): geo-alive channels (alive, no green dot, may only
+  play in their own country) no longer load for nothing abroad.
+  By default they show only when the channel's country matches
+  the viewer's likely country from the device timezone
+  (Intl timeZone -> country; no GPS, location or IP lookup),
+  falling back to the device language region, then the
+  language's home country; unknown viewer country hides them.
+  Settings switch "Show country-only channels" (all 19
+  languages, remembered per device) shows them all.
+  Green-dot verified channels always show; favourites, recent
+  and the viewer's own playlist are never hidden. Hidden from
+  browse, categories, search, guide, zap, roulette, Try-next
+  and number jump. Lite gets the same logic (English button).
+  Simulation on the live 9,530 list: Europe/London hides all
+  262 no-dot channels (no UK country-only channels exist, so
+  only green dots show); Europe/Tirane shows Albania's 2
+  (Alpo TV, TV 7 Albania) and hides 260.
+
 - 🟢 Green dot instead of "✓ Verified" (Ed, 2026-12-27, build
   251): verified-working channels now show a small green dot
   beside the channel name instead of the text badge — tidier,
