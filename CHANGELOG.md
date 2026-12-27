@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- ⚙️☰ Settings and More as equal halves (Ed, 2026-12-27,
+  build 260, Claude advice): Settings and More now fill the
+  whole row as two equal halves, edges lined up with the
+  TV/Radio tabs above, same height, pill shape and border,
+  small gap between the rows. Settings gets a proper gear
+  (the old icon looked like brightness) and More gets three
+  lines, which cannot be confused with the share dots. LIVE,
+  Stats and the round share button keep a slim row below the
+  halves while something plays, so the halves never shrink;
+  More-open tools wrap below that, and radio share stays
+  beside the star. Labels unchanged in all 19 languages.
+
 - 🔗 Round share button (Ed, 2026-12-27, build 259, Claude
   advice adapted): the big "Share this channel" pill is gone.
   One round connected-dots share button sits next to the star
