@@ -5258,7 +5258,33 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
    screen until a channel/radio plays. Optional quiet generated
    ambient music, off until tapped — never autoplay audio. */
 #prePlayPoster{pointer-events:auto;touch-action:manipulation}
-#standbyCosy{display:none;width:min(860px,94%);aspect-ratio:16/9;max-height:62vh;border-radius:14px;border:1px solid #232E47;background-size:cover;background-position:center;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#standbyCosy{position:relative;display:none;width:min(860px,94%);aspect-ratio:16/9;max-height:62vh;border-radius:14px;border:1px solid #232E47;background-size:cover;background-position:center;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+/* Build 266 cosy animation overlay (Claude/Ed): calm fire flicker,
+   snow in the window panes and tree-light twinkle inside the
+   picture only — never over text or controls, no shaking.
+   Coordinates are measured fractions of the artwork, placed by
+   cover maths in JS. Reduced-motion and weak-device (lite tier)
+   get the still picture. */
+#cosyFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#cosyFx .cFire{position:absolute;mix-blend-mode:screen}
+#cosyFx .cGlow{position:absolute;left:-55%;right:-55%;top:-30%;bottom:-25%;border-radius:50%;background:radial-gradient(ellipse at 50% 72%,rgba(255,150,40,.30),rgba(255,90,10,.14) 45%,rgba(255,60,0,0) 72%);animation:cosyGlow 3.4s ease-in-out infinite}
+#cosyFx .cFlame{position:absolute;bottom:4%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 100%;background:radial-gradient(ellipse at 50% 82%,rgba(255,230,160,.80),rgba(255,160,50,.50) 42%,rgba(255,80,0,.16) 68%,rgba(255,60,0,0) 82%);filter:blur(2px)}
+#cosyFx .cf1{left:8%;width:34%;height:80%;animation:cosyFlame 1.7s ease-in-out infinite}
+#cosyFx .cf2{left:34%;width:38%;height:98%;animation:cosyFlame 1.45s ease-in-out -.5s infinite}
+#cosyFx .cf3{left:60%;width:32%;height:72%;animation:cosyFlame 2s ease-in-out -1s infinite}
+@keyframes cosyGlow{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:.95;transform:scale(1.04)}}
+@keyframes cosyFlame{0%,100%{transform:scaleY(1) skewX(-1deg);opacity:.72}50%{transform:scaleY(1.05) skewX(1deg);opacity:.92}}
+#cosyFx .cTree{position:absolute;mix-blend-mode:screen}
+#cosyFx .cTw{position:absolute;width:.9%;padding-top:.9%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,246,214,.95),rgba(255,196,92,.50) 38%,rgba(255,150,40,0) 72%);animation:cosyTwinkle 3.2s ease-in-out infinite}
+#cosyFx .cTw.rose{background:radial-gradient(circle,rgba(255,228,220,.95),rgba(255,140,110,.45) 38%,rgba(255,90,60,0) 72%)}
+@keyframes cosyTwinkle{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.82)}50%{opacity:.78;transform:translate(-50%,-50%) scale(1.14)}}
+#cosyFx .cSnow{position:absolute}
+#cosyFx .cPane{position:absolute;overflow:hidden}
+#cosyFx .cFlake{position:absolute;top:-6%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 4px rgba(220,235,255,.8);animation:cosySnowFall linear infinite}
+@keyframes cosySnowFall{0%{top:-6%;opacity:0;transform:translateX(0)}8%{opacity:.92}50%{transform:translateX(-4px)}92%{opacity:.88}100%{top:104%;opacity:0;transform:translateX(3px)}}
+#cosyFx.paused .cGlow,#cosyFx.paused .cFlame,#cosyFx.paused .cTw,#cosyFx.paused .cFlake{animation-play-state:paused}
+html[data-lite="1"] #cosyFx{display:none!important}
+@media(prefers-reduced-motion:reduce){#cosyFx{display:none!important}}
 #standbyCosy svg{width:100%;height:100%;display:block}
 #prePlayPoster.cosyOn{position:relative;inset:auto;justify-content:center;padding:14px 12px 16px;box-sizing:border-box;gap:12px}
 #playerWrap:has(>#prePlayPoster.cosyOn:not(.hide))>video{position:absolute;inset:0;width:100%;height:100%;max-height:none}
@@ -5348,13 +5374,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
      fireplace picture where the news card was + Select a channel,
      nothing else, no sound. Festive season reuses the existing
      radio fireplace scene; after it, a plain cosy-room SVG.
-     Static always — reduced-motion safe by design. */
+     Build 266 adds a calm animation overlay inside the picture
+     (fire/snow/tree in season, fire only on the January room);
+     reduced-motion and weak devices keep the still picture. */
   var cosy=document.createElement('div');cosy.id='standbyCosy';cosy.setAttribute('aria-hidden','true');
+  var cosyFestiveArt=false;
   (function(){
     var now=new Date(),m=now.getMonth(),d=now.getDate();
     var festive=(m===11)||(m===0&&d<=6);
     var wall=document.getElementById('radioWall');
-    if(festive&&wall&&wall.style.backgroundImage){cosy.style.backgroundImage=wall.style.backgroundImage;}
+    if(festive&&wall&&wall.style.backgroundImage){cosy.style.backgroundImage=wall.style.backgroundImage;cosyFestiveArt=true;}
     else{
       cosy.innerHTML='<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
       +'<rect width="800" height="450" fill="#2a2118"/><rect y="330" width="800" height="120" fill="#1d150e"/>'
@@ -5370,6 +5399,81 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     }
   })();
   poster.insertBefore(cosy,box);
+  /* Build 266 cosy animation overlay: same measured artwork
+     fractions as the radio scene (builds 234-235) — fireplace
+     flames x.098/y.345, tree-light points, window panes — placed
+     by cover maths so they stay inside the picture at any crop.
+     January plain room: fire only, on its SVG flames
+     (x400-490, y225-335 of 800x450); no snow, no tree lights.
+     Calm slow motion, never shaking; paused when the cosy
+     standby is not showing or the page is hidden. */
+  var cosyFx=document.createElement('div');cosyFx.id='cosyFx';cosyFx.setAttribute('aria-hidden','true');
+  var cosyFire=document.createElement('div');cosyFire.className='cFire';
+  cosyFire.innerHTML='<div class="cGlow"></div><div class="cFlame cf1"></div><div class="cFlame cf2"></div><div class="cFlame cf3"></div>';
+  cosyFx.appendChild(cosyFire);
+  var cosyTree=null,cosySnow=null;
+  if(cosyFestiveArt){
+    cosyTree=document.createElement('div');cosyTree.className='cTree';
+    [[.605,.05],[.59,.10],[.622,.11],[.572,.16],[.605,.17],[.64,.18],
+     [.555,.23],[.592,.24],[.632,.25],[.66,.27],[.548,.30],[.58,.31],[.62,.32],
+     [.655,.34],[.545,.38],[.578,.39],[.612,.40],[.648,.42],[.558,.45],[.595,.46],
+     [.632,.47]].forEach(function(pt,i){
+      var d=document.createElement('span');
+      d.className='cTw'+(i%6===4?' rose':'');
+      d.style.left=(pt[0]*100)+'%';d.style.top=(pt[1]*100)+'%';
+      d.style.animationDelay=((i*0.53)%3.2).toFixed(2)+'s';
+      d.style.animationDuration=(2.8+(i%5)*0.45).toFixed(2)+'s';
+      cosyTree.appendChild(d);
+    });
+    cosyFx.appendChild(cosyTree);
+    cosySnow=document.createElement('div');cosySnow.className='cSnow';
+    var seed=11;
+    function crnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+    [{x:.497,y:.072,w:.036,h:.205,n:6},
+     {x:.756,y:.050,w:.040,h:.295,n:8},
+     {x:.809,y:.050,w:.086,h:.310,n:12},
+     {x:.909,y:.050,w:.088,h:.320,n:10}].forEach(function(pn){
+      var pane=document.createElement('div');pane.className='cPane';
+      pane.style.left=(pn.x*100)+'%';pane.style.top=(pn.y*100)+'%';
+      pane.style.width=(pn.w*100)+'%';pane.style.height=(pn.h*100)+'%';
+      for(var i=0;i<pn.n;i++){
+        var f=document.createElement('span');f.className='cFlake';
+        var sz=2+crnd()*2.4;
+        f.style.width=(sz/10).toFixed(2)+'em';f.style.height=(sz/10).toFixed(2)+'em';
+        f.style.left=(4+crnd()*90).toFixed(1)+'%';
+        f.style.opacity=(.55+crnd()*.4).toFixed(2);
+        var dur=9+crnd()*6;
+        f.style.animationDuration=dur.toFixed(2)+'s';
+        f.style.animationDelay=(-crnd()*dur).toFixed(2)+'s';
+        pane.appendChild(f);
+      }
+      cosySnow.appendChild(pane);
+    });
+    cosyFx.appendChild(cosySnow);
+  }
+  cosy.appendChild(cosyFx);
+  function placeCosyFx(){
+    var cw=cosy.clientWidth,ch=cosy.clientHeight;
+    if(!cw||!ch)return;
+    var scale=Math.max(cw/16,ch/9),dw=16*scale,dh=9*scale;
+    var ox=(cw-dw)/2,oy=(ch-dh)/2;
+    var fr=cosyFestiveArt?{x:.098,y:.345,w:.088,h:.165}:{x:.475,y:.46,w:.16,h:.31};
+    cosyFire.style.left=(ox+fr.x*dw)+'px';
+    cosyFire.style.top=(oy+fr.y*dh)+'px';
+    cosyFire.style.width=(fr.w*dw)+'px';
+    cosyFire.style.height=(fr.h*dh)+'px';
+    [cosyTree,cosySnow].forEach(function(layer){
+      if(!layer)return;
+      layer.style.left=ox+'px';layer.style.top=oy+'px';
+      layer.style.width=dw+'px';layer.style.height=dh+'px';
+    });
+    if(cosySnow)cosySnow.style.fontSize=Math.max(6,dw/96)+'px';
+    var showing=poster.classList.contains('cosyOn')&&!poster.classList.contains('hide');
+    cosyFx.classList.toggle('paused',!showing||document.hidden);
+  }
+  try{if(window.ResizeObserver)new ResizeObserver(placeCosyFx).observe(cosy);}catch(e){}
+  window.addEventListener('resize',placeCosyFx);
+  document.addEventListener('visibilitychange',placeCosyFx);
   /* Horoscope moves to More (build 264): available with news off.
      Listen/Mute stay in the news card and disappear with it. */
   (function(){
@@ -5390,7 +5494,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(on&&!(v.currentSrc||v.getAttribute('src'))&&!active){
       poster.classList.add('cosyOn');poster.classList.remove('newsOn','hide');poster.removeAttribute('aria-hidden');
     }else if(!on){poster.classList.remove('cosyOn');}
-    syncNowLine();
+    syncNowLine();placeCosyFx();
   }
   /* #now carries loading/error/playing messages too: re-check on
      every text change (and language change via #pppSub) so only
@@ -5756,7 +5860,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!homeOn()){syncCosy();return;}
     if(!loaded||!items.length||active)return;
     if(hasSrc()&&!v.paused&&!v.ended)return;
-    active=true;poster.classList.remove('hide','cosyOn');poster.classList.add('newsOn');syncNowLine();
+    active=true;poster.classList.remove('hide','cosyOn');poster.classList.add('newsOn');syncNowLine();placeCosyFx();
     poster.removeAttribute('aria-hidden');
     render();
     startRotation();
@@ -5767,7 +5871,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
-    poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');syncNowLine();
+    poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');syncNowLine();placeCosyFx();
     poster.setAttribute('aria-hidden','true');
   }
   function load(force){

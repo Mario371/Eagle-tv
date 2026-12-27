@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🔥 Cosy picture comes alive (Ed, 2026-12-27, build 266,
+  Claude advice): the news-off fireplace picture now has a
+  calm animation inside it — fire flicker in the fireplace,
+  snow falling outside the window panes, tree lights gently
+  twinkling, all on the measured spots of the artwork so
+  they stay in the picture at any size. Slow and gentle,
+  never shaking, never over text or controls. Reduced-motion
+  and weak-device viewers keep the still picture, and the
+  plain January room gets the fire only — no snow, no tree
+  lights. Pauses when the picture is not showing.
+
 - 🧹 Duplicate prompt + YouTube tab name (Ed, 2026-12-27,
   build 265): with home-screen news off, "Select a channel"
   showed twice — above the cosy fireplace picture and again
