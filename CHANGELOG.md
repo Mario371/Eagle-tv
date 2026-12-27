@@ -15,7 +15,11 @@
   button inside a button role. "Live" tab renamed "YouTube",
   P101 removed from the home screen (Teletext pages keep their
   numbers), plainer broken-channel wording, and the festive
-  header's small lines are bigger.
+  header's small lines are bigger. News off shows a calm cosy
+  fireplace picture (festive scene in season, plain cosy room
+  after) with Select a channel and nothing else; Horoscope
+  moved to More so it works with news off, Listen/Mute only
+  appear with news.
 
 - 🔇 Gold mute icon (Ed, 2026-12-27, build 263, Claude
   advice): the Mute button's emoji is replaced by Claude's

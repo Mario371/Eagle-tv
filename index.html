@@ -5257,6 +5257,16 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
    screen until a channel/radio plays. Optional quiet generated
    ambient music, off until tapped — never autoplay audio. */
 #prePlayPoster{pointer-events:auto;touch-action:manipulation}
+#standbyCosy{display:none;width:min(860px,94%);aspect-ratio:16/9;max-height:62vh;border-radius:14px;border:1px solid #232E47;background-size:cover;background-position:center;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#standbyCosy svg{width:100%;height:100%;display:block}
+#prePlayPoster.cosyOn{position:relative;inset:auto;justify-content:center;padding:14px 12px 16px;box-sizing:border-box;gap:12px}
+#playerWrap:has(>#prePlayPoster.cosyOn:not(.hide))>video{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#prePlayPoster.cosyOn #standbyCosy{display:block}
+#prePlayPoster.cosyOn .pppBadge,#prePlayPoster.cosyOn .pppTitle,#prePlayPoster.cosyOn #standbyNews{display:none!important}
+#prePlayPoster.cosyOn .pppSub{display:block}
+#playerTools .snSignPicker{flex:1 1 100%;order:7}
+#playerTools .snHoro,#playerTools .snHoroChange{order:6}
+@media(prefers-reduced-motion:reduce){#standbyCosy *{animation:none!important;transition:none!important}}
 #standbyNews{display:none;width:min(860px,94%);max-height:100%;box-sizing:border-box;text-align:left;background:rgba(11,15,25,.88);border:1px solid #232E47;border-left:4px solid #E5B84B;border-radius:12px;padding:16px 20px 14px;color:#F1F5F9;font-variant-numeric:tabular-nums}
 #prePlayPoster.newsOn{position:relative;inset:auto;justify-content:center;padding:14px 12px 16px;box-sizing:border-box}
 #playerWrap:has(>#prePlayPoster.newsOn:not(.hide))>video{position:absolute;inset:0;width:100%;height:100%;max-height:none}
@@ -5329,6 +5339,47 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
       clock=box.querySelector('.snClock'),
       listenBtn=box.querySelector('.snListen'),muteBtn=box.querySelector('.snMute'),horoBtn=box.querySelector('.snHoro'),horoChangeBtn=box.querySelector('.snHoroChange'),signPicker=box.querySelector('.snSignPicker'),signGrid=box.querySelector('.snSignGrid'),signTitle=box.querySelector('.snSignTitle'),sectionEl=box.querySelector('.snSection');
   var items=[],signs=[],idx=0,timer=0,advanceTimer=0,rotationHeld=false,active=false,loaded=false,loadGen=0;
+  /* Build 264 cosy standby (Claude/Ed): news off shows a calm
+     fireplace picture where the news card was + Select a channel,
+     nothing else, no sound. Festive season reuses the existing
+     radio fireplace scene; after it, a plain cosy-room SVG.
+     Static always — reduced-motion safe by design. */
+  var cosy=document.createElement('div');cosy.id='standbyCosy';cosy.setAttribute('aria-hidden','true');
+  (function(){
+    var now=new Date(),m=now.getMonth(),d=now.getDate();
+    var festive=(m===11)||(m===0&&d<=6);
+    var wall=document.getElementById('radioWall');
+    if(festive&&wall&&wall.style.backgroundImage){cosy.style.backgroundImage=wall.style.backgroundImage;}
+    else{
+      cosy.innerHTML='<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+      +'<rect width="800" height="450" fill="#2a2118"/><rect y="330" width="800" height="120" fill="#1d150e"/>'
+      +'<rect x="70" y="60" width="170" height="210" rx="8" fill="#16233f"/><rect x="70" y="60" width="170" height="210" rx="8" fill="none" stroke="#5a4230" stroke-width="10"/><path d="M155 60v210M70 165h170" stroke="#5a4230" stroke-width="8"/><circle cx="205" cy="100" r="16" fill="#f4ead0"/><circle cx="105" cy="120" r="3" fill="#fff"/><circle cx="130" cy="210" r="3" fill="#fff"/><circle cx="200" cy="235" r="3" fill="#fff"/>'
+      +'<rect x="330" y="150" width="230" height="210" fill="#4a3226"/><rect x="315" y="132" width="260" height="22" rx="6" fill="#6b4a33"/>'
+      +'<rect x="375" y="205" width="140" height="155" rx="70" fill="#160d08"/>'
+      +'<ellipse cx="445" cy="330" rx="52" ry="20" fill="#3a2415"/><rect x="395" y="322" width="100" height="14" rx="7" fill="#5a3a22" transform="rotate(-6 445 329)"/><rect x="395" y="322" width="100" height="14" rx="7" fill="#4a2e1a" transform="rotate(7 445 329)"/>'
+      +'<path d="M445 225 C475 270 490 300 445 335 C400 300 415 270 445 225Z" fill="#e8762c"/><path d="M445 258 C465 288 472 308 445 332 C418 308 425 288 445 258Z" fill="#f5a83c"/><path d="M445 288 C458 306 460 318 445 331 C430 318 432 306 445 288Z" fill="#f9d976"/>'
+      +'<rect x="600" y="250" width="130" height="80" rx="24" fill="#37503f"/><rect x="588" y="300" width="154" height="55" rx="22" fill="#2c4234"/><rect x="612" y="268" width="46" height="42" rx="10" fill="#c9a45c"/>'
+      +'<path d="M665 250v-70" stroke="#8a6a45" stroke-width="6"/><path d="M632 182h66l-12-42h-42z" fill="#e8c98a"/><circle cx="665" cy="165" r="34" fill="#f5d98a" opacity=".28"/>'
+      +'<ellipse cx="445" cy="392" rx="240" ry="30" fill="#5a2e2e"/><ellipse cx="445" cy="392" rx="180" ry="20" fill="#6e3838"/>'
+      +'</svg>';
+    }
+  })();
+  poster.insertBefore(cosy,box);
+  /* Horoscope moves to More (build 264): available with news off.
+     Listen/Mute stay in the news card and disappear with it. */
+  (function(){
+    var tools=document.getElementById('playerTools');if(!tools)return;
+    var newsBtn=document.getElementById('newsBtn');
+    [horoBtn,horoChangeBtn].forEach(function(b){if(b){b.classList.add('util');tools.insertBefore(b,newsBtn);}});
+    if(signPicker)tools.appendChild(signPicker);
+  })();
+  function syncCosy(){
+    var on=!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());
+    if(on&&!(v.currentSrc||v.getAttribute('src'))&&!active){
+      poster.classList.add('cosyOn');poster.classList.remove('newsOn','hide');poster.removeAttribute('aria-hidden');
+    }else if(!on){poster.classList.remove('cosyOn');}
+  }
+
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   function tickClock(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
@@ -5672,16 +5723,17 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     resumeRotation:function(){rotationHeld=false;if(active&&items.length){render();startRotation();}},
     show:function(){start();},
     setHomeNews:function(on){
-      if(on){load(true);start();}
-      else{active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');closeSignPicker();stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();poster.classList.remove('newsOn');if(!hasSrc()){poster.classList.remove('hide');poster.removeAttribute('aria-hidden');}}
+      if(on){poster.classList.remove('cosyOn');load(true);start();}
+      else{active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');closeSignPicker();stopMusic();if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isStandby())window.__eagleNewsVoice.stop();poster.classList.remove('newsOn');syncCosy();}
     }
   };
   function hasSrc(){return !!(v.currentSrc||v.getAttribute('src'));}
   function homeOn(){return !!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());}
   function start(){
-    if(!homeOn()||!loaded||!items.length||active)return;
+    if(!homeOn()){syncCosy();return;}
+    if(!loaded||!items.length||active)return;
     if(hasSrc()&&!v.paused&&!v.ended)return;
-    active=true;poster.classList.remove('hide');poster.classList.add('newsOn');
+    active=true;poster.classList.remove('hide','cosyOn');poster.classList.add('newsOn');
     poster.removeAttribute('aria-hidden');
     render();
     startRotation();
@@ -5692,7 +5744,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
-    poster.classList.remove('newsOn');poster.classList.add('hide');
+    poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');
     poster.setAttribute('aria-hidden','true');
   }
   function load(force){
@@ -5778,6 +5830,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     else if(active&&!rotationHeld&&items.length){render();startRotation();}
   });
   updateHoroBtn();
+  syncCosy();
   load();
 })();
 </script>
