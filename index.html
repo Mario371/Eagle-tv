@@ -1803,7 +1803,7 @@ function parse(text,fallbackSource){
 }
 
 // 🛟 Stability: clean tear-down, browser-blocked classification, diagnostics
-function teardownPlayer(){
+function teardownPlayer(fullTeardown){
   /* Build 277: explicit loaded flag. hls.js on iPhone
      (ManagedMediaSource) attaches via video.srcObject, so
      there is NO src attribute while a channel plays; checks
@@ -1825,8 +1825,17 @@ function teardownPlayer(){
   }catch(e){}
   try{v.querySelectorAll('source').forEach(el=>el.remove());}catch(e){}
   try{v.removeAttribute('src');}catch(e){}
-  try{if(v.srcObject)v.srcObject=null;}catch(e){}
-  try{v.load();}catch(e){}
+  /* Build 278: on a channel switch do NOT null srcObject or
+     call v.load() — on iPhone that empties the element under
+     the new attach and the next channel never starts (Ed:
+     "all other channels won't play"). hls.js detachMedia /
+     setting the new src replaces the old source cleanly.
+     Full teardown (Home/YouTube) still empties fully so the
+     cosy standby picture returns. */
+  if(fullTeardown!==false){
+    try{if(v.srcObject)v.srcObject=null;}catch(e){}
+    try{v.load();}catch(e){}
+  }
 }
 function isMixedContent(ch){
   try{return location.protocol==='https:'&&/^http:\/\//i.test(streamUrlOf(ch));}catch(e){return false;}
@@ -2258,6 +2267,19 @@ function play(ch,el,opts){
   if(playIsRadio&&!opts.reconnect&&!opts.fallback){v.muted=false;if(!v.volume){try{v.volume=1;}catch(e){}}}
   if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
   if(typeof opts.muted==='boolean')v.muted=opts.muted;
+  /* Build 278 kick: if the element is still paused when data
+     arrives (iOS sometimes swallows the first play() during a
+     switch), start it — unless the person paused it or the
+     horoscope voice is reading. */
+  const kickPlay=()=>{
+    v.removeEventListener('canplay',kickPlay);
+    v.removeEventListener('loadeddata',kickPlay);
+    if(gen!==playGeneration||userPausedCurrent||window.__eagleVoiceOn)return;
+    if(v.paused&&!v.ended){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}
+  };
+  v.addEventListener('canplay',kickPlay);
+  v.addEventListener('loadeddata',kickPlay);
+  setTimeout(()=>{v.removeEventListener('canplay',kickPlay);v.removeEventListener('loadeddata',kickPlay);},20000);
   const playPromise=v.play();
   if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration&&typeof tuneMarkStarted==='function')tuneMarkStarted(gen);}).catch(()=>{});
   if(playPromise&&playPromise.catch)playPromise.catch(err=>{
@@ -2276,7 +2298,7 @@ function play(ch,el,opts){
   else if(!opts.shared&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});
   else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});}).catch(()=>{});
   };
-  teardownPlayer();
+  teardownPlayer(false);
   /* Build 277: channel chosen = media loaded from this tap,
      even while hls.js script/stream is still arriving. */
   window.__eagleMediaLoaded=true;window.__eagleMediaToken=gen;
@@ -2290,7 +2312,14 @@ function play(ch,el,opts){
     // live-edge catch-up even if they also claim native HLS support.
     // Native HLS is used where MSE is unavailable (iPhone Safari), and as
     // the fallback if hls.js could not load.
-    if(useHlsFor(ch)&&window.Hls&&Hls.isSupported()){
+    /* Build 278: iPhone/iPad use native HLS, never hls.js
+       ManagedMediaSource. MMS attach/detach on channel switch
+       left Ed's iPhone unable to start the next channel;
+       native HLS is Apple's own player path and the cushion
+       seek below already handles it. Desktop/Android/TV keep
+       hls.js (quality picker, subtitles, catch-up). */
+    const preferNativeHls=ytIsIOS()&&!!v.canPlayType('application/vnd.apple.mpegurl');
+    if(useHlsFor(ch)&&!preferNativeHls&&window.Hls&&Hls.isSupported()){
       lastPlayerKind='hls.js '+(Hls.version||'1.7.5');
       const connCap=(typeof currentConnectionCap==='function')?currentConnectionCap():0;
       const instance=new Hls({subtitleDisplay:ccOn,
@@ -2369,7 +2398,7 @@ function play(ch,el,opts){
   // (MSE present), or when native HLS cannot play the stream at all.
   // iPhone Safari has no MSE, so it goes straight to native HLS.
   const msePossible=!!(window.MediaSource||window.ManagedMediaSource);
-  const needsHlsScript=useHlsFor(ch)&&!(window.Hls&&Hls.isSupported())&&(msePossible||!v.canPlayType('application/vnd.apple.mpegurl'));
+  const needsHlsScript=useHlsFor(ch)&&!(ytIsIOS()&&v.canPlayType('application/vnd.apple.mpegurl'))&&!(window.Hls&&Hls.isSupported())&&(msePossible||!v.canPlayType('application/vnd.apple.mpegurl'));
   if(needsHlsScript&&window.__eagleHlsReady){
     // Pinned hls.js (or its fallback CDN) is still loading: wait for it
     // rather than handing the browser a stream it cannot parse.
@@ -3434,6 +3463,7 @@ v.addEventListener('pause',()=>{
 v.addEventListener('ended',()=>{cancelFallback();tuneHide();});
 v.addEventListener('error',()=>{
   if(!currentItem)return;
+  if(!v.getAttribute('src')&&!v.srcObject)return; // emptied element: teardown artefact, not the new channel
   if(Date.now()<teardownSuppressUntil)return; // our own tear-down clearing src
   if(v.error&&v.error.code===1)return; // MEDIA_ERR_ABORTED: user/switch abort
   handleFatal(currentGeneration,{source:'native',details:'media error '+(v.error?v.error.code:'?'),message:v.error&&v.error.message?v.error.message:''});
@@ -6121,7 +6151,11 @@ body.eagleLargeText .snHoroText{font-size:19px}
     /* Only a real channel/radio stream stops the cycle. Tapping the
        standby screen can make the empty <video> fire 'play' with no
        source at all — that must never hide the news. */
-    if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
+    /* Build 278: standby NEVER pauses the video element.
+       Pausing here (build 273) killed real channels whose
+       source check momentarily looked empty. An empty-video
+       tap just keeps standby up; the poster covers it. */
+    if(!hasSrc()){if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
     poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');syncNowLine();placeCosyFx();
     poster.setAttribute('aria-hidden','true');

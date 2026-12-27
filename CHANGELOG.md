@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 🚨 Build 278 urgent playback fix (Ed, iPhone): after build
+  277 "all other channels won't play". iPhone/iPad now use
+  native HLS instead of hls.js ManagedMediaSource (MMS
+  attach/detach on switch left the next channel unable to
+  start); desktop/Android/TV keep hls.js. Channel switch no
+  longer nulls srcObject or calls v.load() under the new
+  attach (Home still fully empties, cosy returns). Standby
+  never pauses the video element. Emptied-element native
+  errors are ignored as teardown artefacts. A canplay kick
+  restarts playback if iOS swallowed the first play() during
+  a switch (never after a user pause or during horoscope
+  audio). Horoscope written card and Home cosy kept.
+
 - 🚨 Build 277 urgent playback fix (Ed screenshot, iPhone):
   TV/radio would not play — Aastha UK selected, programme
   line shown, but cosy picture stayed and nothing started.
