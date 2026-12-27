@@ -1437,9 +1437,9 @@ window.__eagleCountryOnlySync=countryOnlySync;
 const NEWS_HOME_LABEL={"en": ["📰 News on home screen: Off", "📰 News on home screen: On"], "sq": ["📰 Lajmet në ekranin kryesor: Jo", "📰 Lajmet në ekranin kryesor: Po"], "it": ["📰 Notizie in home: No", "📰 Notizie in home: Sì"], "de": ["📰 Nachrichten auf Startseite: Aus", "📰 Nachrichten auf Startseite: Ein"], "fr": ["📰 Actualités sur l'accueil : Non", "📰 Actualités sur l'accueil : Oui"], "es": ["📰 Noticias en inicio: No", "📰 Noticias en inicio: Sí"], "tr": ["📰 Ana ekranda haberler: Kapalı", "📰 Ana ekranda haberler: Açık"], "ar": ["📰 الأخبار على الشاشة الرئيسية: إيقاف", "📰 الأخبار على الشاشة الرئيسية: تشغيل"], "ru": ["📰 Новости на главном экране: Выкл", "📰 Новости на главном экране: Вкл"], "ro": ["📰 Știri pe ecranul principal: Oprit", "📰 Știri pe ecranul principal: Pornit"], "uk": ["📰 Новини на головному екрані: Вимк", "📰 Новини на головному екрані: Увімк"], "be": ["📰 Навіны на галоўным экране: Выкл", "📰 Навіны на галоўным экране: Укл"], "zh": ["📰 主屏幕新闻：关", "📰 主屏幕新闻：开"], "ja": ["📰 ホーム画面のニュース：オフ", "📰 ホーム画面のニュース：オン"], "hi": ["📰 होम स्क्रीन पर समाचार: बंद", "📰 होम स्क्रीन पर समाचार: चालू"], "pt": ["📰 Notícias no ecrã inicial: Não", "📰 Notícias no ecrã inicial: Sim"], "pl": ["📰 Wiadomości na ekranie głównym: Wył.", "📰 Wiadomości na ekranie głównym: Wł."], "ur": ["📰 ہوم اسکرین پر خبریں: بند", "📰 ہوم اسکرین پر خبریں: چالو"], "sr": ["📰 Vesti na početnom ekranu: Isključeno", "📰 Vesti na početnom ekranu: Uključeno"]};
 let newsHomeOn=false;try{newsHomeOn=localStorage.getItem("eagleTvNewsHome")==="1";}catch(e){}
 window.__eagleNewsHomeOn=function(){return newsHomeOn;};
-function newsHomeSync(lang){const b=document.getElementById('newsHomeBtn');if(!b)return;const pair=NEWS_HOME_LABEL[lang||window.__eagleLang||"en"]||NEWS_HOME_LABEL.en;b.textContent=pair[newsHomeOn?1:0];b.setAttribute('aria-pressed',newsHomeOn?'true':'false');}
+function newsHomeSync(lang){const b=document.getElementById('newsHomeBtn');if(!b)return;const pair=NEWS_HOME_LABEL[lang||window.__eagleLang||"en"]||NEWS_HOME_LABEL.en;b.textContent=pair[newsHomeOn?1:0];b.setAttribute('aria-pressed',newsHomeOn?'true':'false');const m=document.getElementById('resetMarksMsg');if(m&&Object.values(NEWS_HOME_LABEL).some(function(x){return x.indexOf(m.textContent)>=0;}))m.textContent='';}
 window.__eagleNewsHomeSync=newsHomeSync;
-(function(){const b=document.getElementById('newsHomeBtn');if(b)b.onclick=()=>{newsHomeOn=!newsHomeOn;try{localStorage.setItem("eagleTvNewsHome",newsHomeOn?'1':'0');}catch(e){}newsHomeSync();if(window.__eagleStandbyNews&&window.__eagleStandbyNews.setHomeNews)window.__eagleStandbyNews.setHomeNews(newsHomeOn);const msg=document.getElementById('resetMarksMsg');if(msg)msg.textContent=b.textContent;};newsHomeSync();})();
+(function(){const b=document.getElementById('newsHomeBtn');if(b)b.onclick=()=>{newsHomeOn=!newsHomeOn;try{localStorage.setItem("eagleTvNewsHome",newsHomeOn?'1':'0');}catch(e){}newsHomeSync();if(window.__eagleStandbyNews&&window.__eagleStandbyNews.setHomeNews)window.__eagleStandbyNews.setHomeNews(newsHomeOn);};newsHomeSync();})();
 const FAV_LABEL={"en": ["Add {n} to favourites", "Remove {n} from favourites", "Previous station", "Next station", "Play radio", "Pause radio", "Radio volume"], "sq": ["Shto {n} te të preferuarat", "Hiq {n} nga të preferuarat", "Stacioni i mëparshëm", "Stacioni tjetër", "Luaj radion", "Ndalo radion", "Volumi i radios"], "it": ["Aggiungi {n} ai preferiti", "Rimuovi {n} dai preferiti", "Stazione precedente", "Stazione successiva", "Riproduci radio", "Pausa radio", "Volume radio"], "de": ["{n} zu Favoriten hinzufügen", "{n} aus Favoriten entfernen", "Vorheriger Sender", "Nächster Sender", "Radio abspielen", "Radio pausieren", "Radio-Lautstärke"], "fr": ["Ajouter {n} aux favoris", "Retirer {n} des favoris", "Station précédente", "Station suivante", "Lire la radio", "Pause radio", "Volume radio"], "es": ["Añadir {n} a favoritos", "Quitar {n} de favoritos", "Emisora anterior", "Emisora siguiente", "Reproducir radio", "Pausar radio", "Volumen de radio"], "tr": ["{n} favorilere ekle", "{n} favorilerden çıkar", "Önceki istasyon", "Sonraki istasyon", "Radyoyu oynat", "Radyoyu duraklat", "Radyo sesi"], "ar": ["أضف {n} إلى المفضلة", "أزل {n} من المفضلة", "المحطة السابقة", "المحطة التالية", "تشغيل الراديو", "إيقاف الراديو مؤقتًا", "صوت الراديو"], "ru": ["Добавить {n} в избранное", "Убрать {n} из избранного", "Предыдущая станция", "Следующая станция", "Слушать радио", "Пауза радио", "Громкость радио"], "ro": ["Adaugă {n} la favorite", "Elimină {n} din favorite", "Postul anterior", "Postul următor", "Redă radio", "Pauză radio", "Volum radio"], "uk": ["Додати {n} до улюблених", "Видалити {n} з улюблених", "Попередня станція", "Наступна станція", "Слухати радіо", "Пауза радіо", "Гучність радіо"], "be": ["Дадаць {n} у абранае", "Выдаліць {n} з абранага", "Папярэдняя станцыя", "Наступная станцыя", "Слухаць радыё", "Паўза радыё", "Гучнасць радыё"], "zh": ["将 {n} 加入收藏", "将 {n} 移出收藏", "上一电台", "下一电台", "播放电台", "暂停电台", "电台音量"], "ja": ["{n} をお気に入りに追加", "{n} をお気に入りから削除", "前の局", "次の局", "ラジオを再生", "ラジオを一時停止", "ラジオ音量"], "hi": ["{n} को पसंदीदा में जोड़ें", "{n} को पसंदीदा से हटाएँ", "पिछला स्टेशन", "अगला स्टेशन", "रेडियो चलाएँ", "रेडियो रोकें", "रेडियो आवाज़"], "pt": ["Adicionar {n} aos favoritos", "Remover {n} dos favoritos", "Estação anterior", "Estação seguinte", "Reproduzir rádio", "Pausar rádio", "Volume do rádio"], "pl": ["Dodaj {n} do ulubionych", "Usuń {n} z ulubionych", "Poprzednia stacja", "Następna stacja", "Odtwarzaj radio", "Wstrzymaj radio", "Głośność radia"], "ur": ["{n} کو پسندیدہ میں شامل کریں", "{n} کو پسندیدہ سے ہٹائیں", "پچھلا اسٹیشن", "اگلا اسٹیشن", "ریڈیو چلائیں", "ریڈیو روکیں", "ریڈیو آواز"], "sr": ["Dodaj {n} u omiljeno", "Ukloni {n} iz omiljenog", "Prethodna stanica", "Sledeća stanica", "Pusti radio", "Pauziraj radio", "Jačina radija"]};
 window.__eagleFavLabel=function(on,name){const L=FAV_LABEL[window.__eagleLang||"en"]||FAV_LABEL.en;return (on?L[1]:L[0]).replace("{n}",name||"");};
 window.__eagleRadioLabels=function(){return FAV_LABEL[window.__eagleLang||"en"]||FAV_LABEL.en;};
@@ -9962,7 +9962,7 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
     subsBtn.textContent=t.subs+': '+(subsOn?t.on:t.off);
     subsBtn.setAttribute('aria-pressed',subsOn?'true':'false');
     subsBtn.setAttribute('aria-label',t.subs);
-    help.textContent=t.help+' '+t.subsHelp;
+    help.textContent=({en:"Spoken guide reads buttons aloud. Subtitles work only on channels that have them.",sq:"Udhëzuesi zanor i lexon butonat me zë. Titrat punojnë vetëm në kanalet që i kanë.",it:"La guida vocale legge i pulsanti ad alta voce. I sottotitoli funzionano solo sui canali che li hanno.",de:"Die Sprachführung liest Schaltflächen laut vor. Untertitel funktionieren nur bei Sendern, die sie haben.",fr:"Le guide vocal lit les boutons à voix haute. Les sous-titres ne fonctionnent que sur les chaînes qui en ont.",es:"La guía hablada lee los botones en voz alta. Los subtítulos solo funcionan en los canales que los tienen.",tr:"Sesli rehber düğmeleri sesli okur. Altyazılar yalnızca altyazısı olan kanallarda çalışır.",ar:"يقرأ الدليل الصوتي الأزرار بصوت عالٍ. تعمل الترجمة فقط في القنوات التي توفرها.",ru:"Голосовой гид читает кнопки вслух. Субтитры работают только на каналах, где они есть.",ro:"Ghidul vocal citește butoanele cu voce tare. Subtitrările funcționează doar pe canalele care le au.",uk:"Голосовий гід читає кнопки вголос. Субтитри працюють лише на каналах, де вони є.",be:"Галасавы гід чытае кнопкі ўголас. Субтытры працуюць толькі на каналах, дзе яны ёсць.",zh:"语音指南会朗读按钮。字幕仅在提供字幕的频道上有效。",ja:"音声ガイドがボタンを読み上げます。字幕は、字幕があるチャンネルでのみ使えます。",hi:"बोला गया गाइड बटन ज़ोर से पढ़ता है। उपशीर्षक केवल उन्हीं चैनलों पर काम करते हैं जिनमें वे हैं।",pt:"O guia falado lê os botões em voz alta. As legendas só funcionam nos canais que as têm.",pl:"Przewodnik głosowy czyta przyciski na głos. Napisy działają tylko na kanałach, które je mają.",ur:"بولا گیا گائیڈ بٹن بلند آواز میں پڑھتا ہے۔ ذیلی عنوان صرف انہی چینلز پر کام کرتے ہیں جن میں وہ ہوں۔",sr:"Glasovni vodič čita dugmad naglas. Titlovi rade samo na kanalima koji ih imaju."}[lang()]||"Spoken guide reads buttons aloud. Subtitles work only on channels that have them.");
     document.body.classList.toggle('eagleLargeText',largeOn);
   }
   /* Speech: opt-in only, debounced, previous cancelled. */
@@ -10580,6 +10580,51 @@ html.eaglePhone #settingsShortcutsSection{display:none!important}
     if(e.target&&e.target.closest&&e.target.closest('#settingsBtn')){setTimeout(organise,60);setTimeout(organise,700);}
   },true);
   window.__eagleOrganiseSettings=organise;
+})();
+</script>
+
+<style>
+/* Build 269 (Ed, Claude advice): final Settings fixes.
+   Channel changing / Show all channels again had an old
+   10px left margin (footer days) pushing them out of line;
+   every Settings row is now exactly full width. System
+   Status section is full width like the other sections.
+   Large text wraps everywhere, nothing cut off. */
+#settingsPanel{box-sizing:border-box;max-width:100%}
+#settingsPanel>section{flex:1 1 100%;width:100%;box-sizing:border-box}
+#settingsPanel>button,#settingsPanel>label{margin-left:0;margin-right:0}
+#settingsPanel #zapModeBtn,#settingsPanel #resetMarksBtn{margin:0;width:100%;box-sizing:border-box;padding:10px 16px;font-size:15px;line-height:1.35}
+#settingsPanel #resetMarksMsg{flex:1 1 100%;width:100%;margin:0;text-align:center;overflow-wrap:break-word}
+#settingsPanel #resetMarksMsg:empty{display:none}
+#settingsPanel section h3{width:100%;box-sizing:border-box;margin-left:0;margin-right:0}
+#settingsPanel .statusHead,#settingsPanel .statusGrid,#settingsPanel .statusMeta{width:100%;box-sizing:border-box}
+#settingsPanel .a11yHelp,#settingsPanel .settingsInfo,#settingsPanel label{overflow-wrap:break-word;max-width:100%}
+#settingsPanel label select{max-width:100%;box-sizing:border-box}
+body.eagleLargeText #settingsPanel #zapModeBtn,body.eagleLargeText #settingsPanel #resetMarksBtn{font-size:18px!important;line-height:1.45}
+body.eagleLargeText #settingsPanel button,body.eagleLargeText #settingsPanel label,body.eagleLargeText #settingsPanel select{max-width:100%;white-space:normal;overflow-wrap:break-word}
+body.eagleLargeText #settingsPanel .statusGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.eagleLargeText #settingsPanel .statusCell{min-width:0;overflow-wrap:break-word}
+/* Sleigh never shows over/inside Settings. */
+body.eagleSettingsOpen #eagleSanta{display:none!important}
+body:has(#settingsPanel:not([hidden])) #eagleSanta{display:none!important}
+</style>
+<script>
+/* Build 269: hide the Santa sleigh while Settings is open
+   (class fallback for browsers without :has). */
+(function(){
+  function sync(){
+    var p=document.getElementById('settingsPanel');
+    document.body.classList.toggle('eagleSettingsOpen',!!(p&&!p.hidden));
+  }
+  function watch(){
+    var p=document.getElementById('settingsPanel');
+    if(!p)return false;
+    sync();
+    try{new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['hidden']});}catch(e){}
+    return true;
+  }
+  if(!watch()){var n=0,iv=setInterval(function(){if(watch()||++n>40)clearInterval(iv);},500);}
+  document.addEventListener('click',function(){setTimeout(sync,60);setTimeout(sync,400);},true);
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb2620879c4649cda4ac7307b633be76"}'></script><!-- End Cloudflare Web Analytics -->

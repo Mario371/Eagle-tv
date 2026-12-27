@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Final Settings fixes (Ed, 2026-12-27, build 269,
+  Claude advice): plain duplicate "News on home screen"
+  line removed (switch button only); "Channel changing"
+  and "Show all channels again" lined up full width with
+  the other buttons; System Status full width;
+  Accessibility text cut to two short sentences in 19
+  languages; Santa sleigh hidden while Settings is open;
+  Large text wraps with nothing cut off.
+
 - 🧹 Shorter Settings (Ed, 2026-12-27, build 268, Claude
   advice): Language, Large text, Spoken guide, Subtitles
   and News first. Phone remote, Report or ask, About,
