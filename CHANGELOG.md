@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🟢👤 Stats only when 2+ watching (Ed, 2026-12-27,
+  build 257, Claude advice Ed chose): the Stats button now
+  shows "🟢 👤 number" — the person icon says the number
+  means people without reading or relying on colour — and
+  only appears when 2 or more people are watching. A lonely
+  "1" or an unknown count shows nothing. Localised
+  "Watching now" accessible label in all 19 languages;
+  privacy unchanged.
+
 - 🟢 Stats is just a green dot and a number (Ed, 2026-12-27,
   build 256): Ed picked the simplest example — the Stats
   button now shows only "🟢 1", the number watching now, with

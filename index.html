@@ -10159,8 +10159,9 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
 </script>
 
 <script>
-/* Build 256 (Ed): Stats is just a green dot and the number
-   watching now — nothing else. Anonymous heartbeat, no
+/* Build 257 (Ed, Claude advice): Stats is 🟢 👤 number
+   watching now, shown only when 2 or more are watching —
+   a lonely "1" helps nobody. Anonymous heartbeat, no
    cookies, random id in page memory only, channel hashed. */
 (function(){
 var L={
@@ -10194,8 +10195,10 @@ var btn=document.createElement('button');btn.id='statsBtn';btn.type='button';
 var ref=document.getElementById('settingsBtn');tools.insertBefore(btn,ref||null);
 var last=null,failed=false;
 function render(){
-  var n=(!failed&&last)?last.total:null;
-  btn.textContent='🟢 '+fmt(n);
+  var n=(!failed&&last&&typeof last.total==='number')?last.total:null;
+  if(n===null||n<2){btn.hidden=true;btn.style.display='none';return;}
+  btn.hidden=false;btn.style.display='';
+  btn.textContent='🟢 👤 '+fmt(n);
   btn.title=t()+': '+fmt(n);
   btn.setAttribute('aria-label',t()+': '+fmt(n));
 }
