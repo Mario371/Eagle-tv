@@ -18,6 +18,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git fetch origin main
+          git checkout -B main origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,4 +33,23 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add eagle-tv.m3u epg/al.json health-strikes.json epg/at.json epg/be.json epg/bg.json epg/ca.json epg/ch.json epg/de.json epg/es.json epg/fr.json epg/gb.json epg/gr.json epg/hr.json epg/hu.json epg/it.json epg/me.json epg/nl.json epg/pl.json epg/pt.json epg/ro.json epg/rs.json epg/se.json epg/tr.json epg/us.json epg/xk.json shards/news.json shards/news-sq.json shards/news-it.json shards/news-de.json shards/news-fr.json shards/news-es.json shards/news-tr.json status.json shards/news-ar.json shards/news-*.json
           git add -A shards/audio
-          if ! git diff --cached --quiet; then git commit -m "Update playlist"; git pull --rebase; git push; fi
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Update playlist"
+          for attempt in 1 2 3; do
+            if git push origin main; then
+              echo "Published on attempt $attempt."
+              exit 0
+            fi
+            echo "Push attempt $attempt rejected; rebasing onto latest main."
+            git fetch origin main
+            if ! git rebase -X theirs origin/main; then
+              git rebase --abort || true
+              echo "Rebase failed on attempt $attempt."
+              sleep 5
+            fi
+          done
+          echo "Could not publish after 3 attempts."
+          exit 1
