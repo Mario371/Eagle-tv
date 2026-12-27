@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- ⏰ Verified check every 3 hours (Ed, 2026-12-27, build
+  254): the full playlist health check now runs with the
+  3-hourly news update instead of only 05:00 daily, so dead
+  channels drop and recovered ones return within hours.
+  Soft-failure strikes raised 2 -> 8 (~24 hours at 3-hourly)
+  so channels do not flap on one bad moment; hard-dead
+  (404/410/DNS) still goes at once, badge/grace windows and
+  probe-outage guards unchanged.
+
 - 🟢 Green dot means browser-playable (Ed, 2026-12-27, build
   253): some green-dot channels still did not load — the probe
   only checked a server answered, but hls.js also needs CORS

@@ -360,7 +360,7 @@ MAX_BACKUP_STREAMS = 3
 # or geo-blocked answers (401/403/451/429) are never struck.
 # Counts + last-live dates persist in health-strikes.json (the
 # daily workflow commits it back).
-HEALTH_STRIKE_LIMIT = 2
+HEALTH_STRIKE_LIMIT = 8  # build 254: 3-hourly checks, ~24h of soft failures before unpublishing (no flapping)
 HEALTH_STRIKES_FILE = "health-strikes.json"
 # Verified badge freshness: a stream probed live keeps its badge
 # for this many days. Publish grace is longer, so one timeout
