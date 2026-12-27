@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🟢 Green dot instead of "✓ Verified" (Ed, 2026-12-27, build
+  251): verified-working channels now show a small green dot
+  beside the channel name instead of the text badge — tidier,
+  nothing over the picture. The dot carries a localised
+  "Verified working" title/aria-label in all 19 languages and
+  Settings About explains "A green dot means the channel is
+  verified working" in all 19. Zap Stable wording updated to
+  green-dot channels. Geo-alive channels still get no dot.
+  Main player only; Lite never showed the badge.
+
 - ⚡ Faster verified-only probing (build 250): two-phase
   HTTPS-only probing (backups only when the first stream is not
   live/geo, HTTP never probed since it cannot publish), 96
