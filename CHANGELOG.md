@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 📊 Stats shows only numbers (Ed, 2026-12-27, build 255):
+  the Stats panel is now five big figures with tiny labels —
+  watching now, this channel, TV channels, radio stations and
+  countries — in all 19 languages. No sentences, no channel
+  names. Privacy unchanged: anonymous heartbeat, no cookies,
+  no IP or personal data, channel name hashed before sending.
+
 - ⏰ Verified check every 3 hours (Ed, 2026-12-27, build
   254): the full playlist health check now runs with the
   3-hourly news update instead of only 05:00 daily, so dead
