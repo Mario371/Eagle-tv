@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Shorter Settings (Ed, 2026-12-27, build 268, Claude
+  advice): Language, Large text, Spoken guide, Subtitles
+  and News first. Phone remote, Report or ask, About,
+  System Status and Shortcuts fold behind tap-to-open
+  headings. Phones hide QR codes and keyboard shortcuts.
+  System Status is three totals plus updated time only.
+  About is a few short lines, supervise-children said
+  once. Report says a free GitHub account is needed, in
+  19 languages. Stats drops the green dot (person outline
+  + number only) so it cannot clash with green-dot
+  channels.
+
 - 🧹 Simpler Settings (Ed, 2026-12-27, build 267, Claude
   advice): plainer words in all 19 languages — "Channel
   changing: Stable/All", "🚫 Hide broken channels" (monkey
