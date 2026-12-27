@@ -2,6 +2,17 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Simpler Settings (Ed, 2026-12-27, build 267, Claude
+  advice): plainer words in all 19 languages — "Channel
+  changing: Stable/All", "🚫 Hide broken channels" (monkey
+  gone) and "↺ Show all channels again" (clears this
+  device's didn't-play marks; favourites/settings kept).
+  Every Settings button is now the same width and text
+  size, one per row. QR codes (Share, Report, phone
+  remote) show only on TVs and computers — a phone cannot
+  scan its own screen — while the links/buttons stay on
+  phones.
+
 - 🔥 Cosy picture comes alive (Ed, 2026-12-27, build 266,
   Claude advice): the news-off fireplace picture now has a
   calm animation inside it — fire flicker in the fireplace,
