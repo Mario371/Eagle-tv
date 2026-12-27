@@ -249,6 +249,12 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 Big Hits Radio",
      "url": "https://listen2.streamaudio.co/stream/bighitsradiouk",
      "category": "oldies"},
+    # All Hit Radio (Ed, 2026-12-27, same approved freeze
+    # exception): UK pop online station, pasted by Ed.
+    # MP3, CORS *, token-free, checked live 2026-12-27.
+    {"group": "📻 Radio UK", "name": "📻 All Hit Radio",
+     "url": "https://streaming.broadcast.radio/all-hit-radio",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
