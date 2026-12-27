@@ -2,6 +2,25 @@
 
 ## Unreleased — feature freeze
 
+- ✅ Verified-only playlist (Ed, 2026-12-27, build 249): Ed
+  clarified — fewer channels that actually work beats thousands
+  loading for nothing, delete non-working completely. Every
+  candidate is now probed in GitHub Actions on every build
+  (parallel, 64 workers) and the published playlist contains
+  ONLY: proven-working channels (live HTTPS today, or probed
+  live within 8 days and not since proven dead — one timeout
+  never wipes a working channel, two dead probes or one
+  hard-dead 404/410/DNS sweep does) plus geo-alive channels
+  (403/451: alive, may play in their own country, published
+  without the ✓ badge and counted separately, never claimed
+  verified). Dead, unverified, 401/429/SSL-uncertain and
+  HTTP-only channels are deleted from the published playlist
+  and return automatically when a later build probes them
+  working. status.json now reports proven_working, geo_alive
+  and unpublished_unverified counts. Collapse floors adjusted
+  for the deliberate shrink; probe-outage guard publishes
+  grace-state entries only if under 35% of streams answer.
+
 - 🧹 Dead channels cleaned up properly (Ed, 2026-12-27, build
   248): the health check only probed ~625 priority channels, so
   the other ~12,100 were never checked and dead ones loaded for

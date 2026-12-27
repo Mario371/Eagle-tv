@@ -303,30 +303,35 @@ EPG_WARN_BYTES = 500_000
 
 # Absolute floors protect a first run (or a missing/corrupt previous playlist).
 # Relative thresholds below protect normal daily rebuilds from source collapse.
+# Verified-only publishing (Ed, 2026-12-27, build 249): the
+# playlist intentionally shrinks to channels proven working, so
+# floors guard against collapse to near-nothing, not against the
+# deliberate removal of unverified/dead channels. The probe-
+# answered guard in apply_health_check is the real outage check.
 ABSOLUTE_FLOORS = {
-    "total": 5000,
-    "tv": 4000,
-    "radio": 1000,
-    "groups": 100,
-    "Albanian": 10,
-    "Kosovo": 3,
-    "Italy": 50,
-    "UK": 50,
+    "total": 1500,
+    "tv": 1000,
+    "radio": 250,
+    "groups": 40,
+    "Albanian": 5,
+    "Kosovo": 2,
+    "Italy": 25,
+    "UK": 25,
     "Montenegro": 1,
-    "📻 Radio Albania": 15,
-    "📻 Radio Kosovo": 3,
-    "📻 Radio Italy": 15,
-    "📻 Radio UK": 15,
-    "📻 Radio Montenegro": 10,
+    "📻 Radio Albania": 8,
+    "📻 Radio Kosovo": 2,
+    "📻 Radio Italy": 8,
+    "📻 Radio UK": 8,
+    "📻 Radio Montenegro": 5,
 }
 # A new build must retain at least these fractions of the previous playlist.
 RELATIVE_FLOORS = {
-    "total": 0.85,
-    "tv": 0.85,
-    "radio": 0.80,
-    "groups": 0.85,
+    "total": 0.20,
+    "tv": 0.20,
+    "radio": 0.20,
+    "groups": 0.40,
 }
-PRIORITY_RELATIVE_FLOOR = 0.50
+PRIORITY_RELATIVE_FLOOR = 0.25
 
 # Backup streams + health check (Ed, 2026-12-22; sweep Ed,
 # 2026-12-27). Duplicate copies of the same channel are merged
@@ -334,21 +339,20 @@ PRIORITY_RELATIVE_FLOOR = 0.50
 # EXTINF attribute (URL-encoded, pipe-separated) so the M3U stays
 # valid for ordinary IPTV apps, which simply ignore it, while the
 # Eagle TV players try backups before auto-skipping.
-# Priority TV/radio groups are health-probed every rebuild; every
-# other channel joins a rotating sweep (one HEALTH_SWEEP_DAYS-th
-# of the list per day, bucketed by stream URL) in GitHub Actions,
-# so the whole playlist is checked every few days. Before the
-# sweep only ~625 priority channels were probed and the other
-# ~12,100 were never checked — dead ones loaded for nothing.
+# Every candidate is health-probed in GitHub Actions on every
+# rebuild and ONLY proven-working (or geo-alive, counted
+# separately) channels are published (build 249). Before this
+# only ~625 priority channels were probed and the other ~12,100
+# were never checked — dead ones loaded for nothing.
 HEALTH_GROUPS = ("Albanian", "Kosovo", "Italy", "UK", "Montenegro")
 RADIO_HEALTH_GROUPS = tuple(
     f"📻 Radio {label}" for label in RADIO_PRIORITY_COUNTRIES
 )
-# Groups probed daily (the rest rotate through the sweep).
+# Priority groups (daily-probed since build 182; now all are).
 VERIFIED_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
-HEALTH_SWEEP_DAYS = 3
+HEALTH_SWEEP_DAYS = 1  # every candidate probed every build
 HEALTH_TIMEOUT_SECONDS = 5
-HEALTH_WORKERS = 48
+HEALTH_WORKERS = 64
 MAX_BACKUP_STREAMS = 3
 # Strike counter: soft-dead (5xx/timeout/connection) channels are
 # hidden after this many consecutive dead sweeps; hard-dead
@@ -359,8 +363,12 @@ MAX_BACKUP_STREAMS = 3
 HEALTH_STRIKE_LIMIT = 2
 HEALTH_STRIKES_FILE = "health-strikes.json"
 # Verified badge freshness: a stream probed live keeps its badge
-# between sweeps for this many days.
+# for this many days. Publish grace is longer, so one timeout
+# never wipes a channel that was working days ago: it is only
+# unpublished after HEALTH_STRIKE_LIMIT dead probes or when the
+# grace expires.
 HEALTH_VERIFIED_DAYS = 4
+HEALTH_GRACE_DAYS = 8
 # Dead-logo cleanup: bounded HEAD checks on unique logo URLs,
 # rotating through the full set over successive daily builds so
 # no build hammers thousands of image hosts. Only a definitive
@@ -1040,7 +1048,7 @@ def write_status(base_dir, entries, stats, previous_keys, now=None,
         payload["removed"] = len(previous_keys - keys)
     if removal_stats and removal_stats.get("health_probed"):
         payload["health"] = {
-            "scope": "priority+rotating-sweep",
+            "scope": "verified-only",
             "probed": removal_stats["health_probed"],
             "passed": removal_stats.get("health_passed", 0),
             "temporarily_failing": removal_stats.get("health_failing", 0),
@@ -1048,6 +1056,10 @@ def write_status(base_dir, entries, stats, previous_keys, now=None,
             "hidden_dead": removal_stats.get("health_hidden", 0),
             "hidden_hard_dead": removal_stats.get("health_hidden_hard", 0),
             "verified": removal_stats.get("health_verified_total", 0),
+            "proven_working": removal_stats.get("health_proven", 0),
+            "geo_alive": removal_stats.get("health_geo", 0),
+            "unpublished_unverified": removal_stats.get(
+                "health_unpublished", 0),
         }
     _atomic_write_text(
         Path(base_dir) / STATUS_FILE,
@@ -1615,9 +1627,9 @@ def merge_duplicate_channels(entries, stats):
 def _probe_once(url, timeout):
     """One probe attempt: 'live', 'hard' (404/410 or DNS name gone —
     the stream itself no longer exists), 'soft' (5xx, timeout,
-    connection refused/reset — dead today, may recover) or
-    'uncertain' (401/403/451/429 restricted or geo-blocked, SSL
-    trouble — may play fine in its own country, never punished)."""
+    connection refused/reset — dead today, may recover), 'geo'
+    (403/451 geo-blocked: alive, may play in its own country) or
+    'uncertain' (401/429/SSL trouble — not proven working)."""
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "EagleTV/1.0 health-check",
@@ -1632,8 +1644,12 @@ def _probe_once(url, timeout):
             return "hard"
         if exc.code >= 500:
             return "soft"
-        # 401/403/451/429 and friends: restricted, geo-blocked or
-        # rate-limited, not proven dead.
+        if exc.code in (403, 451):
+            # Geo-blocked/restricted: the stream exists and may
+            # play in its own country, but is not proven working
+            # from here — published separately from Verified.
+            return "geo"
+        # 401 (expired token/auth), 429 and friends: not proven.
         return "uncertain"
     except (ssl.SSLError, ssl.CertificateError):
         return "uncertain"
@@ -1650,15 +1666,16 @@ def _probe_once(url, timeout):
 
 # Weakest evidence wins when two attempts disagree, so one flaky
 # answer never hides a channel.
-_PROBE_RANK = {"live": 0, "uncertain": 1, "soft": 2, "hard": 3}
+_PROBE_RANK = {"live": 0, "geo": 1, "uncertain": 2, "soft": 3, "hard": 4}
 
 
 def probe_stream(url, timeout=HEALTH_TIMEOUT_SECONDS):
-    """'live', 'hard', 'soft' or 'uncertain'. A dead verdict needs
-    two failed attempts, so one transient drop never hides a
-    channel; a hard verdict needs both attempts hard."""
+    """'live', 'geo', 'hard', 'soft' or 'uncertain'. A hard
+    verdict needs two hard attempts; soft-dead gets one attempt
+    per build and the strike/grace rules protect channels from
+    a single timeout."""
     result = _probe_once(url, timeout)
-    if result in ("hard", "soft"):
+    if result == "hard":
         second = _probe_once(url, timeout)
         if _PROBE_RANK[second] < _PROBE_RANK[result]:
             result = second
@@ -1672,23 +1689,25 @@ def _normalise_probe(result):
 
 
 def load_health_state(base_dir):
-    """Persisted health state (strikes, verified) from
-    health-strikes.json. Current format is
-    {"strikes": {url: count}, "verified": {url: "YYYY-MM-DD"}};
-    the legacy flat {url: count} format still loads. A
+    """Persisted health state (strikes, verified, geo) from
+    health-strikes.json: {"strikes": {url: count},
+    "verified": {url: last-live date}, "geo": {url: last
+    geo-blocked date}}. Legacy formats still load. A
     missing/corrupt file means a fresh start — never a broken
     build."""
     path = Path(base_dir) / HEALTH_STRIKES_FILE
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}, {}
+        return {}, {}, {}
     if not isinstance(data, dict):
-        return {}, {}
+        return {}, {}, {}
     raw_strikes = data.get("strikes") if isinstance(
         data.get("strikes"), dict) else data
     raw_verified = data.get("verified") if isinstance(
         data.get("verified"), dict) else {}
+    raw_geo = data.get("geo") if isinstance(
+        data.get("geo"), dict) else {}
     strikes = {}
     for url, count in raw_strikes.items():
         if isinstance(url, str) and url.startswith(("http://", "https://")) \
@@ -1703,21 +1722,31 @@ def load_health_state(base_dir):
             except ValueError:
                 continue
             verified[url] = day
-    return strikes, verified
+    geo = {}
+    for url, day in raw_geo.items():
+        if isinstance(url, str) and url.startswith("https://") \
+                and isinstance(day, str):
+            try:
+                datetime.strptime(day, "%Y-%m-%d")
+            except ValueError:
+                continue
+            geo[url] = day
+    return strikes, verified, geo
 
 
 def load_health_strikes(base_dir):
     return load_health_state(base_dir)[0]
 
 
-def save_health_strikes(base_dir, strikes, verified=None):
+def save_health_strikes(base_dir, strikes, verified=None, geo=None):
     """Atomically persist health state; failure only warns (the
     playlist is already published and must not be undone)."""
     path = Path(base_dir) / HEALTH_STRIKES_FILE
     payload = json.dumps(
         {"strikes": {url: strikes[url] for url in sorted(strikes)
                      if strikes[url] > 0},
-         "verified": {url: verified[url] for url in sorted(verified or {})}},
+         "verified": {url: verified[url] for url in sorted(verified or {})},
+         "geo": {url: geo[url] for url in sorted(geo or {})}},
         ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     try:
         _atomic_write_text(path, payload)
@@ -1732,54 +1761,38 @@ def _sweep_bucket(url):
 
 
 def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
-                       verified_state=None, today=None):
-    """Probe streams and hide proven-dead channels (Ed, 2026-12-27).
+                       verified_state=None, geo_state=None, today=None):
+    """Verified-only publishing (Ed, 2026-12-27, build 249).
 
-    Priority TV/radio groups are probed every rebuild; every other
-    channel joins a rotating sweep — one HEALTH_SWEEP_DAYS-th of
-    the list per day, bucketed by stream URL — so the whole
-    playlist is health-checked every few days in GitHub Actions
-    instead of only the priority groups. (Before this, ~12,100 of
-    ~12,800 channels were never probed and dead ones loaded for
-    nothing forever.)
+    Every candidate (except Ed's own My Channels) is probed in
+    GitHub Actions on every build, in parallel. An entry is
+    published ONLY if it is proven working or honestly accounted
+    for:
+    - PROVEN: a live HTTPS stream today, or one probed live
+      within HEALTH_GRACE_DAYS and not since proven dead (one
+      timeout never wipes a working channel; two consecutive
+      dead probes, or one hard-dead 404/410/DNS sweep, does).
+      Proven entries carry the ✓ Verified badge while the last
+      live answer is within HEALTH_VERIFIED_DAYS.
+    - GEO-ALIVE: HTTPS stream answering 403/451 today (or within
+      grace): alive but geo-blocked from the probe, may play in
+      its own country. Published WITHOUT the Verified badge and
+      counted separately — never claimed as verified working.
+    Everything else is NOT published: dead, soft-failing beyond
+    grace, 401/429/SSL-uncertain, never-probed-live, and
+    HTTP-only streams (they cannot play in the browser anyway).
+    Unpublished channels return automatically when a later build
+    probes them live/geo — upstream still lists them; they are
+    deleted from the published playlist, not from existence.
 
-    Hiding rules, per entry, only when EVERY stream (primary +
-    backups) is dead:
-    - all hard-dead (404/410/DNS gone, double-probed): hidden on
-      this one sweep;
-    - otherwise hidden after HEALTH_STRIKE_LIMIT consecutive dead
-      sweeps (soft 5xx/timeout/connection failures).
-    Restricted/geo-blocked answers (401/403/451/429) and SSL
-    trouble are 'uncertain': never struck, never hidden — the
-    channel may play in its own country. Ed's own My Channels are
-    never probed or hidden. Hidden channels return automatically
-    when a later sweep finds a live stream (upstream still lists
-    them; they are only omitted from this build).
-
-    Live HTTPS entries are tagged eagle-verified="1" in every
-    group now, so the player's Stable zap works worldwide. The
-    badge persists between sweeps via verified_state (last live
-    date per stream, HEALTH_VERIFIED_DAYS) and drops as soon as a
-    sweep probes the stream and it does not answer live.
-
-    Guards: a group that would lose over half its probed entries
-    (min 20 probed) is distrusted and hides nothing; if under
-    HEALTH_MIN_ANSWERED_FRACTION of all probed streams answer at
-    all, the probe itself (Actions egress) is distrusted and
-    nothing is hidden or struck that run.
+    Probe-outage guard: if under HEALTH_MIN_ANSWERED_FRACTION of
+    probed streams answer at all, today's verdicts are distrusted
+    and only grace-state (previously proven/geo) entries publish,
+    with no strikes counted.
     """
     today = today or datetime.now(timezone.utc).date()
-    bucket = today.toordinal() % HEALTH_SWEEP_DAYS
-    stats["health_sweep_bucket"] = bucket
-
-    def probed_today(entry):
-        if entry.group == "My Channels":
-            return False
-        if entry.group in VERIFIED_GROUPS:
-            return True
-        return _sweep_bucket(entry.url) == bucket
-
-    targets = [e for e in entries if probed_today(e)]
+    stats["health_sweep_bucket"] = 0
+    targets = [e for e in entries if e.group != "My Channels"]
     urls = []
     seen_urls = set()
     for entry in targets:
@@ -1793,64 +1806,60 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             statuses = {url: _normalise_probe(result) for url, result
                         in zip(urls, pool.map(prober, urls))}
 
-    answered = sum(1 for s in statuses.values() if s in ("live", "uncertain"))
+    answered = sum(1 for s in statuses.values()
+                   if s in ("live", "geo", "uncertain"))
     probe_distrusted = bool(
         len(urls) >= 1000
         and answered < len(urls) * HEALTH_MIN_ANSWERED_FRACTION)
     if probe_distrusted:
         print(f"Health check: only {answered}/{len(urls)} probed streams "
-              "answered at all — distrusting probe, hiding nothing",
-              file=sys.stderr)
+              "answered at all — distrusting probe, publishing "
+              "grace-state entries only", file=sys.stderr)
 
     def stream_rank(url):
-        # Live HTTPS (plays in the browser) first, then uncertain
-        # HTTPS, then live/uncertain HTTP (IPTV apps only), dead
-        # last. HLS (.m3u8) wins ties within a tier.
         https = url.lower().startswith("https://")
-        tier = {("live", True): 0, ("uncertain", True): 1,
-                ("live", False): 2, ("uncertain", False): 3}.get(
-                    (statuses[url], https), 4)
+        tier = {("live", True): 0, ("geo", True): 1,
+                ("uncertain", True): 2, ("live", False): 3,
+                ("geo", False): 4, ("uncertain", False): 5}.get(
+                    (statuses[url], https), 6)
         hls = 0 if ".m3u8" in url.lower().split("?", 1)[0] else 1
         return (tier, hls)
 
-    # Strike bookkeeping: dead increments, live resets, uncertain
-    # leaves the count untouched. Counts survive for streams still
-    # in the playlist (rotation means most are not probed today);
-    # vanished streams prune away.
     previous_strikes = dict(strikes) if strikes is not None else {}
+    previous_verified = dict(verified_state) if verified_state else {}
+    previous_geo = dict(geo_state) if geo_state else {}
     all_urls = set()
     for entry in entries:
         all_urls.add(entry.url)
         all_urls.update(entry.backups)
     new_strikes = {url: count for url, count in previous_strikes.items()
                    if url in all_urls}
+    grace_cutoff = (today - timedelta(days=HEALTH_GRACE_DAYS)).isoformat()
+    badge_cutoff = (today - timedelta(days=HEALTH_VERIFIED_DAYS)).isoformat()
+    new_verified = {url: day for url, day in previous_verified.items()
+                    if url in all_urls and day >= grace_cutoff}
+    new_geo = {url: day for url, day in previous_geo.items()
+               if url in all_urls and day >= grace_cutoff}
     if not probe_distrusted:
         for url in urls:
-            if statuses[url] in ("hard", "soft"):
+            status = statuses[url]
+            https = url.lower().startswith("https://")
+            if status in ("hard", "soft"):
                 new_strikes[url] = min(
                     previous_strikes.get(url, 0) + 1, HEALTH_STRIKE_LIMIT)
-            elif statuses[url] == "live":
+            elif status in ("live", "geo"):
                 new_strikes.pop(url, None)
-
-    # Verified bookkeeping: probed-live HTTPS stamps today; probed
-    # but not live drops the badge; unprobed keeps it while fresh.
-    previous_verified = dict(verified_state) if verified_state else {}
-    cutoff = (today - timedelta(days=HEALTH_VERIFIED_DAYS)).isoformat()
-    new_verified = {url: day for url, day in previous_verified.items()
-                    if url in all_urls and day >= cutoff}
-    if not probe_distrusted:
-        for url in urls:
-            if statuses[url] == "live" and url.lower().startswith("https://"):
+            if status == "live" and https:
                 new_verified[url] = today.isoformat()
-            elif statuses[url] != "live":
-                new_verified.pop(url, None)
+                new_geo.pop(url, None)
+            elif status == "geo" and https:
+                new_geo[url] = today.isoformat()
 
-    probed_by_group = Counter()
-    hidden_by_group = Counter()
-    kept_by_group = Counter()
-    verified_by_group = Counter()
-    decisions = {}
-    for entry in targets:
+    result = []
+    for entry in entries:
+        if entry.group == "My Channels":
+            result.append(entry)
+            continue
         pairs = [(entry.url, entry.source)] + list(
             zip(entry.backups,
                 entry.backup_sources or ("unknown",) * len(entry.backups)))
@@ -1858,116 +1867,76 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             pairs,
             key=lambda pair: (stream_rank(pair[0]), pairs.index(pair)),
         )
-        verified = bool(ordered) and stream_rank(ordered[0][0])[0] == 0
+        https_pairs = [(u, s) for u, s in pairs
+                       if u.lower().startswith("https://")]
+        stats["health_probed"] += 1
+        proven_today = any(statuses[u] == "live" for u, _ in https_pairs)
+        geo_today = any(statuses[u] == "geo" for u, _ in https_pairs)
         all_hard = all(statuses[u] == "hard" for u, _ in pairs)
         all_dead = all(statuses[u] in ("hard", "soft") for u, _ in pairs)
-        probed_by_group[entry.group] += 1
-        stats["health_probed"] += 1
+        struck_out = all_dead and all(
+            new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT for u, _ in pairs)
+        grace_proven = any(previous_verified.get(u, "") >= grace_cutoff
+                           for u, _ in https_pairs)
+        grace_geo = any(previous_geo.get(u, "") >= grace_cutoff
+                        for u, _ in https_pairs)
         if any(statuses[u] == "live" for u, _ in pairs):
             stats["health_passed"] += 1
         elif all_dead:
             stats["health_failing"] += 1
         else:
             stats["health_awaiting"] += 1
-        hide = (not probe_distrusted and all_dead and (
-            all_hard
-            or all(new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT
-                   for u, _ in pairs)))
-        if hide:
-            decisions[id(entry)] = None
-            hidden_by_group[entry.group] += 1
+        if probe_distrusted:
+            publish = grace_proven or grace_geo
+            proven = grace_proven
+        else:
+            proven = proven_today or (
+                grace_proven and not all_hard and not struck_out)
+            publish = proven or geo_today or (
+                grace_geo and not all_hard and not struck_out)
+        if not publish:
+            stats["health_unpublished"] += 1
             if all_hard:
                 stats["health_hidden_hard"] += 1
+            if all_dead:
+                stats["health_hidden"] += 1
+            continue
+        primary = ordered[0][0]
+        badge = bool(
+            primary.lower().startswith("https://")
+            and (statuses[primary] == "live"
+                 or (previous_verified.get(primary, "") >= badge_cutoff
+                     and statuses[primary] == "soft")))
+        if proven:
+            stats["health_proven"] += 1
         else:
-            if all_dead and not probe_distrusted:
-                stats["health_strike_kept"] += 1
-            decisions[id(entry)] = _with_streams(entry, ordered,
-                                                 verified=verified)
-            kept_by_group[entry.group] += 1
-            if verified:
-                verified_by_group[entry.group] += 1
-                stats[f"verified_{entry.group}"] += 1
-    # Per-group probe-outage guard.
-    distrusted = set()
-    for group, probed in probed_by_group.items():
-        if probed >= 20 and hidden_by_group[group] > probed * (
-                1 - HEALTH_MIN_KEPT_FRACTION):
-            distrusted.add(group)
-            print(
-                f"Health check {group}: probe would hide "
-                f"{hidden_by_group[group]}/{probed} probed — distrusting "
-                "probe, keeping every channel",
-                file=sys.stderr,
-            )
-    if distrusted and not probe_distrusted:
-        # A distrusted group's streams must not count towards
-        # hiding anyone: roll their strikes back.
-        for entry in targets:
-            if entry.group in distrusted:
-                for url in (entry.url,) + entry.backups:
-                    if previous_strikes.get(url):
-                        new_strikes[url] = previous_strikes[url]
-                    elif statuses[url] != "live":
-                        new_strikes.pop(url, None)
-    result = []
-    for entry in entries:
-        if id(entry) in decisions:
-            decision = decisions[id(entry)]
-            if decision is None:
-                if entry.group in distrusted:
-                    result.append(_with_streams(
-                        entry,
-                        [(entry.url, entry.source)] + list(zip(
-                            entry.backups,
-                            entry.backup_sources
-                            or ("unknown",) * len(entry.backups))),
-                        verified=False))
-                else:
-                    stats["health_hidden"] += 1
-                    print(f"Health check: hiding dead {entry.group} channel "
-                          f"{entry.name!r} until it recovers")
-            else:
-                result.append(decision)
-        else:
-            # Not probed today: keep the Verified badge while the
-            # last live answer is fresh (primary must be HTTPS).
-            verified = bool(
-                entry.url.lower().startswith("https://")
-                and new_verified.get(entry.url))
-            if verified:
-                verified_by_group[entry.group] += 1
-            result.append(_with_streams(
-                entry,
-                [(entry.url, entry.source)] + list(zip(
-                    entry.backups,
-                    entry.backup_sources
-                    or ("unknown",) * len(entry.backups))),
-                verified=verified)
-                if bool(entry.verified) != verified else entry)
+            stats["health_geo"] += 1
+        if badge:
+            stats[f"verified_{entry.group}"] += 1
+        result.append(_with_streams(entry, ordered, verified=badge))
     stats["health_verified_total"] = sum(
         1 for entry in result if entry.verified)
-    print(f"Health check: probed {stats['health_probed']} entries "
-          f"(sweep bucket {bucket}/{HEALTH_SWEEP_DAYS}), "
+    print(f"Health check: probed {stats['health_probed']} entries, "
           f"passed {stats['health_passed']}, "
           f"failing {stats['health_failing']}, "
-          f"awaiting {stats['health_awaiting']}, "
-          f"hid {stats['health_hidden']} dead "
-          f"({stats['health_hidden_hard']} hard), "
-          f"verified {stats['health_verified_total']}")
-    for group in VERIFIED_GROUPS:
-        if probed_by_group[group]:
-            print(f"Health check {group}: kept {kept_by_group[group]}, "
-                  f"hid {hidden_by_group[group]} dead, "
-                  f"verified {verified_by_group[group]}")
+          f"awaiting {stats['health_awaiting']}; "
+          f"published proven {stats['health_proven']} "
+          f"(badge {stats['health_verified_total']}), "
+          f"geo-alive {stats['health_geo']}, "
+          f"unpublished {stats['health_unpublished']} "
+          f"(dead {stats['health_hidden']}, "
+          f"hard {stats['health_hidden_hard']})")
     if strikes is not None:
         strikes.clear()
         strikes.update(new_strikes)
     if verified_state is not None:
         verified_state.clear()
         verified_state.update(new_verified)
-    # Verified (proven-playable) radio first within each priority
-    # radio group; TV order is untouched so channel numbers stay
-    # stable.
+    if geo_state is not None:
+        geo_state.clear()
+        geo_state.update(new_geo)
+    # Verified radio first within each priority radio group; TV
+    # order is untouched so channel numbers stay stable.
     group_order = {}
     for entry in result:
         group_order.setdefault(entry.group, len(group_order))
@@ -2393,7 +2362,7 @@ def apply_categories(entries, source_fetcher=fetch_text):
 
 def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio,
                   health_prober=probe_stream, strike_state=None,
-                  verified_state=None,
+                  verified_state=None, geo_state=None,
                   logo_checker=_logo_alive):
     my_blocked = load_my_blocked(base_dir)
     seen = set()
@@ -2574,10 +2543,11 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
     entries = merge_duplicate_channels(entries, stats)
     if health_prober is not None:
         if strike_state is None:
-            strike_state, verified_state = load_health_state(base_dir)
+            strike_state, verified_state, geo_state = load_health_state(base_dir)
         entries = apply_health_check(entries, stats, health_prober,
                                      strikes=strike_state,
-                                     verified_state=verified_state)
+                                     verified_state=verified_state,
+                                     geo_state=geo_state)
     entries = apply_logos_api(entries, stats, source_fetcher)
     if logo_checker is not None:
         entries = apply_logo_check(entries, stats, logo_checker)
@@ -4174,10 +4144,11 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
     previous = previous_playlist_stats(output_path)
     previous_keys = previous_playlist_keys(output_path)
 
-    strike_state, verified_state = load_health_state(base_dir)
+    strike_state, verified_state, geo_state = load_health_state(base_dir)
     entries, removal_stats = build_entries(
         base_dir, source_fetcher, radio_fetcher, health_prober,
-        strike_state=strike_state, verified_state=verified_state)
+        strike_state=strike_state, verified_state=verified_state,
+        geo_state=geo_state)
     try:
         stats = validate_entries(entries, previous, absolute_floors)
     except PlaylistValidationError as exc:
@@ -4282,7 +4253,7 @@ def build_playlist(base_dir=None, source_fetcher=fetch_text, radio_fetcher=fetch
 
     # Strike counts persist only once a validated playlist has
     # published, so a failed build never counts towards hiding.
-    save_health_strikes(base_dir, strike_state, verified_state)
+    save_health_strikes(base_dir, strike_state, verified_state, geo_state)
     try:
         write_status(base_dir, entries, stats, previous_keys,
                      removal_stats=removal_stats)
