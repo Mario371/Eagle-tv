@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🟢 Stats is just a green dot and a number (Ed, 2026-12-27,
+  build 256): Ed picked the simplest example — the Stats
+  button now shows only "🟢 1", the number watching now, with
+  a localised "Watching now" accessible label in all 19
+  languages. The five-tile panel, other numbers and labels
+  are gone. Privacy unchanged: anonymous heartbeat, no
+  cookies, no IP or personal data, channel name hashed.
+
 - 📊 Stats shows only numbers (Ed, 2026-12-27, build 255):
   the Stats panel is now five big figures with tiny labels —
   watching now, this channel, TV channels, radio stations and

@@ -10159,30 +10159,30 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
 </script>
 
 <script>
-/* Build 255 (Ed): Stats shows only numbers — big figures, tiny
-   labels, no sentences or channel names. Anonymous heartbeat,
-   no cookies, random id in page memory only, channel hashed. */
+/* Build 256 (Ed): Stats is just a green dot and the number
+   watching now — nothing else. Anonymous heartbeat, no
+   cookies, random id in page memory only, channel hashed. */
 (function(){
 var L={
-en:["Stats","Watching now","This channel","TV","Radio","Countries"],
-sq:["Statistika","Po shikojnë tani","Ky kanal","TV","Radio","Vende"],
-it:["Statistiche","In visione ora","Questo canale","TV","Radio","Paesi"],
-de:["Statistik","Sehen jetzt","Dieser Kanal","TV","Radio","Länder"],
-fr:["Statistiques","Regardent maintenant","Cette chaîne","TV","Radio","Pays"],
-es:["Estadísticas","Viendo ahora","Este canal","TV","Radio","Países"],
-tr:["İstatistik","Şu an izliyor","Bu kanal","TV","Radyo","Ülkeler"],
-ar:["الإحصائيات","يشاهدون الآن","هذه القناة","تلفزيون","راديو","دول"],
-ru:["Статистика","Смотрят сейчас","Этот канал","ТВ","Радио","Страны"],
-ro:["Statistici","Urmăresc acum","Acest canal","TV","Radio","Țări"],
-uk:["Статистика","Дивляться зараз","Цей канал","ТБ","Радіо","Країни"],
-be:["Статыстыка","Глядзяць зараз","Гэты канал","ТБ","Радыё","Краіны"],
-zh:["统计","正在观看","此频道","电视","广播","国家"],
-ja:["統計","視聴中","このチャンネル","テレビ","ラジオ","国"],
-hi:["आँकड़े","अभी देख रहे हैं","यह चैनल","टीवी","रेडियो","देश"],
-pt:["Estatísticas","A ver agora","Este canal","TV","Rádio","Países"],
-pl:["Statystyki","Ogląda teraz","Ten kanał","TV","Radio","Kraje"],
-ur:["اعداد و شمار","اب دیکھ رہے ہیں","یہ چینل","ٹی وی","ریڈیو","ممالک"],
-sr:["Statistika","Gleda sada","Ovaj kanal","TV","Radio","Zemlje"]};
+en:"Watching now",
+sq:"Po shikojnë tani",
+it:"In visione ora",
+de:"Sehen jetzt",
+fr:"Regardent maintenant",
+es:"Viendo ahora",
+tr:"Şu an izliyor",
+ar:"يشاهدون الآن",
+ru:"Смотрят сейчас",
+ro:"Urmăresc acum",
+uk:"Дивляться зараз",
+be:"Глядзяць зараз",
+zh:"正在观看",
+ja:"視聴中",
+hi:"अभी देख रहे हैं",
+pt:"A ver agora",
+pl:"Ogląda teraz",
+ur:"اب دیکھ رہے ہیں",
+sr:"Gleda sada"};
 function lang(){return (window.__eagleLang||document.documentElement.lang||'en').toLowerCase().split('-')[0];}
 function t(){return L[lang()]||L.en;}
 function fmt(n){if(n===null||n===undefined||isNaN(n))return'—';try{return new Intl.NumberFormat(document.documentElement.lang||'en').format(n);}catch(e){return String(n);}}
@@ -10191,33 +10191,13 @@ function hash(str){var h1=5381,h2=52711;for(var i=0;i<str.length;i++){var c=str.
 function chHash(){try{var c=(typeof currentItem!=='undefined')?currentItem:null;if(!c||!c.name)return'none';return hash(String(c.group||'')+'|'+String(c.name).toLowerCase());}catch(e){return'none';}}
 var tools=document.getElementById('playerTools');if(!tools)return;
 var btn=document.createElement('button');btn.id='statsBtn';btn.type='button';
-btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','statsPanel');
-var panel=document.createElement('div');panel.id='statsPanel';panel.hidden=true;
-panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
-panel.style.cssText='margin:2px 20px 10px;padding:12px 16px;border-radius:16px;border:1px solid rgba(229,184,75,.45);background:rgba(255,255,255,.05);text-align:center';
 var ref=document.getElementById('settingsBtn');tools.insertBefore(btn,ref||null);
-tools.parentNode.insertBefore(panel,tools.nextSibling);
 var last=null,failed=false;
-function tile(icon,value,label){
-  var d=document.createElement('div');
-  d.style.cssText='display:inline-block;min-width:92px;margin:4px 10px;vertical-align:top';
-  d.setAttribute('aria-label',label+': '+fmt(value));
-  var n=document.createElement('div');n.textContent=icon+' '+fmt(value);
-  n.style.cssText='font-size:1.7em;font-weight:900;line-height:1.15';
-  var l=document.createElement('div');l.textContent=label;
-  l.style.cssText='font-size:.78em;font-weight:700;opacity:.75';
-  d.appendChild(n);d.appendChild(l);return d;
-}
 function render(){
-  btn.textContent='📊 '+t()[0];
-  if(panel.hidden)return;
-  var ps=window.__eaglePlaylistStats||null;
-  panel.textContent='';
-  panel.appendChild(tile('🦅',(!failed&&last)?last.total:null,t()[1]));
-  panel.appendChild(tile('👀',(!failed&&last&&chHash()!=='none')?last.channel:null,t()[2]));
-  panel.appendChild(tile('📺',ps?ps.tv:null,t()[3]));
-  panel.appendChild(tile('📻',ps?ps.radio:null,t()[4]));
-  panel.appendChild(tile('🌍',ps?ps.countries:null,t()[5]));
+  var n=(!failed&&last)?last.total:null;
+  btn.textContent='🟢 '+fmt(n);
+  btn.title=t()+': '+fmt(n);
+  btn.setAttribute('aria-label',t()+': '+fmt(n));
 }
 function beat(){
   fetch('https://eagle-tv.pages.dev/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -10226,13 +10206,8 @@ function beat(){
    .then(function(d){last=d;failed=false;render();})
    .catch(function(){failed=true;render();});
 }
-btn.addEventListener('click',function(){
-  panel.hidden=!panel.hidden;
-  btn.setAttribute('aria-expanded',panel.hidden?'false':'true');
-  if(!panel.hidden)beat();render();
-});
+btn.addEventListener('click',beat);
 document.addEventListener('eagle-lang-change',render);
-document.addEventListener('eagle-playlist-stats',render);
 render();beat();setInterval(beat,25000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)beat();});
 window.__eagleStats={beat:beat};
