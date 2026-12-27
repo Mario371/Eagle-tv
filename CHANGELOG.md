@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🛟 Buffer cushion (build 245, Ed asked 2026-12-27): radio
+  and TV now play about a minute behind live, like Global
+  Player, so a weak connection has a reserve before it can
+  cut out. HLS (TV + HLS radio) starts ~55 seconds behind the
+  live edge where the stream's window allows (short windows
+  fall back towards live) and buffers 60–90 seconds ahead;
+  no extra start wait, because that minute already exists on
+  the server and downloads in seconds. Native HLS (iPhone)
+  steps back into the same cushion once at start. Catch-up
+  returns to the cushion point, not the raw edge, and playback
+  never speeds up to eat the reserve. Honest limit: plain
+  MP3/AAC radio cannot seek back in a live stream, so it
+  preloads as much as browser/server allow and starts at
+  once rather than waiting a silent minute. Weak-device
+  tier keeps its small buffers; Lite untouched.
+
 - 📻 KISS UK + BBC Radio 1Xtra added (Ed, 2026-12-26):
   both free UK stations were missing from Radio UK. KISS
   (the old Kiss 100, not Kenya's Kiss 100) joins via Bauer's
