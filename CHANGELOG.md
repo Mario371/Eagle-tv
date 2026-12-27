@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🔇 Gold mute icon (Ed, 2026-12-27, build 263, Claude
+  advice): the Mute button's emoji is replaced by Claude's
+  drawn gold speaker-with-X — same on every phone and TV,
+  matching the gear, ☰ and share dots. The icon shows the
+  action: speaker+X for Mute, speaker with sound waves
+  (white on the red button) for Unmute, so the state is
+  clear at a glance. Labels unchanged in all 19 languages.
+  The radio volume speaker is the same drawn icon too.
+
 - 🟢 Stats without the box (Ed, 2026-12-27, build 262, Claude
   advice): Stats is no longer a button — just a centred line
   under Settings and More, green dot + person outline + number,
