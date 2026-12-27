@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Radio Vala Rinore 94.7 added (Ed, 2026-12-27,
+  approved exception to the feature freeze): Pristina,
+  Kosovo pop/Top 40 station, curated in Radio Kosovo,
+  Pop & Hits folder, official logo. Secure stream from
+  the station's own site player (128 kbps MP3, CORS *,
+  token-free, checked live); Ed's pasted HTTP link would
+  be blocked by browsers inside Eagle's HTTPS page.
+
 - 🐛 Build 280 screensaver fix (Ed, TV): DVD eagle moved
   too slow and shook. Motion is now time-based
   (115×86 px/s) instead of 1.7px/frame, so slow TV

@@ -144,6 +144,20 @@ EXTRA_RADIO_STATIONS = [
      "logo": "https://i0.wp.com/www.rtsh-shkodra.live/wp-content/"
              "uploads/2023/08/cropped-SHKODRA-150-%C3%97-150-px-1.png"
              "?fit=180%2C180&ssl=1"},
+    # Radio Vala Rinore 94.7 (Ed, 2026-12-27, approved
+    # exception to the feature freeze): Pristina, Kosovo,
+    # Albanian pop/Top 40. Not in Radio Browser. Ed pasted
+    # the station's HTTP Shoutcast link (browsers block HTTP
+    # inside Eagle's HTTPS page); this is the secure stream
+    # from the station's own site player (radiovalarinore.com),
+    # 128 kbps MP3, CORS *, token-free, checked live
+    # 2026-12-27. Logo is the official site icon from
+    # radiovalarinore.com.
+    {"group": "📻 Radio Kosovo", "name": "📻 Radio Vala Rinore 94.7",
+     "url": "https://stream.rcast.net/61253",
+     "category": "pop",
+     "logo": "https://radiovalarinore.com/wp-content/uploads/"
+             "2023/11/cropped-RVR_Logo_2010_Clear_BG.png"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
