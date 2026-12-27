@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🇦🇱 TV Apollon and Vizion Plus removed (Ed, 2026-12-27,
+  build 258): Apollon's only stream needs a token key (403
+  without it, and tokens die when changed) and Vizion Plus's
+  Tring stream only allows its own website in a browser, so
+  neither can honestly play in Eagle. No clean alternative
+  exists for either; both are blocked by name in the builder
+  so upstream copies cannot drift back in.
+
 - 🟢👤 Stats only when 2+ watching (Ed, 2026-12-27,
   build 257, Claude advice Ed chose): the Stats button now
   shows "🟢 👤 number" — the person icon says the number

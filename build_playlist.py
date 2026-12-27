@@ -483,6 +483,18 @@ class Entry:
 
 
 def is_blocked(name, group="", urls=()):
+    # TV Apollon + Vizion Plus (Ed, 2026-12-27, build 258):
+    # Apollon's only stream needs a token key (403 without it;
+    # tokens die when changed, same reason Kisstory was left
+    # out) and Vizion Plus's Tring stream only allows its own
+    # website in a browser (CORS ACAO https://www.vizionplus.tv
+    # on master, variant and segment), so neither can honestly
+    # play in Eagle. No clean alternative exists for either.
+    # Blocked by name so upstream copies cannot drift back in.
+    compact_name = re.sub(r"[^a-z0-9]", "", (name or "").lower())
+    if compact_name.startswith(("tvapollon", "apollontv")) or \
+            compact_name == "apollon" or "vizionplus" in compact_name:
+        return True
     # Misfiled talkSPORT (Ed, 2026-12-27): Radio Browser lists
     # the UK station under Uganda with an ad-tracking tokenised
     # URL. The real UK stations are curated in
@@ -515,7 +527,7 @@ def is_blocked(name, group="", urls=()):
 # spoofed referrer/cookie/user-agent header to play. Plain HTTP streams are
 # deliberately KEPT for TV apps (see scheme_counts). The token rules are
 # value-aware after auditing the live playlist: short static keys are common
-# on legitimate free streams (TV Apollon's 13-char token, CCTV auth=testpub,
+# on legitimate free streams (CCTV auth=testpub,
 # key=txiptv, radio sid=<station id>, /proxy/ radio hosting, /session/1/
 # numbering) and must not be rejected; long/high-entropy values, signed-CDN
 # parameters and embedded JWTs are the expiring kind.
