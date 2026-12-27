@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 📻 LBC News and Hot Hits UK added to Radio UK (Ed,
+  2026-12-27, approved exception to the feature freeze):
+  LBC News is Global's rolling-news station, separate
+  from main LBC (News & Talk folder, AAC 48 kbps,
+  CORS *, token-free); Hot Hits UK is a UK online
+  Top 40/dance/R&B station (Pop & Hits folder,
+  MP3 192 kbps, CORS *, token-free, song titles in
+  its stream metadata). Both checked live 2026-12-27.
+
 - 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
   Pri Radio added (Ed, 2026-12-27, approved exception
   to the feature freeze): Vala Rinore (Pristina, Kosovo,

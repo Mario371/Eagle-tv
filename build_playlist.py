@@ -179,6 +179,21 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio Albania", "name": "📻 Pri Radio",
      "url": "https://a1.asurahosting.com:8780/radio.mp3",
      "category": "pop"},
+    # LBC News + Hot Hits UK (Ed, 2026-12-27, approved
+    # exception to the feature freeze): both pasted by Ed
+    # from streamurl.link and checked live 2026-12-27.
+    # LBC News is Global's UK rolling-news station, separate
+    # from main LBC above (AAC 48 kbps, CORS *, token-free,
+    # icy-name "LBC News UK"). Hot Hits UK is a UK online
+    # Top 40/dance/R&B station (MP3 192 kbps, CORS *,
+    # token-free, icy-name "Hot Hits UK", song titles in
+    # its metadata). Neither was in the published playlist.
+    {"group": "📻 Radio UK", "name": "📻 LBC News",
+     "url": "https://media-ssl.musicradio.com/LBCNewsUK",
+     "category": "news-talk"},
+    {"group": "📻 Radio UK", "name": "📻 Hot Hits UK",
+     "url": "https://443-1.autopo.st/54/stream.mp3",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
