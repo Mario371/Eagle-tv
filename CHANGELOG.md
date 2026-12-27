@@ -2,6 +2,16 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 Duplicate prompt + YouTube tab name (Ed, 2026-12-27,
+  build 265): with home-screen news off, "Select a channel"
+  showed twice — above the cosy fireplace picture and again
+  in gold below it. The gold line below is now hidden when
+  it exactly repeats the poster's own line, so loading and
+  error messages still show. The YouTube tab now visibly
+  says "YouTube" instead of "Live", in the main tabs and
+  the Cinema sidebar alike (the ● LIVE indicator is
+  unchanged).
+
 - 📰 News safety + Claude final check (Ed, 2026-12-27, build
   264): home-screen news is OFF for everybody by default —
   Settings switch "News on home screen" turns it on, remembered

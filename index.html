@@ -5265,6 +5265,10 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
 #prePlayPoster.cosyOn #standbyCosy{display:block}
 #prePlayPoster.cosyOn .pppBadge,#prePlayPoster.cosyOn .pppTitle,#prePlayPoster.cosyOn #standbyNews{display:none!important}
 #prePlayPoster.cosyOn .pppSub{display:block}
+/* Build 265: the gold #now line below repeats the cosy poster's
+   own "Select a channel" above the picture — hide that exact
+   duplicate only, so loading/error messages still show. */
+#now.eagleHideDuplicateSelect{display:none!important}
 #playerTools .snSignPicker{flex:1 1 100%;order:7}
 #playerTools .snHoro,#playerTools .snHoroChange{order:6}
 @media(prefers-reduced-motion:reduce){#standbyCosy *{animation:none!important;transition:none!important}}
@@ -5374,12 +5378,30 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     [horoBtn,horoChangeBtn].forEach(function(b){if(b){b.classList.add('util');tools.insertBefore(b,newsBtn);}});
     if(signPicker)tools.appendChild(signPicker);
   })();
+  function syncNowLine(){
+    var nowEl=document.getElementById('now'),sub=document.getElementById('pppSub');
+    if(!nowEl||!sub)return;
+    var duplicate=poster.classList.contains('cosyOn')&&!poster.classList.contains('hide')&&
+      nowEl.textContent.trim()!==''&&nowEl.textContent.trim()===sub.textContent.trim();
+    nowEl.classList.toggle('eagleHideDuplicateSelect',duplicate);
+  }
   function syncCosy(){
     var on=!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());
     if(on&&!(v.currentSrc||v.getAttribute('src'))&&!active){
       poster.classList.add('cosyOn');poster.classList.remove('newsOn','hide');poster.removeAttribute('aria-hidden');
     }else if(!on){poster.classList.remove('cosyOn');}
+    syncNowLine();
   }
+  /* #now carries loading/error/playing messages too: re-check on
+     every text change (and language change via #pppSub) so only
+     the exact duplicate is hidden, never a real message. */
+  try{
+    var nowObserver=new MutationObserver(syncNowLine);
+    ['now','pppSub'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)nowObserver.observe(el,{childList:true,characterData:true,subtree:true});
+    });
+  }catch(e){}
 
   var reduced=false;
   try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
@@ -5724,7 +5746,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     resumeRotation:function(){rotationHeld=false;if(active&&items.length){render();startRotation();}},
     show:function(){start();},
     setHomeNews:function(on){
-      if(on){poster.classList.remove('cosyOn');load(true);start();}
+      if(on){poster.classList.remove('cosyOn');syncNowLine();load(true);start();}
       else{active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');closeSignPicker();stopMusic();if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isStandby())window.__eagleNewsVoice.stop();poster.classList.remove('newsOn');syncCosy();}
     }
   };
@@ -5734,7 +5756,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
     if(!homeOn()){syncCosy();return;}
     if(!loaded||!items.length||active)return;
     if(hasSrc()&&!v.paused&&!v.ended)return;
-    active=true;poster.classList.remove('hide','cosyOn');poster.classList.add('newsOn');
+    active=true;poster.classList.remove('hide','cosyOn');poster.classList.add('newsOn');syncNowLine();
     poster.removeAttribute('aria-hidden');
     render();
     startRotation();
@@ -5745,7 +5767,7 @@ body,button,input,select,summary{font-variant-numeric:tabular-nums}
        source at all — that must never hide the news. */
     if(!hasSrc()){try{v.pause();}catch(e){}if(!active)start();return;}
     active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');stopMusic();if(window.__eagleNewsVoice&&(window.__eagleNewsVoice.isStandby()||window.__eagleNewsVoice.isHoroscope()))window.__eagleNewsVoice.stop();
-    poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');
+    poster.classList.remove('newsOn','cosyOn');poster.classList.add('hide');syncNowLine();
     poster.setAttribute('aria-hidden','true');
   }
   function load(force){
@@ -6733,7 +6755,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var labels=LABELS[lang()];
     Array.prototype.forEach.call(bar.children,function(b,i){
       if(b.dataset.tab==='youtube'){
-        b.innerHTML='<span class="ytLogo" aria-hidden="true"></span><span>Live</span>';
+        b.innerHTML='<span class="ytLogo" aria-hidden="true"></span><span>'+labels[i]+'</span>';
       }else if(b.dataset.tab==='twitch'){
         b.innerHTML='<span class="twLogo" aria-hidden="true">T</span><span>Twitch</span>';
       }else b.textContent=labels[i];
@@ -6981,14 +7003,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   [['📺 TV',function(){tab('tv');}],
    ['📻 Radio',function(){tab('radio');}],
    ['🟣 Twitch',function(){tab('twitch');}],
-   ['▶ Live',function(){tab('youtube');}],
+   ['▶ YouTube',function(){tab('youtube');}],
    ['⚙️ Settings',function(){if(window.__eagleOpenSettings)window.__eagleOpenSettings();}],
    ['⋯ More',function(){press('moreBtn');}],
    ['📺 Guide',function(){if(window.__eagleGuideToggle)window.__eagleGuideToggle();}],
    ['🔍 Search',function(){if(window.__eagleOpenTabList)window.__eagleOpenTabList();var q=document.getElementById('q');if(q){if(!(window.__eagleCinemaLayout&&window.__eagleCinemaLayout()))q.scrollIntoView({behavior:'smooth',block:'center'});try{q.focus({preventScroll:true});}catch(e){q.focus();}}}]
   ].forEach(function(item){
     var b=document.createElement('button');b.type='button';
-    if(item[0]==='▶ Live'){b.innerHTML='<span class="ytLogo" aria-hidden="true"></span> Live';b.setAttribute('aria-label','YouTube');b.style.display='flex';b.style.alignItems='center';b.style.gap='8px';}
+    if(item[0]==='▶ YouTube'){b.innerHTML='<span class="ytLogo" aria-hidden="true"></span> YouTube';b.setAttribute('aria-label','YouTube');b.style.display='flex';b.style.alignItems='center';b.style.gap='8px';}
     else b.textContent=item[0];
     b.addEventListener('click',item[1]);side.appendChild(b);
   });
