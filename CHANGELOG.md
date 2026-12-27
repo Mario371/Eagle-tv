@@ -18,7 +18,9 @@
   (Pop & Hits folder) the same evening; Ed's pasted
   Radio Essex link was dead (lander page, no audio), so
   the station's current Aiir stream is listed instead
-  (MP3 256 kbps). All checked live 2026-12-27.
+  (MP3 256 kbps). Radio Dielli added to Radio Albania
+  (Pop & Hits folder, MP3 128 kbps, CORS *) the same
+  evening. All checked live 2026-12-27.
 
 - 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
   Pri Radio added (Ed, 2026-12-27, approved exception

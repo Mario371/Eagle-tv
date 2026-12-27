@@ -182,6 +182,14 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio Albania", "name": "📻 Pri Radio",
      "url": "https://a1.asurahosting.com:8780/radio.mp3",
      "category": "pop"},
+    # Radio Dielli (Ed, 2026-12-27, same approved freeze
+    # exception): Albanian pop station, pasted by Ed.
+    # MP3 128 kbps, CORS *, token-free, icy-name
+    # "www.RadioDielli.com", checked live 2026-12-27.
+    # Not in the published playlist.
+    {"group": "📻 Radio Albania", "name": "📻 Radio Dielli",
+     "url": "https://radiodielli.synology.me/listen/radiodielli/radio.mp3",
+     "category": "pop"},
     # LBC News + Hot Hits UK (Ed, 2026-12-27, approved
     # exception to the feature freeze): both pasted by Ed
     # from streamurl.link and checked live 2026-12-27.
