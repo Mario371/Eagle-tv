@@ -947,7 +947,7 @@ function rfSync(){
   rfEq.classList.toggle('paused',!playing);
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
 }
-rfPlay.onclick=()=>{if(v.paused){if(currentItem&&!v.currentSrc&&!v.getAttribute('src')){play(currentItem,null,{});}else v.play().catch(()=>{if(currentItem)play(currentItem,null,{});});}else{cancelFallback();v.pause();}};
+rfPlay.onclick=()=>{if(v.paused){if(currentItem&&!window.__eagleMediaLoaded&&!v.currentSrc&&!v.getAttribute('src')&&!v.srcObject){play(currentItem,null,{});}else v.play().catch(()=>{if(currentItem)play(currentItem,null,{});});}else{cancelFallback();v.pause();}};
 rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val===0;};
 function rfLabelsSync(){const L=window.__eagleRadioLabels?window.__eagleRadioLabels():null;if(!L)return;if(rfPrev){rfPrev.setAttribute('aria-label',L[2]);rfPrev.title=L[2];}if(rfNext){rfNext.setAttribute('aria-label',L[3]);rfNext.title=L[3];}if(rfVolume)rfVolume.setAttribute('aria-label',L[6]);rfFavSync();rfSync();}
 document.addEventListener('eagle-lang-change',function(){setTimeout(rfLabelsSync,0);if(typeof refreshStars==='function')refreshStars();});
@@ -1804,6 +1804,13 @@ function parse(text,fallbackSource){
 
 // 🛟 Stability: clean tear-down, browser-blocked classification, diagnostics
 function teardownPlayer(){
+  /* Build 277: explicit loaded flag. hls.js on iPhone
+     (ManagedMediaSource) attaches via video.srcObject, so
+     there is NO src attribute while a channel plays; checks
+     that trusted getAttribute('src') (build 273) thought
+     nothing was loaded, paused playback on 'play' and kept
+     the cosy picture up. This flag + srcObject is truth. */
+  window.__eagleMediaLoaded=false;
   if(hls){
     const old=hls;hls=null;
     try{old.stopLoad();}catch(e){}
@@ -1818,6 +1825,7 @@ function teardownPlayer(){
   }catch(e){}
   try{v.querySelectorAll('source').forEach(el=>el.remove());}catch(e){}
   try{v.removeAttribute('src');}catch(e){}
+  try{if(v.srcObject)v.srcObject=null;}catch(e){}
   try{v.load();}catch(e){}
 }
 function isMixedContent(ch){
@@ -2244,6 +2252,9 @@ function play(ch,el,opts){
   document.getElementById('playerWrap').style.minHeight=isRadio?"300px":"";
   const startPlayback=()=>{
   if(gen!==playGeneration)return;
+  window.__eagleMediaLoaded=true;window.__eagleMediaToken=gen;
+  try{v.controls=true;}catch(e){}
+  {const poster=document.getElementById('prePlayPoster');if(poster){poster.classList.remove('cosyOn','newsOn');poster.classList.add('hide');poster.setAttribute('aria-hidden','true');}}
   if(playIsRadio&&!opts.reconnect&&!opts.fallback){v.muted=false;if(!v.volume){try{v.volume=1;}catch(e){}}}
   if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
   if(typeof opts.muted==='boolean')v.muted=opts.muted;
@@ -2266,8 +2277,14 @@ function play(ch,el,opts){
   else if(playPromise&&playPromise.then)playPromise.then(()=>{if(gen===playGeneration&&!document.body.classList.contains('eagleCinemaLayout'))window.scrollTo({top:0,behavior:scrollBehavior()});}).catch(()=>{});
   };
   teardownPlayer();
+  /* Build 277: channel chosen = media loaded from this tap,
+     even while hls.js script/stream is still arriving. */
+  window.__eagleMediaLoaded=true;window.__eagleMediaToken=gen;
+  try{v.controls=true;}catch(e){}
+  {const poster=document.getElementById('prePlayPoster');if(poster){poster.classList.remove('cosyOn','newsOn');poster.classList.add('hide');poster.setAttribute('aria-hidden','true');}}
   const attachSource=()=>{
     if(gen!==playGeneration)return false;
+    window.__eagleMediaLoaded=true;window.__eagleMediaToken=gen;
     // Playback engine order: hls.js first wherever MSE is supported, so
     // desktop/TV browsers keep the quality picker, subtitle tracks and
     // live-edge catch-up even if they also claim native HLS support.
@@ -5085,7 +5102,7 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   var poster=document.getElementById('prePlayPoster'),sub=document.getElementById('pppSub'),v=document.getElementById('v');
   if(!poster||!v)return;
   try{var rec=JSON.parse(localStorage.getItem('eagleTvRecent')||'[]');if(rec&&rec[0]&&rec[0].name&&sub)sub.textContent='Last watched: '+rec[0].name;}catch(e){}
-  function hide(){if(v.getAttribute('src'))poster.classList.add('hide');}
+  function hide(){if(window.__eagleMediaLoaded||v.getAttribute('src')||v.srcObject)poster.classList.add('hide');} /* srcObject: iPhone MMS/hls.js has no src attribute (build 277) */
   v.addEventListener('play',hide);v.addEventListener('playing',hide);v.addEventListener('loadeddata',hide);
 })();
 </script>
@@ -5668,8 +5685,10 @@ body.eagleLargeText .snHoroText{font-size:19px}
   }
   function syncCosy(){
     var on=!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());
-    if(on&&!v.getAttribute('src')&&!active){
+    if(on&&!hasSrc()&&!active){
       poster.classList.add('cosyOn');poster.classList.remove('newsOn','hide');poster.removeAttribute('aria-hidden');
+    }else if(hasSrc()){
+      poster.classList.remove('cosyOn','newsOn');poster.classList.add('hide');poster.setAttribute('aria-hidden','true');
     }else if(!on){poster.classList.remove('cosyOn');}
     syncNowLine();placeCosyFx();
   }
@@ -6087,7 +6106,7 @@ body.eagleLargeText .snHoroText{font-size:19px}
       else{active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');closeSignPicker();stopMusic();if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isStandby())window.__eagleNewsVoice.stop();poster.classList.remove('newsOn');syncCosy();}
     }
   };
-  function hasSrc(){return !!v.getAttribute('src');} /* not currentSrc: Safari keeps it stale after teardown/emptied, which hid the Home cosy picture (build 273) */
+  function hasSrc(){return !!(window.__eagleMediaLoaded||v.getAttribute('src')||v.srcObject);} /* Build 277: not currentSrc (Safari keeps it stale after teardown, build 273) and not src-attribute alone (iPhone ManagedMediaSource/hls.js uses srcObject with no src attribute, so build 273 paused real playback and left cosy up). Explicit loaded flag set by play(), cleared by teardownPlayer(). */
   function homeOn(){return !!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());}
   function start(){
     if(!homeOn()){syncCosy();return;}
@@ -6184,11 +6203,11 @@ body.eagleLargeText .snHoroText{font-size:19px}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
-  v.addEventListener('emptied',function(){if(!v.getAttribute('src')){v.controls=false;start();}});
+  v.addEventListener('emptied',function(){if(!hasSrc()){v.controls=false;start();}}); /* late emptied from previous channel must not kill the new one: flag is already true again */
   ['loadstart','play','playing','loadeddata'].forEach(function(ev){
-    v.addEventListener(ev,function(){if(v.getAttribute('src'))v.controls=true;});
+    v.addEventListener(ev,function(){if(hasSrc())v.controls=true;});
   });
-  if(!v.getAttribute('src'))v.controls=false;
+  if(!hasSrc())v.controls=false;
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');}
     else if(active&&!rotationHeld&&items.length){render();startRotation();}
@@ -6310,17 +6329,19 @@ body.eagleLargeText .snHoroText{font-size:19px}
     if(!it)return stop();
     speak(it,myGen,function(){stop();},'107');
   }
+  function mediaLoaded(){return !!(window.__eagleMediaLoaded||(mediaEl&&(mediaEl.getAttribute('src')||mediaEl.srcObject)));}
   function pauseMediaForHoroscope(){
     pausedMediaSrc=null;
-    if(mediaEl&&mediaEl.getAttribute('src')&&!mediaEl.paused&&!mediaEl.ended){
-      pausedMediaSrc=mediaEl.getAttribute('src');
+    if(mediaEl&&mediaLoaded()&&!mediaEl.paused&&!mediaEl.ended){
+      /* Token, not src string: iPhone MMS has no src attribute. */
+      pausedMediaSrc=window.__eagleMediaToken||'loaded';
       try{mediaEl.pause();}catch(e){}
     }
   }
   function resumeMediaAfterHoroscope(){
     if(!pausedMediaSrc)return;
-    var src=pausedMediaSrc;pausedMediaSrc=null;
-    if(mediaEl&&mediaEl.getAttribute('src')===src&&mediaEl.paused&&!mediaEl.ended){
+    var tok=pausedMediaSrc;pausedMediaSrc=null;
+    if(mediaEl&&mediaLoaded()&&(window.__eagleMediaToken||'loaded')===tok&&mediaEl.paused&&!mediaEl.ended){
       try{var pr=mediaEl.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
     }
   }
@@ -6376,7 +6397,7 @@ body.eagleLargeText .snHoroText{font-size:19px}
     refreshLabels:function(){sync();}
   };
   var v=document.getElementById('v');
-  if(v){var onPlay=function(){if(v.getAttribute('src')&&mode)stop();};
+  if(v){var onPlay=function(){if((window.__eagleMediaLoaded||v.getAttribute('src')||v.srcObject)&&mode)stop();};
     v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
   /* YouTube Live play stops standby music — stop the voice too. */
   if(window.__eagleStopStandbyMusic){

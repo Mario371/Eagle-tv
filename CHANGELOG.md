@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🚨 Build 277 urgent playback fix (Ed screenshot, iPhone):
+  TV/radio would not play — Aastha UK selected, programme
+  line shown, but cosy picture stayed and nothing started.
+  Cause: build 273 trusted the `src` attribute, but hls.js
+  on iPhone (ManagedMediaSource) attaches via
+  `video.srcObject` with no `src` attribute, so standby
+  thought nothing was loaded, paused playback on 'play'
+  and kept the cosy picture up. Fix: explicit
+  `__eagleMediaLoaded` flag + token set by play() at tap,
+  cleared by teardownPlayer() (which also clears
+  srcObject); standby/cosy/controls/poster/horoscope
+  pause-resume/voice-stop all use flag-or-src-or-srcObject.
+  Late 'emptied' from a previous channel can no longer
+  kill the new one; Home still returns to cosy.
+
 - ✨ Build 276 (Ed, Android report): Horoscope now opens a
   written card — sign, dates, date and the full reading —
   with sound only from its Listen button. Choosing a sign no
