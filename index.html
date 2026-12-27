@@ -5769,7 +5769,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
     var sign=pinnedSign();
     if(horoBtn){
       horoBtn.textContent=sign?sign:'Horoscope';
-      horoBtn.setAttribute('aria-label',sign?'Listen to your '+sign+' horoscope':'Pick your horoscope sign');
+      horoBtn.setAttribute('aria-label',sign?'Horoscope: '+sign+'. Open to listen or change sign':'Pick your horoscope sign');
       horoBtn.title=sign?sign+' pinned on this device':'Pick your sign';
     }
     if(horoChangeBtn)horoChangeBtn.hidden=!sign;
@@ -5827,8 +5827,11 @@ html[data-lite="1"] #cosyFx{display:none!important}
       if(signPicker&&!signPicker.hidden)closeSignPicker();else openSignPicker();
       return;
     }
-    closeSignPicker();
-    if(window.__eagleNewsVoice)window.__eagleNewsVoice.toggleHoroscope();
+    /* Build 270: sign change lives inside Horoscope — tapping
+       it opens the sign picker (pinned sign first); choosing
+       a sign pins it and plays it. No tiny pencil button. */
+    if(signPicker&&!signPicker.hidden){closeSignPicker();return;}
+    openSignPicker();
   });
   window.__eagleStandbyNews={
     items:function(){return items;},
@@ -6001,7 +6004,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
       var mine=(mode==='horoscope'&&horoFrom==='standby');
       b.setAttribute('aria-pressed',mine?'true':'false');
       b.textContent=mine?L[10]:(pinned?pinned:L[9]);
-      b.setAttribute('aria-label',mine?L[12]:(pinned?L[11]+' ('+pinned+')':L[11]));
+      b.setAttribute('aria-label',mine?L[12]:(pinned?L[9]+': '+pinned:L[11]));
     });
   }
   function stopAudio(){if(window.__eagleStopVoice)window.__eagleStopVoice();}
@@ -10625,6 +10628,94 @@ body:has(#settingsPanel:not([hidden])) #eagleSanta{display:none!important}
   }
   if(!watch()){var n=0,iv=setInterval(function(){if(watch()||++n>40)clearInterval(iv);},500);}
   document.addEventListener('click',function(){setTimeout(sync,60);setTimeout(sync,400);},true);
+})();
+</script>
+
+<style>
+/* Build 270 (Ed, Claude advice): More menu lined up — every
+   item an equal half, two per row, same size and border as
+   Settings/More. Horoscope gets its ✨. The tiny pencil is
+   gone (sign change is inside Horoscope). Simple version
+   moves to Settings. Less shows ▲ so it clearly means close. */
+#playerTools.more-open .util:not(.util-cond),
+#playerTools.more-open .util-cond.show{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:0 0 calc(50% - 5px);width:auto;min-width:0;box-sizing:border-box;
+  min-height:46px;padding:10px 8px;border-radius:999px;
+  border:1px solid var(--border,#24305a);
+  background:var(--surface,#111a33);color:var(--text,#fff);
+  font-size:16px;font-weight:700;text-align:center;
+  white-space:normal;overflow-wrap:break-word;cursor:pointer}
+#playerTools.more-open select.util{appearance:auto}
+#playerTools .snHoroChange{display:none!important}
+#playerTools .snHoro::before{
+  content:'✨';width:auto;height:auto;background:none;
+  -webkit-mask-image:none;mask-image:none;font-size:15px;line-height:1}
+#playerTools .snHoro[aria-pressed="true"]::before{
+  content:'✨';background:none;-webkit-mask-image:none;mask-image:none}
+#playerTools.more-open #moreBtn::before{
+  content:'▲';width:auto;height:auto;background:none;
+  -webkit-mask-image:none;mask-image:none;font-size:13px;line-height:1}
+#playerTools .snSignPicker{flex:1 1 100%;width:100%;box-sizing:border-box}
+#playerTools .snSignGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#settingsPanel #liteBtn{
+  flex:1 1 100%;width:100%;box-sizing:border-box;min-height:46px;
+  padding:10px 16px;border-radius:999px;font-size:15px;font-weight:800;
+  white-space:normal;overflow-wrap:break-word;text-align:center}
+@media(max-width:520px){
+  #playerTools.more-open .util:not(.util-cond),
+  #playerTools.more-open .util-cond.show{font-size:13px;padding:10px 4px;gap:5px}
+}
+body.eagleLargeText #playerTools.more-open .util:not(.util-cond),
+body.eagleLargeText #playerTools.more-open .util-cond.show{
+  font-size:18px!important;min-height:54px;padding:12px 8px}
+@media(max-width:520px){
+  body.eagleLargeText #playerTools.more-open .util:not(.util-cond),
+  body.eagleLargeText #playerTools.more-open .util-cond.show{
+    font-size:15px!important;padding:12px 3px}
+}
+</style>
+<script>
+/* Build 270: Simple version is set once, not used daily —
+   move it into Settings (after the News switch). It keeps
+   its id, labels in 19 languages, pressed state and the
+   phone-remote cursor block. Also keep the Less label with
+   its ▲ close icon however it was toggled. */
+(function(){
+  function place(){
+    var panel=document.getElementById('settingsPanel');
+    var lite=document.getElementById('liteBtn');
+    if(panel&&lite){
+      lite.classList.remove('util');
+      var news=document.getElementById('newsHomeBtn');
+      if(news&&news.parentNode===panel){
+        if(lite.parentNode!==panel||lite.previousElementSibling!==news)
+          panel.insertBefore(lite,news.nextSibling);
+      }else if(lite.parentNode!==panel){
+        panel.appendChild(lite);
+      }
+    }
+    var tools=document.getElementById('playerTools');
+    var more=document.getElementById('moreBtn');
+    if(tools&&more){
+      var open=tools.classList.contains('more-open');
+      var want=open?'▲ Less':null;
+      if(open&&more.textContent!==want)more.textContent=want;
+      if(!open&&more.textContent==='▲ Less'){
+        var d=window.__eagleI18n||{};
+        more.textContent=d.more||'More';
+      }
+    }
+  }
+  place();
+  var n=0,iv=setInterval(function(){place();if(++n>60)clearInterval(iv);},700);
+  document.addEventListener('click',function(){
+    setTimeout(place,30);setTimeout(place,300);
+  },true);
+  document.addEventListener('eagle-lang-change',function(){
+    setTimeout(place,60);setTimeout(place,600);
+  });
+  window.__eaglePlaceSimpleVersion=place;
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb2620879c4649cda4ac7307b633be76"}'></script><!-- End Cloudflare Web Analytics -->

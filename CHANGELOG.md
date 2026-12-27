@@ -2,6 +2,18 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 More menu lined up (Ed, 2026-12-27, build 270,
+  Claude advice): every More item is an equal half, two
+  per row, same size and border as Settings/More.
+  Horoscope has its ✨ and sign-changing lives inside
+  Horoscope (tap opens the sign picker; choosing a sign
+  pins and plays it) — the tiny pencil button is gone.
+  "Simple version for older TVs" moved into Settings
+  (set once, not used daily). Less shows ▲ so it clearly
+  means close. News button checked: with home-screen
+  news off it still opens Teletext, and upsetting
+  stories are skipped there and in Listen too.
+
 - 🧹 Final Settings fixes (Ed, 2026-12-27, build 269,
   Claude advice): plain duplicate "News on home screen"
   line removed (switch button only); "Channel changing"
