@@ -84,7 +84,9 @@ RADIO_PER_COUNTRY = 30
 # only lists over plain HTTP, which browsers block on the HTTPS
 # player, so the HTTPS-first picker never reaches them. Each entry
 # here is a verified free HTTPS stream added to its radio group on
-# every rebuild (LBC: MP3 48 kbps, CORS *, checked live 2026-12-26).
+# every rebuild (LBC: AAC 48 kbps stereo primary with the MP3
+# 48 kbps mono stream kept as backup, CORS *, checked live
+# 2026-12-26/27; Ed approved the AAC upgrade 2026-12-27).
 # Dedupe in build_entries keeps exactly one copy if Radio Browser
 # later lists a playable HTTPS version itself. Every entry needs
 # a "category" folder (see _curated_category): a missing/invalid
@@ -92,7 +94,8 @@ RADIO_PER_COUNTRY = 30
 # in the right folder with no manual sorting.
 EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 LBC",
-     "url": "https://media-ice.musicradio.com/LBCLondonMP3Low",
+     "url": "https://media-ssl.musicradio.com/LBCLondon",
+     "backups": ["https://media-ice.musicradio.com/LBCLondonMP3Low"],
      "category": "news-talk"},
     # KISS UK + BBC Radio 1Xtra (Ed, 2026-12-26): both free UK
     # stations missing from the Radio Browser pick. KISS (the old
@@ -1046,13 +1049,35 @@ def accept_candidate(candidate, seen, my_blocked, stats):
         return None
     seen.add(url)
     source = _clean_source(candidate.get("source"))
+    # Curated backups (Ed, 2026-12-27): a station may carry
+    # fallback streams (e.g. LBC's MP3 behind its AAC primary).
+    # Each backup passes the same clean/blocked checks as a
+    # primary and is marked seen so it cannot also publish as
+    # a duplicate station elsewhere.
+    backups = []
+    for backup in candidate.get("backups") or ():
+        backup = (backup or "").strip()
+        if (not backup or backup == url or backup in seen
+                or backup in backups
+                or not valid_stream_url(backup)
+                or classify_clean_stream(backup, candidate.get("block"))
+                or is_blocked(name, group, backup)):
+            continue
+        backups.append(backup)
+        seen.add(backup)
+    backups = tuple(backups[:3])
+    backup_sources = (source,) * len(backups)
     entry = Entry(group, name, url,
                   _entry_text(group, name, url, candidate.get("block"),
+                              backups=backups,
                               source=source,
+                              backup_sources=backup_sources,
                               category=_collapse_space(
                                   candidate.get("category")).lower(),
                               logo=candidate.get("logo") or ""),
-                  source=source)
+                  backups=backups,
+                  source=source,
+                  backup_sources=backup_sources)
     logo = _entry_logo(entry)
     entry.logo_candidates = (logo,) if logo else ()
     return entry
@@ -2743,6 +2768,7 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         add(accept_candidate(
             {"group": group, "name": station["name"],
              "url": station["url"], "source": "user",
+             "backups": station.get("backups") or (),
              "category": _curated_category(station),
              "logo": station.get("logo", "")},
             seen,

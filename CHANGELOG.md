@@ -10,6 +10,10 @@
   Top 40/dance/R&B station (Pop & Hits folder,
   MP3 192 kbps, CORS *, token-free, song titles in
   its stream metadata). Both checked live 2026-12-27.
+  Main LBC upgraded the same evening to Global's stereo
+  AAC stream as primary, with the previous mono MP3 kept
+  as its backup stream (curated stations can now carry
+  backups, checked like primaries).
 
 - 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
   Pri Radio added (Ed, 2026-12-27, approved exception
