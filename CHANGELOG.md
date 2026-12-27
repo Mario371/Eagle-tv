@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 📻 talkSPORT + talkSPORT 2 radio added (Ed, 2026-12-27):
+  the link Ed pasted was the talkSPORT TV channel on LG
+  Channels via Wurl, already dead (404). talkSPORT TV only
+  lives inside FAST apps (Samsung/LG/Rakuten/Roku) and on
+  YouTube, with no free public stream, so no TV replacement
+  was added. Instead both UK radio stations join Radio UK
+  (35 → 37) via News Broadcasting's own token-free AAC
+  streams, audio checked live, permanent curated entries.
+  The misfiled tokenised "Talksport" copy in Radio Uganda
+  is removed and blocked permanently in the builder. The
+  clean filter now also rejects *.wurl.com and
+  *.transmit.live (Wurl FAST delivery, same as the already
+  rejected wurl.tv), removing 45 FAST-scraper entries
+  including the dead talkSPORT/TalkTV TV copies; total
+  12,808 → 12,764.
+
 - 🛟 Buffer cushion (build 245, Ed asked 2026-12-27): radio
   and TV now play about a minute behind live, like Global
   Player, so a weak connection has a reserve before it can

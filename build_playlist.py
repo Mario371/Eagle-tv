@@ -103,6 +103,26 @@ EXTRA_RADIO_STATIONS = [
             "bbc_1xtra-audio=320000.norewind.m3u8",
      "category": "hiphop",
      "logo": "https://cdn-profiles.tunein.com/s20277/images/logod.png"},
+    # talkSPORT + talkSPORT 2 (Ed, 2026-12-27): free UK sport
+    # radio. The stream Ed pasted was the talkSPORT TV channel
+    # on LG Channels via Wurl, now 404 — talkSPORT TV only
+    # lives inside FAST apps (Samsung/LG/Rakuten/Roku) and on
+    # YouTube, with no free public stream of its own, so no
+    # TV replacement is listed. The radio streams are News
+    # Broadcasting's own (radio.talksport.com/stream redirects
+    # to the first), AAC, token-free, audio checked live
+    # 2026-12-27. A misfiled tokenised copy in Radio Uganda
+    # is blocked in is_blocked below.
+    {"group": "📻 Radio UK", "name": "📻 talkSPORT",
+     "url": "https://talksport.live.stream.broadcasting.news/stream",
+     "category": "sport",
+     "logo": "https://upload.wikimedia.org/wikipedia/en/9/9d/"
+             "Talksport_logo.png"},
+    {"group": "📻 Radio UK", "name": "📻 talkSPORT 2",
+     "url": "https://talksport.live.stream.broadcasting.news/stream2",
+     "category": "sport",
+     "logo": "https://upload.wikimedia.org/wikipedia/en/9/9d/"
+             "Talksport_logo.png"},
     # Radio Shkodra (Ed, 2026-12-26): RTSH's Shkodra radio is not
     # in Radio Browser at all; this is its free public HLS stream
     # on the RTSH OTT CDN (AAC, CORS *, no token, checked live
@@ -443,6 +463,13 @@ class Entry:
 
 
 def is_blocked(name, group="", urls=()):
+    # Misfiled talkSPORT (Ed, 2026-12-27): Radio Browser lists
+    # the UK station under Uganda with an ad-tracking tokenised
+    # URL. The real UK stations are curated in
+    # EXTRA_RADIO_STATIONS, so the Uganda copy is always dropped.
+    if (group or "").strip().lower() == "📻 radio uganda" and \
+            "talksport" in re.sub(r"[^a-z]", "", (name or "").lower()):
+        return True
     text = f"{group} {name}"
     if (
         BLOCKED.search(text)
@@ -481,7 +508,11 @@ FAST_SCRAPER_HOSTS = (
     # xumo .wurl.tv) — same scraper streams, different suffix. Amagi
     # playout hosts are deliberately not listed: they also carry
     # broadcasters' own openly-listed free channels.
-    "wurl.tv",
+    # *.wurl.com/master/... is the same FAST delivery (LG/Samsung/
+    # Rakuten/Vizio channel scrapes; the talkSPORT TV copy Ed
+    # pasted 2026-12-27 was one, already 404) and *.transmit.live
+    # is Wurl's other delivery domain — both rejected like wurl.tv.
+    "wurl.tv", "wurl.com", "transmit.live",
 )
 # Signed-CDN / session parameters that are tokenised at any value length.
 _STRONG_TOKEN_PARAMS = {
@@ -1943,9 +1974,14 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
     for station in EXTRA_RADIO_STATIONS:
         group = station["group"]
         key = _identity_name(station["name"], group)
+        # Prefix match, but a numbered sister station is not the
+        # same station: an existing "talkSPORT 2" must not stop
+        # curated "talkSPORT" being added (and vice versa).
         existing = [
             entry for entry in by_group.get(group, [])
-            if _identity_name(entry.name, group).startswith(key)
+            if (ident := _identity_name(entry.name, group)) == key
+            or (ident.startswith(key)
+                and not ident[len(key):len(key) + 1].isdigit())
         ]
         if any(entry.url.lower().startswith("https://")
                for entry in existing):
