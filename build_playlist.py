@@ -158,6 +158,27 @@ EXTRA_RADIO_STATIONS = [
      "category": "pop",
      "logo": "https://radiovalarinore.com/wp-content/uploads/"
              "2023/11/cropped-RVR_Logo_2010_Clear_BG.png"},
+    # Radio Nacional 93.6 + Pri Radio (Ed, 2026-12-27, same
+    # approved freeze exception): Tirana, Albania. Neither
+    # stream is in the published playlist (the Radio
+    # Nacional entries already there are Argentina's).
+    # Nacional is the station's Zeno stream (MP3, token-free
+    # at the listed address; Zeno redirects to a short-lived
+    # signed host, so never hard-code the redirect target.
+    # It answers 401 to a bare "Mozilla/5.0" user-agent but
+    # 200 to real browsers and to the health-check probe,
+    # checked live 2026-12-27). Its official site icon is
+    # hotlink-blocked (403), so no logo rather than a broken
+    # image. Pri Radio is its AsuraHosting Shoutcast stream
+    # (128 kbps MP3, CORS *, icy-name "Pri Radio", site
+    # priradio.net, checked live 2026-12-27); the official
+    # site is bot-walled, so no logo either.
+    {"group": "📻 Radio Albania", "name": "📻 Radio Nacional 93.6",
+     "url": "https://stream.zeno.fm/vkqjn43uuptuv",
+     "category": "news-talk"},
+    {"group": "📻 Radio Albania", "name": "📻 Pri Radio",
+     "url": "https://a1.asurahosting.com:8780/radio.mp3",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the

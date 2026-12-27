@@ -2,13 +2,21 @@
 
 ## Unreleased — feature freeze
 
-- 📻 Radio Vala Rinore 94.7 added (Ed, 2026-12-27,
-  approved exception to the feature freeze): Pristina,
-  Kosovo pop/Top 40 station, curated in Radio Kosovo,
-  Pop & Hits folder, official logo. Secure stream from
-  the station's own site player (128 kbps MP3, CORS *,
-  token-free, checked live); Ed's pasted HTTP link would
-  be blocked by browsers inside Eagle's HTTPS page.
+- 📻 Radio Vala Rinore 94.7, Radio Nacional 93.6 and
+  Pri Radio added (Ed, 2026-12-27, approved exception
+  to the feature freeze): Vala Rinore (Pristina, Kosovo,
+  pop/Top 40, Radio Kosovo, Pop & Hits folder, official
+  logo, secure stream from the station's own site player,
+  128 kbps MP3, CORS *, token-free; Ed's pasted HTTP link
+  would be blocked by browsers inside Eagle's HTTPS page);
+  Radio Nacional 93.6 (Tirana, Albania, news/talk, Radio
+  Albania, station's Zeno MP3 stream) and Pri Radio
+  (Tirana, pop, Radio Albania, Pop & Hits folder,
+  128 kbps MP3, CORS *). All checked live 2026-12-27.
+  No logos for the two Albanian stations: Nacional's
+  official icon is hotlink-blocked and Pri's site is
+  bot-walled, so the eagle badge shows instead of a
+  broken image.
 
 - 🐛 Build 280 screensaver fix (Ed, TV): DVD eagle moved
   too slow and shook. Motion is now time-based
