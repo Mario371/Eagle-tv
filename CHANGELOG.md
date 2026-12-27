@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 🟢 Stats without the box (Ed, 2026-12-27, build 262, Claude
+  advice): Stats is no longer a button — just a centred line
+  under Settings and More, green dot + person outline + number,
+  no box, border or background, and it cannot catch a tap.
+  Still shown only when 2 or more are watching, with
+  "Watching now" read out in all 19 languages.
+
 - 🟢 Stats person outline (Ed, 2026-12-27, build 261, Claude
   advice): the 👤 emoji is replaced by a clean person-outline
   drawing — the same on every phone and TV, matching the
