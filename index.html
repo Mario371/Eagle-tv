@@ -7219,7 +7219,11 @@ footer{display:none!important}
 #playerTools #settingsBtn{order:1}
 #playerTools #moreBtn{order:2}
 #playerTools #liveBtn{order:3}
-#playerTools #statsBtn{order:4}
+#playerTools #statsBtn{order:4;display:inline-flex;align-items:center;gap:6px}
+#statsBtn .statsDot{width:9px;height:9px;flex:none;border-radius:50%;background:#1D9E75}
+html[data-theme="daylight"] #statsBtn .statsDot{background:#178a4c}
+html[data-theme="contrast"] #statsBtn .statsDot{background:#00e676;box-shadow:0 0 0 2px #ffffff}
+#statsBtn svg{width:16px;height:16px;flex:none;display:block;pointer-events:none}
 #playerTools #shareBtn{order:5;margin-left:auto}
 #playerTools .util{order:6}
 #playerTools #settingsBtn,#playerTools #moreBtn{flex:0 0 calc(50% - 5px);width:auto;min-width:0;box-sizing:border-box;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--border,#24305a);background:var(--surface,#111a33);font-size:16px;font-weight:700}
@@ -10215,7 +10219,10 @@ body.eagleLargeText [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #121a3a}
 </script>
 
 <script>
-/* Build 257 (Ed, Claude advice): Stats is 🟢 👤 number
+/* Build 261 (Ed, Claude advice): Stats person is a clean
+   outline SVG, not the 👤 emoji — same drawing on every
+   phone/TV, matching the share dots and gear.
+   Build 257 (Ed, Claude advice): Stats is green dot + person + number
    watching now, shown only when 2 or more are watching —
    a lonely "1" helps nobody. Anonymous heartbeat, no
    cookies, random id in page memory only, channel hashed. */
@@ -10254,7 +10261,7 @@ function render(){
   var n=(!failed&&last&&typeof last.total==='number')?last.total:null;
   if(n===null||n<2){btn.hidden=true;btn.style.display='none';return;}
   btn.hidden=false;btn.style.display='';
-  btn.textContent='🟢 👤 '+fmt(n);
+  btn.innerHTML='<span class="statsDot" aria-hidden="true"></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span>'+fmt(n)+'</span>';
   btn.title=t()+': '+fmt(n);
   btn.setAttribute('aria-label',t()+': '+fmt(n));
 }

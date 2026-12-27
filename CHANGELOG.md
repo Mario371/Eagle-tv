@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 🟢 Stats person outline (Ed, 2026-12-27, build 261, Claude
+  advice): the 👤 emoji is replaced by a clean person-outline
+  drawing — the same on every phone and TV, matching the
+  share dots and gear. Still just green dot + person + number,
+  shown only when 2 or more are watching, with "Watching now"
+  as its label in all 19 languages.
+
 - ⚙️☰ Settings and More as equal halves (Ed, 2026-12-27,
   build 260, Claude advice): Settings and More now fill the
   whole row as two equal halves, edges lined up with the
