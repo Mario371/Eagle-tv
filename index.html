@@ -10648,11 +10648,31 @@ body:has(#settingsPanel:not([hidden])) #eagleSanta{display:none!important}
   white-space:normal;overflow-wrap:break-word;cursor:pointer}
 #playerTools.more-open select.util{appearance:auto}
 #playerTools .snHoroChange{display:none!important}
-#playerTools .snHoro::before{
-  content:'✨';width:auto;height:auto;background:none;
-  -webkit-mask-image:none;mask-image:none;font-size:15px;line-height:1}
+/* Build 271: Horoscope matches News/Cinema/Cast exactly —
+   gold line sparkle (not emoji), same 46px height and gold
+   border. The emoji made it taller with a blue border. */
+#playerTools.more-open .snHoro{
+  height:46px;min-height:46px;max-height:46px;
+  border:1px solid rgba(229,184,75,.45);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28)}
+body.eagleLargeText #playerTools.more-open .snHoro{
+  height:54px;min-height:54px;max-height:54px}
+#playerTools .snHoro::before,
 #playerTools .snHoro[aria-pressed="true"]::before{
-  content:'✨';background:none;-webkit-mask-image:none;mask-image:none}
+  content:"";width:16px;height:16px;flex:0 0 auto;background:#E5B84B;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l1.8%205.2L19%2010l-5.2%201.8L12%2017l-1.8-5.2L5%2010l5.2-1.8z%27%2F%3E%3Cpath%20d%3D%27M19%2015l.9%202.1L22%2018l-2.1.9L19%2021l-.9-2.1L16%2018l2.1-.9z%27%2F%3E%3C%2Fsvg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l1.8%205.2L19%2010l-5.2%201.8L12%2017l-1.8-5.2L5%2010l5.2-1.8z%27%2F%3E%3Cpath%20d%3D%27M19%2015l.9%202.1L22%2018l-2.1.9L19%2021l-.9-2.1L16%2018l2.1-.9z%27%2F%3E%3C%2Fsvg%3E")}
+#playerTools.more-open .snHoro[aria-pressed="true"]{
+  background:linear-gradient(180deg,#f3d27a,#E5B84B);
+  border-color:#E5B84B;color:#121a3a}
+#playerTools .snHoro[aria-pressed="true"]::before{background:#121a3a}
+/* Build 271: sleigh never runs behind the open More menu. */
+body:has(#playerTools.more-open) #eagleSanta,
+body.eagleMoreOpen #eagleSanta{display:none!important}
 #playerTools.more-open #moreBtn::before{
   content:'▲';width:auto;height:auto;background:none;
   -webkit-mask-image:none;mask-image:none;font-size:13px;line-height:1}
@@ -10699,9 +10719,12 @@ body.eagleLargeText #playerTools.more-open .util-cond.show{
     var more=document.getElementById('moreBtn');
     if(tools&&more){
       var open=tools.classList.contains('more-open');
-      var want=open?'▲ Less':null;
+      document.body.classList.toggle('eagleMoreOpen',open);
+      /* Build 271: one triangle only — the CSS ::before icon.
+         The word itself is just "Less" (was "▲ Less" + icon). */
+      var want=open?'Less':null;
       if(open&&more.textContent!==want)more.textContent=want;
-      if(!open&&more.textContent==='▲ Less'){
+      if(!open&&(more.textContent==='Less'||more.textContent==='▲ Less')){
         var d=window.__eagleI18n||{};
         more.textContent=d.more||'More';
       }

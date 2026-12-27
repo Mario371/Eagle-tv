@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🧹 More menu polish (Ed, 2026-12-27, build 271,
+  Claude advice): Less shows one ▲ only (the icon; the
+  word is just "Less"); Horoscope uses the gold line
+  sparkle from the news card instead of the ✨ emoji,
+  with the same 46px height and gold border as News,
+  Cinema and Cast; the Santa sleigh hides while More
+  is open so it never runs behind Cast.
+
 - 🧹 More menu lined up (Ed, 2026-12-27, build 270,
   Claude advice): every More item is an equal half, two
   per row, same size and border as Settings/More.
