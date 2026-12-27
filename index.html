@@ -527,7 +527,7 @@ body.eagleCinema #playerWrap,body.eagleCinema #playerTools,body.eagleCinema #min
 /* 📀 DVD screensaver: idle/paused or radio listening only, never over playing TV */
 #dvdSaver{position:fixed;inset:0;z-index:950;background:#000;display:none;overflow:hidden;cursor:pointer}
 #dvdSaver.show{display:block}
-#dvdLogo{position:absolute;left:0;top:0;width:168px;max-width:52vw;padding:12px;box-sizing:border-box;border:3px solid var(--dvdColor,#f5c542);border-radius:20px;background:rgba(10,16,36,.92);color:var(--dvdColor,#f5c542);text-align:center;font-weight:900;font-size:22px;letter-spacing:.02em;box-shadow:0 0 28px var(--dvdColor,#f5c542);will-change:transform}
+#dvdLogo{position:absolute;left:0;top:0;width:168px;max-width:52vw;padding:12px;box-sizing:border-box;border:3px solid var(--dvdColor,#f5c542);border-radius:20px;background:rgba(10,16,36,.92);color:var(--dvdColor,#f5c542);text-align:center;font-weight:900;font-size:22px;letter-spacing:.02em;box-shadow:0 0 18px rgba(245,197,66,.45);will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;contain:layout paint}
 #dvdLogo img{display:block;width:92px;height:auto;object-fit:contain;margin:0 auto 8px}
 #dvdSaver.static #dvdLogo{left:50%;top:50%;transform:translate(-50%,-50%);opacity:.38;box-shadow:none}
 @media(max-width:650px){#dvdLogo{width:138px;font-size:19px;padding:10px}#dvdLogo img{width:62px;height:62px}}
@@ -4812,31 +4812,37 @@ document.addEventListener('keydown',e=>{
 // with no interaction. Never while TV is playing. Any tap/key/mouse wakes.
 const dvdSaver=document.getElementById('dvdSaver'),dvdLogo=document.getElementById('dvdLogo');
 const DVD_IDLE_MS=5*60*1000,DVD_COLOURS=['#f5c542','#ff4d5e','#4ade80','#38bdf8','#c084fc','#fb923c','#f8fafc'];
-let idleLastActivity=Date.now(),dvdShowing=false,dvdRaf=0,dvdX=40,dvdY=40,dvdVX=1.7,dvdVY=1.35,dvdColour=0,dvdSuppressClickUntil=0,lastMouseActivity=0;
+let idleLastActivity=Date.now(),dvdShowing=false,dvdRaf=0,dvdX=40,dvdY=40,dvdVX=115,dvdVY=86,dvdColour=0,dvdSuppressClickUntil=0,lastMouseActivity=0,dvdLastTs=0,dvdMaxX=0,dvdMaxY=0;
+function dvdMeasure(){dvdMaxX=Math.max(0,window.innerWidth-dvdLogo.offsetWidth);dvdMaxY=Math.max(0,window.innerHeight-dvdLogo.offsetHeight);dvdX=Math.max(0,Math.min(dvdX,dvdMaxX));dvdY=Math.max(0,Math.min(dvdY,dvdMaxY));}
 (function(){const img=document.getElementById('dvdLogoImg');if(img&&!img.src)img.src='logo.svg';})();
 function dvdSetColour(){if(dvdLogo)dvdLogo.style.setProperty('--dvdColor',DVD_COLOURS[dvdColour%DVD_COLOURS.length]);}
-function dvdStep(){
+function dvdStep(ts){
   if(!dvdShowing||reducedMotion)return;
-  const maxX=Math.max(0,window.innerWidth-dvdLogo.offsetWidth),maxY=Math.max(0,window.innerHeight-dvdLogo.offsetHeight);
-  dvdX+=dvdVX;dvdY+=dvdVY;let bounced=false;
-  if(dvdX<=0){dvdX=0;dvdVX=Math.abs(dvdVX);bounced=true;}else if(dvdX>=maxX){dvdX=maxX;dvdVX=-Math.abs(dvdVX);bounced=true;}
-  if(dvdY<=0){dvdY=0;dvdVY=Math.abs(dvdVY);bounced=true;}else if(dvdY>=maxY){dvdY=maxY;dvdVY=-Math.abs(dvdVY);bounced=true;}
+  // Time-based motion (px/second), not px/frame: TV browsers often run
+  // rAF well under 60fps, which made the old 1.7px/frame crawl and judder.
+  // dt is clamped so a hiccup/tab switch never causes a jump.
+  const dt=dvdLastTs?Math.min(100,Math.max(0,ts-dvdLastTs))/1000:0;
+  dvdLastTs=ts;
+  dvdX+=dvdVX*dt;dvdY+=dvdVY*dt;let bounced=false;
+  if(dvdX<=0){dvdX=-dvdX;dvdVX=Math.abs(dvdVX);bounced=true;}else if(dvdX>=dvdMaxX){dvdX=2*dvdMaxX-dvdX;dvdVX=-Math.abs(dvdVX);bounced=true;}
+  if(dvdY<=0){dvdY=-dvdY;dvdVY=Math.abs(dvdVY);bounced=true;}else if(dvdY>=dvdMaxY){dvdY=2*dvdMaxY-dvdY;dvdVY=-Math.abs(dvdVY);bounced=true;}
+  dvdX=Math.max(0,Math.min(dvdX,dvdMaxX));dvdY=Math.max(0,Math.min(dvdY,dvdMaxY));
   if(bounced){dvdColour++;dvdSetColour();}
-  dvdLogo.style.transform='translate('+dvdX+'px,'+dvdY+'px)';
+  dvdLogo.style.transform='translate3d('+dvdX.toFixed(2)+'px,'+dvdY.toFixed(2)+'px,0)';
   dvdRaf=requestAnimationFrame(dvdStep);
 }
 function dvdShow(){
   if(liteMode||dvdShowing||document.visibilityState!=='visible')return;
   dvdShowing=true;dvdSaver.classList.add('show');dvdSaver.classList.toggle('static',reducedMotion);dvdSetColour();
   if(!reducedMotion){
-    dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));
-    dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));
+    dvdMeasure();dvdLastTs=0;
+    dvdLogo.style.transform='translate3d('+dvdX.toFixed(2)+'px,'+dvdY.toFixed(2)+'px,0)';
     cancelAnimationFrame(dvdRaf);dvdRaf=requestAnimationFrame(dvdStep);
   }
 }
 function dvdHide(){
   if(!dvdShowing)return;
-  dvdShowing=false;dvdSaver.classList.remove('show');cancelAnimationFrame(dvdRaf);
+  dvdShowing=false;dvdLastTs=0;dvdSaver.classList.remove('show');cancelAnimationFrame(dvdRaf);
 }
 function idleWake(){idleLastActivity=Date.now();dvdHide();}
 function idleEligible(){
@@ -4866,7 +4872,7 @@ document.addEventListener('mousemove',()=>{
   if(dvdShowing){idleWake();return;}
   if(nowMs-lastMouseActivity>1000){lastMouseActivity=nowMs;idleLastActivity=nowMs;}
 },true);
-window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion){dvdX=Math.max(0,Math.min(dvdX,window.innerWidth-dvdLogo.offsetWidth));dvdY=Math.max(0,Math.min(dvdY,window.innerHeight-dvdLogo.offsetHeight));}});
+window.addEventListener('resize',()=>{if(dvdShowing&&!reducedMotion)dvdMeasure();});
 
 // ⌨️ Channel zap + B last channel · F favourite · S search · Space play/pause · M mute · D Cinema · R roulette · I signal · G guide (never while typing)
 document.addEventListener('keydown',e=>{

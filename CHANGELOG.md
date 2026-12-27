@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 280 screensaver fix (Ed, TV): DVD eagle moved
+  too slow and shook. Motion is now time-based
+  (115×86 px/s) instead of 1.7px/frame, so slow TV
+  frame rates no longer crawl; logo size cached (no
+  per-frame layout read), translate3d compositing,
+  lighter static shadow, bounce reflects overshoot.
+  Reduced-motion static and never-over-playing-TV
+  behaviour unchanged.
+
 - 🐛 Build 279 bug-hunt fixes (feature freeze, no new
   features): Serbian translations un-nested from Urdu in
   11 dictionaries (YouTube/Twitch/Podcasts/Status/Remote/
