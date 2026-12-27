@@ -62,6 +62,7 @@ function cleanCmd(c) {
 export async function onRequestPost(context) {
   let body;
   try { body = await context.request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  if (!body || typeof body !== 'object') return json({ error: 'bad json' }, 400);
   const action = body.action;
   const code = String(body.code || '');
   if (!/^\d{6}$/.test(code)) return json({ error: 'bad code' }, 400);

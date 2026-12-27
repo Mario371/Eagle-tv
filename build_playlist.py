@@ -701,6 +701,20 @@ GROUP_ALIASES = {
 }
 
 
+
+def _extinf_split(line):
+    """Split EXTINF at first comma outside quotes -> (head, name)."""
+    in_q = False
+    for i, ch in enumerate(line):
+        if ch == '"':
+            in_q = not in_q
+        elif ch == "," and not in_q:
+            return line[:i], line[i + 1:]
+    return line, ""
+
+def _extinf_name(line):
+    return _extinf_split(line)[1]
+
 def _collapse_space(value):
     return re.sub(r"\s+", " ", (value or "").replace('"', "")).strip()
 
@@ -776,7 +790,7 @@ def parse_m3u(text, forced_group=None):
         if not match or block[0].count('"') % 2:
             malformed += 1
             continue
-        name = _collapse_space(block[0].rsplit(",", 1)[-1])
+        name = _collapse_space(_extinf_name(block[0]))
         group_match = GROUP_RE.search(block[0])
         group = _clean_group(forced_group or (group_match.group(1) if group_match else ""))
         if not group:
@@ -913,9 +927,8 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
                     count=1,
                 )
         # Normalise the display name after the final comma.
-        head, sep, _tail = lines[0].rpartition(",")
-        if sep:
-            lines[0] = f"{head},{name}"
+        head, _tail = _extinf_split(lines[0])
+        lines[0] = f"{head},{name}"
         lines[0] = BACKUP_SOURCE_ATTR_RE.sub("", lines[0])
         lines[0] = BACKUP_ATTR_RE.sub("", lines[0])
         lines[0] = SOURCE_ATTR_RE.sub("", lines[0])
@@ -935,8 +948,8 @@ def _entry_text(group, name, url, block=None, backups=(), source="unknown", back
         # and drop upstream side lines (#EXTVLCOPT etc. — header-locked
         # streams are already filtered out). Exact upstream tvg-id
         # format is preserved untouched for guide matching.
-        head, sep, _tail = lines[0].rpartition(",")
-        if sep:
+        head, _tail = _extinf_split(lines[0])
+        if True:
             kept = re.sub(
                 r'\s([a-zA-Z][a-zA-Z0-9_-]*)="[^"]*"',
                 lambda m: m.group(0) if m.group(1) in (
@@ -1985,8 +1998,8 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
         for url in (entry.url,) + entry.backups:
             statuses.setdefault(url, "uncertain")
 
-    answered = sum(1 for s in statuses.values()
-                   if s in ("live", "geo", "nocors", "uncertain"))
+    answered = sum(1 for u in urls
+                   if statuses.get(u) in ("live", "geo", "nocors", "uncertain"))
     probe_distrusted = bool(
         len(urls) >= 1000
         and answered < len(urls) * HEALTH_MIN_ANSWERED_FRACTION)
@@ -1997,11 +2010,12 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
 
     def stream_rank(url):
         https = url.lower().startswith("https://")
-        tier = {("live", True): 0, ("geo", True): 1,
-                ("nocors", True): 2, ("uncertain", True): 3,
-                ("live", False): 4, ("geo", False): 5,
-                ("nocors", False): 6, ("uncertain", False): 7}.get(
-                    (statuses[url], https), 8)
+        # HTTPS always outranks HTTP: HTTP is mixed-content-blocked
+        # in the player, so a soft-failing HTTPS stream must never
+        # be demoted below an unprobed HTTP backup.
+        base = {"live": 0, "geo": 1, "nocors": 2, "uncertain": 3,
+                "soft": 4, "hard": 5}.get(statuses[url], 6)
+        tier = base if https else base + 10
         hls = 0 if ".m3u8" in url.lower().split("?", 1)[0] else 1
         return (tier, hls)
 
@@ -2057,10 +2071,11 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
         proven_today = any(statuses[u] == "live" for u, _ in https_pairs)
         geo_today = any(statuses[u] in ("geo", "nocors") for u, _ in https_pairs)
         nocors_today = any(statuses[u] == "nocors" for u, _ in https_pairs)
-        all_hard = all(statuses[u] == "hard" for u, _ in pairs)
-        all_dead = all(statuses[u] in ("hard", "soft") for u, _ in pairs)
+        judged = https_pairs or pairs
+        all_hard = all(statuses[u] == "hard" for u, _ in judged)
+        all_dead = all(statuses[u] in ("hard", "soft") for u, _ in judged)
         struck_out = all_dead and all(
-            new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT for u, _ in pairs)
+            new_strikes.get(u, 0) >= HEALTH_STRIKE_LIMIT for u, _ in judged)
         grace_proven = any(previous_verified.get(u, "") >= grace_cutoff
                            for u, _ in https_pairs)
         grace_geo = any(previous_geo.get(u, "") >= grace_cutoff
@@ -2109,12 +2124,13 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             stats["health_proven"] += 1
         else:
             stats["health_geo"] += 1
-        if nocors_today and not badge:
+        primary_nocors = statuses[primary] == "nocors"
+        if primary_nocors and not badge:
             stats["health_nocors"] += 1
         if badge:
             stats[f"verified_{entry.group}"] += 1
         result.append(_with_streams(entry, ordered,
-            verified=badge or ("nocors" if nocors_today else False)))  # grace no-CORS still hides
+            verified=badge or ("nocors" if primary_nocors else False)))
     stats["health_verified_total"] = sum(
         1 for entry in result if entry.verified)
     print(f"Health check: probed {stats['health_probed']} entries, "
@@ -3156,7 +3172,7 @@ def parse_news_feed(xml_bytes, source, limit=8):
             "summary": _news_clean(fields.get("description") or fields.get("summary") or "", 220),
             "source": source,
             "time": _news_time(fields.get("pubDate") or fields.get("published") or fields.get("updated") or fields.get("date")),
-            "link": str(fields.get("link") or "")[:300],
+            "link": (str(fields.get("link") or "")[:300] if str(fields.get("link") or "").lower().startswith(("http://","https://")) else ""),
         })
         if len(items) >= limit:
             break

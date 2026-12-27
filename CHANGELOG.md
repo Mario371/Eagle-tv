@@ -2,6 +2,30 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 279 bug-hunt fixes (feature freeze, no new
+  features): Serbian translations un-nested from Urdu in
+  11 dictionaries (YouTube/Twitch/Podcasts/Status/Remote/
+  Accessibility/Report/Share now Serbian, not English);
+  Radio Sport/Kids/Faith category folders no longer show
+  TV channels; Teletext digit typing no longer stolen by
+  channel-number jump; Home clears stale mini player and
+  B returns after Home; YouTube/Twitch switch clears old
+  overlay/EPG/mini/controls; shared radio links open Radio
+  tab; horoscope close restarts standby rotation and stops
+  audio on every close path, wide rail no longer defaults
+  to Aries; fatal error no longer unpauses a viewer-paused
+  channel; LG/Samsung Back closes Settings/own/More; Stats
+  hash uses grp; spoken-guide-off confirmation not cut off;
+  Teletext footer labels escaped; quote-aware EXTINF name
+  parsing (main+Lite, comma names/groups); own-playlist
+  user exemption kept; Lite starts on HTTPS backup, Surprise
+  never plays ineligible pick, search on input; remote D-pad
+  LTR in RTL; builder health outage guard counts only probed
+  streams, HTTPS never demoted below HTTP primary, HTTP
+  backups no longer block strike-out, geo primary no longer
+  mis-marked nocors, comma channel names kept, news links
+  scheme-checked; stats/remote functions reject null body.
+
 - 🚨 Build 278 urgent playback fix (Ed, iPhone): after build
   277 "all other channels won't play". iPhone/iPad now use
   native HLS instead of hls.js ManagedMediaSource (MMS

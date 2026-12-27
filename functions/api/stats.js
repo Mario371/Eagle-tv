@@ -43,6 +43,7 @@ async function save() {
 export async function onRequestPost(context) {
   let body;
   try { body = await context.request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  if (!body || typeof body !== 'object') return json({ error: 'bad json' }, 400);
   const id = String(body.id || '');
   const ch = String(body.ch || 'none');
   if (!/^[a-f0-9]{16,64}$/.test(id)) return json({ error: 'bad id' }, 400);

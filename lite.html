@@ -305,7 +305,8 @@ function parsePlaylist(text) {
   for (i = 0; i < lines.length; i++) {
     line = lines[i];
     if (line.indexOf("#EXTINF") === 0) {
-      var comma = line.indexOf(",");
+      var comma = -1; var inQ = false; var cj;
+      for (cj = 0; cj < line.length; cj++) { if (line.charAt(cj) === '"') { inQ = !inQ; } else if (line.charAt(cj) === "," && !inQ) { comma = cj; break; } }
       name = comma >= 0 ? trimText(line.substring(comma + 1)) : "";
       verified = /eagle-verified="1"/i.test(line);
       m = /group-title="([^"]*)"/.exec(line);
@@ -682,7 +683,8 @@ function playChannel(ch, list, index) {
     }
   }
   activeStreamUrl = ch.url;
-  triedStreamUrls = [ch.url];
+  if (/^http:\/\//i.test(activeStreamUrl) && ch.backups) { var hb; for (hb = 0; hb < ch.backups.length; hb++) { if (/^https:\/\//i.test(ch.backups[hb])) { activeStreamUrl = ch.backups[hb]; break; } } }
+  triedStreamUrls = [activeStreamUrl];
   wantPlaying = true;
   playbackGeneration++;
   clearReconnectTimer();
@@ -728,6 +730,7 @@ function surpriseChannel() {
     if (!isHttpOnlyLite(pick) && !isCountryOnlyHiddenLite(pick) &&
         (!currentChannel || favKey(pick) !== favKey(currentChannel))) { break; }
   }
+  if (!pick || isHttpOnlyLite(pick) || isCountryOnlyHiddenLite(pick)) { setStatus("No surprise channel found — try again."); return; }
   setStatus("Surprise: " + pick.name);
   playObjectInGroup(pick);
 }
@@ -1057,7 +1060,7 @@ el("groupSel").onchange = function () {
   showGroup();
 };
 el("searchBox").onchange = doSearch;
-el("searchBox").onkeyup = function () {
+el("searchBox").oninput = el("searchBox").onkeyup = function () {
   if (searchTimer) { clearTimeout(searchTimer); }
   searchTimer = setTimeout(doSearch, 400);
 };
