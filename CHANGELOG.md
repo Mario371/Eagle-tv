@@ -2,6 +2,31 @@
 
 ## Unreleased — feature freeze
 
+- 🗂️ TV categories sorted properly (Ed, 2026-12-27, build
+  247): same scored filing as radio build 246. iptv-org's raw
+  29 folders (486 channels in several at once, 1,128 untagged,
+  English-only labels) become one primary folder per channel:
+  Sport, News, Movies, Series, Kids & Family, Music,
+  Documentary, Faith, Comedy, Lifestyle, Culture & Education,
+  Business, Weather, Classic, Shopping, Entertainment and
+  More TV, labels in all 19 languages, Sport first. Weak
+  upstream tags lose to a clear name (MTV and visual-radio TV
+  to Music, Gospel to Faith); untagged Polsat Sport and ABC
+  News Albania file correctly; South Park stays out of Kids.
+  Movies split by language (Ed): a folder for every language
+  present, even one channel — Movies · English (107),
+  India (44), Português, Español, Русский, Français, فارسی,
+  Italiano and every smaller language, own language first,
+  unknown/International in Movies · Other. Music stays
+  together whatever the language. Category folders show
+  HTTPS channels only (HTTP is browser-blocked here, same as
+  radio); country lists are unchanged and no channel was
+  lost (12,766 before and after). Curated TV additions
+  (extra.txt optional third field) must carry a valid folder
+  or it is auto-detected from the name, so future channels
+  land in the right folder automatically. Adult filter
+  unchanged.
+
 - 🗂️ Radio categories sorted properly (Ed, 2026-12-27, build
   246): builder categorisation is now scored (exact tag strong,
   keyword-in-tag weaker, name strong) instead of first-match,

@@ -2186,6 +2186,102 @@ function browseSync(){
   browseSync();
 })();
 const CATEGORY_ICONS={general:"📺",news:"📰",sports:"⚽",movies:"🎬",series:"🍿",kids:"🧸",music:"🎵",entertainment:"🎭",documentary:"🌍",education:"🎓",comedy:"😂",lifestyle:"🏡",cooking:"🍳",travel:"✈️",business:"💼",weather:"🌦️",science:"🔬",culture:"🎨",family:"👨‍👩‍👧",animation:"✏️",classic:"📼",religious:"🕊️",legislative:"🏛️",shop:"🛍️",auto:"🚗",outdoor:"🏕️",public:"📡",relax:"🌿"};
+/* 📺 TV themes (Ed, 2026-12-27, build 247): builder tags each
+   TV channel ONE primary eagle-category folder (scored, like
+   radio build 246). Labels localised in all 19 languages.
+   Movies split by language (Ed): a sub-folder for EVERY
+   language present, even one channel — people want to know
+   the language before they press. Own language first, then
+   biggest first; unknown/International in Movies · Other.
+   Music stays together — language does not
+   matter there. Only HTTPS joins a category folder (plain
+   HTTP is blocked by the browser here, same as radio). */
+const TV_THEMES=[
+ ["sport","⚽",{en:"Sport",sq:"Sport",it:"Sport",de:"Sport",fr:"Sport",es:"Deporte",tr:"Spor",ar:"رياضة",ru:"Спорт",ro:"Sport",uk:"Спорт",be:"Спорт",zh:"体育",ja:"スポーツ",hi:"खेल",pt:"Desporto",pl:"Sport",ur:"کھیل",sr:"Sport"}],
+ ["news","📰",{en:"News",sq:"Lajme",it:"Notizie",de:"Nachrichten",fr:"Infos",es:"Noticias",tr:"Haber",ar:"أخبار",ru:"Новости",ro:"Știri",uk:"Новини",be:"Навіны",zh:"新闻",ja:"ニュース",hi:"समाचार",pt:"Notícias",pl:"Wiadomości",ur:"خبریں",sr:"Vesti"}],
+ ["movies","🎬",{en:"Movies",sq:"Filma",it:"Film",de:"Filme",fr:"Films",es:"Películas",tr:"Filmler",ar:"أفلام",ru:"Фильмы",ro:"Filme",uk:"Фільми",be:"Фільмы",zh:"电影",ja:"映画",hi:"फ़िल्में",pt:"Filmes",pl:"Filmy",ur:"فلمیں",sr:"Filmovi"}],
+ ["series","🍿",{en:"Series",sq:"Seriale",it:"Serie",de:"Serien",fr:"Séries",es:"Series",tr:"Diziler",ar:"مسلسلات",ru:"Сериалы",ro:"Seriale",uk:"Серіали",be:"Серыялы",zh:"剧集",ja:"ドラマ",hi:"धारावाहिक",pt:"Séries",pl:"Seriale",ur:"ڈرامے",sr:"Serije"}],
+ ["kids","🧸",{en:"Kids & Family",sq:"Fëmijë & Familje",it:"Bambini & Famiglia",de:"Kinder & Familie",fr:"Enfants & Famille",es:"Niños & Familia",tr:"Çocuk & Aile",ar:"أطفال وعائلة",ru:"Дети и семья",ro:"Copii și familie",uk:"Діти й родина",be:"Дзеці і сям'я",zh:"儿童与家庭",ja:"子どもと家族",hi:"बच्चे और परिवार",pt:"Crianças e família",pl:"Dzieci i rodzina",ur:"بچے اور خاندان",sr:"Deca i porodica"}],
+ ["music","🎵",{en:"Music",sq:"Muzikë",it:"Musica",de:"Musik",fr:"Musique",es:"Música",tr:"Müzik",ar:"موسيقى",ru:"Музыка",ro:"Muzică",uk:"Музика",be:"Музыка",zh:"音乐",ja:"音楽",hi:"संगीत",pt:"Música",pl:"Muzyka",ur:"موسیقی",sr:"Muzika"}],
+ ["documentary","🌍",{en:"Documentary",sq:"Dokumentar",it:"Documentari",de:"Doku",fr:"Documentaire",es:"Documentales",tr:"Belgesel",ar:"وثائقي",ru:"Документальные",ro:"Documentare",uk:"Документальні",be:"Дакументальныя",zh:"纪录片",ja:"ドキュメンタリー",hi:"वृत्तचित्र",pt:"Documentários",pl:"Dokumentalne",ur:"دستاویزی",sr:"Dokumentarni"}],
+ ["faith","🕊️",{en:"Faith",sq:"Besim",it:"Fede",de:"Glaube",fr:"Foi",es:"Fe",tr:"İnanç",ar:"دينية",ru:"Вера",ro:"Credință",uk:"Віра",be:"Вера",zh:"信仰",ja:"信仰",hi:"आस्था",pt:"Fé",pl:"Wiara",ur:"ایمان",sr:"Vera"}],
+ ["comedy","😂",{en:"Comedy",sq:"Komedi",it:"Commedia",de:"Komödie",fr:"Comédie",es:"Comedia",tr:"Komedi",ar:"كوميديا",ru:"Комедия",ro:"Comedie",uk:"Комедія",be:"Камедыя",zh:"喜剧",ja:"コメディ",hi:"कॉमेडी",pt:"Comédia",pl:"Komedia",ur:"مزاح",sr:"Komedija"}],
+ ["lifestyle","🏡",{en:"Lifestyle",sq:"Jetë",it:"Lifestyle",de:"Lifestyle",fr:"Art de vivre",es:"Estilo de vida",tr:"Yaşam",ar:"أسلوب حياة",ru:"Образ жизни",ro:"Stil de viață",uk:"Стиль життя",be:"Стыль жыцця",zh:"生活",ja:"ライフスタイル",hi:"जीवनशैली",pt:"Estilo de vida",pl:"Styl życia",ur:"طرز زندگی",sr:"Životni stil"}],
+ ["culture","🎓",{en:"Culture & Education",sq:"Kulturë & Arsim",it:"Cultura & Istruzione",de:"Kultur & Bildung",fr:"Culture & Éducation",es:"Cultura y educación",tr:"Kültür & Eğitim",ar:"ثقافة وتعليم",ru:"Культура и образование",ro:"Cultură și educație",uk:"Культура й освіта",be:"Культура і адукацыя",zh:"文化与教育",ja:"文化と教育",hi:"संस्कृति और शिक्षा",pt:"Cultura e educação",pl:"Kultura i edukacja",ur:"ثقافت اور تعلیم",sr:"Kultura i obrazovanje"}],
+ ["business","💼",{en:"Business",sq:"Biznes",it:"Economia",de:"Wirtschaft",fr:"Économie",es:"Negocios",tr:"Ekonomi",ar:"أعمال",ru:"Бизнес",ro:"Afaceri",uk:"Бізнес",be:"Бізнес",zh:"商业",ja:"ビジネス",hi:"व्यापार",pt:"Negócios",pl:"Biznes",ur:"کاروبار",sr:"Biznis"}],
+ ["weather","🌦️",{en:"Weather",sq:"Moti",it:"Meteo",de:"Wetter",fr:"Météo",es:"Tiempo",tr:"Hava Durumu",ar:"طقس",ru:"Погода",ro:"Vremea",uk:"Погода",be:"Надвор'е",zh:"天气",ja:"天気",hi:"मौसम",pt:"Tempo",pl:"Pogoda",ur:"موسم",sr:"Vreme"}],
+ ["classic","📼",{en:"Classic",sq:"Klasike",it:"Classici",de:"Klassiker",fr:"Classique",es:"Clásicos",tr:"Klasik",ar:"كلاسيكية",ru:"Классика",ro:"Clasice",uk:"Класика",be:"Класіка",zh:"经典",ja:"クラシック",hi:"क्लासिक",pt:"Clássicos",pl:"Klasyka",ur:"کلاسک",sr:"Klasici"}],
+ ["shopping","🛍️",{en:"Shopping",sq:"Blerje",it:"Shopping",de:"Shopping",fr:"Shopping",es:"Compras",tr:"Alışveriş",ar:"تسوق",ru:"Покупки",ro:"Cumpărături",uk:"Покупки",be:"Пакупкі",zh:"购物",ja:"ショッピング",hi:"खरीदारी",pt:"Compras",pl:"Zakupy",ur:"خریداری",sr:"Kupovina"}],
+ ["entertainment","🎭",{en:"Entertainment",sq:"Argëtim",it:"Intrattenimento",de:"Unterhaltung",fr:"Divertissement",es:"Entretenimiento",tr:"Eğlence",ar:"ترفيه",ru:"Развлечения",ro:"Divertisment",uk:"Розваги",be:"Забавы",zh:"娱乐",ja:"エンタメ",hi:"मनोरंजन",pt:"Entretenimento",pl:"Rozrywka",ur:"تفریح",sr:"Zabava"}],
+ ["general","📺",{en:"More TV",sq:"Më shumë TV",it:"Altra TV",de:"Mehr TV",fr:"Plus de TV",es:"Más TV",tr:"Daha fazla TV",ar:"المزيد من التلفزيون",ru:"Ещё ТВ",ro:"Mai multă TV",uk:"Більше ТБ",be:"Больш ТБ",zh:"更多电视",ja:"その他のテレビ",hi:"और टीवी",pt:"Mais TV",pl:"Więcej TV",ur:"مزید ٹی وی",sr:"Još TV"}],
+];
+const TV_CATEGORY_ALIASES={sports:"sport",religious:"faith",shop:"shopping",animation:"kids",cooking:"lifestyle",travel:"lifestyle",education:"culture",science:"documentary",legislative:"news",auto:"lifestyle",outdoor:"lifestyle",relax:"lifestyle",family:"entertainment",public:"general",interactive:"entertainment"};
+function tvThemeLabel(key){
+  const t=TV_THEMES.find(x=>x[0]===key)||TV_THEMES[TV_THEMES.length-1];
+  let lang="en";try{lang=(window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||"en";}catch(e){}
+  return t[1]+" "+(t[2][lang]||t[2].en);
+}
+function tvThemeOf(c){
+  const cats=(c.category||"").split("|").filter(Boolean).map(x=>TV_CATEGORY_ALIASES[x]||x);
+  for(const t of TV_THEMES)if(cats.includes(t[0]))return t[0];
+  const hay=" "+(c.name||"").toLowerCase().replace(/[^a-z0-9&+ -]+/g," ")+" ";
+  const fallback=[["sport",["sport","football","soccer","calcio","futbol","espn"]],["news",["news","noticias","notizie","nachrichten","euronews","lajme"]],["movies",["movie","movies","cinema","cine","film"]],["kids",["kids","cartoon","animation","anime"]],["music",["music","musica","musique","mtv"]],["faith",["gospel","quran","christian","islam"]]];
+  for(const [key,words] of fallback)for(const w of words)
+    if(new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(hay))return key;
+  return "general";
+}
+/* Movies by language: channel country is the honest proxy.
+   Native language names need no translation; the Movies word
+   itself is localised. India is labelled by country (many
+   languages), International/unknown goes to Other. */
+const MOVIE_LANGUAGES=[
+ ["English",["United States","UK","Ireland","Australia","New Zealand","Canada","South Africa","Nigeria","Kenya","Ghana"]],
+ ["Shqip",["Albanian","Albania","Kosovo"]],
+ ["Italiano",["Italy"]],
+ ["Deutsch",["Germany","Austria"]],
+ ["Français",["France"]],
+ ["Español",["Spain","Mexico","Argentina","Colombia","Chile","Peru","Venezuela","Bolivia","Dominican Republic","Ecuador","Guatemala","Cuba","Paraguay","Uruguay"]],
+ ["Português",["Brazil","Portugal","Angola","Mozambique"]],
+ ["Русский",["Russia"]],
+ ["Українська",["Ukraine"]],
+ ["Беларуская",["Belarus"]],
+ ["Română",["Romania","Moldova"]],
+ ["Polski",["Poland"]],
+ ["Türkçe",["Turkiye","Turkey","Türkiye"]],
+ ["العربية",["Saudi Arabia","United Arab Emirates","Egypt","Qatar","Kuwait","Iraq","Jordan","Lebanon","Morocco","Algeria","Tunisia","Yemen","Oman","Bahrain","Palestine","Libya","Syria"]],
+ ["فارسی",["Iran"]],
+ ["India",["India"]],
+ ["中文",["China","Taiwan","Hong Kong","Singapore"]],
+ ["日本語",["Japan"]],
+ ["한국어",["South Korea","Korea"]],
+ ["اردو",["Pakistan"]],
+ ["Srpski",["Serbia"]],
+ ["Hrvatski",["Croatia"]],
+ ["Български",["Bulgaria"]],
+ ["Ελληνικά",["Greece","Cyprus"]],
+ ["Magyar",["Hungary"]],
+ ["Čeština",["Czechia","Czech Republic"]],
+ ["Slovenčina",["Slovakia"]],
+ ["Nederlands",["Netherlands"]],
+ ["Svenska",["Sweden"]],
+ ["Dansk",["Denmark"]],
+ ["Norsk",["Norway"]],
+ ["Suomi",["Finland"]],
+ ["עברית",["Israel"]],
+ ["Tiếng Việt",["Vietnam"]],
+ ["ไทย",["Thailand"]],
+ ["Bahasa",["Indonesia","Malaysia"]],
+];
+const MOVIE_OTHER={en:"Other",sq:"Të tjera",it:"Altri",de:"Andere",fr:"Autres",es:"Otros",tr:"Diğer",ar:"أخرى",ru:"Другие",ro:"Altele",uk:"Інші",be:"Іншыя",zh:"其他",ja:"その他",hi:"अन्य",pt:"Outros",pl:"Inne",ur:"دیگر",sr:"Ostali"};
+function movieLanguageOf(c){
+  for(const [lang,countries] of MOVIE_LANGUAGES)if(countries.includes(c.grp||""))return lang;
+  return "";
+}
+function movieFolderLabel(lang){
+  let ui="en";try{ui=(window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||"en";}catch(e){}
+  const movies=tvThemeLabel("movies");
+  return movies+" · "+(lang||MOVIE_OTHER[ui]||MOVIE_OTHER.en);
+}
 /* 📻 Radio themes (Ed, 2026-12-25): in the Radio tab, Categories
    groups the stations we already have by theme/mood instead of
    country — Chill & Ambient, Jazz & Blues and so on. The builder
@@ -2252,15 +2348,50 @@ function renderInner(){
   let liteSearchBudget=LITE_SEARCH_BUDGET;
   const catMap=new Map();
   if(browseMode==="categories"){
+    /* TV folders (build 247): one primary folder per channel,
+       HTTPS only (HTTP is browser-blocked here). Movies split
+       into a language sub-folder for every language present
+       (no minimum); International/unknown goes to Other.
+       Music stays together whatever the language. */
+    const movieByLang=new Map();
     channels.forEach(c=>{
       if(isRadio(c.grp||"")||c.youtube||c.twitch)return;
-      const cats=(c.category||"").split("|").filter(Boolean);
-      (cats.length?cats:["general"]).forEach(cat=>{
-        const label=(CATEGORY_ICONS[cat]||"📺")+" "+cat.charAt(0).toUpperCase()+cat.slice(1);
-        if(!catMap.has(label))catMap.set(label,[]);
-        catMap.get(label).push(c);
-      });
+      if(!/^https:\/\//i.test(c.url||""))return;
+      const key=tvThemeOf(c);
+      if(key==="movies"){
+        const lang=movieLanguageOf(c);
+        if(!movieByLang.has(lang))movieByLang.set(lang,[]);
+        movieByLang.get(lang).push(c);
+        return;
+      }
+      const label=tvThemeLabel(key);
+      if(!catMap.has(label))catMap.set(label,[]);
+      catMap.get(label).push(c);
     });
+    const movieFolders=[];
+    movieByLang.forEach((items,lang)=>{
+      if(lang)movieFolders.push([lang,movieFolderLabel(lang),items]);
+    });
+    /* Own language first (Ed): the viewer's UI language maps
+       to its movie folder; then biggest folders first. */
+    let uiLang="en";try{uiLang=(window.__eagleUiLang&&window.__eagleUiLang())||window.__eagleLang||"en";}catch(e){}
+    const ownMovieLang={en:"English",sq:"Shqip",it:"Italiano",de:"Deutsch",fr:"Français",es:"Español",tr:"Türkçe",ar:"العربية",ru:"Русский",ro:"Română",uk:"Українська",be:"Беларуская",zh:"中文",ja:"日本語",hi:"India",pt:"Português",pl:"Polski",ur:"اردو",sr:"Srpski"}[uiLang]||"";
+    movieFolders.sort((a,b)=>{
+      const ao=a[0]===ownMovieLang?0:1,bo=b[0]===ownMovieLang?0:1;
+      return ao-bo||b[2].length-a[2].length;
+    });
+    const otherMovies=movieByLang.get("")||[];
+    if(otherMovies.length)movieFolders.push(["",movieFolderLabel(""),otherMovies]);
+    /* Keep folder order tidy: Sport, News, then the movie
+       language folders where Movies belongs, then the rest. */
+    const ordered=new Map();
+    TV_THEMES.forEach(t=>{
+      if(t[0]==="movies"){movieFolders.forEach(([,label,items])=>ordered.set(label,items));return;}
+      const label=tvThemeLabel(t[0]);
+      if(catMap.has(label))ordered.set(label,catMap.get(label));
+    });
+    catMap.clear();ordered.forEach((v,k)=>catMap.set(k,v));
+    catMap.forEach(items=>items.sort((a,b)=>(isVerified(b)?1:0)-(isVerified(a)?1:0)));
   }
   const radioCatMap=new Map();
   if(browseMode==="categories"){
@@ -2274,7 +2405,7 @@ function renderInner(){
     radioCatMap.forEach(items=>items.sort((a,b)=>(isVerified(b)?1:0)-(isVerified(a)?1:0)));
   }
   const tvGroups=browseMode==="categories"
-    ? [...catMap.keys()].sort((a,b)=>(catMap.get(b).length-catMap.get(a).length))
+    ? [...catMap.keys()]
     : orderWithPins(orderedGroups().filter(g=>!isRadio(g)));
   const radioGroups=browseMode==="categories"
     ? RADIO_THEMES.map(t=>radioThemeLabel(t[0])).filter(l=>radioCatMap.has(l))

@@ -1978,13 +1978,231 @@ def apply_logo_check(entries, stats, checker=_logo_alive,
     return entries
 
 
+
+# TV themes (Ed, 2026-12-27, build 247): same scored filing as
+# radio (build 246). iptv-org's category playlist used to be
+# copied raw — 29 folders, 486 channels in several at once,
+# 1,128 untagged (Polsat Sport, ABC News Albania) and English-
+# only labels. Now every TV channel gets ONE primary folder:
+# iptv-org category is strong evidence, channel-name keywords
+# (several languages) are strong too, weak/generic iptv tags
+# (general, entertainment, family, public) lose to a clear
+# name. Stored as eagle-category="<key>"; the player turns
+# keys into localised folder names in all 19 languages.
+# Order is the tie-break (specific first, general last).
+TV_THEMES = [
+    ("sport", ("sport", "sports", "football", "soccer", "calcio",
+               "futbol", "fútbol", "deporte", "deportes", "esporte",
+               "desporto", "basketball", "tennis", "cricket",
+               "rugby", "racing", "motorsport", "formula 1",
+               "baseball", "hockey", "golf", "boxing", "mma",
+               "ufc", "espn", "esports", "e-sports", "olympic",
+               "premier league", "serie a", "bundesliga",
+               "la liga", "champions league", "grand prix",
+               "motogp", "athletics", "volleyball", "handball",
+               "snooker", "darts", "talksport", "sporti", "bike",
+               "cycling", "bmx",
+               "спорт", "спортивний", "رياضة", "खेल")),
+    ("news", ("news", "noticias", "notizie", "nachrichten",
+              "actualités", "actualites", "haber", "lajme",
+              "lajmi", "vesti", "vijesti", "новини", "новости",
+              "euronews", "cnn", "sky news", "bbc news",
+              "al jazeera", "france 24", "dw news", "breaking",
+              "أخبار", "समाचार", "haberler", "info tv")),
+    ("movies", ("movie", "movies", "cinema", "cine", "film",
+                "films", "filme", "filmy", "кино", "سينما",
+                "hollywood", "cineplex", "movieplex")),
+    ("series", ("series", "serie", "serien", "telenovela",
+                "novela", "sitcom", "drama series", "serial",
+                "сериал", "مسلسلات")),
+    ("kids", ("kids", "children", "childrens", "cartoon",
+              "cartoons", "animation", "anime", "crianças",
+              "niños", "bambini", "kinder", "enfants", "çocuk",
+              "fëmijë", "дети", "мульт", "baby", "junior",
+              "yoyo", "cartoon network", "boomerang",
+              "nickelodeon", "disney junior", "أطفال")),
+    ("music", ("music", "musica", "música", "musique", "musik",
+               "müzik", "muzik", "muzyka", "музыка", "موسيقى",
+               "mtv", "vh1", "vevo", "stingray", "concert",
+               "jazz", "rock tv", "pop tv", "dance tv",
+               "radio tv", "kiss tv", "music tv", "radio", "house",
+               "dance", "hip hop", "reggae", "disco", "jazz tv")),
+    ("documentary", ("documentary", "documentaries",
+                     "documental", "documentario",
+                     "national geographic", "nat geo",
+                     "discovery", "history", "planet",
+                     "wildlife", "nature", "science",
+                     "smithsonian", "animal planet",
+                     "документальный", "وثائقي", "storia", "histoire",
+                     "historia", "geschichte")),
+    ("faith", ("gospel", "quran", "koran", "christian",
+               "islam", "islamic", "catholic", "church",
+               "mosque", "temple", "spiritual", "worship",
+               "god tv", "jesus", "christ", "bible", "hindu",
+               "buddhist", "allah", "ministry", "evangelical",
+               "pentecostal", "adventist", "shalom",
+               "peace tv", "huda", "religious", "faith",
+               "религия", "دينية", "धर्म")),
+    ("comedy", ("comedy", "comedia", "comédie", "komedi",
+                "stand-up", "funny", "humor", "humour",
+                "комедия")),
+    ("lifestyle", ("lifestyle", "cooking", "food", "kitchen",
+                   "chef", "recipe", "travel", "viajes",
+                   "viaggi", "reise", "voyage", "turismo",
+                   "tourism", "garden", "health", "fitness",
+                   "yoga", "fashion", "beauty", "fishing",
+                   "hunting", "outdoor", "auto", "cars",
+                   "motor", "relax", "spa", "home tv")),
+    ("culture", ("culture", "cultura", "kultur", "education",
+                 "educational", "escuela", "school",
+                 "university", "arte", "arts", "theatre",
+                 "theater", "books", "learning", "learn",
+                 "культура", "ثقافة")),
+    ("business", ("business", "bloomberg", "cnbc", "finance",
+                  "financial", "economy", "economic",
+                  "markets", "stock", "money", "ekonomi",
+                  "wirtschaft", "бизнес")),
+    ("weather", ("weather", "meteo", "clima", "wetter",
+                 "météo", "tiempo", "погода")),
+    ("classic", ("classic", "classics", "retro", "oldies",
+                 "nostalgia", "vintage", "golden oldies")),
+    ("shopping", ("shop", "shopping", "home shopping", "qvc",
+                  "hsn", "teleshopping", "store tv")),
+    ("entertainment", ("entertainment", "reality", "variety",
+                       "show tv", "shows", "drama")),
+    ("general", ()),
+]
+
+# iptv-org category -> (Eagle folder, evidence weight). Strong
+# specific categories weigh 6; weak/generic ones (general,
+# entertainment, family, public) weigh little so a clear
+# channel name wins — e.g. a "general" Gospel TV goes to
+# Faith, an "entertainment" Live Music goes to Music.
+TV_CATEGORY_MAP = {
+    "sports": ("sport", 6), "news": ("news", 6),
+    "movies": ("movies", 6), "series": ("series", 6),
+    "kids": ("kids", 6), "animation": ("kids", 4),
+    "music": ("music", 6), "documentary": ("documentary", 6),
+    "science": ("documentary", 5), "religious": ("faith", 6),
+    "comedy": ("comedy", 5), "lifestyle": ("lifestyle", 5),
+    "cooking": ("lifestyle", 6), "travel": ("lifestyle", 6),
+    "auto": ("lifestyle", 5), "outdoor": ("lifestyle", 5),
+    "relax": ("lifestyle", 4), "culture": ("culture", 5),
+    "education": ("culture", 5), "business": ("business", 6),
+    "weather": ("weather", 6), "classic": ("classic", 4),
+    "shop": ("shopping", 6), "legislative": ("news", 4),
+    "entertainment": ("entertainment", 3),
+    "family": ("entertainment", 3),
+    "interactive": ("entertainment", 2),
+    "public": ("general", 2), "general": ("general", 1),
+}
+
+# Legacy/raw keys accepted from curated additions and old
+# playlists, mapped to the current folder keys.
+TV_CATEGORY_ALIASES = {
+    "sports": "sport", "religious": "faith", "shop": "shopping",
+    "animation": "kids", "cooking": "lifestyle",
+    "travel": "lifestyle", "education": "culture",
+    "science": "documentary", "legislative": "news",
+}
+
+# Known channels whose name/tags mislead, by normalised name.
+TV_CATEGORY_OVERRIDES = {
+    "euronews": "news", "bbc world news": "news",
+    "rai yoyo": "kids", "baby tv": "kids",
+    "cartoon network": "kids", "nat geo": "documentary",
+    "national geographic": "documentary",
+    "animal planet": "documentary", "discovery": "documentary",
+    "history": "documentary", "mtv": "music", "vh1": "music",
+}
+
+
+def _tv_theme(name, iptv_cats=(), tags=""):
+    """Primary TV folder key for a channel (scored, build 247).
+
+    iptv-org categories weigh per TV_CATEGORY_MAP; each name
+    keyword hit weighs 4 (capped per folder); curated tags
+    weigh like name keywords. Needs 3+ to leave General, so
+    one weak hint cannot misfile a general channel.
+    """
+    raw = (name or "").strip()
+    plain = re.sub(r"\s+", " ", re.sub(
+        r"[^a-z0-9&+ à-ÿа-яёіїєґ\u0600-\u06ff\u0900-\u097f-]+",
+        " ", raw.lower())).strip()
+    plain = re.sub(r"\b\d{3,4}p\b", "", plain).strip()
+    if plain in TV_CATEGORY_OVERRIDES:
+        return TV_CATEGORY_OVERRIDES[plain]
+    if plain.startswith("e!") or plain.startswith("e entertainment"):
+        return "entertainment"
+    scores = {}
+    for cat in iptv_cats or ():
+        mapped = TV_CATEGORY_MAP.get((cat or "").strip().lower())
+        if mapped:
+            key, weight = mapped
+            scores[key] = scores.get(key, 0) + weight
+    hay = " " + re.sub(r"[^\w&+ -]+", " ", raw.lower(),
+                       flags=re.UNICODE) + " "
+    tag_hay = " " + re.sub(r"[^\w&+ -]+", " ",
+                           (tags or "").lower(),
+                           flags=re.UNICODE) + " "
+    if len(raw) > 90:
+        hay = " "  # keyword-stuffed names carry no signal
+    for key, words in TV_THEMES:
+        hits = 0
+        for word in words:
+            if _radio_word_in(word, hay) or \
+                    _radio_word_in(word, tag_hay):
+                hits += 1
+        if hits:
+            scores[key] = scores.get(key, 0) + min(hits, 2) * 4
+            # Definitive name words beat a generic upstream tag:
+            # Maxcine Kids is Kids not Movies, eSports is Sport
+            # not Kids/animation, Gospel/Quran is Faith.
+            if any(_radio_word_in(w, hay) for w in
+                   ("kids", "cartoon", "esports", "gospel",
+                    "quran", "koran")) and key in (
+                    "kids", "sport", "faith"):
+                scores[key] += 3
+    if not scores:
+        return "general"
+    order = {key: i for i, (key, _) in enumerate(TV_THEMES)}
+    ranked = sorted(scores.items(),
+                    key=lambda kv: (-kv[1], order[kv[0]]))
+    best_key, best_score = ranked[0]
+    return best_key if best_score >= 3 else "general"
+
+
+def _curated_tv_category(channel):
+    """Folder for a curated TV addition (extra.txt / future
+    EXTRA_TV_CHANNELS). A valid \"category\" (current key or
+    legacy alias) is kept; a missing/invalid one is
+    auto-detected from the name/tags with the same scoring,
+    so whatever Ed adds lands straight in its folder."""
+    cat = (channel.get("category") or "").strip().lower()
+    cat = TV_CATEGORY_ALIASES.get(cat, cat)
+    if cat in {key for key, _ in TV_THEMES}:
+        return cat
+    detected = _tv_theme(channel.get("name", ""),
+                         tags=channel.get("tags", ""))
+    if detected == "general":
+        print(f"curated TV {channel.get('name')!r}: no valid "
+              f"category and none detected — General",
+              file=sys.stderr)
+    return detected
+
+
 def apply_categories(entries, source_fetcher=fetch_text):
-    """Tag entries with eagle-category from iptv-org categories."""
+    """Tag TV entries with ONE primary eagle-category folder
+    (build 247): iptv-org categories + scored name keywords
+    via _tv_theme. Adult-category entries are still dropped
+    (build 242). If the category fetch fails, name scoring
+    alone still files every channel — never untagged."""
     try:
         candidates, _ = parse_m3u(source_fetcher(CATEGORY_URL))
     except Exception as exc:
-        print(f"category fetch failed ({exc}) — no category tags", file=sys.stderr)
-        return entries
+        print(f"category fetch failed ({exc}) — name scoring only",
+              file=sys.stderr)
+        candidates = []
     by_url, by_tvg = {}, {}
     for c in candidates:
         cat = (c.get("group") or "").strip().lower()
@@ -2011,9 +2229,19 @@ def apply_categories(entries, source_fetcher=fetch_text):
             adult_dropped.append(f"{e.group}: {e.name}")
             continue
         kept.append(e)
-        if not cats:
-            continue
-        attr = ' eagle-category="' + "|".join(sorted(cats)[:4]) + '"'
+        # A curated preset folder (extra.txt) is authoritative
+        # after validation; everything else is scored.
+        preset = re.search(r'eagle-category="([^"]*)"',
+                           e.text.splitlines()[0]) if e.text else None
+        preset_cat = (preset.group(1).strip().lower()
+                      if preset else "")
+        preset_cat = TV_CATEGORY_ALIASES.get(preset_cat, preset_cat)
+        if e.group == "My Channels" and preset_cat in {
+                key for key, _ in TV_THEMES}:
+            folder = preset_cat
+        else:
+            folder = _tv_theme(e.name, cats)
+        attr = f' eagle-category="{folder}"'
         lines = e.text.splitlines()
         lines[0] = re.sub(r' eagle-category="[^"]*"', "", lines[0])
         lines[0] = re.sub(r"^(#EXTINF:-?\d+(?:\.\d+)?)", r"\1" + attr, lines[0], count=1)
@@ -2159,10 +2387,17 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             if "|" not in line:
                 stats["malformed"] += 1
                 continue
-            name, stream = [part.strip() for part in line.split("|", 1)]
+            parts = [part.strip() for part in line.split("|")]
+            name, stream = parts[0], parts[1]
+            # Optional third field: category folder (sport,
+            # news, movies, ...). Missing/invalid auto-detects
+            # from the name (build 247).
             add(accept_candidate(
                 {"group": "My Channels", "name": name, "url": stream,
-                 "source": "user"},
+                 "source": "user",
+                 "category": _curated_tv_category(
+                     {"name": name,
+                      "category": parts[2] if len(parts) > 2 else ""})},
                 seen,
                 my_blocked,
                 stats,
