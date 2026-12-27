@@ -228,6 +228,20 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 Actual Radio",
      "url": "https://securestreams.autopo.st:1174/stream",
      "category": "pop"},
+    # Capital UK + Capital Anthems (Ed, 2026-12-27, same
+    # approved freeze exception): Global's UK pop stations,
+    # MP3 128 kbps, CORS *, token-free, icy-names "Capital
+    # UK" / "Capital Anthems", checked live 2026-12-27.
+    # Capital UK was missing from the playlist (Radio
+    # Browser lists only its plain-HTTP copy); Capital
+    # Anthems was misfiled under Radio Mexico — that copy
+    # is blocked in is_blocked below.
+    {"group": "📻 Radio UK", "name": "📻 Capital UK",
+     "url": "https://media-ssl.musicradio.com/CapitalUKMP3",
+     "category": "pop"},
+    {"group": "📻 Radio UK", "name": "📻 Capital Anthems",
+     "url": "https://media-ssl.musicradio.com/CapitalAnthemsMP3",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
@@ -628,6 +642,16 @@ def is_blocked(name, group="", urls=()):
         _urls = (urls,) if isinstance(urls, str) else tuple(urls or ())
         if any("stream.zeno.fm/nxlpc8voddftv" in (u or "") for u in _urls):
             return True
+    # Misfiled Capital Anthems (Ed, 2026-12-27): Radio Browser
+    # lists the UK station under Mexico ("CAPITAL ANTHEMS UK:
+    # The Songs Capital Made Famous - Londres Inglaterra",
+    # same Global stream). The real UK station is curated in
+    # EXTRA_RADIO_STATIONS, so the Mexico copy is always
+    # dropped — otherwise it also blocks the curated entry
+    # as a duplicate URL.
+    if (group or "").strip().lower() == "📻 radio mexico" and \
+            "capitalanthems" in compact_name:
+        return True
     text = f"{group} {name}"
     if (
         BLOCKED.search(text)
