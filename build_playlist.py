@@ -351,8 +351,8 @@ RADIO_HEALTH_GROUPS = tuple(
 # Priority groups (daily-probed since build 182; now all are).
 VERIFIED_GROUPS = HEALTH_GROUPS + RADIO_HEALTH_GROUPS
 HEALTH_SWEEP_DAYS = 1  # every candidate probed every build
-HEALTH_TIMEOUT_SECONDS = 5
-HEALTH_WORKERS = 64
+HEALTH_TIMEOUT_SECONDS = 4
+HEALTH_WORKERS = 96
 MAX_BACKUP_STREAMS = 3
 # Strike counter: soft-dead (5xx/timeout/connection) channels are
 # hidden after this many consecutive dead sweeps; hard-dead
@@ -1637,7 +1637,7 @@ def _probe_once(url, timeout):
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            response.read(2048)
+            response.read(512)
             return "live" if 200 <= response.status < 300 else "uncertain"
     except urllib.error.HTTPError as exc:
         if exc.code in (404, 410):
@@ -1793,18 +1793,43 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
     today = today or datetime.now(timezone.utc).date()
     stats["health_sweep_bucket"] = 0
     targets = [e for e in entries if e.group != "My Channels"]
-    urls = []
+    # Two-phase HTTPS-only probing keeps the all-candidate check
+    # inside the Actions timeout: HTTP streams can never publish
+    # (browser-blocked) so they are not probed, and backup streams
+    # are only probed when the entry's first HTTPS stream is not
+    # live/geo. Unprobed backups keep their grace state.
+    def https_streams(entry):
+        return [u for u in (entry.url,) + entry.backups
+                if u.lower().startswith("https://")]
+    phase1 = []
     seen_urls = set()
     for entry in targets:
-        for url in (entry.url,) + entry.backups:
-            if url not in seen_urls:
-                seen_urls.add(url)
-                urls.append(url)
+        streams = https_streams(entry)
+        if streams and streams[0] not in seen_urls:
+            seen_urls.add(streams[0])
+            phase1.append(streams[0])
     statuses = {}
-    if urls:
+    if phase1:
         with ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as pool:
             statuses = {url: _normalise_probe(result) for url, result
-                        in zip(urls, pool.map(prober, urls))}
+                        in zip(phase1, pool.map(prober, phase1))}
+    phase2 = []
+    for entry in targets:
+        streams = https_streams(entry)
+        if streams and statuses.get(streams[0]) not in ("live", "geo"):
+            for url in streams[1:]:
+                if url not in seen_urls:
+                    seen_urls.add(url)
+                    phase2.append(url)
+    if phase2:
+        with ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as pool:
+            statuses.update({url: _normalise_probe(result)
+                             for url, result
+                             in zip(phase2, pool.map(prober, phase2))})
+    urls = phase1 + phase2
+    for entry in targets:
+        for url in (entry.url,) + entry.backups:
+            statuses.setdefault(url, "uncertain")
 
     answered = sum(1 for s in statuses.values()
                    if s in ("live", "geo", "uncertain"))
@@ -1856,9 +1881,11 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
                 new_geo[url] = today.isoformat()
 
     result = []
+    used_primaries = set()
     for entry in entries:
         if entry.group == "My Channels":
             result.append(entry)
+            used_primaries.add(entry.url)
             continue
         pairs = [(entry.url, entry.source)] + list(
             zip(entry.backups,
@@ -1901,7 +1928,20 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             if all_dead:
                 stats["health_hidden"] += 1
             continue
+        # Two entries can share a backup stream; reordering must
+        # never give two published entries the same primary URL
+        # (validation rejects duplicates and the whole build
+        # would be lost). Rotate to the next unused stream, or
+        # drop the later duplicate entry.
+        fresh = [pair for pair in ordered if pair[0] not in used_primaries]
+        if not fresh:
+            stats["health_unpublished"] += 1
+            continue
+        if fresh[0] != ordered[0]:
+            ordered = fresh + [pair for pair in ordered
+                               if pair not in fresh]
         primary = ordered[0][0]
+        used_primaries.add(primary)
         badge = bool(
             primary.lower().startswith("https://")
             and (statuses[primary] == "live"

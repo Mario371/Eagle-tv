@@ -2,6 +2,12 @@
 
 ## Unreleased — feature freeze
 
+- ⚡ Faster verified-only probing (build 250): two-phase
+  HTTPS-only probing (backups only when the first stream is not
+  live/geo, HTTP never probed since it cannot publish), 96
+  workers, and duplicate-primary protection so shared backup
+  streams can never fail validation and lose the whole build.
+
 - ✅ Verified-only playlist (Ed, 2026-12-27, build 249): Ed
   clarified — fewer channels that actually work beats thousands
   loading for nothing, delete non-working completely. Every
