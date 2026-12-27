@@ -757,6 +757,11 @@ def _source_attrs(source, backup_sources=()):
 
 
 def _verified_attr(verified):
+    # "nocors" (build 253): alive HLS the browser cannot fetch
+    # (no CORS) — no green dot, player hides it by default even
+    # in its own country, unlike geo-alive.
+    if verified == "nocors":
+        return ' eagle-verified="nocors"'
     return ' eagle-verified="1"' if verified else ""
 
 
@@ -1575,10 +1580,11 @@ def _with_streams(entry, streams, verified=None):
         lines[0],
         count=1,
     )
+    stored_verified = entry.verified if verified is None else verified
     return Entry(entry.group, entry.name, primary,
                  "\n".join(lines[:-1] + [primary]), backups,
                  source, backup_sources,
-                 entry.verified if verified is None else verified,
+                 bool(stored_verified) and stored_verified != "nocors",
                  entry.logo_candidates)
 
 
@@ -2049,7 +2055,8 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
                 stats["health_nocors"] += 1
         if badge:
             stats[f"verified_{entry.group}"] += 1
-        result.append(_with_streams(entry, ordered, verified=badge))
+        result.append(_with_streams(entry, ordered,
+            verified=badge or ("nocors" if nocors_today and not proven else False)))
     stats["health_verified_total"] = sum(
         1 for entry in result if entry.verified)
     print(f"Health check: probed {stats['health_probed']} entries, "

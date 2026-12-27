@@ -1391,6 +1391,9 @@ function channelCountryOf(ch){return FLAG_MAP[normCountry(ch&&ch.grp)]||null;}
 function isCountryOnlyHidden(ch){
   if(!ch||ch.youtube||ch.twitch)return false;
   const exempt=ch.source==="user"||ch.grp==="My Channels";
+  // Build 253: no-CORS HLS cannot load in this browser anywhere,
+  // so hide it even in its own country unless showing all.
+  if(ch.nocors&&!exempt&&!showCountryOnly&&!isVerified(ch))return true;
   return countryOnlyHiddenFor(isVerified(ch),channelCountryOf(ch),VIEWER_COUNTRY,showCountryOnly,exempt);
 }
 const COUNTRY_ONLY_LABEL={en:["🌍 Show country-only channels: Off","🌍 Show country-only channels: On"],sq:["🌍 Shfaq kanalet vetëm për vendin: Jo","🌍 Shfaq kanalet vetëm për vendin: Po"],it:["🌍 Mostra canali solo per il paese: No","🌍 Mostra canali solo per il paese: Sì"],de:["🌍 Nur-im-Land-Kanäle zeigen: Aus","🌍 Nur-im-Land-Kanäle zeigen: Ein"],fr:["🌍 Afficher les chaînes réservées au pays : Non","🌍 Afficher les chaînes réservées au pays : Oui"],es:["🌍 Mostrar canales solo del país: No","🌍 Mostrar canales solo del país: Sí"],tr:["🌍 Yalnızca ülke kanallarını göster: Kapalı","🌍 Yalnızca ülke kanallarını göster: Açık"],ar:["🌍 إظهار قنوات البلد فقط: إيقاف","🌍 إظهار قنوات البلد فقط: تشغيل"],ru:["🌍 Показывать каналы только для страны: Выкл","🌍 Показывать каналы только для страны: Вкл"],ro:["🌍 Arată canalele doar pentru țară: Oprit","🌍 Arată canalele doar pentru țară: Pornit"],uk:["🌍 Показувати канали лише для країни: Вимк","🌍 Показувати канали лише для країни: Увімк"],be:["🌍 Паказваць каналы толькі для краіны: Выкл","🌍 Паказваць каналы толькі для краіны: Укл"],zh:["🌍 显示仅限本国的频道：关","🌍 显示仅限本国的频道：开"],ja:["🌍 国内限定チャンネルを表示：オフ","🌍 国内限定チャンネルを表示：オン"],hi:["🌍 केवल देश के चैनल दिखाएँ: बंद","🌍 केवल देश के चैनल दिखाएँ: चालू"],pt:["🌍 Mostrar canais só do país: Não","🌍 Mostrar canais só do país: Sim"],pl:["🌍 Pokaż kanały tylko dla kraju: Wył.","🌍 Pokaż kanały tylko dla kraju: Wł."],ur:["🌍 صرف ملک کے چینل دکھائیں: بند","🌍 صرف ملک کے چینل دکھائیں: چالو"],sr:["🌍 Prikaži kanale samo za zemlju: Isključeno","🌍 Prikaži kanale samo za zemlju: Uključeno"]};
@@ -1580,7 +1583,7 @@ function resolveSavedTvg(){
   favourites.forEach(fix);recent.forEach(fix);
 }
 function parse(text,fallbackSource){
-  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[],verified=false,category="";
+  const out=[];let name="",grp="",logo="",tvgId="",tvgName="",backups=[],source="unknown",backupSources=[],verified=false,nocors=false,category="";
   for(const line of text.split(/\r?\n/)){
     if(line.startsWith("#EXTINF")){
       name=line.split(",").slice(1).join(",").trim();
@@ -1597,10 +1600,10 @@ function parse(text,fallbackSource){
       const bsm=line.match(/eagle-backup-source="([^"]*)"/i);
       backupSources=bsm?bsm[1].split("|").map(cleanSource).slice(0,backups.length):[];
       while(backupSources.length<backups.length)backupSources.push('unknown');
-      verified=/eagle-verified="1"/i.test(line);
+      verified=/eagle-verified="1"/i.test(line);nocors=/eagle-verified="nocors"/i.test(line);
       const cm=line.match(/eagle-category="([^"]*)"/i);category=cm?cm[1].trim().toLowerCase():"";
     }else if(line.trim()&&!line.startsWith("#")&&name){
-      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources,verified,category});name="";logo="";tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];verified=false;category="";
+      out.push({name,grp,url:line.trim(),logo,tvgId,tvgName,backups,source,backupSources,verified,nocors,category});name="";logo="";nocors=false;tvgId="";tvgName="";backups=[];source="unknown";backupSources=[];verified=false;category="";
     }
   }return out;
 }
