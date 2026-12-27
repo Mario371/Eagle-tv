@@ -4923,7 +4923,7 @@ body.miniNowOn{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   var poster=document.getElementById('prePlayPoster'),sub=document.getElementById('pppSub'),v=document.getElementById('v');
   if(!poster||!v)return;
   try{var rec=JSON.parse(localStorage.getItem('eagleTvRecent')||'[]');if(rec&&rec[0]&&rec[0].name&&sub)sub.textContent='Last watched: '+rec[0].name;}catch(e){}
-  function hide(){if(v.currentSrc||v.getAttribute('src'))poster.classList.add('hide');}
+  function hide(){if(v.getAttribute('src'))poster.classList.add('hide');}
   v.addEventListener('play',hide);v.addEventListener('playing',hide);v.addEventListener('loadeddata',hide);
 })();
 </script>
@@ -5491,7 +5491,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
   }
   function syncCosy(){
     var on=!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());
-    if(on&&!(v.currentSrc||v.getAttribute('src'))&&!active){
+    if(on&&!v.getAttribute('src')&&!active){
       poster.classList.add('cosyOn');poster.classList.remove('newsOn','hide');poster.removeAttribute('aria-hidden');
     }else if(!on){poster.classList.remove('cosyOn');}
     syncNowLine();placeCosyFx();
@@ -5857,7 +5857,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
       else{active=false;clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');closeSignPicker();stopMusic();if(window.__eagleNewsVoice&&window.__eagleNewsVoice.isStandby())window.__eagleNewsVoice.stop();poster.classList.remove('newsOn');syncCosy();}
     }
   };
-  function hasSrc(){return !!(v.currentSrc||v.getAttribute('src'));}
+  function hasSrc(){return !!v.getAttribute('src');} /* not currentSrc: Safari keeps it stale after teardown/emptied, which hid the Home cosy picture (build 273) */
   function homeOn(){return !!(window.__eagleNewsHomeOn&&window.__eagleNewsHomeOn());}
   function start(){
     if(!homeOn()){syncCosy();return;}
@@ -5954,7 +5954,11 @@ html[data-lite="1"] #cosyFx{display:none!important}
     e.preventDefault();e.stopPropagation();if(!active)start();
   });
   v.addEventListener('ended',start);
-  v.addEventListener('emptied',function(){if(!v.currentSrc)start();});
+  v.addEventListener('emptied',function(){if(!v.getAttribute('src')){v.controls=false;start();}});
+  ['loadstart','play','playing','loadeddata'].forEach(function(ev){
+    v.addEventListener(ev,function(){if(v.getAttribute('src'))v.controls=true;});
+  });
+  if(!v.getAttribute('src'))v.controls=false;
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){clearInterval(timer);timer=0;clearTimeout(advanceTimer);advanceTimer=0;body.classList.remove('fade');}
     else if(active&&!rotationHeld&&items.length){render();startRotation();}
@@ -6114,7 +6118,7 @@ html[data-lite="1"] #cosyFx{display:none!important}
     refreshLabels:function(){sync();}
   };
   var v=document.getElementById('v');
-  if(v){var onPlay=function(){if((v.currentSrc||v.getAttribute('src'))&&mode)stop();};
+  if(v){var onPlay=function(){if(v.getAttribute('src')&&mode)stop();};
     v.addEventListener('play',onPlay);v.addEventListener('playing',onPlay);}
   /* YouTube Live play stops standby music — stop the voice too. */
   if(window.__eagleStopStandbyMusic){

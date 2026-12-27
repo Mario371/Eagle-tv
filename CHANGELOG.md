@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🏠 Home black screen fixed (Ed, 2026-12-27, build 273):
+  after playing a channel, tapping Home could leave a
+  black screen instead of the cosy standby picture.
+  Cause: the standby check trusted `video.currentSrc`,
+  which iPhone Safari can keep pointing at the old
+  channel after teardown/`emptied`, so the picture
+  never showed. Standby now checks the `src` attribute
+  (removed synchronously on teardown; set by both
+  native playback and hls.js). Claude's controls idea
+  adapted with a guard: native video controls hide
+  only when there is truly no source (standby/Home)
+  and return on loadstart/play/playing/loadeddata, so
+  a playing channel never loses fullscreen/seek and a
+  late `emptied` from the previous channel cannot hide
+  the new channel's controls.
+
 - ❄️ Header snowflakes moved (Ed, 2026-12-27, build 272,
   Claude advice): festive banner snowflakes now sit to
   the right of the "Eagle TV" name and behind the banner
