@@ -708,6 +708,17 @@ FAST_SCRAPER_HOSTS = (
     # pasted 2026-12-27 was one, already 404) and *.transmit.live
     # is Wurl's other delivery domain — both rejected like wurl.tv.
     "wurl.tv", "wurl.com", "transmit.live",
+    # jmp2.uk is iptv-org's redirector into the FAST platforms'
+    # own CDNs (/plu- Pluto ~960 channels, /stvp- Samsung TV
+    # Plus, /rok- Roku; Ed, 2026-12-27). All of it is rejected,
+    # primary and backup alike: a non-Pluto channel that merely
+    # has a jmp2 copy as a duplicate (Love Nature, Euronews
+    # English, ducktv) keeps its real stream and logo — only
+    # the jmp2 copy/backup is dropped at accept time. Amagi
+    # playout hosts stay unlisted (see above), so platform-
+    # tagged Amagi channels that play openly (samsung/rakuten
+    # in the subdomain, amagi.tv host) are kept.
+    "jmp2.uk",
 )
 # Signed-CDN / session parameters that are tokenised at any value length.
 _STRONG_TOKEN_PARAMS = {
@@ -757,20 +768,6 @@ def classify_clean_stream(url, block=None):
     except (ValueError, UnicodeError):
         return None  # valid_stream_url() handles invalid URLs separately
     if _host_matches(parsed.hostname, FAST_SCRAPER_HOSTS):
-        return "fast-host"
-    # Pluto via the jmp2.uk redirector (Ed, 2026-12-27):
-    # iptv-org lists ~960 Pluto TV channels as
-    # jmp2.uk/plu-<id>.m3u8, which redirects to Pluto's own
-    # CDN (no usable CORS for Eagle's origin — the build
-    # 253 sample). Same FAST-scraper policy as pluto.tv
-    # above, scoped to the /plu- path only: jmp2.uk also
-    # carries other platforms' redirects (e.g. /stvp- for
-    # Samsung TV Plus), and a non-Pluto channel that merely
-    # has a Pluto copy as a duplicate (Love Nature,
-    # Euronews English) keeps its real stream and logo —
-    # only the Pluto copy/backup is dropped.
-    if _host_matches(parsed.hostname, ("jmp2.uk",)) and \
-            parsed.path.lower().startswith("/plu-"):
         return "fast-host"
     if parsed.username or parsed.password:
         return "tokenized"  # embedded credentials

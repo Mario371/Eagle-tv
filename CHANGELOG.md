@@ -2,13 +2,15 @@
 
 ## Unreleased — feature freeze
 
-- 🚫 Pluto TV via the jmp2.uk redirector blocked in the
-  builder's FAST filter (Ed, 2026-12-27): ~960
-  jmp2.uk/plu- channels removed, same policy as pluto.tv
-  (FAST-app streams, no usable CORS for Eagle). Scoped
-  to the /plu- path only, so non-Pluto channels that
-  merely had a Pluto copy as backup (Love Nature,
-  Euronews English) keep their real stream and logo.
+- 🚫 All jmp2.uk redirectors blocked in the builder's
+  FAST filter (Ed, 2026-12-27): ~960 Pluto jmp2.uk/plu-
+  channels plus Samsung TV Plus /stvp- and Roku /rok-
+  copies removed, primary and backup alike, same policy
+  as pluto.tv (FAST-app streams, no usable CORS for
+  Eagle). Non-Pluto channels that merely had a jmp2
+  copy as backup (Love Nature, Euronews English,
+  ducktv) keep their real stream and logo, and Amagi
+  playout channels that play openly stay.
 
 - 📻 LBC News and Hot Hits UK added to Radio UK (Ed,
   2026-12-27, approved exception to the feature freeze):
