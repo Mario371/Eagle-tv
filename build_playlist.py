@@ -2774,6 +2774,8 @@ def _curated_tv_category(channel):
 #   Name | URL | Italy             -> Italy (TV; audio links
 #                                     like .mp3 go to Radio Italy)
 #   Name | URL | Italy | tv | news -> Italy, News
+#   Any shape + | logo https://picture-link
+#                                  -> optional logo/photo
 # The category is always optional: missing/invalid auto-detects
 # from the name, same as curated additions.
 # Replacement (Ed, 2026-12-28): a country line whose name
@@ -2852,7 +2854,25 @@ def parse_extra_candidate(line, known_groups=()):
     """One extra.txt line -> accept_candidate() dict, or None
     if malformed. See the shapes above _EXTRA_AUDIO_EXTS."""
     parts = [part.strip() for part in line.split("|")]
-    if not 2 <= len(parts) <= 5 or not parts[0] or not parts[1]:
+    if not 2 <= len(parts) <= 6 or not parts[0] or not parts[1]:
+        return None
+    # Optional logo/photo (Ed, 2026-12-28): a trailing
+    # "| logo https://picture-link" field on any shape.
+    # HTTPS only (see _clean_logo); a bad/dead logo simply
+    # falls back to the existing logo or none, it can never
+    # break the station line itself.
+    logo = ""
+    kept = parts[:2]
+    for part in parts[2:]:
+        match = re.fullmatch(r"logo[\s=]+(\S+)", part, flags=re.I)
+        if match:
+            logo = logo or _clean_logo(match.group(1))
+        elif part.lower() == "logo":
+            return None  # "logo" with no picture link: malformed
+        else:
+            kept.append(part)
+    parts = kept
+    if len(parts) > 5:
         return None
     name, stream = parts[0], parts[1]
     third = parts[2] if len(parts) > 2 else ""
@@ -2862,7 +2882,7 @@ def parse_extra_candidate(line, known_groups=()):
     if not third or (len(parts) == 3 and TV_CATEGORY_ALIASES.get(
             third.lower(), third.lower()) in tv_keys):
         return {"group": "My Channels", "name": name, "url": stream,
-                "source": "user",
+                "source": "user", "logo": logo,
                 "category": _curated_tv_category(
                     {"name": name, "category": third})}
     country = _extra_country(third, known_groups)
@@ -2889,12 +2909,12 @@ def parse_extra_candidate(line, known_groups=()):
         if not name.startswith("📻"):
             name = f"📻 {name}"
         return {"group": f"{RADIO_PREFIX}{country}", "name": name,
-                "url": stream, "source": "user",
+                "url": stream, "source": "user", "logo": logo,
                 "category": _curated_category(
                     {"name": name, "category": category,
                      "tags": category.replace("-", " ")})}
     return {"group": country, "name": name, "url": stream,
-            "source": "user",
+            "source": "user", "logo": logo,
             "category": _curated_tv_category(
                 {"name": name, "category": category})}
 

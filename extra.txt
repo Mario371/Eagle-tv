@@ -36,6 +36,16 @@
 #    gone for everybody: write its name, one per line, in
 #    blocked.txt instead. Careful - everybody loses it.
 #
+# 5) LOGO / PHOTO (OPTIONAL)
+#    Add this at the very end of any line above:
+#    | logo https://the-picture-link
+#    Full example:
+#    Station Name | https://the-stream-link | Country | radio | logo https://the-picture-link
+#    The picture link must start with https.
+#    No logo is fine too - Eagle uses its own picture.
+#    A wrong or dead picture link does no harm:
+#    Eagle just keeps the old picture or its own.
+#
 # No country? It goes in My Channels instead:
 # Channel Name | https://the-stream-link
 # (My Channels lines never replace anything.)

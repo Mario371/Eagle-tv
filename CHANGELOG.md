@@ -16,7 +16,10 @@
   primary through duplicate merging and the health check
   while it is live. Plain add/replace/delete instructions
   are now written at the top of `extra.txt` for Ed to
-  read before pasting a new line.
+  read before pasting a new line. An optional trailing
+  `| logo https://picture-link` field on any extra.txt
+  line sets the station/channel logo/photo (HTTPS only;
+  a bad/dead picture falls back to the old logo or none).
 
 - 📝 extra.txt country filing (Ed, 2026-12-28, approved
   exception to the feature freeze so Ed can add stations

@@ -112,6 +112,8 @@ in your app to get the latest channels.
   country match a station already in Eagle, your link
   replaces it as the main stream (the old stream stays as a
   backup, no duplicate) — handy for a stereo upgrade.
+  An optional `| logo https://picture-link` at the end of
+  any line sets its logo/photo.
   Plain add/replace/delete instructions are written at the
   top of `extra.txt` itself.
 
