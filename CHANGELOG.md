@@ -2,6 +2,21 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 284 Picture in Picture follow-up (Ed iPhone,
+  build 283: "could not start in this browser" with a TV
+  channel playing): the tap no longer gates on
+  webkitSupportsPresentationMode / pictureInPictureEnabled,
+  which report false in contexts where the PiP methods still
+  exist. Both APIs are now tried by method presence,
+  synchronously in the tap, with same-tap fallback. Root
+  cause found: iOS blocks PiP completely in Home Screen
+  standalone web apps (WebKit bug 303885), and Eagle is
+  standalone (manifest display:standalone +
+  apple-mobile-web-app-capable), so from the Home Screen
+  icon PiP can never start — the button now says plainly
+  to open Eagle TV in Safari, where PiP works. Video also
+  carries webkit-playsinline. Main player only.
+
 - 🐛 Build 283 Picture in Picture fix (Ed iPhone: PiP does
   not work): the tap tried the standard PiP API first and
   never fell back to Apple's webkit presentation mode if it
