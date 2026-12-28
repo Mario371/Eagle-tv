@@ -116,8 +116,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Eagle TV">
-<link rel="manifest" href="manifest.json?new=286">
-<meta name="eagle-build" content="286">
+<link rel="manifest" href="manifest.json?new=287">
+<meta name="eagle-build" content="287">
 <script>
 /* Build 286 (Ed iPhone: Home Screen app still showed the old
    build after PiP was removed in 285): there is no service
@@ -132,7 +132,7 @@
    radio is not interrupted; the next return after pausing
    picks the update up. */
 (function(){
-  var BUILD=286,KEY='eagleTvPageTag',checking=false,reloaded=false,lastCheck=0;
+  var BUILD=287,KEY='eagleTvPageTag',checking=false,reloaded=false,lastCheck=0;
   function tag(r){try{return r.headers.get('etag')||r.headers.get('last-modified')||'';}catch(e){return '';}}
   function playing(){var v=document.getElementById('v');return !!(v&&!v.paused&&!v.ended&&(v.currentSrc||v.src||v.srcObject));}
   function head(){return fetch(location.pathname+'?eagle-check='+Date.now(),{method:'HEAD',cache:'no-store',credentials:'same-origin'});}
@@ -990,7 +990,7 @@ function rfSync(){
   if(document.activeElement!==rfVolume)rfVolume.value=v.muted?0:v.volume;
 }
 rfPlay.onclick=()=>{if(v.paused){if(currentItem&&!window.__eagleMediaLoaded&&!v.currentSrc&&!v.getAttribute('src')&&!v.srcObject){play(currentItem,null,{});}else v.play().catch(()=>{if(currentItem)play(currentItem,null,{});});}else{cancelFallback();v.pause();}};
-rfVolume.oninput=()=>{const val=Number(rfVolume.value);v.volume=val;v.muted=val===0;};
+rfVolume.oninput=()=>{let val=Number(rfVolume.value);if(val<=0.02)val=0;try{v.volume=val;}catch(e){}v.muted=val===0;if(window.__eagleMasterMute)window.__eagleMasterMute(val===0);}; /* Build 287: iPhone ignores element volume, so bottom of slider must be a real mute, and every Eagle sound source follows it. */
 function rfLabelsSync(){const L=window.__eagleRadioLabels?window.__eagleRadioLabels():null;if(!L)return;if(rfPrev){rfPrev.setAttribute('aria-label',L[2]);rfPrev.title=L[2];}if(rfNext){rfNext.setAttribute('aria-label',L[3]);rfNext.title=L[3];}if(rfVolume)rfVolume.setAttribute('aria-label',L[6]);rfFavSync();rfSync();}
 document.addEventListener('eagle-lang-change',function(){setTimeout(rfLabelsSync,0);if(typeof refreshStars==='function')refreshStars();});
 ['play','pause','ended','volumechange'].forEach(ev=>v.addEventListener(ev,rfSync));
@@ -2306,7 +2306,7 @@ function play(ch,el,opts){
   window.__eagleMediaLoaded=true;window.__eagleMediaToken=gen;
   try{v.controls=true;}catch(e){}
   {const poster=document.getElementById('prePlayPoster');if(poster){poster.classList.remove('cosyOn','newsOn');poster.classList.add('hide');poster.setAttribute('aria-hidden','true');}}
-  if(playIsRadio&&!opts.reconnect&&!opts.fallback){v.muted=false;if(!v.volume){try{v.volume=1;}catch(e){}}}
+  /* Build 287: picking a radio station no longer undoes the viewer's mute or zero volume (it used to force unmuted/full, so volume-down never stayed silent). */
   if(typeof opts.volume==='number'){try{v.volume=opts.volume;}catch(e){}}
   if(typeof opts.muted==='boolean')v.muted=opts.muted;
   /* Build 278 kick: if the element is still paused when data
@@ -4987,7 +4987,7 @@ document.addEventListener('keydown',e=>{
   }else if(key==='b'){
     e.preventDefault();lastChannelBack();
   }else if(key==='m'){
-    v.muted=!v.muted;
+    v.muted=!v.muted;if(window.__eagleMasterMute)window.__eagleMasterMute(v.muted);
     document.getElementById('playerMsg').textContent=v.muted?'🔇 Muted':'🔊 Sound on';
   }else if(key==='d'){
     cinemaSet(!document.body.classList.contains('eagleCinema'));
@@ -5950,6 +5950,24 @@ body.eagleLargeText .snHoroText{font-size:19px}
     if(musicAudio){musicAudio.muted=listenMuted;try{musicAudio.volume=listenMuted?0:musicTarget();}catch(e){}}
     return listenMuted;
   };
+  /* Build 287 (Ed: volume lowers but never mutes, iPhone and
+     TV): Eagle has separate sound sources — main channel,
+     presenter, drums, podcast, device voice. Muting only the
+     channel left the others audible. Master mute follows the
+     main player's mute/zero-volume and silences them all;
+     unmuting the channel restores presenter/drums/podcast. */
+  window.__eagleMasterMute=function(on){
+    on=!!on;
+    if(window.__eagleSetListenMuted)window.__eagleSetListenMuted(on);
+    var pod=document.getElementById('podAudio');
+    if(pod)pod.muted=on;
+    if(on){try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+    if(typeof syncMuteBtn==='function')syncMuteBtn();
+    return on;
+  };
+  if(v)v.addEventListener('volumechange',function(){
+    if(window.__eagleMasterMute)window.__eagleMasterMute(!!(v.muted||v.volume===0));
+  });
   window.__eagleAudioDiag=function(){
     var sess='default';
     try{if(navigator.audioSession&&navigator.audioSession.type)sess=navigator.audioSession.type;}catch(e){}
@@ -9850,7 +9868,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
       return 'youtube';
     }
     if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
-    var m=activeMedia();if(m)m.muted=!m.muted;
+    var m=activeMedia();if(m){m.muted=!m.muted;if(window.__eagleMasterMute)window.__eagleMasterMute(m.muted);}
     return m?'media':'none';
   }
   function volBy(step){
@@ -9864,7 +9882,7 @@ body.eagleRemoteFs #shareToast{z-index:9500!important}
     }
     if(kind==='twitch'){toast(pb().twitch);return 'twitch';}
     var m=activeMedia();
-    if(m){m.muted=false;m.volume=Math.max(0,Math.min(1,m.volume+step));}
+    if(m){var nv=Math.max(0,Math.min(1,(m.muted?0:m.volume)+step));try{m.volume=nv;}catch(e){}m.muted=nv===0;if(window.__eagleMasterMute)window.__eagleMasterMute(nv===0);} /* Build 287: volume-down to zero is a real mute. */
     return m?'media':'none';
   }
   var pseudoFs=false;

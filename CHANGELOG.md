@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 287 volume-down never mutes fix (Ed iPhone
+  and TV, 2026-12-28: volume lowers but does not mute):
+  Eagle has separate sound sources (main channel,
+  presenter, drums, podcast, device voice) and muting
+  only the channel left the others audible; picking a
+  radio station also forced unmuted/full volume, undoing
+  the viewer's mute, and phone-remote volume-down
+  unmuted before lowering so zero was never silent.
+  Now bottom of the radio slider and remote volume-down
+  to zero are a real mute, master mute follows the main
+  player and silences presenter/drums/podcast/device
+  voice together, and station switches keep the viewer's
+  mute/volume. Main player only.
+
 - 🐛 Build 286 stale Home Screen app fix (Ed iPhone,
   2026-12-28: reopened the Home Screen app after build
   285 and Picture in Picture was still showing): there
