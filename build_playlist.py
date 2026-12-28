@@ -272,6 +272,15 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio Barbados", "name": "📻 MIX 96.9 FM",
      "url": "https://a4.asurahosting.com:6900/radio.mp3",
      "category": "pop"},
+    # Mix 106 (Ed, 2026-12-28, same approved freeze
+    # exception): Bermuda pop station, pasted by Ed.
+    # MP3 160 kbps stereo, CORS *, token-free, checked
+    # live 2026-12-28 (stream sends no icy-name/title).
+    # Not in the published playlist (Radio Bermuda had
+    # only Magic 102.7 FM and CRCB Internet Radio).
+    {"group": "📻 Radio Bermuda", "name": "📻 Mix 106",
+     "url": "https://edward-gecko.radioca.st/stream",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the

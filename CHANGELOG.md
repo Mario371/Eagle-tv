@@ -7,7 +7,9 @@
   Barbados pop station (Pop & Hits folder, MP3 128 kbps
   stereo, CORS *, token-free), checked live 2026-12-28.
   Radio Barbados previously had only VOB 92.9 FM and
-  HOTT 95.3 FM.
+  HOTT 95.3 FM. Mix 106 added to Radio Bermuda the same
+  morning (Pop & Hits folder, MP3 160 kbps stereo,
+  CORS *, token-free), checked live 2026-12-28.
 
 - 📺 Free-TV master list added as a source behind all
   existing filters (Ed, 2026-12-27), after iptv-org so
