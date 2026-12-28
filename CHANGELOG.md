@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 282 Cast tap fix (Ed iPhone: tap did nothing,
+  no search): Cast tap was gated on the last availability
+  flag, so a stale/missed AirPlay availability event made
+  it silently do nothing, and one picker failing never
+  fell back to the other. A tap now always tries the
+  AirPlay picker when the browser has one (the picker
+  itself searches), falls back to Remote Playback, shows
+  "Looking for your TV…", and explains no-TV/AirPlay/Wi-Fi
+  if neither opens. Video element explicitly allows
+  AirPlay; media-loaded check uses the build 277 flag +
+  srcObject; Cast pressed state follows the real wireless
+  state. Main player only (Lite has no Cast button).
+  Note: iPhone Cast is AirPlay only — the TV must support
+  AirPlay, have it switched on, and share the Wi-Fi;
+  Chromecast-only TVs will not appear from an iPhone.
+
 - 📻 Shake The Radio added to Radio USA (Ed,
   2026-12-28, approved exception to the feature freeze):
   Miami/Florida community station, variety / classic
