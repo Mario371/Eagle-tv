@@ -7,7 +7,10 @@
   Miami/Florida community station, variety / classic
   rock / hits-pop (Pop & Hits folder, MP3 192 kbps
   stereo, CORS for Eagle's origin, token-free), checked
-  live 2026-12-28.
+  live 2026-12-28. Sensimedia Dancehall added to
+  Radio USA the same evening (Los Angeles dancehall/
+  reggae, Reggae & Dancehall folder, MP3 192 kbps
+  stereo, CORS *, token-free), checked live 2026-12-28.
 
 - 🐛 Build 281 radio resume fix (Ed, phone call): radio
   paused 10+ seconds (call, lock screen, pause button,

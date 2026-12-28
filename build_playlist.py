@@ -293,6 +293,17 @@ EXTRA_RADIO_STATIONS = [
      "url": "https://s5.radio.co/s876cba693/listen",
      "category": "pop",
      "logo": "https://cdn-profiles.tunein.com/s232255/images/logod.png"},
+    # Sensimedia Dancehall (Ed, 2026-12-28, same approved
+    # freeze exception): Los Angeles, California, USA
+    # dancehall/reggae station, pasted by Ed. MP3 192 kbps
+    # stereo, CORS *, token-free, icy-name "Sensimedia
+    # Dancehall Radio", icy-genre "Reggae Dancehall",
+    # checked live 2026-12-28. Not in the published
+    # playlist.
+    {"group": "📻 Radio USA", "name": "📻 Sensimedia Dancehall",
+     "url": "https://sensidancehall.radioca.st/",
+     "category": "reggae",
+     "logo": "https://cdn-profiles.tunein.com/s96736/images/logod.png"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
