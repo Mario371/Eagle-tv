@@ -1,17 +1,52 @@
-# Your own channels to ADD to Eagle TV - one per line.
-# Lines starting with # are ignored.
+# ============================================================
+# HOW TO ADD, REPLACE OR DELETE A STATION YOURSELF
+# Read this first. One station per line, below these notes.
+# Lines starting with # are notes only - Eagle ignores them.
+# The | sign is called a pipe. It is the straight line
+# between the name and the link. A space is not enough.
 #
-# RADIO station - goes in that country's radio folder:
-# Station Name | https://the-stream-link | Country | radio
-# Example: Power 95 Bermuda | https://cc141.cir.st/POWER95 | Bermuda | radio | hiphop
-# You can add a music type at the end if you want, like | pop
+# 1) ADD A NEW RADIO STATION
+#    Station Name | https://the-stream-link | Country | radio
+#    It goes in that country's radio folder.
+#    You can add a music type at the end if you want:
+#    Station Name | https://the-stream-link | Country | radio | pop
 #
-# TV channel - goes in that country's TV folder:
-# Channel Name | https://the-stream-link | Country | tv
+# 2) ADD A NEW TV CHANNEL
+#    Channel Name | https://the-stream-link | Country | tv
+#    It goes in that country's TV folder.
+#
+# 3) REPLACE A STATION THAT IS ALREADY IN EAGLE
+#    Example: Eagle has it in mono and you found stereo.
+#    Write the SAME station name and the SAME country,
+#    with your better link:
+#    Station Name | https://your-better-link | Country | radio
+#    Eagle knows it is the same station, so your link
+#    becomes the main one. No duplicate is made.
+#    The old link is kept behind yours as a spare, so if
+#    your link ever stops, the station still plays.
+#    The name must match. "Power 95 Bermuda" in Bermuda
+#    matches "Power 95". A sister station does not match:
+#    talkSPORT does not replace talkSPORT 2.
+#
+# 4) DELETE
+#    Your own line here: delete the whole line, then Commit.
+#    If it was a replacement, the old Eagle stream comes
+#    back at the next update.
+#    A station that was already in Eagle and you want it
+#    gone for everybody: write its name, one per line, in
+#    blocked.txt instead. Careful - everybody loses it.
 #
 # No country? It goes in My Channels instead:
 # Channel Name | https://the-stream-link
+# (My Channels lines never replace anything.)
 #
-# Test the link in Safari first: if it plays there, add it here.
-# Then Commit changes. It appears at the next update (every 3 hours).
+# BEFORE YOU ADD: paste the link into Safari first.
+# If music or talking plays there, the link is good.
+# The link must start with https, not http.
+# If Safari shows blank, an error, or no sound, do not add it.
+#
+# Then tap Commit changes. Eagle updates every 3 hours
+# (midnight, 3, 6, 9, midday, 3, 6, 9), so your change
+# appears at the next update, not straight away.
+# ============================================================
 Power 95 Bermuda | https://cc141.cir.st/POWER95 | Bermuda | radio | hiphop

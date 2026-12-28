@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🔁 extra.txt replacement (Ed, 2026-12-28, approved
+  exception to the feature freeze so Ed can upgrade
+  stations himself): a country line in `extra.txt` whose
+  name matches a station/channel already in that same
+  country folder now replaces it — Ed's HTTPS link becomes
+  the main stream (e.g. stereo over mono), the old stream
+  is kept only as a backup if his link stops, and no
+  duplicate entry is published. A rejected line (duplicate
+  link, tokenised, blocked) or a plain-HTTP line never
+  deletes/replaces a working stream; a sister station
+  (talkSPORT 2) never matches. Ed's primary also stays
+  primary through duplicate merging and the health check
+  while it is live. Plain add/replace/delete instructions
+  are now written at the top of `extra.txt` for Ed to
+  read before pasting a new line.
+
 - 📝 extra.txt country filing (Ed, 2026-12-28, approved
   exception to the feature freeze so Ed can add stations
   himself): `Name | URL | Country | radio` files in that

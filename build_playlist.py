@@ -1900,6 +1900,12 @@ def merge_duplicate_channels(entries, stats):
                 streams,
                 key=lambda pair: (
                     0 if pair[0].lower().startswith("https://") else 1,
+                    # Ed's own primary (extra.txt replacement /
+                    # curated) stays primary over an HLS backup:
+                    # he chose that stream, e.g. a stereo upgrade
+                    # replacing a mono HLS copy (2026-12-28).
+                    0 if (getattr(entry, "source", "") == "user"
+                          and pair[0] == entry.url) else 1,
                     0 if ".m3u8" in pair[0].lower().split("?", 1)[0] else 1,
                     streams.index(pair)),
             )
@@ -2269,9 +2275,19 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
         pairs = [(entry.url, entry.source)] + list(
             zip(entry.backups,
                 entry.backup_sources or ("unknown",) * len(entry.backups)))
+        # Within the same health tier Ed's own primary wins
+        # (extra.txt replacement / curated): a live stereo
+        # upgrade must not be demoted below a live HLS backup
+        # it replaced. A dead/geo extra still falls back to a
+        # live old stream, because tier ranks first.
         ordered = sorted(
             pairs,
-            key=lambda pair: (stream_rank(pair[0]), pairs.index(pair)),
+            key=lambda pair: (
+                stream_rank(pair[0])[0],
+                0 if (entry.source == "user"
+                      and pair[0] == entry.url) else 1,
+                stream_rank(pair[0])[1],
+                pairs.index(pair)),
         )
         https_pairs = [(u, s) for u, s in pairs
                        if u.lower().startswith("https://")]
@@ -2760,6 +2776,13 @@ def _curated_tv_category(channel):
 #   Name | URL | Italy | tv | news -> Italy, News
 # The category is always optional: missing/invalid auto-detects
 # from the name, same as curated additions.
+# Replacement (Ed, 2026-12-28): a country line whose name
+# matches a station/channel already in that same country
+# folder REPLACES it — Ed's link becomes the main stream
+# (e.g. a stereo upgrade over a mono copy), the old stream
+# is kept only as a backup if Ed's link ever stops, and no
+# duplicate entry is published. HTTPS only: a plain-HTTP
+# line can never replace a working HTTPS stream.
 _EXTRA_AUDIO_EXTS = {".mp3", ".aac", ".m4a", ".ogg", ".oga",
                      ".opus", ".flac", ".wav"}
 
@@ -2790,6 +2813,39 @@ def _extra_country(raw, known_groups=()):
     if country.islower() or country.isupper():
         country = country.title()
     return country
+
+
+def _extra_identity(name, group):
+    """Same-station key for extra.txt replacement: normalised
+    name tokens with quality tags, a leading/trailing "radio"
+    and a trailing country name dropped, so Ed's
+    "Power 95 Bermuda" matches the existing "Power 95" in
+    Radio Bermuda. Numbers are kept, so a sister station
+    (talkSPORT 2, Power 96) never matches."""
+    label = group[len(RADIO_PREFIX):] \
+        if group.startswith(RADIO_PREFIX) else group
+
+    def tokens(value):
+        text = "".join(ch for ch in (value or "")
+                       if unicodedata.category(ch) != "So")
+        text = unicodedata.normalize("NFKD", text)
+        text = "".join(ch for ch in text
+                       if not unicodedata.combining(ch)).lower()
+        text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text)
+        return [t for t in re.split(r"[^a-z0-9]+", text)
+                if t and t not in _IDENTITY_QUALITY
+                and not re.fullmatch(r"\d{3,4}p", t)]
+
+    name_tokens = tokens(name)
+    country_tokens = tokens(label)
+    if country_tokens and len(name_tokens) > len(country_tokens) \
+            and name_tokens[-len(country_tokens):] == country_tokens:
+        name_tokens = name_tokens[:-len(country_tokens)]
+    if len(name_tokens) > 1 and name_tokens[0] == "radio":
+        name_tokens = name_tokens[1:]
+    if len(name_tokens) > 1 and name_tokens[-1] == "radio":
+        name_tokens = name_tokens[:-1]
+    return "".join(name_tokens)
 
 
 def parse_extra_candidate(line, known_groups=()):
@@ -3059,7 +3115,52 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             if candidate is None:
                 stats["malformed"] += 1
                 continue
-            add(accept_candidate(candidate, seen, my_blocked, stats))
+            entry = accept_candidate(candidate, seen, my_blocked,
+                                     stats)
+            if entry is None:
+                # Rejected (duplicate link, tokenised, blocked,
+                # malformed): whatever Eagle already has stays
+                # exactly as it was — a bad extra line can
+                # never delete a working station.
+                continue
+            if entry.group != "My Channels" and \
+                    entry.url.lower().startswith("https://"):
+                key = _extra_identity(entry.name, entry.group)
+                existing = [
+                    old for old in by_group.get(entry.group, [])
+                    if key and _extra_identity(old.name,
+                                               old.group) == key
+                ]
+                if existing:
+                    # Replacement: Ed's link is the main stream,
+                    # the replaced copies ride behind it as
+                    # backups only, so if his link stops the
+                    # station falls back instead of vanishing,
+                    # and no duplicate entry is published.
+                    streams = [(entry.url, entry.source)]
+                    logos = list(entry.logo_candidates)
+                    for old in existing:
+                        old_streams = [(old.url, old.source)] + list(
+                            zip(old.backups,
+                                old.backup_sources
+                                or ("unknown",) * len(old.backups)))
+                        for pair in old_streams:
+                            if pair[0] not in [u for u, _ in streams]:
+                                streams.append(pair)
+                        for logo in old.logo_candidates:
+                            if logo and logo not in logos:
+                                logos.append(logo)
+                        by_group[entry.group].remove(old)
+                        stats["accepted"] -= 1
+                    entry = _with_streams(entry, streams)
+                    entry.logo_candidates = tuple(logos)
+                    if not _entry_logo(entry) and logos:
+                        _set_entry_logo(entry, logos[0])
+                    stats["extra_replaced"] += len(existing)
+                    print(f"extra.txt: {entry.name!r} in "
+                          f"{entry.group} replaces "
+                          f"{len(existing)} existing copy/copies")
+            add(entry)
 
     # Clean-filter sanity guard: a sudden mass rejection means upstream
     # changed shape (e.g. every URL gained a token), not that Eagle TV

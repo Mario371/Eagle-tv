@@ -108,7 +108,12 @@ in your app to get the latest channels.
   `Name | https://stream-link | Country | radio` files a radio
   station in that country's radio folder (`| tv` for a TV
   channel; an optional category like `| pop` can follow).
-  Without a country it goes in My Channels.
+  Without a country it goes in My Channels. If the name and
+  country match a station already in Eagle, your link
+  replaces it as the main stream (the old stream stays as a
+  backup, no duplicate) — handy for a stereo upgrade.
+  Plain add/replace/delete instructions are written at the
+  top of `extra.txt` itself.
 
 Edits apply on the next rebuild (every 3 hours).
 
