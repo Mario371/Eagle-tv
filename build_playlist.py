@@ -53,6 +53,14 @@ SOURCES = [
     ("Albanian", "https://iptv-org.github.io/iptv/languages/sqi.m3u", "iptv-org"),
     ("Albanian", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_albania.m3u8", "free-tv"),
     (None, "https://iptv-org.github.io/iptv/index.country.m3u", "iptv-org"),  # whole world, group = country
+    # Free-TV master list (Ed, 2026-12-27), behind every existing
+    # filter (clean/FAST/adult/blocked) and AFTER iptv-org so a
+    # channel iptv-org already supplies keeps its iptv-org copy.
+    # Only green-dot verified CORS channels publish from Free-TV:
+    # apply_health_check drops a Free-TV-primary entry that has
+    # no badge, so no geo/no-CORS country-only Free-TV entries.
+    # VOD and non-country groups are skipped in build_entries.
+    (None, "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", "free-tv"),
 ]
 KNOWN_SOURCES = {"iptv-org", "free-tv", "radio-browser", "user", "unknown"}
 # Category browsing (Ed, 2026-12-23): iptv-org's category playlist is
@@ -830,6 +838,12 @@ GROUP_ALIASES = {
     "usa": "United States",
     "united states of america": "United States",
     "the united states of america": "United States",
+    # Free-TV master group spellings (2026-12-27) mapped onto the
+    # established iptv-org country groups.
+    "korea": "South Korea",
+    "turkey": "Turkiye",
+    "trinidad": "Trinidad and Tobago",
+    "日本 / japan": "Japan",
 }
 
 
@@ -1117,7 +1131,18 @@ def accept_candidate(candidate, seen, my_blocked, stats):
     if clean_reason:
         stats[f"clean_{clean_reason}"] += 1
         if group in HEALTH_GROUPS:
-            stats[f"clean_priority_{group}"] += 1
+            # jmp2.uk rejections are a deliberate, Ed-approved
+            # removal (2026-12-27), and Pluto copies are a
+            # large share of the UK source list (65 of 170), so
+            # they must not trip the priority distrust guard
+            # below. They still count in the clean totals and
+            # are printed like every other priority rejection.
+            # Free-TV master rejections are likewise expected
+            # (its Italy shelf alone is 440 channels with many
+            # FAST copies) and must not trip the guard either.
+            if candidate.get("source") != "free-tv" and not _host_matches(
+                    urllib.parse.urlparse(url).hostname, ("jmp2.uk",)):
+                stats[f"clean_priority_{group}"] += 1
             print(f"Clean filter: rejecting {group} channel {name!r} ({clean_reason})")
         return None
     if url in seen:
@@ -1819,17 +1844,28 @@ def merge_duplicate_channels(entries, stats):
     HTTP on the HTTPS player); source order breaks ties."""
     merged = []
     by_identity = {}
+
+    def entry_streams(entry):
+        # Curated backups (e.g. LBC's MP3 behind its AAC primary)
+        # are part of the entry and must survive merging; dropping
+        # them here silently lost LBC's backup in the published
+        # playlist (checked live 2026-12-28).
+        return [(entry.url, entry.source)] + list(zip(
+            entry.backups,
+            entry.backup_sources or ("unknown",) * len(entry.backups)))
+
     for entry in entries:
         identity = _channel_identity(entry)
         if identity is None or identity not in by_identity:
             if identity is not None:
                 by_identity[identity] = len(merged)
-            merged.append([entry, [(entry.url, entry.source)]])
+            merged.append([entry, entry_streams(entry)])
             continue
         slot = merged[by_identity[identity]]
-        if entry.url not in [u for u, _ in slot[1]]:
-            slot[1].append((entry.url, entry.source))
-            stats["backup_stream"] += 1
+        for pair in entry_streams(entry):
+            if pair[0] not in [u for u, _ in slot[1]]:
+                slot[1].append(pair)
+                stats["backup_stream"] += 1
         # Logo fallback chain: every duplicate copy's logo is a
         # candidate, in source order, so a copy with no logo (or a
         # dead one, caught later) can fall back to a sibling's.
@@ -2274,6 +2310,31 @@ def apply_health_check(entries, stats, prober=probe_stream, strikes=None,
             and (statuses[primary] == "live"
                  or (previous_verified.get(primary, "") >= badge_cutoff
                      and statuses[primary] == "soft")))
+        # Free-TV (Ed, 2026-12-27): only green-dot verified
+        # CORS channels publish from Free-TV. A Free-TV-primary
+        # entry without the badge (geo-alive, no-CORS, or
+        # grace-only) is unpublished — no country-only
+        # Free-TV entries. An entry whose primary copy came
+        # from iptv-org/radio/curated still publishes on its
+        # own merits, but an unverified Free-TV copy in its
+        # backups is stripped, so no Free-TV stream reaches
+        # the playlist without the badge either.
+        if ordered[0][1] == "free-tv" and not badge:
+            used_primaries.discard(primary)
+            stats["health_unpublished"] += 1
+            stats["health_free_tv_unverified"] += 1
+            continue
+
+        def badge_for(url):
+            return bool(
+                url.lower().startswith("https://")
+                and (statuses[url] == "live"
+                     or (previous_verified.get(url, "") >= badge_cutoff
+                         and statuses[url] == "soft")))
+
+        ordered = [ordered[0]] + [
+            pair for pair in ordered[1:]
+            if pair[1] != "free-tv" or badge_for(pair[0])]
         if proven:
             stats["health_proven"] += 1
         else:
@@ -2758,6 +2819,19 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
         before = stats["accepted"]
         for candidate in candidates:
             candidate["source"] = source
+            # Free-TV master (Ed, 2026-12-27): no VOD, and no
+            # non-country shelves (News/Business/Weather/...)
+            # that would duplicate channels outside their
+            # country group. Country groups only; FAST copies
+            # are rejected by the clean filter as usual.
+            if source == "free-tv" and forced is None and (
+                    candidate["group"].casefold().startswith("vod")
+                    or candidate["group"].casefold() in (
+                        "business", "weather")
+                    or candidate["group"].casefold().startswith((
+                        "news", "documentaries", "music"))):
+                stats["free_tv_skipped_group"] += 1
+                continue
             add(accept_candidate(candidate, seen, my_blocked, stats))
         print(f"Source {forced or 'World'}: accepted {stats['accepted'] - before}")
 

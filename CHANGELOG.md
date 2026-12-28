@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 📺 Free-TV master list added as a source behind all
+  existing filters (Ed, 2026-12-27), after iptv-org so
+  existing copies win. Only green-dot verified CORS
+  channels publish from Free-TV — no geo/no-CORS
+  country-only Free-TV entries, and unverified Free-TV
+  backup copies are stripped too; VOD and non-country
+  shelves (News/Business/Weather/Documentaries/Music)
+  are skipped, and FAST copies are rejected by the
+  clean filter as usual. Deliberate jmp2/Free-TV
+  rejections no longer trip the clean-filter priority
+  guard (they were failing the update job). Curated
+  backups now survive duplicate merging, so LBC's MP3
+  backup really publishes behind its AAC primary.
+
 - 🚫 All jmp2.uk redirectors blocked in the builder's
   FAST filter (Ed, 2026-12-27): ~960 Pluto jmp2.uk/plu-
   channels plus Samsung TV Plus /stvp- and Roku /rok-
