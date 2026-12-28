@@ -107,6 +107,7 @@ var lastPlayLabel = "";
 var liveOffsetDone = false;
 var rateGuardTimer = null;
 var currentChannel = null;
+var radioPausedAt = 0;
 var wantPlaying = false;
 var playbackGeneration = 0;
 var reconnectTimer = null;
@@ -933,6 +934,7 @@ function togglePlay() {
     clearReconnectTimer();
     reconnecting = false;
     loadingChannel = false;
+    radioPausedAt = nowMs();
     try { player.pause(); } catch (e) {}
     setStatus("Paused: " + currentChannel.name);
   } else {
@@ -941,7 +943,13 @@ function togglePlay() {
     clearReconnectTimer();
     reconnectAttempts = 0;
     stableSince = 0;
-    if (player.ended || player.error || !player.src) {
+    /* Build 281: long radio pause rejoins live (fresh load),
+       never replays stale buffer at sped-up catch-up rate. */
+    var longRadioPause = radioPausedAt && nowMs() - radioPausedAt >= 10000 &&
+      currentChannel && ((currentChannel.grp || "").indexOf("📻") === 0 ||
+      (currentChannel.name || "").indexOf("📻") === 0);
+    radioPausedAt = 0;
+    if (player.ended || player.error || !player.src || longRadioPause) {
       loadCurrentChannel(false);
     } else {
       attemptStartedAt = nowMs();
@@ -1126,8 +1134,19 @@ playerEl.onstalled = noteStall;
    channel that has stopped, ended, errored or frozen. It touches no
    page layout unless a reconnect is actually needed. */
 rateGuardTimer = setInterval(watchdogTick, 2000);
-playerEl.onplay = updatePlayButton;
+playerEl.onplay = function () {
+  updatePlayButton();
+  lockPlaybackRate(playerEl);
+  if (radioPausedAt && nowMs() - radioPausedAt >= 10000 && currentChannel &&
+      ((currentChannel.grp || "").indexOf("📻") === 0 ||
+       (currentChannel.name || "").indexOf("📻") === 0)) {
+    radioPausedAt = 0;
+    wantPlaying = true;
+    loadCurrentChannel(false);
+  } else { radioPausedAt = 0; }
+};
 playerEl.onpause = function () {
+  if (!radioPausedAt) { radioPausedAt = nowMs(); }
   updatePlayButton();
   if (!currentChannel) { return; }
   if (!wantPlaying) {

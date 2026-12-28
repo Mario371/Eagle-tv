@@ -3453,9 +3453,27 @@ function tuneBuffering(){
 v.addEventListener('timeupdate',()=>{if(currentItem&&!v.paused&&v.readyState>=2)tuneMarkStarted(playGeneration);else tuneMarkProgress();});
 v.addEventListener('playing',()=>{tuneLastTime=Number(v.currentTime)||0;tuneLastAdvanceAt=Date.now();tuneMarkStarted(playGeneration);});
 ['canplay','canplaythrough','loadeddata'].forEach(ev=>v.addEventListener(ev,()=>{if(currentItem&&!v.paused&&v.readyState>=2)tuneMarkStarted(playGeneration);else if(hasPlayedCurrent)tuneHide();}));
-v.addEventListener('play',()=>{userPausedCurrent=false;});
+/* Build 281: radio paused for a call (or any long pause) must
+   rejoin live, not replay the stale buffer while the browser
+   speeds up to catch the edge (Ed's weird sped-up sound).
+   Short pauses resume from buffer as before. A long pause
+   reloads the same station fresh at the live edge; the
+   playback rate is pinned to 1 so nothing can race. */
+let radioPausedAt=0,radioPausedGen=0;
+function radioRatePin(){try{v.defaultPlaybackRate=1;}catch(e){}try{if(v.playbackRate!==1)v.playbackRate=1;}catch(e){}}
+v.addEventListener('ratechange',()=>{if(currentItem&&currentIsRadio)radioRatePin();});
+v.addEventListener('play',()=>{
+  userPausedCurrent=false;radioRatePin();
+  const pausedFor=radioPausedAt?Date.now()-radioPausedAt:0;
+  const sameGen=radioPausedGen===playGeneration;
+  radioPausedAt=0;radioPausedGen=0;
+  if(currentItem&&currentIsRadio&&hasPlayedCurrent&&sameGen&&pausedFor>=10000){
+    play(currentItem,null,{reconnect:true,noScroll:true,preserveStarted:true,volume:v.volume,muted:v.muted,tuneMessage:'📻 Back to live…'});
+  }
+});
 v.addEventListener('pause',()=>{
   if(expectedSwitchPause){expectedSwitchPause=false;return;}
+  if(currentItem&&currentIsRadio&&hasPlayedCurrent){radioPausedAt=Date.now();radioPausedGen=playGeneration;}
   userPausedCurrent=true;
   if(offlineResume){offlineResume=null;connectionStatusSet("");}
   cancelFallback();

@@ -2,6 +2,15 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 281 radio resume fix (Ed, phone call): radio
+  paused 10+ seconds (call, lock screen, pause button,
+  horoscope) now rejoins live on resume — same station
+  reloaded fresh at the live edge instead of replaying
+  the stale buffer while the browser sped up to catch
+  up (the weird fast sound). Short pauses still resume
+  from buffer. Playback rate pinned to 1 for radio.
+  Main + Lite.
+
 - 🔁 extra.txt replacement (Ed, 2026-12-28, approved
   exception to the feature freeze so Ed can upgrade
   stations himself): a country line in `extra.txt` whose
