@@ -2748,6 +2748,101 @@ def _curated_tv_category(channel):
     return detected
 
 
+# extra.txt country filing (Ed, 2026-12-28): Ed wants to add
+# stations himself and have each land in its country folder.
+# Simple, backward-compatible shapes, one per line:
+#   Name | URL                     -> My Channels (old way)
+#   Name | URL | sport             -> My Channels, Sport (old way)
+#   Name | URL | Bermuda | radio   -> Radio Bermuda
+#   Name | URL | Bermuda | pop     -> Radio Bermuda, Pop & Hits
+#   Name | URL | Italy             -> Italy (TV; audio links
+#                                     like .mp3 go to Radio Italy)
+#   Name | URL | Italy | tv | news -> Italy, News
+# The category is always optional: missing/invalid auto-detects
+# from the name, same as curated additions.
+_EXTRA_AUDIO_EXTS = {".mp3", ".aac", ".m4a", ".ogg", ".oga",
+                     ".opus", ".flac", ".wav"}
+
+
+def _extra_is_audio(url):
+    path = urllib.parse.urlparse(url or "").path.lower()
+    return any(path.endswith(ext) for ext in _EXTRA_AUDIO_EXTS)
+
+
+def _extra_country(raw, known_groups=()):
+    """Canonical country label for an extra.txt country field.
+
+    Reuses an existing group spelling when one matches (so
+    "bermuda" joins "Bermuda", not a second folder), applies
+    the usual aliases (UK, USA, ...), and title-cases a
+    plain lower/upper-case name Ed typed by hand."""
+    country = _collapse_space(raw)
+    country = re.sub(r"^📻\s*", "", country)
+    country = re.sub(r"^radio\s+", "", country, flags=re.I)
+    if not country:
+        return ""
+    for group in known_groups:
+        label = group[len(RADIO_PREFIX):] \
+            if group.startswith(RADIO_PREFIX) else group
+        if label.casefold() == country.casefold():
+            return label
+    country = _clean_group(country)
+    if country.islower() or country.isupper():
+        country = country.title()
+    return country
+
+
+def parse_extra_candidate(line, known_groups=()):
+    """One extra.txt line -> accept_candidate() dict, or None
+    if malformed. See the shapes above _EXTRA_AUDIO_EXTS."""
+    parts = [part.strip() for part in line.split("|")]
+    if not 2 <= len(parts) <= 5 or not parts[0] or not parts[1]:
+        return None
+    name, stream = parts[0], parts[1]
+    third = parts[2] if len(parts) > 2 else ""
+    tv_keys = {key for key, _ in TV_THEMES}
+    radio_keys = {key for key, _ in RADIO_THEMES}
+    # Old way: no third field, or a lone TV category third.
+    if not third or (len(parts) == 3 and TV_CATEGORY_ALIASES.get(
+            third.lower(), third.lower()) in tv_keys):
+        return {"group": "My Channels", "name": name, "url": stream,
+                "source": "user",
+                "category": _curated_tv_category(
+                    {"name": name, "category": third})}
+    country = _extra_country(third, known_groups)
+    if not country:
+        return None
+    rest = [part.lower().replace(" ", "-") for part in parts[3:]]
+    kind = ""
+    category = ""
+    if rest and rest[0] in ("radio", "tv"):
+        kind = rest[0]
+        category = rest[1] if len(rest) > 1 else ""
+    elif rest:
+        category = rest[0]
+        # A radio-only folder (pop, reggae, ...) means radio,
+        # a TV-only folder (news, movies, ...) means TV, and
+        # a shared one (sport, kids, faith) follows the link.
+        if category in radio_keys and category not in tv_keys:
+            kind = "radio"
+        elif category in tv_keys and category not in radio_keys:
+            kind = "tv"
+    if not kind:
+        kind = "radio" if _extra_is_audio(stream) else "tv"
+    if kind == "radio":
+        if not name.startswith("📻"):
+            name = f"📻 {name}"
+        return {"group": f"{RADIO_PREFIX}{country}", "name": name,
+                "url": stream, "source": "user",
+                "category": _curated_category(
+                    {"name": name, "category": category,
+                     "tags": category.replace("-", " ")})}
+    return {"group": country, "name": name, "url": stream,
+            "source": "user",
+            "category": _curated_tv_category(
+                {"name": name, "category": category})}
+
+
 def apply_categories(entries, source_fetcher=fetch_text):
     """Tag TV entries with ONE primary eagle-category folder
     (build 247): iptv-org categories + scored name keywords
@@ -2793,7 +2888,7 @@ def apply_categories(entries, source_fetcher=fetch_text):
         preset_cat = (preset.group(1).strip().lower()
                       if preset else "")
         preset_cat = TV_CATEGORY_ALIASES.get(preset_cat, preset_cat)
-        if e.group == "My Channels" and preset_cat in {
+        if getattr(e, "source", "") == "user" and preset_cat in {
                 key for key, _ in TV_THEMES}:
             folder = preset_cat
         else:
@@ -2956,24 +3051,15 @@ def build_entries(base_dir, source_fetcher=fetch_text, radio_fetcher=fetch_radio
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            if "|" not in line:
+            # Name | URL [| Country [| radio/tv/category
+            # [| category]]] — see parse_extra_candidate.
+            # Known groups are passed so a hand-typed country
+            # joins the existing folder spelling.
+            candidate = parse_extra_candidate(line, by_group.keys())
+            if candidate is None:
                 stats["malformed"] += 1
                 continue
-            parts = [part.strip() for part in line.split("|")]
-            name, stream = parts[0], parts[1]
-            # Optional third field: category folder (sport,
-            # news, movies, ...). Missing/invalid auto-detects
-            # from the name (build 247).
-            add(accept_candidate(
-                {"group": "My Channels", "name": name, "url": stream,
-                 "source": "user",
-                 "category": _curated_tv_category(
-                     {"name": name,
-                      "category": parts[2] if len(parts) > 2 else ""})},
-                seen,
-                my_blocked,
-                stats,
-            ))
+            add(accept_candidate(candidate, seen, my_blocked, stats))
 
     # Clean-filter sanity guard: a sudden mass rejection means upstream
     # changed shape (e.g. every URL gained a token), not that Eagle TV

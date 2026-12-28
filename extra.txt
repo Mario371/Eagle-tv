@@ -1,6 +1,17 @@
 # Your own channels to ADD to Eagle TV - one per line.
-# Format:  Channel Name | https://the-stream-link
 # Lines starting with # are ignored.
-# Example (remove the # to use it):
-# My Channel | https://example.com/stream.m3u8
-Power 95 Bermuda | https://cc141.cir.st/POWER95
+#
+# RADIO station - goes in that country's radio folder:
+# Station Name | https://the-stream-link | Country | radio
+# Example: Power 95 Bermuda | https://cc141.cir.st/POWER95 | Bermuda | radio | hiphop
+# You can add a music type at the end if you want, like | pop
+#
+# TV channel - goes in that country's TV folder:
+# Channel Name | https://the-stream-link | Country | tv
+#
+# No country? It goes in My Channels instead:
+# Channel Name | https://the-stream-link
+#
+# Test the link in Safari first: if it plays there, add it here.
+# Then Commit changes. It appears at the next update (every 3 hours).
+Power 95 Bermuda | https://cc141.cir.st/POWER95 | Bermuda | radio | hiphop

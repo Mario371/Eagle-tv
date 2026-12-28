@@ -2,6 +2,19 @@
 
 ## Unreleased — feature freeze
 
+- 📝 extra.txt country filing (Ed, 2026-12-28, approved
+  exception to the feature freeze so Ed can add stations
+  himself): `Name | URL | Country | radio` files in that
+  country's radio folder, `| tv` in its TV folder, with an
+  optional category after that (`| pop`, `| news`, ...;
+  missing/invalid auto-detects). A radio-only category
+  implies radio, a TV-only one implies TV, and a plain
+  audio link (.mp3/.aac/...) with just a country goes to
+  radio. Old lines still work: `Name | URL` and
+  `Name | URL | sport` stay in My Channels. Hand-typed
+  country spellings join the existing folder. Power 95
+  Bermuda is the worked example, now in Radio Bermuda.
+
 - 📻 MIX 96.9 FM added to Radio Barbados (Ed,
   2026-12-28, approved exception to the feature freeze):
   Barbados pop station (Pop & Hits folder, MP3 128 kbps

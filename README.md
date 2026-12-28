@@ -104,9 +104,13 @@ in your app to get the latest channels.
 ## Make it yours
 
 - `blocked.txt` — write a channel name (one per line) to remove it.
-- `extra.txt` — add your own channel: `Channel Name | https://stream-link`
+- `extra.txt` — add your own channel or station:
+  `Name | https://stream-link | Country | radio` files a radio
+  station in that country's radio folder (`| tv` for a TV
+  channel; an optional category like `| pop` can follow).
+  Without a country it goes in My Channels.
 
-Edits apply on the next daily rebuild.
+Edits apply on the next rebuild (every 3 hours).
 
 ## Support
 
