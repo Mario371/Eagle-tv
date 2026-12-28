@@ -2,6 +2,24 @@
 
 ## Unreleased — feature freeze
 
+- 📝 Build 289 Eagle Info/README wording check (Ed,
+  2026-12-28: has anything changed in Eagle Info, does
+  the wording change automatically?): the Eagle Info
+  ticker text is fixed wording, it does not update
+  itself. Checked after the PiP removal and Cast
+  changes: no Picture in Picture wording remained in
+  Eagle Info or the README, and Cast/Cinema wording is
+  current. Fixed stale wording found: the ticker said
+  18 languages in six languages (it is 19), the page
+  said the playlist updates daily (it is every
+  3 hours), and the README still claimed 12,800+
+  channels, daily checks and a daily 05:00 rebuild —
+  now thousands of channels, checks/rebuilds every
+  3 hours (including System Status in all 19
+  languages), green-dot wording, and Cast in More
+  listed.
+  Main player wording only; no behaviour changed.
+
 - 🐛 Build 288 duplicate Cast fix (Ed, 2026-12-28:
   two casts, one in the picture and one as a button;
   Ed approved taking the one in the picture): the

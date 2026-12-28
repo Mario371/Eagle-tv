@@ -4,7 +4,7 @@ Free public TV & radio player built from public lists
 ([iptv-org](https://github.com/iptv-org/iptv),
 [Free-TV](https://github.com/Free-TV/IPTV) and Radio Browser).
 No account, no ads from Eagle TV — works on phones and smart TV
-browsers, updated daily.
+browsers, updated every 3 hours.
 
 <p align="center">
   <img src="docs/screenshots/tv.png" alt="Eagle TV on a TV / wide screen" width="720">
@@ -25,27 +25,27 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
 
 ## What you get
 
-- **12,800+ free TV channels and radio stations** in country drop-downs,
+- **Thousands of free TV channels and radio stations** in country drop-downs,
   or browse by category (News, Sport, Movies, Kids, Music…)
 - **▶ YouTube Live / Twitch** — search-only tabs: search by name —
   results play inside Eagle TV
   through each service's own embedded player; pasted links play too
-- **✓ Verified tier** — channels proven live on the daily check carry a
-  Verified badge; Channel Up/Down zap sticks to verified channels by
+- **✓ Verified tier** — channels proven live on the checks (every
+  3 hours) carry a green dot; Channel Up/Down zap sticks to verified channels by
   default (Settings → Zap: Stable/All), while search, roulette and
   number jump reach every channel
 - **Radio that plays** — priority-country stations are picked per country,
   HTTPS-first (browsers block plain-HTTP radio), only stations whose
   Radio Browser health check passed with no SSL error, health-checked
-  daily, and stations proven dead three builds running are hidden
-  until they recover (a one-day hiccup never removes a channel)
+  every 3 hours; dead or unverified stations are not published and
+  return if they work again
 - **TV guide** — Now/Next under the player and a **G** guide grid in
   24 countries including Albanian, Kosovo, Montenegro, Italy, UK,
   Germany, France, Spain and the United States
 - **Backup streams** — duplicate copies of a channel merge into one entry;
   if the main stream fails, the player tries a backup automatically
-- **Health checks** — channels proven dead three daily builds running
-  are hidden until they recover; dead logos are cleaned with
+- **Health checks** — dead or unverified channels are not published
+  and return if they work again; dead logos are cleaned with
   fallbacks; dead-channel auto-skip and auto-reconnect everywhere else
 - **Favourites, recently watched and pinned countries**
   and country memory (opens where you left off, no IP lookup, nothing
@@ -55,6 +55,7 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
   auto light/dark, plus an ambilight glow behind the picture on wide
   screens
 - **Live Signal info** (resolution, fps, bitrate, buffer), Cinema/dim,
+  Cast to a TV (in More),
   lock-screen controls,
   share channel links, and paste/upload your own M3U
 - **Lite page** for weaker TV browsers — simple, light, with favourites,
@@ -98,7 +99,7 @@ https://raw.githubusercontent.com/Mario371/eagle-tv/main/eagle-tv.m3u
 ```
 
 The link never changes — the contents are replaced inside. The playlist
-and TV guide rebuild themselves daily at 05:00 UTC. Refresh the playlist
+and TV guide rebuild themselves every 3 hours. Refresh the playlist
 in your app to get the latest channels.
 
 ## Make it yours
