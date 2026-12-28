@@ -838,7 +838,7 @@ box-shadow:0 0 0 6px rgba(229,184,75,.35)}
 
 <div id="shareToast" role="status" aria-live="polite"></div>
 <div id="firstHint" role="status" hidden>Press TV to choose a channel</div>
-<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button id="shareBtn" type="button" aria-label="Share this channel" title="Share this channel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Simple version for older TVs: fewer effects, faster lists">⚡ Simple version for older TVs: Off</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="pipBtn" type="button">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
+<div id="playerTools"><span id="playerMsg" aria-live="polite"></span><button class="util util-cond" id="diagBtn" type="button" title="Copy diagnostic details for this stream">📋 Copy stream info</button><button id="liveBtn" type="button" disabled tabindex="-1" title="You are watching live">● LIVE</button><button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-haspopup="dialog" title="Settings: language, theme and player options">Settings</button><button id="moreBtn" type="button" aria-expanded="false" aria-controls="playerTools" title="More player controls">More</button><button id="shareBtn" type="button" aria-label="Share this channel" title="Share this channel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="util" id="liteBtn" type="button" aria-pressed="false" title="Simple version for older TVs: fewer effects, faster lists">⚡ Simple version for older TVs: Off</button><button class="util" id="newsBtn" type="button" aria-pressed="false" aria-haspopup="dialog" title="Teletext World News (T)">News</button><select class="util util-cond" id="qualitySel" aria-label="Video quality" title="Video quality: Auto adjusts to your connection"><option value="0">⚙️ Quality: Auto</option></select><button class="util util-cond" id="ccBtn" type="button" aria-pressed="false" title="Subtitles">CC</button><select class="util util-cond" id="audioSel" aria-label="Audio language" title="Audio language"><option value="0">🔊 Audio</option></select><button class="util" id="cinemaBtn" type="button" aria-pressed="false" title="Dim everything around the player">Cinema: Off</button><button class="util" id="pipBtn" type="button" aria-pressed="false">Picture in picture</button><button class="util" id="castBtn" type="button" hidden title="Send this channel to your TV (AirPlay / Chromecast)">Cast</button></div>
 <div class="controls">
   <input id="q" placeholder="Search channels…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <button id="clearSearchBtn" type="button" hidden>✕ Clear search</button>
@@ -3161,17 +3161,75 @@ document.getElementById('ownFile').onchange=async e=>{
 };
 // Picture in Picture for the existing player. Full Screen lives on
 // the video's own controls (top corner) — no duplicate button here.
+/* Build 283 (Ed iPhone: PiP does not work): the old tap tried the
+   standard API first and, if that rejected, never fell back to
+   Apple's webkit presentation mode; the webkit call was also made
+   without checking webkitSupportsPresentationMode, so Safari
+   could silently refuse (no picture yet / radio audio-only /
+   PiP switched off) with no message. Now: on WebKit (iPhone/iPad/
+   Safari) the webkit mode is tried first, synchronously inside
+   the tap (iOS user-activation), standard API is the fallback
+   (and first choice elsewhere), a radio/no-picture stream gets
+   a plain message, a silent webkit refusal is detected and
+   explained, and aria-pressed follows the real PiP state.
+   Media-loaded check uses the build 277 flag + srcObject. */
 const playerMsg=document.getElementById('playerMsg');
-document.getElementById('pipBtn').onclick=async()=>{
-  playerMsg.textContent="";
-  if(!v.src&&!hls){playerMsg.textContent="Pick a channel first, then tap Picture in Picture.";return;}
-  try{
-    if(document.pictureInPictureElement)await document.exitPictureInPicture();
-    else if(document.pictureInPictureEnabled&&v.requestPictureInPicture)await v.requestPictureInPicture();
-    else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==="picture-in-picture"?"inline":"picture-in-picture");
-    else playerMsg.textContent="Picture in Picture is not available in this browser.";
-  }catch(e){playerMsg.textContent="Picture in Picture could not start in this browser.";}
-};
+(function(){
+  const btn=document.getElementById('pipBtn');if(!btn)return;
+  try{v.disablePictureInPicture=false;v.removeAttribute('disablepictureinpicture');}catch(e){}
+  const inPip=()=>!!(document.pictureInPictureElement||v.webkitPresentationMode==="picture-in-picture");
+  const sync=()=>{btn.setAttribute('aria-pressed',inPip()?'true':'false');};
+  const webkitOk=()=>typeof v.webkitSetPresentationMode==='function'&&
+    (typeof v.webkitSupportsPresentationMode!=='function'||v.webkitSupportsPresentationMode('picture-in-picture'));
+  const stdOk=()=>!!(document.pictureInPictureEnabled&&typeof v.requestPictureInPicture==='function');
+  const failMsg="Picture in Picture could not start — keep the TV channel playing, then tap it again. On iPhone also check Settings > General > Picture in Picture is on.";
+  v.addEventListener('enterpictureinpicture',sync);
+  v.addEventListener('leavepictureinpicture',sync);
+  v.addEventListener('webkitpresentationmodechanged',sync);
+  sync();
+  btn.onclick=()=>{
+    playerMsg.textContent="";
+    const loaded=!!(window.__eagleMediaLoaded||v.getAttribute('src')||v.srcObject||hls);
+    if(!loaded){playerMsg.textContent="Pick a channel first, then tap Picture in Picture.";return;}
+    if(inPip()){
+      let done=false;
+      if(v.webkitPresentationMode==="picture-in-picture"&&typeof v.webkitSetPresentationMode==='function'){
+        try{v.webkitSetPresentationMode('inline');done=true;}catch(e){}
+      }
+      if(!done&&document.pictureInPictureElement&&document.exitPictureInPicture){
+        try{const pr=document.exitPictureInPicture();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
+      }
+      setTimeout(sync,300);
+      return;
+    }
+    if(!v.videoWidth){
+      playerMsg.textContent=(typeof currentIsRadio!=='undefined'&&currentIsRadio)
+        ?"Picture in Picture needs a TV picture — radio has no picture to float. Pick a TV channel first."
+        :"Wait for the channel picture to appear, then tap Picture in Picture.";
+      return;
+    }
+    if(v.paused&&!v.ended){try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+    const tryWebkit=()=>{
+      if(!webkitOk())return false;
+      try{v.webkitSetPresentationMode('picture-in-picture');}catch(e){return false;}
+      /* Safari gives no error if it refuses — check it really entered. */
+      setTimeout(()=>{sync();if(!inPip()&&!playerMsg.textContent)playerMsg.textContent=failMsg;},700);
+      return true;
+    };
+    const tryStandard=()=>{
+      if(!stdOk())return false;
+      try{
+        const pr=v.requestPictureInPicture();
+        if(pr&&pr.then)pr.then(sync).catch(()=>{if(!tryWebkit())playerMsg.textContent=failMsg;sync();});
+        return true;
+      }catch(e){return false;}
+    };
+    const webkitFirst=typeof v.webkitSupportsPresentationMode==='function';
+    const started=webkitFirst?(tryWebkit()||tryStandard()):(tryStandard()||tryWebkit());
+    if(!started)playerMsg.textContent="Picture in Picture is not available in this browser.";
+    setTimeout(sync,300);
+  };
+})();
 // 📺 Cast to TV: AirPlay picker on Apple devices, Remote Playback
 // (Chromecast etc.) elsewhere. The button only appears when the
 // browser reports a real target — never a fake button.

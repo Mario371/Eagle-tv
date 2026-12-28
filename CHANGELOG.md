@@ -2,6 +2,20 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 283 Picture in Picture fix (Ed iPhone: PiP does
+  not work): the tap tried the standard PiP API first and
+  never fell back to Apple's webkit presentation mode if it
+  rejected, and the webkit call was made without checking
+  support, so Safari could silently refuse with no message.
+  On WebKit (iPhone/iPad/Safari) the webkit mode is now
+  tried first, synchronously inside the tap, with the
+  standard API as fallback (first choice elsewhere); radio /
+  no-picture streams get a plain message instead of silence;
+  a silent webkit refusal is detected and explained (keep
+  the TV channel playing; iPhone Settings > General >
+  Picture in Picture on); pressed state follows the real
+  PiP state. Main player only (Lite has no PiP button).
+
 - 🐛 Build 282 Cast tap fix (Ed iPhone: tap did nothing,
   no search): Cast tap was gated on the last availability
   flag, so a stale/missed AirPlay availability event made
