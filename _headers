@@ -1,0 +1,19 @@
+# Build 286 (Ed iPhone: Home Screen app kept showing the old
+# build): no service worker exists, so stop hosts/browsers
+# serving a stale player page. no-cache still allows storing
+# the page, but it must be revalidated with the server on
+# every open, so a new build is picked up straight away
+# (unchanged pages answer 304 and stay fast). Cloudflare
+# Pages (main) and Netlify (backup) both read this file;
+# GitHub Pages ignores it, where the in-page resume check
+# in index.html still applies.
+/
+  Cache-Control: no-cache, must-revalidate
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/lite.html
+  Cache-Control: no-cache, must-revalidate
+/remote.html
+  Cache-Control: no-cache, must-revalidate
+/manifest.json
+  Cache-Control: no-cache, must-revalidate

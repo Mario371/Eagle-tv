@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 286 stale Home Screen app fix (Ed iPhone,
+  2026-12-28: reopened the Home Screen app after build
+  285 and Picture in Picture was still showing): there
+  is no service worker; iOS was resuming/caching the old
+  page without revalidating, and the repo had no cache
+  headers. New `_headers` makes Cloudflare/Netlify serve
+  the player pages and manifest with
+  `Cache-Control: no-cache, must-revalidate`, and the
+  main player now checks the served page tag when the
+  app returns to the front, reloading once if a newer
+  build is live — never while a channel is playing, so
+  background radio is not interrupted. One fresh open of
+  the new link is still needed to leave the pre-286
+  cached copy behind. Main player check; headers also
+  cover Lite, remote and manifest.
+
 - 🗑️ Build 285 Picture in Picture removed completely
   (Ed, 2026-12-28: "Can we just remove picture in
   picture completely?"): the PiP button, its handler,
