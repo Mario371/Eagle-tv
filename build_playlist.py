@@ -304,6 +304,17 @@ EXTRA_RADIO_STATIONS = [
      "url": "https://sensidancehall.radioca.st/",
      "category": "reggae",
      "logo": "https://cdn-profiles.tunein.com/s96736/images/logod.png"},
+    # Shyrick Dancehall Radio (Ed, 2026-12-28, same
+    # approved freeze exception): St. Louis, Missouri, USA
+    # Jamaican dancehall/reggae station, pasted by Ed.
+    # MP3 128 kbps stereo, CORS *, token-free, icy-name
+    # "SHYRICK ENTERTAINMENT LLC Stream", icy-genre
+    # "REGGAE", checked live 2026-12-28 (GET plays; HEAD
+    # answers 400, builder probe is a GET and says live).
+    # Not in the published playlist.
+    {"group": "📻 Radio USA", "name": "📻 Shyrick Dancehall Radio",
+     "url": "https://shyrick.radioca.st/stream",
+     "category": "reggae"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
