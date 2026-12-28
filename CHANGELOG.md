@@ -2,6 +2,22 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 288 duplicate Cast fix (Ed, 2026-12-28:
+  two casts, one in the picture and one as a button;
+  Ed approved taking the one in the picture): the
+  on-picture one is the browser's own native-controls
+  cast/AirPlay icon, not a second Eagle button — Eagle
+  has only the one Cast button, in More. The video now
+  carries `controlslist="noremoteplayback"` and CSS
+  hiding the native overlay-cast / wireless-picker
+  icons, so only the More Cast button shows. AirPlay
+  stays allowed (`x-webkit-airplay="allow"`, remote
+  playback not disabled) so the More Cast picker still
+  works. Main player only. Note: Safari/iOS may ignore
+  the controlslist hint and CSS pseudo-elements, so
+  Apple's own icon may still appear on iPhone — Ed's
+  phone is the final check.
+
 - 🐛 Build 287 volume-down never mutes fix (Ed iPhone
   and TV, 2026-12-28: volume lowers but does not mute):
   Eagle has separate sound sources (main channel,
