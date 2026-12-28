@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 📻 MIX 96.9 FM added to Radio Barbados (Ed,
+  2026-12-28, approved exception to the feature freeze):
+  Barbados pop station (Pop & Hits folder, MP3 128 kbps
+  stereo, CORS *, token-free), checked live 2026-12-28.
+  Radio Barbados previously had only VOB 92.9 FM and
+  HOTT 95.3 FM.
+
 - 📺 Free-TV master list added as a source behind all
   existing filters (Ed, 2026-12-27), after iptv-org so
   existing copies win. Only green-dot verified CORS

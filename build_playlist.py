@@ -263,6 +263,15 @@ EXTRA_RADIO_STATIONS = [
     {"group": "📻 Radio UK", "name": "📻 All Hit Radio",
      "url": "https://streaming.broadcast.radio/all-hit-radio",
      "category": "pop"},
+    # MIX 96.9 FM (Ed, 2026-12-28, approved exception to
+    # the feature freeze): Barbados pop station, pasted by
+    # Ed. MP3 128 kbps stereo, CORS for Eagle's origin,
+    # token-free, icy-name "MIX 96.9 FM Barbados", checked
+    # live 2026-12-28. Not in the published playlist
+    # (Radio Barbados had only VOB 92.9 and HOTT 95.3).
+    {"group": "📻 Radio Barbados", "name": "📻 MIX 96.9 FM",
+     "url": "https://a4.asurahosting.com:6900/radio.mp3",
+     "category": "pop"},
     # Reggae section fillers (Ed, 2026-12-26): top healthy HTTPS
     # true-reggae stations from Radio Browser (tag search, every
     # stream probed live 2026-12-26, reggaeton excluded) so the
