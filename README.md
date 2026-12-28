@@ -55,7 +55,7 @@ https://mario371.github.io/Eagle-tv/ (GitHub Pages)
   auto light/dark, plus an ambilight glow behind the picture on wide
   screens
 - **Live Signal info** (resolution, fps, bitrate, buffer), Cinema/dim,
-  Picture-in-Picture, lock-screen controls,
+  lock-screen controls,
   share channel links, and paste/upload your own M3U
 - **Lite page** for weaker TV browsers — simple, light, with favourites,
   Surprise, Last channel, sleep timer and soft-picture controls.

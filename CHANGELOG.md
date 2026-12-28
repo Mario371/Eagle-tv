@@ -2,6 +2,14 @@
 
 ## Unreleased — feature freeze
 
+- 🗑️ Build 285 Picture in Picture removed completely
+  (Ed, 2026-12-28: "Can we just remove picture in
+  picture completely?"): the PiP button, its handler,
+  messages, translations and mini-bar hooks are gone
+  from the main player, and the embed permission no
+  longer grants PiP. Cast and Full Screen are
+  unchanged. Main player only (Lite never had PiP).
+
 - 🐛 Build 284 Picture in Picture follow-up (Ed iPhone,
   build 283: "could not start in this browser" with a TV
   channel playing): the tap no longer gates on
