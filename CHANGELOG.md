@@ -2,6 +2,13 @@
 
 ## Unreleased — feature freeze
 
+- 📻 Shake The Radio added to Radio USA (Ed,
+  2026-12-28, approved exception to the feature freeze):
+  Miami/Florida community station, variety / classic
+  rock / hits-pop (Pop & Hits folder, MP3 192 kbps
+  stereo, CORS for Eagle's origin, token-free), checked
+  live 2026-12-28.
+
 - 🐛 Build 281 radio resume fix (Ed, phone call): radio
   paused 10+ seconds (call, lock screen, pause button,
   horoscope) now rejoins live on resume — same station
