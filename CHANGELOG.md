@@ -2,6 +2,23 @@
 
 ## Unreleased — feature freeze
 
+- 🐛 Build 290 hidden favourite/search fix (Ed iPhone,
+  2026-12-29: Radio Popullore missing from Radio
+  Albania, search and favourites, while a shared link
+  still played it; Albania showed 32 available and
+  2 browser-blocked): the station was still in the
+  live playlist, green-dot verified. A failed play on
+  Ed's phone had marked it browser-blocked on that
+  device for 7 days, and Hide broken then hid its card
+  everywhere, including favourites and exact search,
+  so there was no way to retry it and clear the mark.
+  Hide broken now tidies only the normal
+  country/category lists; favourites, recent and
+  search results still show the card with its
+  "Didn't play here" badge, and playing it
+  successfully clears the mark as before. Main player
+  only; Lite untouched.
+
 - 📝 Build 289 Eagle Info/README wording check (Ed,
   2026-12-28: has anything changed in Eagle Info, does
   the wording change automatically?): the Eagle Info

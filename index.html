@@ -116,8 +116,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Eagle TV">
-<link rel="manifest" href="manifest.json?new=289">
-<meta name="eagle-build" content="289">
+<link rel="manifest" href="manifest.json?new=290">
+<meta name="eagle-build" content="290">
 <script>
 /* Build 286 (Ed iPhone: Home Screen app still showed the old
    build after PiP was removed in 285): there is no service
@@ -132,7 +132,7 @@
    radio is not interrupted; the next return after pausing
    picks the update up. */
 (function(){
-  var BUILD=289,KEY='eagleTvPageTag',checking=false,reloaded=false,lastCheck=0;
+  var BUILD=290,KEY='eagleTvPageTag',checking=false,reloaded=false,lastCheck=0;
   function tag(r){try{return r.headers.get('etag')||r.headers.get('last-modified')||'';}catch(e){return '';}}
   function playing(){var v=document.getElementById('v');return !!(v&&!v.paused&&!v.ended&&(v.currentSrc||v.src||v.srcObject));}
   function head(){return fetch(location.pathname+'?eagle-check='+Date.now(),{method:'HEAD',cache:'no-store',credentials:'same-origin'});}
@@ -507,7 +507,11 @@ html.appleTouch .rf-volume{display:none!important}
 @media (prefers-reduced-motion:reduce){#shareToast{transition:none}}
 .ch.sharedFound{outline:3px solid #f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
 .ch.dead,.ch.blocked{opacity:.45}
-body.hideFailed .ch.dead,body.hideFailed .ch.blocked{display:none}
+/* Build 290: Hide broken tidies normal country/category lists only.
+   Favourites/recent and an explicit search must still show the card
+   (with its Didn't play badge) so it can be retried; a successful
+   play clears the device mark. */
+body.hideFailed:not(.eagleSearching) #list .ch.dead,body.hideFailed:not(.eagleSearching) #list .ch.blocked{display:none}
 #diagBtn{display:none;border-color:#f5c542;color:#f5c542;font-weight:700}
 #diagBtn.show{display:inline-block}
 /* 🔴 Live catch-up (player tools, never over the video) */
@@ -1182,7 +1186,7 @@ try{
     localStorage.setItem('eagleRadioEngineFix126','1');
   }
 }catch(e){}
-function formatCount(items,label){const dead=items.filter(isDead).length;const blocked=items.filter(c=>!isDead(c)&&isBlocked(c)).length;const alive=items.length-dead-blocked;const notes=[];if(dead)notes.push(dead+" didn't play");if(blocked)notes.push(blocked+" browser-blocked");return notes.length?alive+" available · "+notes.join(" · "):items.length+" "+label;}
+function formatCount(items,label){if(document.body.classList.contains('eagleSearching'))return items.length+' '+label;const dead=items.filter(isDead).length;const blocked=items.filter(c=>!isDead(c)&&isBlocked(c)).length;const alive=items.length-dead-blocked;const notes=[];if(dead)notes.push(dead+" didn't play");if(blocked)notes.push(blocked+" browser-blocked");return notes.length?alive+" available · "+notes.join(" · "):items.length+" "+label;}
 function updateDeadCounts(){document.querySelectorAll('details.country').forEach(det=>{if(det._matchItems&&det._countEl)det._countEl.textContent=formatCount(det._matchItems,det._countLabel||"channels");});}
 function refreshDeadCards(){if(typeof refreshVerifiedCards==='function')refreshVerifiedCards();document.querySelectorAll('.ch[data-share-id]').forEach(card=>{const dead=!!deadMap[card.dataset.shareId]&&deadMap[card.dataset.shareId]>=Date.now()-DEAD_MS;const blocked=!dead&&!!blockedMap[card.dataset.shareId]&&blockedMap[card.dataset.shareId]>=Date.now()-BLOCKED_MS;card.classList.toggle('dead',dead);card.classList.toggle('blocked',blocked);const badge=card.querySelector('.deadBadge');if(badge)badge.textContent=blocked?"Didn't play here":"Didn't play";});updateDeadCounts();}
 function cancelFallback(){fallbackState=null;}
@@ -2711,6 +2715,7 @@ function render(){
 }
 function renderInner(){
   const q=document.getElementById('q').value.toLowerCase().trim();
+  document.body.classList.toggle('eagleSearching',!!q);
   if(preserveOpenGroups===null)
     preserveOpenGroups=new Set([...document.querySelectorAll('#list details.country[data-group][open]')].map(d=>d.dataset.group));
   renderTop();
